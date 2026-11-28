@@ -103,6 +103,13 @@ private fun applyBoardSwipe(
  */
 private val BoardCoordinateSize = 9.sp
 
+/**
+ * Razmak oko figure na polju, kao udeo strane polja, sa svake strane — figura zauzima
+ * 90 % polja. Ista vrednost kao iOS (`SquareView.swift`, `.padding(geo.size.width * 0.05)`),
+ * pa figure imaju istu veličinu u odnosu na polje na obe platforme i na svakom uređaju.
+ */
+internal const val PIECE_INSET_FRACTION = 0.05f
+
 @Composable
 fun BoardView(
     board: List<List<ChessPiece?>>,
@@ -652,9 +659,12 @@ fun SquareView(
                 translationY = 0.dp
             }
 
+            // Razmak oko figure je deo polja, ne fiksan broj: iOS `SquareView.swift` crta
+            // figuru sa `.padding(geo.size.width * 0.05)`, dakle na 90 % polja. Raniji fiksni
+            // `6.dp` je na telefonu (polje ~51 dp) davao ~76 % i figure su bile vidljivo manje.
             val imageModifier = Modifier
                 .fillMaxSize()
-                .padding(6.dp)
+                .padding(squareSize * PIECE_INSET_FRACTION)
                 .offset(x = translationX, y = translationY)
                 .scale(if (isSelected) selectionScale else 1.0f)
                 // Za `BoardDragSurvivesBoardChangeTest`: polazno polje mora ponovo da

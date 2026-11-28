@@ -3855,3 +3855,14 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   (prethodna `222ccb7e`), `/health` → `ok`, `npm run smoke` protiv produkcije prošao (v1 partija, predaja dok je protivnik
   odsutan, 3+2 sa `end:true`, `bad_clock`, `needs_update`, v1 ↔ v2 bez sata). Od ovog trenutka se ne vraća na `222ccb7e`
   čim v2 aplikacije izađu. Ostaju izdanja iOS i Android 2.5 (8).
+
+- **2026-11-28** — Android: figure na tabli iste veličine u odnosu na polje kao na iOS-u (grana `v2/android-velicina-figura`,
+  nije spojena ni poslata). Vlasnik je primetio da su na Androidu manje. SVG figure su iste na obe platforme (svih 60
+  bajt-identično); razlika je bila u razmaku oko figure: iOS `SquareView.swift` `.padding(geo.size.width * 0.05)` (figura =
+  90 % polja), Android `BoardView.kt` fiksnih `6.dp`, što je na telefonu (polje ~51 dp) davalo ~76 %, a na tabletu ~83–88 %.
+  Sada `padding(squareSize * PIECE_INSET_FRACTION)`, `PIECE_INSET_FRACTION = 0.05f`. Važi za sve table (Igra, Zadaci, koraci,
+  lekcije) i za figuru u animaciji poteza; lebdeća figura pri prevlačenju (118 % polja) nije dirana. Nov JVM
+  `PieceInsetParityTest` (2: udeo = iOS vrednost pročitana iz `SquareView.swift`, i tabla ga stvarno koristi), dokazan
+  mutacijom (0,07 → pada). JVM **236/236**, 0 padova, iz XML-a. Izmereno na emulatoru (`Medium_Phone_API_36.1`, početna
+  pozicija, polje 124 px): crni kralj 72 → **87 px** visine, dama 65 → 79, pešak 57 → 69 (~+21 %). Emulator ~2 min, `-gpu host`,
+  ugašen. Ide u sledeće izdanje (2.6), ne u 2.5 koja je na testiranju.
