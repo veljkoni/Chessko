@@ -3866,3 +3866,21 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   mutacijom (0,07 → pada). JVM **236/236**, 0 padova, iz XML-a. Izmereno na emulatoru (`Medium_Phone_API_36.1`, početna
   pozicija, polje 124 px): crni kralj 72 → **87 px** visine, dama 65 → 79, pešak 57 → 69 (~+21 %). Emulator ~2 min, `-gpu host`,
   ugašen. Ide u sledeće izdanje (2.6), ne u 2.5 koja je na testiranju.
+
+- **2026-12-10** — Google Play: zatvoreni test (12 testera, 14 dana) završen; vlasnik je poslao prijavu za **production
+  access** (14:58). Google odgovara mejlom vlasniku naloga, obično za 7 dana. Odgovori u upitniku su na engleskom, svaki do
+  300 znakova (regrutovanje, angažovanje, povratne informacije, publika, šta izdvaja aplikaciju, procena instalacija,
+  izmene posle testa, spremnost). Posle odobrenja: Production → Create new release → iz biblioteke **8 (2.5)**, isti „Šta je
+  novo”. `main` (`61707ce`, veličina figura) ide tek u 2.6.
+
+- **2026-12-11** — Google Play je **odbio** prijavu za production access: testeri nisu bili dovoljno aktivni i
+  nedostaju dokazi o prikupljanju povratnih informacija i izdanjima posle njih. Traži se novih **14 dana** zatvorenog
+  testa sa pravim testerima, pa ponovna prijava. Plan: tokom tih 14 dana izdati 2.6 (9) sa ispravkom veličine figura
+  (`61707ce`) i bar još jedno izdanje posle povratnih informacija; testerima dati konkretne zadatke i formalan kanal za
+  povratne informacije, i sve zapisivati za novi upitnik.
+
+- **2026-12-11** — Android **2.6 (9)** pripremljen (grana `v2/izdanje-2.6`): sadrži veličinu figura (`61707ce`). JVM
+  236/236 iz XML-a. `bundleRelease` + `packageReleaseUniversalApk`: versionCode 9 / versionName 2.6, nije `debuggable`,
+  `puzzles.sqlite` `Stored`, dozvole `VIBRATE` + `INTERNET`. Napravljen sa AGP **9.5.3** iz radnog stabla (nekomitovana
+  izmena Android Studija). Bundle nepotpisan, potpis radi vlasnik. Ide na zatvoreni test kao prvo izdanje novog
+  14-dnevnog perioda.
