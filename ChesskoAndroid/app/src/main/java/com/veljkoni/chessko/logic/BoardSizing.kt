@@ -191,6 +191,20 @@ object BoardSizing {
 
     data class Portrait<C : BoardChrome>(val side: Float, val chrome: C)
 
+    /** Razmak iznad dugmadi na kraju partije preko interneta. */
+    const val ONLINE_END_TOP = 4f
+
+    /**
+     * Kraj partije preko interneta zauzima mesto stanja, reda poteza i akcija, a tabla se
+     * ne menja. Red poteza ostaje samo ako uz dugmad staje na ekran. `rows` su dva reda
+     * igraca (rezultat u dva reda ih uveca), `buttons` dugmad kraja. iOS: isto ime.
+     */
+    fun onlineEndShowsRibbon(height: Float, side: Float, chrome: OnlineChrome, rows: Float, buttons: Float): Boolean {
+        val left = height - chrome.bar - chrome.opponentTop - chrome.opponentBottom -
+            chrome.playerTop - chrome.playerBottom - rows - side
+        return left >= OnlineChrome.RIBBON_HEIGHT + ONLINE_END_TOP + buttons + chrome.actionsBottom
+    }
+
     /**
      * Zajednicki racun za Igru, Zadatke i korake: sadrzaj iznad i ispod table mora da
      * stane bez skrolovanja, pa prvo popustaju razmaci (`tight`), a tek onda tabla.
@@ -266,8 +280,8 @@ object BoardSizing {
         companion object {
             /** Red igraca (ime i „Na potezu"). */
             const val ROW_HEIGHT = 52f
-            /** Stanje partije, uz rok za prvi potez u dva reda. */
-            const val STATUS_HEIGHT = 48f
+            /** Stanje partije: rok za prvi potez i stanje, svako u jednom redu. */
+            const val STATUS_HEIGHT = 56f
             /** Red poteza. Ponuda remija (tekst i dva dugmeta) zauzme i stanje i ovaj red. */
             const val RIBBON_HEIGHT = 50f
             val REGULAR = OnlineChrome(52f, 2f, 10f, 10f, 4f, 8f, 4f)

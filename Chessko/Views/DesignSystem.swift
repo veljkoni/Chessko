@@ -46,11 +46,6 @@ enum DS {
     static let scrim   = Color.black.opacity(0.55)
     /// Tekst i ikone NA scrim-u. Namerno bela u obe teme.
     static let onScrim = Color.white
-    /// Taman tekst zakovan tako da se NE invertuje u tamnoj temi.
-    /// Za površine koje same ne prate temu: beli taster na scrim-u, čip u boji
-    /// upozorenja, i slično — tamo `DS.ink` ne valja jer bi u tamnoj temi
-    /// postao skoro beo na svetloj podlozi. Vrednost je svetla varijanta `ink`-a.
-    static let inkFixed = Color(hex: "#121A33")
 
     /// Tekst i ikone NA `DS.accent` podlozi. MORA da bude adaptivan, za razliku
     /// od `onScrim`-a: `accent` menja svetlinu izmedju tema (taman `#2E4A8A` u
@@ -196,8 +191,6 @@ extension Font {
     static var dsFootnote: Font { .appFont(.footnote) }
     /// Potezi u redu ispod table i u listi, 15 medium, tabularne cifre.
     static var dsMoves: Font { .appFont(.subheadline).weight(.medium).monospacedDigit() }
-    /// Potezi i rejting: sistemski font sa tabularnim ciframa.
-    static var dsMono: Font { .system(.footnote).monospacedDigit() }
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod
     /// ikone, segmenti, oznaka „FIDE" (spec § 0 skala).
     static var dsLabel: Font { .appFont(.caption2) }

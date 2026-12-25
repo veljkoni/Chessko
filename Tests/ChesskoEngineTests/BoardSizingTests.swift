@@ -213,3 +213,48 @@ private func column<C: BoardChrome>(_ regular: C, _ tight: C, width: CGFloat, he
     #expect(g.side == 393)
     #expect(g.chrome == .regular)
 }
+
+// Visine SADRŽAJA (bez razmaka rasporeda): dva reda igrača, stanje, red poteza, akcije.
+private let onlineContent: CGFloat = 2 * 52 + 56 + 46 + 52
+
+private func onlineLayout(_ height: CGFloat, _ measured: CGFloat) -> (side: CGFloat, chrome: BoardSizing.OnlineChrome) {
+    column(BoardSizing.OnlineChrome.regular, .tight, width: 375, height: height, measured: measured)
+}
+
+/// Raspored → mera → raspored: posle prvog prolaza izbor se više ne menja.
+private func settles(_ height: CGFloat, _ measure: (BoardSizing.OnlineChrome) -> CGFloat) -> Bool {
+    var chrome = onlineLayout(height, 0).chrome
+    var seen: [BoardSizing.OnlineChrome] = []
+    for _ in 0..<6 {
+        chrome = onlineLayout(height, measure(chrome)).chrome
+        seen.append(chrome)
+    }
+    return seen.allSatisfy { $0 == seen[0] }
+}
+
+@Test func onlineLayoutIsStableWhenContentIsMeasuredWithoutSpacing() {
+    for height in 640...830 {
+        #expect(settles(CGFloat(height)) { _ in onlineContent }, "visina \(height)")
+    }
+}
+
+@Test(arguments: [CGSize(width: 375, height: 647), CGSize(width: 360, height: 616)])
+func onlineEndBlockFitsShortPhonesWithoutResizingTheBoard(size: CGSize) {
+    let g = column(BoardSizing.OnlineChrome.regular, .tight, width: size.width, height: size.height,
+                   measured: onlineContent)
+    let c = g.chrome
+    let buttons: CGFloat = 2 * 48 + 8
+    let rows: CGFloat = 2 * 52
+    let ribbon = BoardSizing.onlineEndShowsRibbon(height: size.height, side: g.side, chrome: c,
+                                                  rows: rows, buttons: buttons)
+    let top = c.bar + c.opponentTop + c.opponentBottom + c.playerTop + c.playerBottom
+    let end = (ribbon ? BoardSizing.OnlineChrome.ribbonHeight : 0) + BoardSizing.onlineEndTop + buttons + c.actionsBottom
+    #expect(top + rows + g.side + end <= size.height)
+}
+
+@Test func onlineEndKeepsTheMoveRowWhereThereIsRoom() {
+    let height: CGFloat = 852 - 59 - 34
+    let g = onlineLayout(height, onlineContent)
+    #expect(BoardSizing.onlineEndShowsRibbon(height: height, side: g.side, chrome: g.chrome,
+                                             rows: 104, buttons: 104))
+}

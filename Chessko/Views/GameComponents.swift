@@ -168,6 +168,9 @@ struct DSTitleBar: View {
             Color.clear.frame(width: 44, height: 44)
         } title: {
             Text(title)
+                // Uz veći tekst dva reda umesto skraćivanja.
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 // Kao sistemska traka: naslov ne raste preko ovoga, da ostane ceo.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)

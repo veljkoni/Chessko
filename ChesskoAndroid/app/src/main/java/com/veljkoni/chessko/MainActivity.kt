@@ -297,11 +297,12 @@ class MainActivity : ComponentActivity() {
                 }
 
                 if (showChessClock) {
-                    // Koren sata je crn (polovine, § 0) -- ista podloga ispod sistemskih
-                    // traka, i svetle ikone statusne trake i u svetloj temi.
+                    // Polovine sata idu do ivica ekrana (kao iOS), pa sat sam postavlja
+                    // insete svom sadrzaju. Crna podloga: svetle ikone statusne trake.
                     FullScreenDestination(
                         onDismiss = { showChessClock = false },
-                        background = Color.Black
+                        background = Color.Black,
+                        applySafeDrawingInsets = false
                     ) {
                         ChessClockView(onDismiss = { showChessClock = false })
                     }

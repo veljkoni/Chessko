@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -62,7 +61,6 @@ import com.veljkoni.chessko.ui.theme.DSRowDivider
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 import com.veljkoni.chessko.ui.theme.Type
-import kotlin.math.abs
 
 // Zajednicke komponente. Koriste ih Igra, Zadaci, koraci Puta, igra preko interneta i
 // Analiza. iOS ima iste u `Chessko/Views/GameComponents.swift` — ista imena, iste
@@ -88,9 +86,6 @@ private val dsIcons: Map<String, Int> = mapOf(
     "igra" to R.drawable.ic_ui_igra,
     "igra_fill" to R.drawable.ic_ui_igra_fill,
     "zatvori" to R.drawable.ic_ui_zatvori,
-    "pauza" to R.drawable.ic_ui_pauza,
-    "pusti" to R.drawable.ic_ui_pusti,
-    "remi" to R.drawable.ic_ui_remi,
     "pauza" to R.drawable.ic_ui_pauza,
     "pusti" to R.drawable.ic_ui_pusti,
     "remi" to R.drawable.ic_ui_remi,

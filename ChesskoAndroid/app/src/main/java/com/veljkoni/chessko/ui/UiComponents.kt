@@ -12,11 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.ui.theme.DS
-import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.GameMode
 import com.veljkoni.chessko.viewmodels.GameViewModel
 import kotlin.math.max

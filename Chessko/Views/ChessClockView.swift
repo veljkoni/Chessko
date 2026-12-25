@@ -100,9 +100,14 @@ struct ChessClockView: View {
 
     var body: some View {
         ZStack {
-            // Background
-            DS.ground
-                .ignoresSafeArea()
+            // Fiksne boje polovina iza celog ekrana (podela je skrivena iza trake):
+            // ako polovina u prvom crtanju ne stigne do ivice (bezbedna zona uz
+            // prikaz ili povratak sa lista), ne vidi se tuđa podloga.
+            VStack(spacing: 0) {
+                halfBackground(playerNumber: 2, timeLeft: p2Time, isActive: activePlayer == 2)
+                halfBackground(playerNumber: 1, timeLeft: p1Time, isActive: activePlayer == 1)
+            }
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Top Player (Black) - Rotated 180
@@ -159,11 +164,19 @@ struct ChessClockView: View {
 
     // MARK: - Player Area Builder
 
+    /// Podloga polovine. NAMERNO fiksne boje, ne tokeni: prate STRANU sata, ne temu
+    /// (tokeni bi u jednoj temi dali svetlu podlogu pod belim tekstom i obrnuto).
+    private func halfBackground(playerNumber: Int, timeLeft: Double, isActive: Bool) -> Color {
+        let isBlack = playerNumber == 2
+        if timeLeft <= 0 { return Color(hex: isBlack ? "#8C2525" : "#FADAD8") }
+        if isActive { return isBlack ? Color(hex: "#121212") : .white }
+        return Color(hex: isBlack ? "#2C2C2E" : "#E5E5EA")
+    }
+
     private func playerArea(playerNumber: Int, timeLeft: Double, moves: Int, isActive: Bool, isRotated: Bool) -> some View {
         let isTimeOut = timeLeft <= 0
 
-        // Determine background and text colors based on player number and state
-        let bgColor: Color
+        // Determine text colors based on player number and state
         let textColor: Color
         let subtextColor: Color
 
@@ -174,18 +187,15 @@ struct ChessClockView: View {
                 // priča kao neaktivna polovina ispod: boja prati STRANU sata, ne temu.
                 // U tamnoj temi je DS.danger svetlo-lososi (#F2857A) pa beli tekst
                 // pada na ~2.5:1 kontrast — nečitljivo.
-                bgColor = Color(hex: "#8C2525")
                 textColor = .white
                 subtextColor = .white.opacity(0.7)
             } else if isActive {
-                bgColor = Color(hex: "#121212")
                 textColor = .white
                 subtextColor = .white.opacity(0.7)
             } else {
                 // Neaktivna crna polovina. NAMERNO fiksna, ne token — DS.fill prati
                 // sistemsku temu, a ova boja mora da prati STRANU sata. Sa tokenom
                 // bi u svetloj temi postala skoro bela ispod belog teksta.
-                bgColor = Color(hex: "#2C2C2E")
                 textColor = .white.opacity(0.5)
                 subtextColor = .white.opacity(0.3)
             }
@@ -196,17 +206,14 @@ struct ChessClockView: View {
                 // 18% providnosti DS.danger komponuje se sa pozadinom iza njega,
                 // pa bi u tamnoj temi BELA polovina sata postala tamna (tačno greška
                 // koju je revert neaktivnih polovina trebalo da spreči).
-                bgColor = Color(hex: "#FADAD8")
                 textColor = Color(uiColor: .systemRed)
                 subtextColor = Color(uiColor: .systemRed).opacity(0.7)
             } else if isActive {
-                bgColor = .white
                 textColor = .black
                 subtextColor = .black.opacity(0.6)
             } else {
                 // Neaktivna bela polovina. Fiksna iz istog razloga kao crna:
                 // sa tokenom bi u tamnoj temi postala tamnoplava ispod crnog teksta.
-                bgColor = Color(hex: "#E5E5EA")
                 textColor = .black.opacity(0.5)
                 subtextColor = .black.opacity(0.3)
             }
@@ -219,7 +226,7 @@ struct ChessClockView: View {
 
         return ZStack {
             // Polovina ide do ivica ekrana; cifre ostaju u bezbednoj zoni.
-            bgColor
+            halfBackground(playerNumber: playerNumber, timeLeft: timeLeft, isActive: isActive)
                 .ignoresSafeArea(edges: isRotated ? [.top, .horizontal] : [.bottom, .horizontal])
                 .animation(.easeInOut(duration: 0.2), value: isActive)
                 .animation(.easeInOut(duration: 0.2), value: isTimeOut)

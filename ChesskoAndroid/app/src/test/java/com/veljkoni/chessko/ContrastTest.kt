@@ -367,10 +367,9 @@ class ContrastTest {
             assertTrue("$name je isti u obe teme — ili nije adaptivan, ili je greska",
                 get(LightColors) != get(DarkColors))
         }
-        // `scrim`, `onScrim` i `inkFixed` su NAMERNO isti u obe teme.
+        // `scrim` i `onScrim` su NAMERNO isti u obe teme.
         assertTrue("scrim mora biti isti", LightColors.scrim == DarkColors.scrim)
         assertTrue("onScrim mora biti isti", LightColors.onScrim == DarkColors.onScrim)
-        assertTrue("inkFixed mora biti isti", LightColors.inkFixed == DarkColors.inkFixed)
     }
 
     /**

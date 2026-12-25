@@ -1,6 +1,9 @@
 package com.veljkoni.chessko.ui
 
 import android.app.Application
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -31,8 +34,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -278,6 +279,9 @@ private fun OnlineGameContent(
     val ribbonHeight = BoardSizing.OnlineChrome.RIBBON_HEIGHT.dp
     var opponentHeight by remember { mutableStateOf(0.dp) }
     var actionsHeight by remember { mutableStateOf(0.dp) }
+    var playerHeight by remember { mutableStateOf(0.dp) }
+    // Dugmad na kraju partije (Nova partija; Analiziraj i Zatvori).
+    var endHeight by remember { mutableStateOf(48.dp * 2 + DS.Space.s) }
     var panelTopHeight by remember { mutableStateOf(0.dp) }
 
     val board: @Composable (Dp, Boolean) -> Unit = { side, fullBleed ->
@@ -360,6 +364,7 @@ private fun OnlineGameContent(
             )
             val chrome = layout.chrome
             val side = layout.side.dp
+            val screenHeight = maxHeight
             val fullBleed = side >= maxWidth - 0.5.dp
             val columnWidth = if (isTablet) side else maxWidth
             val margin = if (isTablet) 0.dp else 20.dp
@@ -381,26 +386,38 @@ private fun OnlineGameContent(
                         modifier = Modifier.width(columnWidth),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        // Mera je POSLE razmaka: sadrzaj bez njih, pa izbor rasporeda ne zavisi
+                        // od rasporeda koji je vec izabran.
                         Box(
                             modifier = Modifier
-                                .onSizeChanged { opponentHeight = with(density) { it.height.toDp() } }
                                 .padding(top = chrome.opponentTop.dp, bottom = chrome.opponentBottom.dp)
                                 .padding(horizontal = margin)
+                                .onSizeChanged { opponentHeight = with(density) { it.height.toDp() } }
                         ) { friend() }
                         board(side, fullBleed)
                         Box(
                             modifier = Modifier
                                 .padding(top = chrome.playerTop.dp, bottom = chrome.playerBottom.dp)
                                 .padding(horizontal = margin)
+                                .onSizeChanged { playerHeight = with(density) { it.height.toDp() } }
                         ) { me() }
                         val ribbon: @Composable () -> Unit = {
                             MoveRibbon(notations = game.gameState.moveNotations, selectedMoveIndex = null)
                         }
                         if (ended) {
-                            ribbon()
-                            Box(modifier = Modifier.padding(horizontal = actionsMargin)) {
-                                EndedArea(vm, game, onAnalyze, onClose)
-                            }
+                            // Na kratkom telefonu red poteza ustupa mesto dugmadima, tabla ostaje.
+                            val showsEndRibbon = BoardSizing.onlineEndShowsRibbon(
+                                screenHeight.value, side.value, chrome,
+                                rows = (maxOf(rowHeight, opponentHeight) + maxOf(rowHeight, playerHeight)).value,
+                                buttons = endHeight.value
+                            )
+                            if (showsEndRibbon) ribbon()
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = BoardSizing.ONLINE_END_TOP.dp, bottom = chrome.actionsBottom.dp)
+                                    .padding(horizontal = actionsMargin)
+                                    .onSizeChanged { endHeight = with(density) { it.height.toDp() } }
+                            ) { EndedArea(vm, game, onAnalyze, onClose) }
                         } else {
                             Box(
                                 modifier = Modifier
@@ -412,9 +429,9 @@ private fun OnlineGameContent(
                             if (!showsDrawOffer) ribbon()
                             Box(
                                 modifier = Modifier
-                                    .onSizeChanged { actionsHeight = with(density) { it.height.toDp() } }
                                     .padding(top = chrome.actionsTop.dp, bottom = chrome.actionsBottom.dp)
                                     .padding(horizontal = actionsMargin)
+                                    .onSizeChanged { actionsHeight = with(density) { it.height.toDp() } }
                             ) { OnlineActions(vm, game, onResign) }
                         }
                     }
@@ -523,12 +540,9 @@ private fun FirstMoveLine(vm: OnlineViewModel, game: GameViewModel) {
     if (state.clock?.wire?.firstMoveMs == null) return
     val now = rememberOnlineNowMs()
     val ms = vm.firstMoveMsLeft(now) ?: return
-    Text(
+    FitText(
         text = loc("Odigraj prvi potez: %@").replace("%@", OnlineViewModel.clockText(ms)),
-        color = if (ms < 10_000) DS.danger else DS.ink,
-        style = Type.body,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
+        style = Type.body.copy(color = if (ms < 10_000) DS.danger else DS.ink, fontWeight = FontWeight.SemiBold),
         modifier = Modifier.fillMaxWidth().testTag("online.firstMove")
     )
 }
@@ -536,19 +550,18 @@ private fun FirstMoveLine(vm: OnlineViewModel, game: GameViewModel) {
 // ── Traka stanja ──────────────────────────────────────────────────────────────
 
 @Composable
-private fun StatusLine(text: String, showsProgress: Boolean) {
+private fun StatusLine(text: String, showsProgress: Boolean, maxLines: Int = 2) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(DS.Space.s, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showsProgress) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = DS.inkMuted)
-        Text(
+        FitText(
             text = text,
-            color = DS.inkMuted,
-            style = Type.body,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("online.status")
+            style = Type.body.copy(color = DS.inkMuted),
+            maxLines = maxLines,
+            modifier = Modifier.weight(1f, fill = false).testTag("online.status")
         )
     }
 }
@@ -557,6 +570,18 @@ private fun connectionText(state: OnlineState.Playing): String? = when {
     state.link == OnlineLink.RECONNECTING -> loc("Ponovo se povezujem…")
     state.opponentAway -> loc("Prijatelj je izgubio vezu, čekam…")
     else -> null
+}
+
+/** Tekst koji se smanjuje umesto da se lomi preko [maxLines] redova. */
+@Composable
+private fun FitText(text: String, style: TextStyle, modifier: Modifier = Modifier, maxLines: Int = 1) {
+    BasicText(
+        text = text,
+        style = style.copy(textAlign = TextAlign.Center),
+        maxLines = maxLines,
+        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize, stepSize = 1.sp),
+        modifier = modifier
+    )
 }
 
 /** Stanje partije koja traje (ili se nastavlja). Kraj crta [EndedArea]. */
@@ -577,15 +602,16 @@ private fun OnlineStatusArea(vm: OnlineViewModel, game: GameViewModel) {
                 verticalArrangement = Arrangement.spacedBy(DS.Space.xs)
             ) {
                 FirstMoveLine(vm, game)
+                // Uz red za prvi potez svaka poruka staje u jedan red.
+                val lines = if (vm.isTimedGame && game.gameState.currentTurn == game.playerColor &&
+                    state.clock?.wire?.firstMoveMs != null) 1 else 2
                 when {
-                    connection != null -> StatusLine(connection, showsProgress = true)
+                    connection != null -> StatusLine(connection, showsProgress = true, maxLines = lines)
                     state.drawOfferedByOpponent -> DrawOfferBox(vm)
-                    notice != null -> StatusLine(onlineNoticeText(notice), showsProgress = false)
-                    else -> Text(
+                    notice != null -> StatusLine(onlineNoticeText(notice), showsProgress = false, maxLines = lines)
+                    else -> FitText(
                         text = getStatusMessage(game),
-                        color = DS.ink,
-                        style = Type.section,
-                        textAlign = TextAlign.Center,
+                        style = Type.section.copy(color = DS.ink),
                         modifier = Modifier.fillMaxWidth().testTag("online.status").semantics { heading() }
                     )
                 }
@@ -628,7 +654,7 @@ private fun WideButton(label: String, primary: Boolean, modifier: Modifier, onCl
 @Composable
 private fun EndedArea(vm: OnlineViewModel, game: GameViewModel, onAnalyze: () -> Unit, onClose: () -> Unit) {
     Column(
-        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(vertical = DS.Space.s),
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
         WideButton(loc("Nova partija"), primary = true, Modifier.fillMaxWidth()) { vm.backToLobby() }

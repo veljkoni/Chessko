@@ -197,15 +197,19 @@ private fun FullScreenFrame(
  * i dok su Podesavanja otvorena. `statusBarOnly` je za ekran cija podloga ide samo ispod statusne.
  */
 @Composable
-internal fun SystemBarAppearance(lightBackground: Boolean, statusBarOnly: Boolean = false) {
+internal fun SystemBarAppearance(
+    lightBackground: Boolean,
+    statusBarOnly: Boolean = false,
+    navigationBarOnly: Boolean = false
+) {
     val view = LocalView.current
     if (view.isInEditMode) return
     val lightTheme = !LocalChesskoColors.current.isDark
     // Tema je i kljuc: `ThemeSystemBars` pri njenoj promeni upise svoje, pa ovo mora ponovo.
-    DisposableEffect(view, lightBackground, lightTheme, statusBarOnly) {
+    DisposableEffect(view, lightBackground, lightTheme, statusBarOnly, navigationBarOnly) {
         val controller = view.context.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
         fun set(light: Boolean) {
-            controller?.isAppearanceLightStatusBars = light
+            if (!navigationBarOnly) controller?.isAppearanceLightStatusBars = light
             if (!statusBarOnly) controller?.isAppearanceLightNavigationBars = light
         }
         set(lightBackground)

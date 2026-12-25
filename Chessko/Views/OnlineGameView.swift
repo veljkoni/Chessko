@@ -45,6 +45,9 @@ struct OnlineGameView: View {
 
     /// Izmerene visine reda protivnika i akcija (veći tekst).
     @State private var opponentHeight: CGFloat = 0
+    @State private var playerHeight: CGFloat = 0
+    /// Dugmad na kraju partije (Nova partija; Analiziraj i Zatvori).
+    @State private var endHeight: CGFloat = 2 * 48 + DS.Space.s
     @State private var actionsHeight: CGFloat = 0
     /// Red igrača ima stalnu najmanju visinu: „Na potezu" dolazi i odlazi, tabla stoji.
     @ScaledMetric(relativeTo: .title3) private var rowHeight = BoardSizing.OnlineChrome.rowHeight
@@ -175,6 +178,11 @@ struct OnlineGameView: View {
             regular: BoardSizing.OnlineChrome.regular, tight: .tight,
             measuredBlocks: measured, enlargedText: typeSize > .large)
         let chrome = layout.chrome
+        // Kraj na kratkom telefonu: red poteza ustupa mesto dugmadima, tabla ostaje.
+        let showsEndRibbon = BoardSizing.onlineEndShowsRibbon(
+            height: size.height, side: layout.side, chrome: chrome,
+            rows: max(rowHeight, opponentHeight) + max(rowHeight, playerHeight),
+            buttons: endHeight)
         let columnWidth = isTablet ? layout.side : size.width
         let margin: CGFloat = isTablet ? 0 : 20
 
@@ -194,14 +202,17 @@ struct OnlineGameView: View {
                         .environment(\.boardIsFullBleed, true)
 
                     playerRow
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { playerHeight = $0 }
                         .padding(.top, chrome.playerTop)
                         .padding(.bottom, chrome.playerBottom)
                         .padding(.horizontal, margin)
 
                     if case .ended = vm.state {
-                        ribbon
+                        if showsEndRibbon { ribbon }
                         endedArea
-                            .padding(.top, DS.Space.s)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { endHeight = $0 }
+                            .padding(.top, BoardSizing.onlineEndTop)
+                            .padding(.bottom, chrome.actionsBottom)
                             .padding(.horizontal, isTablet ? 0 : DS.Space.l)
                     } else {
                         // Traka stanja i red poteza su jedan prostor stalne visine; ponuda
@@ -414,8 +425,8 @@ struct OnlineGameView: View {
                     Text(game.statusMessage)
                         .font(.dsSection)
                         .foregroundStyle(DS.ink)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
                 }
             }
@@ -430,6 +441,10 @@ struct OnlineGameView: View {
         }
     }
 
+    private var showsFirstMove: Bool {
+        vm.isTimedGame && game.gameState.currentTurn == game.playerColor && vm.firstMoveMsLeft() != nil
+    }
+
     /// „Odigraj prvi potez: 0:25“ — samo igraču na potezu dok važi rok za prvi potez.
     @ViewBuilder
     private var firstMoveLine: some View {
@@ -441,6 +456,8 @@ struct OnlineGameView: View {
                         .font(.dsBody.weight(.semibold))
                         .foregroundStyle(ms < 10_000 ? DS.danger : DS.ink)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -462,6 +479,9 @@ struct OnlineGameView: View {
                 .font(.dsBody)
                 .foregroundStyle(DS.inkMuted)
                 .multilineTextAlignment(.center)
+                // Uz red za prvi potez samo jedan red, da akcije ostanu na ekranu.
+                .lineLimit(showsFirstMove ? 1 : 2)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity)
     }

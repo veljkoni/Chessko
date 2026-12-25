@@ -37,8 +37,6 @@ data class ChesskoColors(
     val scrim: Color,
     /** Tekst i ikone NA scrim-u. Namerno bela u obe teme. */
     val onScrim: Color,
-    /** Taman tekst koji se NE invertuje — za povrsine koje same ne prate temu. */
-    val inkFixed: Color,
     /**
      * Tekst i ikone NA `accent` podlozi. MORA biti adaptivan: `accent` menja
      * svetlinu izmedju tema, pa bela na TAMNOJ varijanti (svetloplavi
@@ -64,7 +62,6 @@ val LightColors = ChesskoColors(
     danger   = Color(0xFFB3261E),
     scrim    = Color(0x8C000000),
     onScrim  = Color(0xFFFFFFFF),
-    inkFixed = Color(0xFF121A33),
     onAccent = Color(0xFFFFFFFF)
 )
 
@@ -82,7 +79,6 @@ val DarkColors = ChesskoColors(
     danger   = Color(0xFFF2857A),
     scrim    = Color(0x8C000000),
     onScrim  = Color(0xFFFFFFFF),
-    inkFixed = Color(0xFF121A33),
     onAccent = Color(0xFF0B1022),
     isDark   = true
 )
@@ -112,7 +108,6 @@ object DS {
     val danger: Color   @Composable @ReadOnlyComposable get() = LocalChesskoColors.current.danger
     val scrim: Color    @Composable @ReadOnlyComposable get() = LocalChesskoColors.current.scrim
     val onScrim: Color  @Composable @ReadOnlyComposable get() = LocalChesskoColors.current.onScrim
-    val inkFixed: Color @Composable @ReadOnlyComposable get() = LocalChesskoColors.current.inkFixed
     val onAccent: Color @Composable @ReadOnlyComposable get() = LocalChesskoColors.current.onAccent
 
     /**

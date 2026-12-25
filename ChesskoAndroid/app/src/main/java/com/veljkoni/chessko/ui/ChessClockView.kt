@@ -21,7 +21,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -35,7 +34,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -43,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.veljkoni.chessko.logic.HapticManager
 import com.veljkoni.chessko.logic.SoundManager
 import com.veljkoni.chessko.ui.theme.DarkColors
@@ -216,6 +213,9 @@ fun ChessClockView(
         }
     }
 
+    // Donja polovina je svetla u svim stanjima, pa dugmad navigacione trake moraju biti tamna.
+    SystemBarAppearance(lightBackground = true, navigationBarOnly = true)
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -233,10 +233,10 @@ fun ChessClockView(
                 timeLeft = p2Time,
                 moves = p2Moves,
                 isActive = activePlayer == 2,
-                isTurn = activePlayer == 2,
                 hasStarted = hasStarted,
                 subtitle = selectedPreset.subtitle,
-                isRotated = true
+                isRotated = true,
+                insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
             )
         }
 
@@ -278,10 +278,10 @@ fun ChessClockView(
                 timeLeft = p1Time,
                 moves = p1Moves,
                 isActive = activePlayer == 1,
-                isTurn = activePlayer == 1,
                 hasStarted = hasStarted,
                 subtitle = selectedPreset.subtitle,
-                isRotated = false
+                isRotated = false,
+                insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
             )
         }
     }
@@ -311,10 +311,11 @@ fun PlayerArea(
     timeLeft: Double,
     moves: Int,
     isActive: Boolean,
-    isTurn: Boolean,
     hasStarted: Boolean,
     subtitle: String,
     isRotated: Boolean,
+    /** Sistemske trake i izrez na strani ove polovine: podloga ide ispod njih, sadrzaj ne. */
+    insets: WindowInsets,
     modifier: Modifier = Modifier
 ) {
     val isTimeOut = timeLeft <= 0
@@ -343,8 +344,8 @@ fun PlayerArea(
     }
 
     // Aktivna bela polovina: „na potezu" u akcentu, kao na slici.
-    val labelColor = if (isTurn && !black && !isTimeOut) ClockWhiteHalfAccent else textColor
-    val side = if (isTurn) {
+    val labelColor = if (isActive && !black && !isTimeOut) ClockWhiteHalfAccent else textColor
+    val side = if (isActive) {
         loc(if (black) "Crni je na potezu" else "Beli je na potezu")
     } else {
         loc(if (black) "crni" else "beli").replaceFirstChar { it.uppercase() }
@@ -360,6 +361,7 @@ fun PlayerArea(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             modifier = Modifier
+                .windowInsetsPadding(insets)
                 .rotate(if (isRotated) 180f else 0f)
                 .padding(horizontal = DS.Space.l, vertical = DS.Space.s)
         ) {
@@ -370,7 +372,7 @@ fun PlayerArea(
                 style = Type.clock(ClockDigitSize).copy(color = textColor, textAlign = TextAlign.Center),
                 maxLines = 1,
                 softWrap = false,
-                autoSize = TextAutoSize.StepBased(minFontSize = ClockDigitMinSize, maxFontSize = ClockDigitSize),
+                autoSize = TextAutoSize.StepBased(minFontSize = ClockDigitMinSize, maxFontSize = ClockDigitSize, stepSize = 2.sp),
                 modifier = Modifier.weight(1f, fill = false).fillMaxWidth()
             )
             if (isTimeOut) {
@@ -392,7 +394,7 @@ fun PlayerArea(
                     text = side,
                     color = labelColor,
                     style = Type.body,
-                    fontWeight = if (isTurn) FontWeight.SemiBold else FontWeight.Normal,
+                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
                     textAlign = TextAlign.Center
                 )
                 Text(
@@ -432,6 +434,7 @@ fun ControlBar(
         modifier = modifier
             .fillMaxWidth()
             .background(ClockBarBackground)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .heightIn(min = height)
             .padding(horizontal = DS.Space.m),
         horizontalArrangement = Arrangement.SpaceBetween,

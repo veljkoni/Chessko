@@ -75,7 +75,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
 
 /**
  * Tipografska skala dizajn sistema — po ugledu na iOS
- * `Font.dsTitle/dsHeading/dsBody/dsCaption/dsMono`
+ * `Font.dsTitle/dsHeading/dsBody/dsCaption`
  * (`Chessko/Views/DesignSystem.swift`). Pozivna mesta citaju `Type.title`,
  * itd., umesto da sama biraju velicinu i tezinu fonta.
  *
@@ -171,8 +171,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
  * provera mora da obidje SVAKI ekran, ne uzorak.
  *
  * Velicina van ove skale sme da ostane samo za sadrzaj i hrom koji nije
- * tekst interfejsa — koordinate table 9 (`BoardCoordinateSize`), cifre sata
- * 72, strelica u redu koraka Puta 20 (`StepChevronSize`) i figura u lekciji
+ * tekst interfejsa — koordinate table 9 (`BoardCoordinateSize`), strelica u redu koraka Puta 20 (`StepChevronSize`) i figura u lekciji
  * 22 (`LessonPieceGlyphSize`) —
  * i tada nosi komentar zasto — isti obrazac kojim iOS obelezava svoja
  * „van skale" mesta.
@@ -320,14 +319,4 @@ object Type {
         lineHeight = 15.sp
     )
 
-    /**
-     * Potezi i rejting: sistemski font sa tabularnim ciframa. Apple `footnote`.
-     */
-    val mono: TextStyle = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        fontFeatureSettings = "tnum"
-    )
 }

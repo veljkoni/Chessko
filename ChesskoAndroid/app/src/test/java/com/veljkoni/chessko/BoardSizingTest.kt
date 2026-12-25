@@ -231,10 +231,13 @@ class BoardSizingTest {
         }
     }
 
+    /** Partija preko interneta je celoekranska: bez trake tabova. */
+    private fun fullScreen(window: Float, navigation: Float) = window - 24f - navigation
+
     @Test
     fun onlineGameOnShortPhoneKeepsTheActionsOnScreen() {
         for (navigation in listOf(24f, 48f)) {
-            val space = space(640f, navigation)
+            val space = fullScreen(640f, navigation)
             val g = column(BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT, 360f, space)
             assertFits(space, g.side, g.chrome)
         }
@@ -242,7 +245,59 @@ class BoardSizingTest {
 
     @Test
     fun onlineGameOnUsualPhoneKeepsTheFullWidthBoard() {
-        val g = column(BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT, 393f, space(852f, 24f))
+        val g = column(BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT, 393f, fullScreen(852f, 24f))
         assertEquals(393f, g.side, 0f)
+    }
+
+    // Visine SADRZAJA (bez razmaka rasporeda): red igraca, stanje, red poteza, akcije.
+    private val onlineContent = 2 * 52f + 56f + 50f + 52f
+
+    private fun onlineLayout(height: Float, measured: Float) = BoardSizing.portrait(
+        360f, height, false, BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT,
+        measured, enlargedText = false
+    )
+
+    /** Raspored -> mera -> raspored: posle prvog prolaza izbor se vise ne menja. */
+    private fun settles(height: Float, measure: (BoardSizing.OnlineChrome) -> Float): Boolean {
+        var chrome = onlineLayout(height, 0f).chrome
+        val seen = List(6) { onlineLayout(height, measure(chrome)).also { chrome = it.chrome } }
+        return seen.distinct().size == 1
+    }
+
+    @Test
+    fun onlineLayoutIsStableWhenContentIsMeasuredWithoutSpacing() {
+        for (height in 640..800) assertTrue("visina $height", settles(height.toFloat()) { onlineContent })
+    }
+
+    @Test
+    fun onlineLayoutWouldFlipIfSpacingWereMeasured() {
+        // Zasto se meri bez razmaka: sa njima izbor u ovom opsegu nikad ne stane.
+        val flips = (640..800).count { h -> !settles(h.toFloat()) { onlineContent + it.spacing - it.bar } }
+        assertTrue("opseg ne hvata gresku", flips > 0)
+    }
+
+    @Test
+    fun onlineEndBlockFitsShortPhonesWithoutResizingTheBoard() {
+        for ((width, height) in listOf(360f to fullScreen(640f, 24f), 360f to fullScreen(640f, 48f), 375f to 647f)) {
+            val g = BoardSizing.portrait(
+                width, height, false, BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT,
+                onlineContent, enlargedText = false
+            )
+            val c = g.chrome
+            val buttons = 2 * 48f + 8f
+            val rows = 2 * 52f
+            val ribbon = BoardSizing.onlineEndShowsRibbon(height, g.side, c, rows, buttons)
+            val used = c.bar + c.opponentTop + c.opponentBottom + c.playerTop + c.playerBottom + rows + g.side +
+                (if (ribbon) BoardSizing.OnlineChrome.RIBBON_HEIGHT else 0f) +
+                BoardSizing.ONLINE_END_TOP + buttons + c.actionsBottom
+            assertTrue("$width x $height: $used", used <= height)
+        }
+    }
+
+    @Test
+    fun onlineEndKeepsTheMoveRowWhereThereIsRoom() {
+        val height = fullScreen(915f, 24f)
+        val g = onlineLayout(height, onlineContent)
+        assertTrue(BoardSizing.onlineEndShowsRibbon(height, g.side, g.chrome, 104f, 104f))
     }
 }

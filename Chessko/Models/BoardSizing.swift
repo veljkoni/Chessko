@@ -158,6 +158,19 @@ enum BoardSizing {
 
     // MARK: Ekran sa tablom u portretu
 
+    /// Kraj partije preko interneta zauzima mesto stanja, reda poteza i akcija, a tabla
+    /// se ne menja. Red poteza ostaje samo ako uz dugmad staje na ekran. `rows` su dva
+    /// reda igrača (rezultat u dva reda ih uveća), `buttons` dugmad kraja.
+    static func onlineEndShowsRibbon(height: CGFloat, side: CGFloat, chrome: OnlineChrome,
+                                     rows: CGFloat, buttons: CGFloat) -> Bool {
+        let left = height - chrome.bar - chrome.opponentTop - chrome.opponentBottom
+            - chrome.playerTop - chrome.playerBottom - rows - side
+        return left >= OnlineChrome.ribbonHeight + onlineEndTop + buttons + chrome.actionsBottom
+    }
+
+    /// Razmak iznad dugmadi na kraju partije.
+    static let onlineEndTop: CGFloat = 8
+
     /// Zajednički račun za Igru, Zadatke i korake: sadržaj iznad i ispod table mora
     /// da stane bez skrolovanja, pa prvo popuštaju razmaci (`tight`), a tek onda
     /// tabla. Granice su `gameMinBoardSide` i, uz uvećan tekst, `gameMinBoardShare`.
@@ -242,8 +255,8 @@ enum BoardSizing {
 
         /// Red igrača (ime i „Na potezu").
         static let rowHeight: CGFloat = 52
-        /// Stanje partije, uz rok za prvi potez u dva reda.
-        static let statusHeight: CGFloat = 48
+        /// Stanje partije: rok za prvi potez i stanje, svako u jednom redu.
+        static let statusHeight: CGFloat = 56
         /// Red poteza. Ponuda remija (tekst i dva dugmeta) zauzme i stanje i ovaj red.
         static let ribbonHeight: CGFloat = 46
         static let blocks: CGFloat = 2 * rowHeight + statusHeight + ribbonHeight + 44
