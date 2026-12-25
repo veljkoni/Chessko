@@ -741,6 +741,19 @@ Spec: `docs/superpowers/specs/2026-12-25-analiza-i-moje-greske-design.md`. iOS �
 - Figura na kartici je bela u tamnoj, crna u svetloj temi (`CardPiece`); krug `OpponentAvatar` ima stalnu boju `#5A6C9A`.
 - Ključ: iOS `chessko.opponent`, Android `opponent` u podešavanjima.
 
+## Poznate partije (od 2.8)
+
+Spec: `docs/superpowers/specs/2026-12-26-poznate-partije-design.md`. Ulaz je na tabu Zadaci, u istom redu sa „Moje greške".
+- **Sadržaj je u `Content/games`**, bajt-identičan u Android `assets/games` (čuva `GreatGameTests`): `index.json` (UCI potezi,
+  `start`, `cover`, mesta `ply` + `also`) i po jedan fajl tekstova na jezik.
+- **Nova partija** = unos u `index.json` + tekst u svih 8 fajlova (broj `notes` = broj mesta), bez koda. `also` su jednako
+  dobri potezi (gubitak < 50 cp prema potezu majstora) i računaju se unapred Stockfish-om; aplikacija za ovo ne zove motor.
+  Testovi proveravaju legalnost i potpunost, ne i da li je `also` potpun ni da li je tekst tačan.
+- `GreatGame` (model), `GreatGameLibrary` (najbolji rezultat: iOS `chessko.greatGames`, Android `chessko_great_games`),
+  `GreatGameViewModel` (faze), `GreatGamesView` (galerija), `GreatGameView`: isti nazivi na obe platforme.
+- Ne ulazi u statistiku ni dnevni cilj; prekinuta partija se ne pamti.
+- iOS galerija: `BoardThumbnail` traži `.layoutPriority(1)`, inače se u kartici sa kratkim naslovom skupi.
+
 ## Koordinate na tabli (od 2.8)
 
 `BoardCoordinateStyle` na obe platforme: veličina je 23 % polja (11–18), a boja tamna ili bela, šta ima veći kontrast (na svim
@@ -4014,3 +4027,8 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   Podešavanjima i čitljive koordinate (primedbe vlasnika sa njegovih uređaja). Uklonjena sva upozorenja pri gradnji u Xcode-u
   27.3; podešavanja projekta dopunjena vrednostima iz Xcode-ovog šablona (`LastUpgradeCheck` 2730). Da li Xcode još nudi
   „Update to recommended settings" nije provereno (vidi se samo u njegovom prozoru).
+
+- **2026-12-26** — Grana `v2/poznate-partije` (nije spojena ni poslata): „Poznate partije", 12 partija i 80 pitanja, vidi odeljak.
+  `swift test` 256 (249 + 7 Perft, dva prolaza), Android JVM 296, instrumentisani 83, 0 padova. Prošetano dodirom na iPhone
+  i iPad simulatoru i Android emulatoru (telefon, 720×1280 sa tekstom 1,3; tablet samo do prvog pitanja). Nije provereno:
+  pravi telefoni, čitači ekrana, prevodi kod izvornih govornika.

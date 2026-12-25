@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "games": {
+    "immortal": {
+      "title": "Besmrtna partija",
+      "white": "Andersen",
+      "black": "Kizericki",
+      "master": "Andersen",
+      "place": "London",
+      "story": "Prijateljska partija, odigrana u pauzi velikog turnira. Andersen je žrtvovao lovca, oba topa i damu, i matirao sa tri lake figure.",
+      "notes": [
+        "Andersen ostavlja lovca na b5 i uvodi topa u igru. Dok crni uzima lovca, beli pešaci jure crnu damu.",
+        "Pešak napada damu, koja ima sve manje polja. Svaki njen beg daje belom još jedan potez za napad.",
+        "Razvoj ispred svega: skakač ide ka d5, odakle napada damu.",
+        "Beli je već ostavio topa na g1, a sada ostavlja i drugog na a1. Pešak na e5 odseca crnu damu od odbrane kralja.",
+        "Skakač uzima pešaka sa šahom. Kralj može samo na d8.",
+        "Beli žrtvuje i damu. Crni skakač mora da je uzme, pa više ne čuva polje e7.",
+        "Mat lovcem, uz pomoć dva skakača. Crne figure su skoro sve na tabli, a nijedna ne stiže da pomogne."
+      ],
+      "ending": "Beli je dao damu, dva topa i lovca. Crni je izgubio samo tri pešaka, i to mu ništa nije vredelo."
+    },
+    "evergreen": {
+      "title": "Večno zelena partija",
+      "white": "Andersen",
+      "black": "Difren",
+      "master": "Andersen",
+      "place": "Berlin",
+      "story": "Prijateljska partija sa završnicom koja se i danas uči. Ime je dobila po zimzelenom listu u lovorovom vencu pobednika.",
+      "notes": [
+        "Lovac uzima pešaka i preti otkrivenim napadom na damu. Sve bele figure gledaju ka kralju koji nije rokirao.",
+        "Tihi potez usred napada. Poslednja figura ulazi u igru, iako crni sme da uzme skakača na f3.",
+        "Žrtva topa. Crni uzima skakačem sa c6 i tako otvara beloj dami put do d7.",
+        "Dama se žrtvuje da izvuče kralja na otvoreno. Sad ga čeka dvostruki šah.",
+        "Šah daju i lovac i top. Od dvostrukog šaha nema odbrane figurom, kralj mora da beži.",
+        "Lovac prati kralja. Gde god da ode, sledi mat.",
+        "Lovac uzima skakača i daje mat. Pešak na f6 zatvara poslednja polja."
+      ],
+      "ending": "Crnom je nedostajao samo jedan potez: pretio je mat na g2. Beli mu ga nije dao."
+    },
+    "opera": {
+      "title": "Partija u operi",
+      "white": "Morfi",
+      "black": "vojvoda Karl i grof Izuar",
+      "master": "Morfi",
+      "place": "Pariz",
+      "story": "Morfi je igrao u loži pariske opere, dok je trajala predstava, protiv dva plemića koji su se dogovarali. Najbolji primer kako se pobeđuje brzim razvojem.",
+      "notes": [
+        "Dama napada dve mete odjednom: pešaka na f7, zajedno sa lovcem, i pešaka na b7.",
+        "Morfi daje skakača za dva pešaka i otvara kralja pre nego što crni razvije figure.",
+        "Rokada jednim potezom dovodi topa na otvorenu liniju. Vezani skakač na d7 dobija još jednog napadača.",
+        "Top uzima skakača jer drugi top odmah staje na njegovo mesto. Vezana figura je najbolja meta.",
+        "Lovac odlazi sa b5 i otvara dami put do b8. Crni uzima skakačem.",
+        "Žrtva dame. Skakač mora da je uzme, pa napušta d7 i otvara liniju topu.",
+        "Mat topom i lovcem. Od svih belih figura ostale su samo te dve, i bile su dovoljne."
+      ],
+      "ending": "Crni lovac i top na kraljevoj strani nisu se pomerili nijednom. To je cena sporog razvoja."
+    },
+    "bardeleben": {
+      "title": "Bitka kod Hejstingsa",
+      "white": "Štajnic",
+      "black": "fon Bardeleben",
+      "master": "Štajnic",
+      "place": "Hejstings",
+      "story": "Štajnic je imao 59 godina i više nije bio prvak sveta. Na jednom od najjačih turnira tog doba odigrao je napad koji je dobio nagradu za lepotu.",
+      "notes": [
+        "Pešak se žrtvuje da oslobodi polje d4 skakaču. Crni kralj je ostao u centru, pa je vreme važnije od pešaka.",
+        "Skakač staje na polje koje je pešak oslobodio i cilja e6.",
+        "Skakač na e6 deli crne figure na dva dela. Kralj i top smetaju jedan drugom.",
+        "Dama preti da uzme na g7, uz pomoć skakača.",
+        "Top uzima skakača i nudi se. Ako ga uzme crna dama, pada top na c8. Ako ga uzme kralj, beli nastavlja napad i dobija.",
+        "Top ide dalje sa šahom. Dama opet ne sme da uzme, jer top na c8 ostaje bez odbrane.",
+        "Četvrti šah istim topom, a crna dama ga nijednom nije smela uzeti. Štajnic je odavde video mat u deset poteza."
+      ],
+      "ending": "Bardeleben je, po predanju, bez reči napustio salu i pustio da mu istekne vreme."
+    },
+    "rubinstein": {
+      "title": "Rubinštajnova besmrtna",
+      "white": "Rotlevi",
+      "black": "Rubinštajn",
+      "master": "Rubinštajn",
+      "place": "Lođ",
+      "story": "Crni lovci gledaju niz dve duge dijagonale, a Rubinštajn žrtvuje skoro sve ostalo. Jedna od najlepših pobeda crnim figurama.",
+      "notes": [
+        "Šah tera kralja u ugao, tačno na dijagonalu drugog lovca.",
+        "Skakač skače ka kralju i otvara put dami. Ako ga bela dama uzme, pada lovac na d3.",
+        "Dama preti matom na h2, uz pomoć skakača. Beli mora da pomeri pešaka ispred kralja.",
+        "Rubinštajn ostavlja damu da visi i uzima skakača koji je čuvao lovca na e4.",
+        "Još jedna žrtva. Ako dama uzme topa, više ne čuva lovca na e4.",
+        "Lovac uzima sa šahom na dugoj dijagonali. Dama staje ispred kralja i ostaje vezana.",
+        "Miran potez za kraj. Preti mat na h2, a vezana dama ne može da pomogne."
+      ],
+      "ending": "Beli se predao. Ima damu i dva topa, ali mat ne može da spreči."
+    },
+    "reti": {
+      "title": "Retijeva minijatura",
+      "white": "Reti",
+      "black": "Tartakover",
+      "master": "Reti",
+      "place": "Beč",
+      "story": "Samo jedanaest poteza između dva velika majstora. Crni uzima pešaka umesto da razvije figure i plaća odmah.",
+      "notes": [
+        "Lovac brani od šaha i ujedno izlazi u igru. Reti pušta crnog da vrati pešaka, jer tako dobija vreme.",
+        "Rokada dovodi topa iza dame, na otvorenu liniju. Crni uzima skakača i ne vidi šta sledi.",
+        "Beli žrtvuje damu da namami kralja na d8, gde ga čeka dvostruki šah.",
+        "Šah daju i lovac i top. Kralj ima dva polja, a oba vode u mat.",
+        "Mat lovcem, uz topa na liniji d. Da je kralj otišao na e8, mat bi dao top."
+      ],
+      "ending": "Pouka je kratka: prvo razvij figure, pa tek onda idi po pešake."
+    },
+    "lasker": {
+      "title": "Put crnog kralja",
+      "white": "Edvard Lasker",
+      "black": "Tomas",
+      "master": "Lasker",
+      "place": "London",
+      "story": "Prijateljska partija u londonskom klubu. Crni kralj kreće sa g8, a mat dobija na g1, na drugom kraju table. Pobednik nije svetski prvak Emanuel, nego Edvard Lasker.",
+      "notes": [
+        "Žrtva dame na samom početku napada. Kralj mora da uzme, a skakači ga čekaju.",
+        "Šah daju i skakač i lovac. Da je kralj otišao u ugao, drugi skakač bi dao mat na g6.",
+        "Drugi skakač tera kralja sve dalje od kuće.",
+        "Pešak daje šah i zatvara put nazad.",
+        "Još jedan pešak, još jedan korak ka beloj strani table.",
+        "Beli kralj se pomeri za jedno polje i otvori liniju topu koji dotle nije igrao. I velika rokada bi bila mat."
+      ],
+      "ending": "Crni kralj je prešao celu tablu za sedam poteza."
+    },
+    "century": {
+      "title": "Partija veka",
+      "white": "Donald Bern",
+      "black": "Fišer",
+      "master": "Fišer",
+      "place": "Njujork",
+      "story": "Bobi Fišer je imao samo 13 godina. Protiv jednog od najjačih američkih majstora odigrao je partiju koju je šahovska štampa odmah nazvala partijom veka.",
+      "notes": [
+        "Skakač staje na ivicu i nudi se. Ako ga beli uzme, crni uzima na e4 i napada i damu i lovca.",
+        "Crni uzima pešaka i otvara liniju prema kralju koji još nije rokirao.",
+        "Skakač uzima još jednog pešaka. Ako ga bela dama uzme, top sa e8 napada lovca koji je vezan za kralja.",
+        "Čuveni potez: Fišer ostavlja damu. Beli je uzima i upada u niz otkrivenih šahova.",
+        "Lovac uzima sa šahom. Odavde lovac i skakač naizmenično daju šah i usput kupe figure.",
+        "Pešak uzima lovca i otvara liniju topu, koji sada napada damu na a3.",
+        "Skakač uzima pešaka i napada topa. Crne figure zajedno vrede mnogo više od bele dame.",
+        "Top, dva lovca i skakač daju mat, dok bela dama stoji na b8 i samo gleda."
+      ],
+      "ending": "Šesnaest godina kasnije Fišer je postao prvak sveta."
+    },
+    "gligoric": {
+      "title": "Gligorićev juriš",
+      "white": "Petrosjan",
+      "black": "Gligorić",
+      "master": "Gligorić",
+      "place": "Zagreb",
+      "story": "Tigran Petrosjan, do prethodne godine prvak sveta, bio je igrač kog je najteže pobediti. Svetozar Gligorić ga je srušio crnim figurama, u kraljevoj indijskoj odbrani, svom omiljenom otvaranju.",
+      "notes": [
+        "Crni je žrtvovao skakača da otvori belog kralja. Pešak sada tera damu u ugao.",
+        "Pešak na f3 zatvara belu damu. Beli ima figuru više, ali igra kao da dame nema.",
+        "Lovac staje na otvorenu dijagonalu prema belom kralju. Crne figure stižu jedna za drugom.",
+        "Pešak uzima i otvara liniju g ispred belog kralja.",
+        "Dama je tek izašla iz ugla, a lovac je odmah vraća nazad.",
+        "Top uzima skakača. Ako ga drugi skakač uzme, lovac daje šah na f3 i crni dobija."
+      ],
+      "ending": "Petrosjan se predao. Gligorić je bio dvanaest puta prvak Jugoslavije."
+    },
+    "spassky": {
+      "title": "Šesta partija meča",
+      "white": "Fišer",
+      "black": "Spaski",
+      "master": "Fišer",
+      "place": "Rejkjavik",
+      "story": "Meč za titulu prvaka sveta usred hladnog rata. Fišer je skoro uvek počinjao pešakom ispred kralja, a ovde je iznenadio sve. Na kraju mu je, kažu, aplaudirao i Spaski.",
+      "notes": [
+        "Dva bela pešaka kreću napred u centru, a crnom je teško da ih zaustavi.",
+        "Lovac dobija najbolje polje. Pešak na e6 je slab i ništa ne može da otera lovca.",
+        "Dama prelazi na kraljevu stranu i napada e6.",
+        "Otvorena linija f pripada belom. Uskoro na nju staje i drugi top.",
+        "Top se žrtvuje za skakača koji je čuvao kralja.",
+        "Drugi top uzima pešaka i ostaje uz samog kralja. Crni nema čime da ga otera.",
+        "Dama se pridružuje topu na liniji f. Preti šah na f8 i odbrane više nema."
+      ],
+      "ending": "Fišer je ovom pobedom prvi put poveo u meču i na kraju postao prvak sveta."
+    },
+    "kasparov": {
+      "title": "Kasparovljeva besmrtna",
+      "white": "Kasparov",
+      "black": "Topalov",
+      "master": "Kasparov",
+      "place": "Vajk an Ze",
+      "story": "Kasparov nudi oba topa i tera crnog kralja preko cele table. Mnogi je smatraju najlepšom partijom modernog šaha.",
+      "notes": [
+        "Početak velike kombinacije. Crni je mogao da odbije topa, ali ga je uzeo.",
+        "I drugi top se nudi. Ako ga uzme dama, beli daje mat damom i skakačem.",
+        "Dama uzima pešaka i ostavlja skakača na a5. Kralj ga uzima i izlazi na otvoreno.",
+        "Pešak zatvara put nazad. Kralj ide dalje, ka beloj strani table.",
+        "Kralj beži, a dama ga prati šahovima i ne da mu predah.",
+        "Lovac napada crnu damu, a ona ne sme da ga uzme: sledio bi mat.",
+        "Crni top napada belu damu, pa ga Kasparov žrtvom odvlači sa d2. Zatim pada crna dama."
+      ],
+      "ending": "Crni kralj je od b8 stigao do e1, na polje sa kog beli kralj počinje partiju."
+    },
+    "carlsen": {
+      "title": "Dama za kraj",
+      "white": "Karlsen",
+      "black": "Karjakin",
+      "master": "Karlsen",
+      "place": "Njujork",
+      "story": "Meč za titulu prvaka sveta, poslednja ubrzana partija, i to na Karlsenov 26. rođendan. Partiju gledaš od 31. poteza.",
+      "notes": [
+        "Skakač napada i damu i topa.",
+        "Top zauzima jako polje u centru, odakle može na obe strane table.",
+        "Dama napada pešaka na f4. Kad on padne, otvara se put ka crnom kralju.",
+        "Jedino dobro polje. Crni će zapretiti matom, ali beli stiže prvi.",
+        "Šah pre svega. Crni kralj izlazi na h7, tačno gde ga Karlsen želi.",
+        "Žrtva dame za mat. Ako je uzme kralj, mat daje top na h8. Ako je uzme pešak, mat daje top na f7."
+      ],
+      "ending": "Karjakin se predao, a Karlsen je ostao prvak sveta."
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "games": {
+    "immortal": {
+      "title": "L’Immortelle",
+      "white": "Anderssen",
+      "black": "Kieseritzky",
+      "master": "Anderssen",
+      "place": "Londres",
+      "story": "Une partie amicale, jouée pendant une pause d’un grand tournoi. Anderssen sacrifia un fou, les deux tours et la dame, puis mata avec trois pièces mineures.",
+      "notes": [
+        "Anderssen laisse le fou en b5 et met la tour en jeu. Pendant que les Noirs prennent le fou, les pions blancs pourchassent la dame noire.",
+        "Le pion attaque la dame, qui commence à manquer de cases. Chacune de ses fuites donne aux Blancs un temps de plus pour l’attaque.",
+        "Le développement d’abord : le cavalier vise d5, d’où il attaquera la dame.",
+        "Les Blancs ont déjà abandonné une tour en g1, ils laissent maintenant l’autre en a1. Le pion e5 coupe la dame noire de son roi.",
+        "Le cavalier prend un pion avec échec. Le roi ne peut aller qu’en d8.",
+        "Les Blancs donnent aussi la dame. Le cavalier noir est forcé de la prendre et ne garde donc plus e7.",
+        "Mat du fou, avec l’aide de deux cavaliers. Presque toutes les pièces noires sont encore sur l’échiquier, et aucune ne peut aider."
+      ],
+      "ending": "Les Blancs ont donné la dame, deux tours et un fou. Les Noirs n’ont perdu que trois pions, et cela n’a rien changé."
+    },
+    "evergreen": {
+      "title": "La Toujours jeune",
+      "white": "Anderssen",
+      "black": "Dufresne",
+      "master": "Anderssen",
+      "place": "Berlin",
+      "story": "Une partie amicale dont le final s’enseigne encore aujourd’hui. Elle doit son nom à une feuille toujours verte dans la couronne de laurier du vainqueur.",
+      "notes": [
+        "Le fou prend un pion et menace d’une attaque à la découverte sur la dame. Toutes les pièces blanches visent le roi, qui n’a pas roqué.",
+        "Un coup tranquille en pleine attaque. La dernière pièce entre en jeu, même si les Noirs peuvent prendre le cavalier f3.",
+        "Un sacrifice de tour. Les Noirs prennent avec le cavalier c6 et ouvrent à la dame blanche le chemin de d7.",
+        "La dame se sacrifie pour attirer le roi à découvert. Un échec double l’attend.",
+        "Le fou et la tour font échec en même temps. Aucune pièce ne peut parer un échec double, le roi doit fuir.",
+        "Le fou poursuit le roi. Où qu’il aille, le mat suit.",
+        "Le fou prend le cavalier et fait mat. Le pion f6 contrôle les dernières cases."
+      ],
+      "ending": "Il ne manquait qu’un coup aux Noirs pour mater en g2. Les Blancs ne l’ont pas permis."
+    },
+    "opera": {
+      "title": "Partie de l’Opéra",
+      "white": "Morphy",
+      "black": "Duc Charles et comte Isouard",
+      "master": "Morphy",
+      "place": "Paris",
+      "story": "Morphy joua dans une loge de l’Opéra de Paris, pendant la représentation, contre deux nobles qui se consultaient. Le meilleur exemple de victoire par un développement rapide.",
+      "notes": [
+        "La dame attaque deux cibles à la fois : le pion f7, avec l’aide du fou, et le pion b7.",
+        "Morphy donne un cavalier pour deux pions et découvre le roi avant que les Noirs soient développés.",
+        "Le roque amène la tour sur une colonne ouverte en un seul coup. Le cavalier cloué en d7 a un attaquant de plus.",
+        "La tour prend le cavalier, car l’autre tour vient aussitôt la remplacer. Une pièce clouée est la meilleure des cibles.",
+        "Le fou quitte b5 et ouvre à la dame le chemin de b8. Les Noirs prennent avec le cavalier.",
+        "Un sacrifice de dame. Le cavalier est forcé de la prendre : il quitte d7 et ouvre la colonne à la tour.",
+        "Mat de la tour et du fou. Ce sont les deux seules pièces blanches qui restent, et elles ont suffi."
+      ],
+      "ending": "À l’aile roi, le fou et la tour des Noirs n’ont jamais bougé. C’est le prix d’un développement trop lent."
+    },
+    "bardeleben": {
+      "title": "La bataille de Hastings",
+      "white": "Steinitz",
+      "black": "von Bardeleben",
+      "master": "Steinitz",
+      "place": "Hastings",
+      "story": "Steinitz avait 59 ans et n’était plus champion du monde. Dans l’un des plus forts tournois de son époque, il mena une attaque qui reçut le prix de beauté.",
+      "notes": [
+        "Le pion se sacrifie pour libérer d4 au cavalier. Le roi noir est bloqué au centre, le temps compte donc plus qu’un pion.",
+        "Le cavalier occupe la case que le pion vient de libérer et vise e6.",
+        "Le cavalier e6 coupe la position noire en deux. Le roi et la tour se gênent mutuellement.",
+        "La dame menace de prendre en g7, avec l’aide du cavalier.",
+        "La tour prend le cavalier et s’offre. Si la dame la prend, la tour c8 tombe. Si le roi la prend, l’attaque des Blancs continue et gagne.",
+        "La tour avance avec échec. Là encore, la dame ne peut pas la prendre, car la tour c8 perdrait son défenseur.",
+        "Quatrième échec de la même tour, et jamais la dame noire n’a pu la prendre. D’ici, Steinitz a vu un mat en dix coups."
+      ],
+      "ending": "Selon la légende, Bardeleben quitta la salle sans un mot et laissa son temps s’écouler."
+    },
+    "rubinstein": {
+      "title": "L’Immortelle de Rubinstein",
+      "white": "Rotlewi",
+      "black": "Rubinstein",
+      "master": "Rubinstein",
+      "place": "Łódź",
+      "story": "Les fous noirs balaient deux longues diagonales, et Rubinstein sacrifie presque tout le reste. L’une des plus belles victoires jamais remportées avec les Noirs.",
+      "notes": [
+        "L’échec repousse le roi dans le coin, juste sur la diagonale de l’autre fou.",
+        "Le cavalier bondit vers le roi et ouvre la voie à la dame. Si la dame le prend, le fou d3 tombe.",
+        "La dame menace mat en h2, avec l’aide du cavalier. Les Blancs doivent avancer un pion devant le roi.",
+        "Rubinstein laisse sa dame en prise et capture le cavalier qui gardait le fou e4.",
+        "Encore un sacrifice. Si la dame prend la tour, elle ne garde plus le fou e4.",
+        "Le fou prend avec échec sur la grande diagonale. La dame s’interpose devant le roi et se retrouve clouée.",
+        "Un coup tranquille pour finir. Le mat en h2 menace, et la dame clouée ne peut rien faire."
+      ],
+      "ending": "Les Blancs abandonnèrent. Ils ont encore la dame et deux tours, mais le mat est imparable."
+    },
+    "reti": {
+      "title": "La miniature de Réti",
+      "white": "Réti",
+      "black": "Tartakover",
+      "master": "Réti",
+      "place": "Vienne",
+      "story": "Onze coups seulement entre deux grands maîtres. Les Noirs prennent un pion au lieu de se développer et le paient aussitôt.",
+      "notes": [
+        "Le fou pare l’échec et entre en jeu du même coup. Réti laisse les Noirs regagner le pion, car il y gagne du temps.",
+        "Le roque place la tour derrière la dame, sur une colonne ouverte. Les Noirs prennent le cavalier sans voir ce qui les attend.",
+        "Les Blancs sacrifient la dame pour attirer le roi en d8, où l’attend un échec double.",
+        "Le fou et la tour font échec en même temps. Le roi a deux cases, et toutes deux mènent au mat.",
+        "Mat du fou, soutenu par la tour sur la colonne d. Si le roi était allé en e8, c’est la tour qui aurait maté."
+      ],
+      "ending": "La leçon est courte : développe d’abord tes pièces, va chercher les pions ensuite."
+    },
+    "lasker": {
+      "title": "Le voyage du roi noir",
+      "white": "Edward Lasker",
+      "black": "Thomas",
+      "master": "Lasker",
+      "place": "Londres",
+      "story": "Une partie amicale dans un club londonien. Le roi noir part de g8 et se fait mater en g1, à l’autre bout de l’échiquier. Le vainqueur est Edward Lasker, et non Emanuel, le champion du monde.",
+      "notes": [
+        "Un sacrifice de dame dès le début de l’attaque. Le roi est forcé de prendre, et les cavaliers l’attendent.",
+        "Le cavalier et le fou font échec en même temps. Si le roi était allé dans le coin, l’autre cavalier aurait maté en g6.",
+        "Le second cavalier entraîne le roi encore plus loin de chez lui.",
+        "Le pion fait échec et ferme le chemin du retour.",
+        "Encore un pion, encore un pas vers le camp blanc.",
+        "Le roi blanc avance d’une case et ouvre la ligne à une tour qui n’avait pas encore bougé. Le grand roque aurait aussi fait mat."
+      ],
+      "ending": "Le roi noir a traversé tout l’échiquier en sept coups."
+    },
+    "century": {
+      "title": "La partie du siècle",
+      "white": "Donald Byrne",
+      "black": "Fischer",
+      "master": "Fischer",
+      "place": "New York",
+      "story": "Bobby Fischer n’avait que 13 ans. Face à l’un des meilleurs maîtres américains, il joua une partie que la presse échiquéenne baptisa aussitôt la partie du siècle.",
+      "notes": [
+        "Le cavalier va au bord et s’offre. Si les Blancs le prennent, les Noirs prennent en e4 et attaquent à la fois la dame et le fou.",
+        "Les Noirs prennent un pion et ouvrent une colonne vers le roi, qui n’a pas encore roqué.",
+        "Le cavalier prend un autre pion. Si la dame le prend, une tour en e8 attaque le fou, cloué sur le roi.",
+        "Le coup célèbre : Fischer abandonne sa dame. Les Blancs la prennent et tombent dans une série d’échecs à la découverte.",
+        "Le fou prend avec échec. À partir d’ici, fou et cavalier font échec à tour de rôle et ramassent des pièces au passage.",
+        "Le pion prend le fou et ouvre la colonne à la tour, qui attaque maintenant la dame en a3.",
+        "Le cavalier prend un pion et attaque la tour. Ensemble, les pièces noires valent bien plus que la dame blanche.",
+        "La tour, les deux fous et le cavalier font mat, tandis que la dame blanche, en b8, ne peut que regarder."
+      ],
+      "ending": "Seize ans plus tard, Fischer devint champion du monde."
+    },
+    "gligoric": {
+      "title": "L’assaut de Gligorić",
+      "white": "Petrossian",
+      "black": "Gligorić",
+      "master": "Gligorić",
+      "place": "Zagreb",
+      "story": "Tigran Petrossian, champion du monde jusqu’à l’année précédente, était le joueur le plus difficile à battre. Svetozar Gligorić le terrassa avec les Noirs dans la défense est-indienne, son ouverture favorite.",
+      "notes": [
+        "Les Noirs ont sacrifié un cavalier pour découvrir le roi blanc. Le pion repousse maintenant la dame dans le coin.",
+        "Le pion f3 enferme la dame blanche. Les Blancs ont une pièce de plus, mais jouent comme si la dame n’était pas là.",
+        "Le fou occupe la diagonale ouverte vers le roi blanc. Les pièces noires arrivent l’une après l’autre.",
+        "Le pion prend et ouvre la colonne g devant le roi blanc.",
+        "La dame vient à peine de quitter le coin que le fou l’y renvoie aussitôt.",
+        "La tour prend le cavalier. Si l’autre cavalier la prend, le fou fait échec en f3 et les Noirs gagnent."
+      ],
+      "ending": "Petrossian abandonna. Gligorić fut douze fois champion de Yougoslavie."
+    },
+    "spassky": {
+      "title": "La sixième partie",
+      "white": "Fischer",
+      "black": "Spassky",
+      "master": "Fischer",
+      "place": "Reykjavik",
+      "story": "Un championnat du monde en pleine guerre froide. Fischer ouvrait presque toujours avec le pion roi, et il surprit ici tout le monde. À la fin, dit-on, même Spassky applaudit.",
+      "notes": [
+        "Deux pions blancs avancent au centre, et les Noirs ont du mal à les arrêter.",
+        "Le fou obtient la meilleure case. Le pion e6 est faible, et rien ne peut chasser le fou.",
+        "La dame passe à l’aile roi et attaque e6.",
+        "La colonne f ouverte appartient aux Blancs. L’autre tour va bientôt s’y joindre.",
+        "La tour se sacrifie contre le cavalier qui protégeait le roi.",
+        "L’autre tour prend un pion et reste tout près du roi. Les Noirs n’ont rien pour la chasser.",
+        "La dame rejoint la tour sur la colonne f. L’échec en f8 menace et il n’y a plus de défense."
+      ],
+      "ending": "Avec cette victoire, Fischer prit pour la première fois la tête du match, et il finit champion du monde."
+    },
+    "kasparov": {
+      "title": "L’Immortelle de Kasparov",
+      "white": "Kasparov",
+      "black": "Topalov",
+      "master": "Kasparov",
+      "place": "Wijk aan Zee",
+      "story": "Kasparov offre ses deux tours et pourchasse le roi noir à travers tout l’échiquier. Pour beaucoup, c’est la plus belle partie des échecs modernes.",
+      "notes": [
+        "Le début d’une grande combinaison. Les Noirs auraient pu refuser la tour, mais ils l’ont prise.",
+        "L’autre tour s’offre aussi. Si la dame la prend, les Blancs matent avec la dame et le cavalier.",
+        "La dame prend un pion et abandonne le cavalier a5. Le roi le prend et s’avance à découvert.",
+        "Le pion ferme le chemin du retour. Le roi continue, vers le camp blanc.",
+        "Le roi fuit, et la dame le suit d’échec en échec, sans lui laisser de répit.",
+        "Le fou attaque la dame noire, qui ne peut pas le prendre : le mat suivrait.",
+        "La tour noire attaque la dame blanche, alors Kasparov la dévie de d2 par un sacrifice. Ensuite, la dame noire tombe."
+      ],
+      "ending": "Parti de b8, le roi noir a fini en e1, la case où le roi blanc commence la partie."
+    },
+    "carlsen": {
+      "title": "Une dame pour finir",
+      "white": "Carlsen",
+      "black": "Kariakine",
+      "master": "Carlsen",
+      "place": "New York",
+      "story": "Un championnat du monde, la dernière partie rapide, et le jour des 26 ans de Carlsen. Tu prends la partie au 31e coup.",
+      "notes": [
+        "Le cavalier attaque à la fois la dame et la tour.",
+        "La tour occupe une case forte au centre, d’où elle peut passer d’un côté ou de l’autre de l’échiquier.",
+        "La dame attaque le pion f4. Une fois qu’il sera tombé, la voie vers le roi noir sera ouverte.",
+        "La seule bonne case. Les Noirs vont menacer mat, mais les Blancs arrivent les premiers.",
+        "L’échec d’abord. Le roi noir sort en h7, exactement là où Carlsen le veut.",
+        "Un sacrifice de dame qui force le mat. Si le roi prend, la tour mate en h8. Si le pion prend, la tour mate en f7."
+      ],
+      "ending": "Kariakine abandonna, et Carlsen resta champion du monde."
+    }
+  }
+}

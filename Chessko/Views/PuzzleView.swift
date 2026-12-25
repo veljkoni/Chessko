@@ -7,6 +7,7 @@ struct PuzzleView: View {
 
     @State private var showCalendar = false
     @State private var showMistakes = false
+    @State private var showGreatGames = false
     @State private var archive = GameArchive.shared
     @State private var calendarDate: Date = Calendar.current.startOfDay(for: Date())
     @State private var bounceLeft = 0
@@ -42,6 +43,9 @@ struct PuzzleView: View {
             }
             .fullScreenCover(isPresented: $showMistakes) {
                 MistakesView()
+            }
+            .fullScreenCover(isPresented: $showGreatGames) {
+                GreatGamesView()
             }
         }
         .onAppear { viewModel.loadDailyPuzzle() }
@@ -216,7 +220,7 @@ struct PuzzleView: View {
                             .padding(.horizontal, inset)
                             .padding(.top, chrome.actionsTop)
 
-                        measured(.mistakes) { mistakesRow }
+                        measured(.library) { libraryRow }
                             .padding(.horizontal, inset)
                             .padding(.bottom, chrome.actionsBottom)
                     }
@@ -249,7 +253,7 @@ struct PuzzleView: View {
                         heading(puzzle)
                         stats(puzzle)
                         actionButtons
-                        mistakesRow
+                        libraryRow
                     }
                     .padding(.vertical, inset)
                 }
@@ -448,30 +452,41 @@ struct PuzzleView: View {
         .frame(maxWidth: .infinity, minHeight: 46)
     }
 
-    /// Ulaz u „Moje greške": red cele širine sa brojem za danas.
-    private var mistakesRow: some View {
+    /// Dva ulaza jedan pored drugog: moje greške i poznate partije. Uz veliki tekst jedan ispod drugog.
+    private var libraryRow: some View {
         let due = archive.due().count
-        return Button { showMistakes = true } label: {
-            HStack(spacing: DS.Space.s) {
-                DSIcon("vezba", size: 20).foregroundStyle(DS.accent)
-                Text(Loc("Moje greške"))
-                    .font(.dsBody.weight(.semibold))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: DS.Space.s)) : AnyLayout(HStackLayout(spacing: DS.Space.s))
+        return layout {
+            libraryButton("vezba", Loc("Moje greške"), badge: due > 0 ? "\(due)" : nil,
+                          value: due > 0 ? "\(Loc("Za danas")): \(due)" : "") { showMistakes = true }
+            libraryButton("lekcija", Loc("Poznate partije"), badge: nil, value: "") { showGreatGames = true }
+        }
+        .padding(.top, DS.Space.s)
+    }
+
+    private func libraryButton(_ icon: String, _ title: String, badge: String?, value: String,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                DSIcon(icon, size: 20).foregroundStyle(DS.accent)
+                Text(title)
                     .foregroundStyle(DS.ink)
-                Spacer(minLength: DS.Space.s)
-                if due > 0 {
-                    Text(verbatim: "\(due)")
-                        .font(.dsBody.weight(.semibold))
-                        .foregroundStyle(DS.warning)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if let badge {
+                    Text(verbatim: badge).foregroundStyle(DS.warning)
                 }
-                DSIcon("desno", size: 18).foregroundStyle(DS.inkMuted)
             }
-            .frame(minHeight: 44)
+            .font(.dsBody.weight(.semibold))
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .dsCard()
             .contentShape(Rectangle())
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Loc("Moje greške"))
-        .accessibilityValue(due > 0 ? "\(Loc("Za danas")): \(due)" : "")
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
         .accessibilityAddTraits(.isButton)
     }
 
@@ -554,7 +569,7 @@ struct PuzzleView: View {
 
 /// Delovi ekrana čija se visina meri (sve osim datuma, table i razmaka).
 private enum PuzzleBlock: Hashable {
-    case heading, stats, actions, mistakes
+    case heading, stats, actions, library
 }
 
 /// Skok ikone u nizu koji posle rešenog dnevnog zadatka vodi ka datumu.

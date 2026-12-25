@@ -626,6 +626,21 @@ add("Tačno: %@.", "Correct: %@.", "Exact : %@.", "Richtig: %@.", "Esatto: %@.",
 add("Dalje", "Next", "Suivant", "Weiter", "Avanti", "Дальше", "继续", "आगे")
 add("Gotovo za danas", "Done for today", "Terminé pour aujourd'hui", "Für heute fertig", "Per oggi è tutto", "На сегодня всё", "今天完成了", "आज का काम पूरा")
 add("Iz prvog pokušaja: %lld od %lld.", "On the first try: %lld of %lld.", "Du premier coup : %lld sur %lld.", "Beim ersten Versuch: %lld von %lld.", "Al primo tentativo: %lld su %lld.", "С первой попытки: %lld из %lld.", "一次答对：%lld / %lld。", "पहली कोशिश में: %lld / %lld।")
+# --- Poznate partije
+add("Poznate partije", "Famous games", "Parties célèbres", "Berühmte Partien", "Partite celebri", "Знаменитые партии", "经典名局", "मशहूर बाज़ियाँ")
+add("Pogađaj poteze majstora u najlepšim partijama svih vremena.", "Guess the masters' moves in the most beautiful games of all time.", "Devine les coups des maîtres dans les plus belles parties de tous les temps.", "Errate die Züge der Meister in den schönsten Partien aller Zeiten.", "Indovina le mosse dei maestri nelle partite più belle di sempre.", "Угадывай ходы мастеров в самых красивых партиях всех времён.", "在史上最精彩的对局中猜出大师的走法。", "अब तक की सबसे सुंदर बाज़ियों में उस्तादों की चालें पहचानो।")
+add_plural("%lld poteza", {"sr": {"one": "%lld potez", "few": "%lld poteza", "other": "%lld poteza"}, "en": {"one": "%lld move", "other": "%lld moves"}, "fr": {"one": "%lld coup", "other": "%lld coups"}, "de": {"one": "%lld Zug", "other": "%lld Züge"}, "it": {"one": "%lld mossa", "other": "%lld mosse"}, "ru": {"one": "%lld ход", "few": "%lld хода", "many": "%lld ходов", "other": "%lld хода"}, "zh-Hans": {"other": "%lld 步"}, "hi": {"one": "%lld चाल", "other": "%lld चालें"}})
+add("Pitanje %lld od %lld", "Question %lld of %lld", "Question %lld sur %lld", "Frage %lld von %lld", "Domanda %lld di %lld", "Вопрос %lld из %lld", "第 %lld 题，共 %lld 题", "सवाल %lld / %lld")
+add("Šta bi odigrao %@?", "What would %@ play?", "Que jouerait %@ ?", "Was würde %@ spielen?", "Cosa giocherebbe %@?", "Как бы сыграл %@?", "%@会怎么走？", "%@ कौन सी चाल चलते?")
+add("Pogođeno iz prve: %lld od %lld", "Right first time: %lld of %lld", "Trouvés du premier coup : %lld sur %lld", "Auf Anhieb gefunden: %lld von %lld", "Indovinate al primo colpo: %lld su %lld", "Угадано сразу: %lld из %lld", "一次猜中：%lld / %lld", "पहली बार में सही: %lld / %lld")
+add("I to je dobar potez. U partiji je odigrano %@.", "That is a good move too. The game went %@.", "C'est aussi un bon coup. Dans la partie : %@.", "Auch das ist ein guter Zug. In der Partie kam %@.", "Anche questa è una buona mossa. Nella partita: %@.", "Это тоже хороший ход. В партии было %@.", "这也是好棋。对局中走的是 %@。", "यह भी अच्छी चाल है। गेम में %@ खेला गया।")
+add("Igra označena figura.", "The marked piece moves.", "C'est la pièce marquée qui joue.", "Die markierte Figur zieht.", "Muove il pezzo evidenziato.", "Ходит отмеченная фигура.", "走标出的棋子。", "चिह्नित मोहरा चलता है।")
+add("Pokaži figuru", "Show the piece", "Montrer la pièce", "Figur zeigen", "Mostra il pezzo", "Показать фигуру", "提示棋子", "मोहरा दिखाओ")
+add("Prikaži potez", "Show the move", "Montrer le coup", "Zug zeigen", "Mostra la mossa", "Показать ход", "显示走法", "चाल दिखाओ")
+add("Počni", "Start", "Commencer", "Beginnen", "Inizia", "Начать", "开始", "शुरू करो")
+add("Preskoči", "Skip", "Passer", "Überspringen", "Salta", "Пропустить", "跳过", "आगे बढ़ो")
+add("Sledeća partija", "Next game", "Partie suivante", "Nächste Partie", "Prossima partita", "Следующая партия", "下一局", "अगली बाज़ी")
+add("Pregledaj partiju", "Replay the game", "Revoir la partie", "Partie nachspielen", "Rivedi la partita", "Просмотреть партию", "回看对局", "बाज़ी फिर देखो")
 
 
 def build():

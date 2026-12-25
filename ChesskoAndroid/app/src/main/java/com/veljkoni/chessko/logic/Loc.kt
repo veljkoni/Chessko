@@ -88,6 +88,16 @@ object Loc {
         get() = pluralDictionary
 
     private val pluralDictionary: Map<String, Map<String, Map<PluralCategory, String>>> = mapOf(
+        "%d poteza" to mapOf(
+            "sr" to mapOf(PluralCategory.ONE to "%d potez", PluralCategory.FEW to "%d poteza", PluralCategory.OTHER to "%d poteza"),
+            "en" to mapOf(PluralCategory.ONE to "%d move", PluralCategory.OTHER to "%d moves"),
+            "fr" to mapOf(PluralCategory.ONE to "%d coup", PluralCategory.OTHER to "%d coups"),
+            "de" to mapOf(PluralCategory.ONE to "%d Zug", PluralCategory.OTHER to "%d Züge"),
+            "it" to mapOf(PluralCategory.ONE to "%d mossa", PluralCategory.OTHER to "%d mosse"),
+            "ru" to mapOf(PluralCategory.ONE to "%d ход", PluralCategory.FEW to "%d хода", PluralCategory.MANY to "%d ходов", PluralCategory.OTHER to "%d хода"),
+            "zh-Hans" to mapOf(PluralCategory.OTHER to "%d 步"),
+            "hi" to mapOf(PluralCategory.ONE to "%d चाल", PluralCategory.OTHER to "%d चालें"),
+        ),
         "Beli gubi oko %d piona prednosti." to mapOf(
             "sr" to mapOf(PluralCategory.ONE to "Beli gubi oko %d piona prednosti.", PluralCategory.FEW to "Beli gubi oko %d piona prednosti.", PluralCategory.OTHER to "Beli gubi oko %d piona prednosti."),
             "en" to mapOf(PluralCategory.ONE to "White loses about %d pawn of advantage.", PluralCategory.OTHER to "White loses about %d pawns of advantage."),
@@ -843,6 +853,20 @@ object Loc {
         "Prijatelj" to mapOf("sr" to "Prijatelj", "en" to "Friend", "fr" to "Ami", "de" to "Freund", "it" to "Amico", "ru" to "Друг", "zh-Hans" to "朋友", "hi" to "दोस्त"),
         "Partija će te čekati." to mapOf("sr" to "Partija će te čekati.", "en" to "The game will wait for you.", "fr" to "La partie t’attendra.", "de" to "Die Partie wartet auf dich.", "it" to "La partita ti aspetterà.", "ru" to "Партия подождёт тебя.", "zh-Hans" to "对局会等你回来。", "hi" to "बाज़ी तुम्हारा इंतज़ार करेगी।"),
         "Sat i dalje teče." to mapOf("sr" to "Sat i dalje teče.", "en" to "The clock keeps running.", "fr" to "La pendule continue de tourner.", "de" to "Die Uhr läuft weiter.", "it" to "L’orologio continua a correre.", "ru" to "Часы продолжают идти.", "zh-Hans" to "棋钟会继续走。", "hi" to "घड़ी चलती रहेगी।"),
+        "Poznate partije" to mapOf("sr" to "Poznate partije", "en" to "Famous games", "fr" to "Parties célèbres", "de" to "Berühmte Partien", "it" to "Partite celebri", "ru" to "Знаменитые партии", "zh-Hans" to "经典名局", "hi" to "मशहूर बाज़ियाँ"),
+        "Pogađaj poteze majstora u najlepšim partijama svih vremena." to mapOf("sr" to "Pogađaj poteze majstora u najlepšim partijama svih vremena.", "en" to "Guess the masters' moves in the most beautiful games of all time.", "fr" to "Devine les coups des maîtres dans les plus belles parties de tous les temps.", "de" to "Errate die Züge der Meister in den schönsten Partien aller Zeiten.", "it" to "Indovina le mosse dei maestri nelle partite più belle di sempre.", "ru" to "Угадывай ходы мастеров в самых красивых партиях всех времён.", "zh-Hans" to "在史上最精彩的对局中猜出大师的走法。", "hi" to "अब तक की सबसे सुंदर बाज़ियों में उस्तादों की चालें पहचानो।"),
+        "Pitanje %d od %d" to mapOf("sr" to "Pitanje %d od %d", "en" to "Question %d of %d", "fr" to "Question %d sur %d", "de" to "Frage %d von %d", "it" to "Domanda %d di %d", "ru" to "Вопрос %d из %d", "zh-Hans" to "第 %d 题，共 %d 题", "hi" to "सवाल %d / %d"),
+        "Šta bi odigrao %s?" to mapOf("sr" to "Šta bi odigrao %s?", "en" to "What would %s play?", "fr" to "Que jouerait %s ?", "de" to "Was würde %s spielen?", "it" to "Cosa giocherebbe %s?", "ru" to "Как бы сыграл %s?", "zh-Hans" to "%s会怎么走？", "hi" to "%s कौन सी चाल चलते?"),
+        "Pogođeno iz prve: %d od %d" to mapOf("sr" to "Pogođeno iz prve: %d od %d", "en" to "Right first time: %d of %d", "fr" to "Trouvés du premier coup : %d sur %d", "de" to "Auf Anhieb gefunden: %d von %d", "it" to "Indovinate al primo colpo: %d su %d", "ru" to "Угадано сразу: %d из %d", "zh-Hans" to "一次猜中：%d / %d", "hi" to "पहली बार में सही: %d / %d"),
+        "I to je dobar potez. U partiji je odigrano %s." to mapOf("sr" to "I to je dobar potez. U partiji je odigrano %s.", "en" to "That is a good move too. The game went %s.", "fr" to "C'est aussi un bon coup. Dans la partie : %s.", "de" to "Auch das ist ein guter Zug. In der Partie kam %s.", "it" to "Anche questa è una buona mossa. Nella partita: %s.", "ru" to "Это тоже хороший ход. В партии было %s.", "zh-Hans" to "这也是好棋。对局中走的是 %s。", "hi" to "यह भी अच्छी चाल है। गेम में %s खेला गया।"),
+        "Igra označena figura." to mapOf("sr" to "Igra označena figura.", "en" to "The marked piece moves.", "fr" to "C'est la pièce marquée qui joue.", "de" to "Die markierte Figur zieht.", "it" to "Muove il pezzo evidenziato.", "ru" to "Ходит отмеченная фигура.", "zh-Hans" to "走标出的棋子。", "hi" to "चिह्नित मोहरा चलता है।"),
+        "Pokaži figuru" to mapOf("sr" to "Pokaži figuru", "en" to "Show the piece", "fr" to "Montrer la pièce", "de" to "Figur zeigen", "it" to "Mostra il pezzo", "ru" to "Показать фигуру", "zh-Hans" to "提示棋子", "hi" to "मोहरा दिखाओ"),
+        "Prikaži potez" to mapOf("sr" to "Prikaži potez", "en" to "Show the move", "fr" to "Montrer le coup", "de" to "Zug zeigen", "it" to "Mostra la mossa", "ru" to "Показать ход", "zh-Hans" to "显示走法", "hi" to "चाल दिखाओ"),
+        "Počni" to mapOf("sr" to "Počni", "en" to "Start", "fr" to "Commencer", "de" to "Beginnen", "it" to "Inizia", "ru" to "Начать", "zh-Hans" to "开始", "hi" to "शुरू करो"),
+        "Preskoči" to mapOf("sr" to "Preskoči", "en" to "Skip", "fr" to "Passer", "de" to "Überspringen", "it" to "Salta", "ru" to "Пропустить", "zh-Hans" to "跳过", "hi" to "आगे बढ़ो"),
+        "Sledeća partija" to mapOf("sr" to "Sledeća partija", "en" to "Next game", "fr" to "Partie suivante", "de" to "Nächste Partie", "it" to "Prossima partita", "ru" to "Следующая партия", "zh-Hans" to "下一局", "hi" to "अगली बाज़ी"),
+        "Pregledaj partiju" to mapOf("sr" to "Pregledaj partiju", "en" to "Replay the game", "fr" to "Revoir la partie", "de" to "Partie nachspielen", "it" to "Rivedi la partita", "ru" to "Просмотреть партию", "zh-Hans" to "回看对局", "hi" to "बाज़ी फिर देखो"),
+        "Poslednji potez: %s" to mapOf("sr" to "Poslednji potez: %s", "en" to "Last move: %s", "fr" to "Dernier coup : %s", "de" to "Letzter Zug: %s", "it" to "Ultima mossa: %s", "ru" to "Последний ход: %s", "zh-Hans" to "上一步：%s", "hi" to "पिछली चाल: %s"),
     )
 }
 

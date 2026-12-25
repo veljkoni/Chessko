@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "games": {
+    "immortal": {
+      "title": "La Partita immortale",
+      "white": "Anderssen",
+      "black": "Kieseritzky",
+      "master": "Anderssen",
+      "place": "Londra",
+      "story": "Una partita amichevole, giocata in una pausa di un grande torneo. Anderssen sacrificò un alfiere, entrambe le torri e la donna, poi diede matto con tre pezzi leggeri.",
+      "notes": [
+        "Anderssen lascia l’alfiere in b5 e porta in gioco la torre. Mentre il Nero prende l’alfiere, i pedoni bianchi danno la caccia alla donna nera.",
+        "Il pedone attacca la donna, che ha sempre meno case. A ogni sua fuga il Bianco guadagna un’altra mossa per l’attacco.",
+        "Prima lo sviluppo: il cavallo punta a d5, da dove attaccherà la donna.",
+        "Il Bianco ha già lasciato una torre in g1 e ora lascia anche l’altra in a1. Il pedone in e5 taglia fuori la donna nera dalla difesa del re.",
+        "Il cavallo prende un pedone con scacco. Il re può andare solo in d8.",
+        "Il Bianco sacrifica anche la donna. Il cavallo nero deve prenderla, e così non difende più e7.",
+        "Matto di alfiere, con l’aiuto di due cavalli. Quasi tutti i pezzi neri sono ancora sulla scacchiera, ma nessuno può aiutare."
+      ],
+      "ending": "Il Bianco ha dato la donna, due torri e un alfiere. Il Nero ha perso solo tre pedoni, e non gli è servito a nulla."
+    },
+    "evergreen": {
+      "title": "La Sempreverde",
+      "white": "Anderssen",
+      "black": "Dufresne",
+      "master": "Anderssen",
+      "place": "Berlino",
+      "story": "Una partita amichevole con una conclusione che si studia ancora oggi. Prende il nome da una foglia sempreverde nella corona d’alloro del vincitore.",
+      "notes": [
+        "L’alfiere prende un pedone e minaccia un attacco di scoperta alla donna. Tutti i pezzi bianchi guardano verso il re, che non ha arroccato.",
+        "Una mossa tranquilla nel pieno dell’attacco. Entra in gioco l’ultimo pezzo, anche se il Nero può prendere il cavallo in f3.",
+        "Un sacrificio di torre. Il Nero prende con il cavallo da c6 e apre alla donna bianca la strada per d7.",
+        "La donna si sacrifica per trascinare il re allo scoperto. Lo aspetta uno scacco doppio.",
+        "Danno scacco sia l’alfiere sia la torre. Nessun pezzo può parare uno scacco doppio: il re deve fuggire.",
+        "L’alfiere insegue il re. Ovunque vada, segue il matto.",
+        "L’alfiere prende il cavallo e dà matto. Il pedone in f6 controlla le ultime case."
+      ],
+      "ending": "Al Nero mancava una sola mossa: minacciava matto in g2. Il Bianco non gliel’ha concessa."
+    },
+    "opera": {
+      "title": "La Partita dell’Opera",
+      "white": "Morphy",
+      "black": "Duca Karl e conte Isouard",
+      "master": "Morphy",
+      "place": "Parigi",
+      "story": "Morphy giocò in un palco dell’Opera di Parigi, durante lo spettacolo, contro due nobili che si consultavano. È il miglior esempio di come si vince con uno sviluppo rapido.",
+      "notes": [
+        "La donna attacca due bersagli insieme: il pedone f7, con l’aiuto dell’alfiere, e il pedone b7.",
+        "Morphy dà un cavallo per due pedoni e apre la posizione del re prima che il Nero si sviluppi.",
+        "L’arrocco porta la torre su una colonna aperta in una sola mossa. Il cavallo inchiodato in d7 ha un attaccante in più.",
+        "La torre cattura il cavallo, perché l’altra è pronta a prenderne subito il posto. Un pezzo inchiodato è il bersaglio migliore.",
+        "L’alfiere lascia b5 e apre alla donna la strada per b8. Il Nero prende con il cavallo.",
+        "Un sacrificio di donna. Il cavallo deve prenderla, quindi lascia d7 e apre la colonna alla torre.",
+        "Matto di torre e alfiere. Sono gli unici due pezzi rimasti al Bianco, e sono bastati."
+      ],
+      "ending": "L’alfiere e la torre neri sull’ala di re non si sono mai mossi. È il prezzo di uno sviluppo lento."
+    },
+    "bardeleben": {
+      "title": "La battaglia di Hastings",
+      "white": "Steinitz",
+      "black": "von Bardeleben",
+      "master": "Steinitz",
+      "place": "Hastings",
+      "story": "Steinitz aveva 59 anni e non era più campione del mondo. In uno dei tornei più forti dell’epoca giocò un attacco che vinse il premio di bellezza.",
+      "notes": [
+        "Il pedone si sacrifica per liberare d4 al cavallo. Il re nero è bloccato al centro, quindi il tempo vale più di un pedone.",
+        "Il cavallo occupa la casa appena liberata dal pedone e punta a e6.",
+        "Il cavallo in e6 spezza in due la posizione del Nero. Re e torre si ostacolano a vicenda.",
+        "La donna minaccia di prendere in g7, con l’aiuto del cavallo.",
+        "La torre prende il cavallo e si offre. Se la prende la donna, cade la torre in c8. Se la prende il re, l’attacco del Bianco continua e vince.",
+        "La torre prosegue con scacco. Di nuovo la donna non può prenderla, perché la torre in c8 resterebbe senza difesa.",
+        "Il quarto scacco con la stessa torre, che la donna nera non ha mai potuto prendere. Da qui Steinitz vide il matto in dieci mosse."
+      ],
+      "ending": "Secondo la leggenda, Bardeleben uscì dalla sala senza dire una parola e lasciò scadere il suo tempo."
+    },
+    "rubinstein": {
+      "title": "L’Immortale di Rubinstein",
+      "white": "Rotlewi",
+      "black": "Rubinstein",
+      "master": "Rubinstein",
+      "place": "Łódź",
+      "story": "Gli alfieri neri puntano lungo due grandi diagonali, e Rubinstein sacrifica quasi tutto il resto. Una delle vittorie più belle mai ottenute con il Nero.",
+      "notes": [
+        "Lo scacco spinge il re nell’angolo, proprio sulla diagonale dell’altro alfiere.",
+        "Il cavallo salta verso il re e apre la strada alla donna. Se la donna bianca lo prende, cade l’alfiere in d3.",
+        "La donna minaccia matto in h2, con l’aiuto del cavallo. Il Bianco deve muovere un pedone davanti al re.",
+        "Rubinstein lascia la donna in presa e cattura il cavallo che difendeva l’alfiere in e4.",
+        "Un altro sacrificio. Se la donna prende la torre, non difende più l’alfiere in e4.",
+        "L’alfiere prende con scacco sulla grande diagonale. La donna si mette davanti al re e resta inchiodata.",
+        "Una mossa tranquilla per finire. Arriva il matto in h2, e la donna inchiodata non può aiutare."
+      ],
+      "ending": "Il Bianco abbandonò. La donna e due torri ci sono, ma il matto non si può fermare."
+    },
+    "reti": {
+      "title": "La miniatura di Réti",
+      "white": "Réti",
+      "black": "Tartakower",
+      "master": "Réti",
+      "place": "Vienna",
+      "story": "Appena undici mosse tra due grandi maestri. Il Nero prende un pedone invece di sviluppare i pezzi e la paga subito.",
+      "notes": [
+        "L’alfiere para lo scacco e intanto entra in gioco. Réti lascia che il Nero riprenda il pedone, perché così guadagna tempo.",
+        "L’arrocco porta la torre dietro la donna, su una colonna aperta. Il Nero prende il cavallo e non vede che cosa lo aspetta.",
+        "Il Bianco sacrifica la donna per attirare il re in d8, dove lo aspetta uno scacco doppio.",
+        "Danno scacco sia l’alfiere sia la torre. Il re ha due case, ed entrambe portano al matto.",
+        "Matto di alfiere, sostenuto dalla torre sulla colonna d. Se il re fosse andato in e8, il matto l’avrebbe dato la torre."
+      ],
+      "ending": "La lezione è breve: prima sviluppa i pezzi, poi vai a caccia di pedoni."
+    },
+    "lasker": {
+      "title": "Il viaggio del re nero",
+      "white": "Edward Lasker",
+      "black": "Thomas",
+      "master": "Lasker",
+      "place": "Londra",
+      "story": "Una partita amichevole in un circolo di Londra. Il re nero parte da g8 e riceve matto in g1, all’altro capo della scacchiera. Il vincitore è Edward Lasker, non il campione del mondo Emanuel.",
+      "notes": [
+        "Un sacrificio di donna proprio all’inizio dell’attacco. Il re deve prenderla, e i cavalli lo aspettano.",
+        "Danno scacco sia il cavallo sia l’alfiere. Se il re fosse andato nell’angolo, l’altro cavallo avrebbe dato matto in g6.",
+        "Il secondo cavallo spinge il re ancora più lontano da casa.",
+        "Il pedone dà scacco e chiude la via del ritorno.",
+        "Un altro pedone, un altro passo verso il lato bianco della scacchiera.",
+        "Il re bianco si sposta di una casa e apre la linea a una torre che non si era ancora mossa. Anche l’arrocco lungo sarebbe stato matto."
+      ],
+      "ending": "Il re nero ha attraversato tutta la scacchiera in sette mosse."
+    },
+    "century": {
+      "title": "La partita del secolo",
+      "white": "Donald Byrne",
+      "black": "Fischer",
+      "master": "Fischer",
+      "place": "New York",
+      "story": "Bobby Fischer aveva solo 13 anni. Contro uno dei più forti maestri americani giocò una partita che la stampa scacchistica chiamò subito la partita del secolo.",
+      "notes": [
+        "Il cavallo va sul bordo e si offre. Se il Bianco lo prende, il Nero prende in e4 e attacca donna e alfiere.",
+        "Il Nero prende un pedone e apre una colonna verso il re, che non ha ancora arroccato.",
+        "Il cavallo prende un altro pedone. Se la donna lo prende, una torre in e8 attacca l’alfiere, che è inchiodato al re.",
+        "La mossa famosa: Fischer lascia la donna. Il Bianco la prende e finisce in una serie di scacchi di scoperta.",
+        "L’alfiere prende con scacco. Da qui alfiere e cavallo danno scacco a turno e intanto raccolgono pezzi.",
+        "Il pedone prende l’alfiere e apre la colonna alla torre, che ora attacca la donna in a3.",
+        "Il cavallo prende un pedone e attacca la torre. Insieme, i pezzi neri valgono molto più della donna bianca.",
+        "Torre, due alfieri e cavallo danno matto, mentre la donna bianca in b8 può solo guardare."
+      ],
+      "ending": "Sedici anni dopo Fischer diventò campione del mondo."
+    },
+    "gligoric": {
+      "title": "L’assalto di Gligorić",
+      "white": "Petrosian",
+      "black": "Gligorić",
+      "master": "Gligorić",
+      "place": "Zagabria",
+      "story": "Tigran Petrosian, campione del mondo fino all’anno prima, era il giocatore più difficile da battere. Svetozar Gligorić lo sconfisse con il Nero nella difesa Est-Indiana, la sua apertura preferita.",
+      "notes": [
+        "Il Nero ha sacrificato un cavallo per aprire la posizione del re bianco. Ora il pedone spinge la donna nell’angolo.",
+        "Il pedone in f3 rinchiude la donna bianca. Il Bianco ha un pezzo in più, ma gioca come se la donna non ci fosse.",
+        "L’alfiere occupa la diagonale aperta verso il re bianco. I pezzi neri arrivano uno dopo l’altro.",
+        "Il pedone prende e apre la colonna g davanti al re bianco.",
+        "La donna è appena uscita dall’angolo, e l’alfiere ce la rimanda subito.",
+        "La torre prende il cavallo. Se la prende l’altro cavallo, l’alfiere dà scacco in f3 e il Nero vince."
+      ],
+      "ending": "Petrosian abbandonò. Gligorić fu campione di Jugoslavia dodici volte."
+    },
+    "spassky": {
+      "title": "La sesta partita del match",
+      "white": "Fischer",
+      "black": "Spassky",
+      "master": "Fischer",
+      "place": "Reykjavík",
+      "story": "Un match per il titolo mondiale in piena guerra fredda. Fischer apriva quasi sempre con il pedone di re, e qui sorprese tutti. Alla fine, si dice, lo applaudì persino Spassky.",
+      "notes": [
+        "Due pedoni bianchi avanzano al centro, e per il Nero è difficile fermarli.",
+        "L’alfiere ottiene la casa migliore. Il pedone in e6 è debole, e nulla può scacciare l’alfiere.",
+        "La donna passa sull’ala di re e attacca e6.",
+        "La colonna f aperta è del Bianco. Presto ci arriverà anche l’altra torre.",
+        "La torre si sacrifica per il cavallo che difendeva il re.",
+        "L’altra torre prende un pedone e resta accanto al re. Il Nero non ha nulla per scacciarla.",
+        "La donna raggiunge la torre sulla colonna f. Arriva lo scacco in f8 e non c’è più difesa."
+      ],
+      "ending": "Con questa vittoria Fischer passò per la prima volta in vantaggio nel match, e alla fine diventò campione del mondo."
+    },
+    "kasparov": {
+      "title": "L’Immortale di Kasparov",
+      "white": "Kasparov",
+      "black": "Topalov",
+      "master": "Kasparov",
+      "place": "Wijk aan Zee",
+      "story": "Kasparov offre entrambe le torri e spinge il re nero per tutta la scacchiera. Per molti è la partita più bella degli scacchi moderni.",
+      "notes": [
+        "L’inizio di una grande combinazione. Il Nero poteva rifiutare la torre, ma la prese.",
+        "Si offre anche l’altra torre. Se la prende la donna, il Bianco dà matto con donna e cavallo.",
+        "La donna prende un pedone e lascia in presa il cavallo in a5. Il re lo prende ed esce allo scoperto.",
+        "Il pedone chiude la via del ritorno. Il re prosegue, verso il lato bianco della scacchiera.",
+        "Il re fugge, e la donna lo insegue a forza di scacchi, senza dargli tregua.",
+        "L’alfiere attacca la donna nera, che non può prenderlo: seguirebbe il matto.",
+        "La torre nera attacca la donna bianca, così Kasparov devia la torre da d2 con un sacrificio. Poi cade la donna nera."
+      ],
+      "ending": "Da b8 il re nero è finito in e1, la casa da cui il re bianco comincia la partita."
+    },
+    "carlsen": {
+      "title": "Chiude la donna",
+      "white": "Carlsen",
+      "black": "Karjakin",
+      "master": "Carlsen",
+      "place": "New York",
+      "story": "Un match per il titolo mondiale, l’ultima partita rapida, proprio nel giorno del 26º compleanno di Carlsen. Segui la partita dalla mossa 31.",
+      "notes": [
+        "Il cavallo attacca sia la donna sia la torre.",
+        "La torre occupa una casa forte al centro, da dove può passare su entrambi i lati della scacchiera.",
+        "La donna attacca il pedone in f4. Quando cadrà, la strada verso il re nero sarà aperta.",
+        "L’unica casa buona. Il Nero sta per minacciare matto, ma il Bianco arriva prima.",
+        "Prima lo scacco. Il re nero esce in h7, proprio dove lo vuole Carlsen.",
+        "Un sacrificio di donna che forza il matto. Se prende il re, la torre dà matto in h8. Se prende il pedone, la torre dà matto in f7."
+      ],
+      "ending": "Karjakin abbandonò, e Carlsen restò campione del mondo."
+    }
+  }
+}

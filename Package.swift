@@ -22,6 +22,7 @@ let package = Package(
                 "Models/Curriculum.swift",
                 "Models/MoveAnalysis.swift",
                 "Models/MistakeExplainer.swift",
+                "Models/GreatGame.swift",
                 "Models/BoardSizing.swift",
                 "Models/BoardCoordinateStyle.swift",
                 "Models/OnlineCode.swift",

@@ -9,6 +9,7 @@ import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.models.PieceColor
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
+import com.veljkoni.chessko.ui.theme.dsCard
 import com.veljkoni.chessko.viewmodels.PuzzlePhase
 import com.veljkoni.chessko.viewmodels.PuzzleViewModel
 import androidx.compose.foundation.layout.*
@@ -70,6 +71,12 @@ fun PuzzleView(
             MistakesView(onClose = { showMistakes = false })
         }
     }
+    var showGreatGames by remember { mutableStateOf(false) }
+    if (showGreatGames) {
+        FullScreenDestination(onDismiss = { showGreatGames = false }) {
+            GreatGamesView(onClose = { showGreatGames = false })
+        }
+    }
 
     val busy = viewModel.phase == PuzzlePhase.LOADING || viewModel.phase == PuzzlePhase.NETWORK_ERROR
 
@@ -110,7 +117,7 @@ fun PuzzleView(
                         PuzzleTitle(viewModel)
                         PuzzleNumbers(viewModel)
                         PuzzleActionsRow(viewModel)
-                        MistakesRow { showMistakes = true }
+                        LibraryRow({ showMistakes = true }, { showGreatGames = true })
                     }
                 }
             }
@@ -187,8 +194,8 @@ fun PuzzleView(
                             modifier = Modifier
                                 .padding(bottom = chrome.actionsBottom.dp)
                                 .padding(horizontal = margin)
-                                .measured("mistakes")
-                        ) { MistakesRow { showMistakes = true } }
+                                .measured("library")
+                        ) { LibraryRow({ showMistakes = true }, { showGreatGames = true }) }
                     }
                 }
             }
@@ -196,39 +203,67 @@ fun PuzzleView(
     }
 }
 
-/** Ulaz u „Moje greške": red cele sirine sa brojem za danas. */
+/** Dva ulaza jedan pored drugog: moje greske i poznate partije. Uz mnogo veci tekst jedan ispod drugog. */
 @Composable
-private fun MistakesRow(onClick: () -> Unit) {
+private fun LibraryRow(onMistakes: () -> Unit, onGreatGames: () -> Unit) {
     val context = LocalContext.current
     val due = remember { GameArchive.getInstance(context) }.due().size
-    val title = loc("Moje greške")
-    val state = if (due > 0) "${loc("Za danas")}: $due" else ""
+    val mistakes: @Composable (Modifier) -> Unit = {
+        LibraryButton(
+            "vezba", loc("Moje greške"), if (due > 0) "$due" else null,
+            if (due > 0) "${loc("Za danas")}: $due" else "", onMistakes, it
+        )
+    }
+    val games: @Composable (Modifier) -> Unit = {
+        LibraryButton("lekcija", loc("Poznate partije"), null, "", onGreatGames, it)
+    }
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(top = DS.Space.s)) {
+        if (maxWidth / LocalDensity.current.fontScale < 300.dp) {
+            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+                mistakes(Modifier.fillMaxWidth())
+                games(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+                mistakes(Modifier.weight(1f))
+                games(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryButton(
+    icon: String, title: String, badge: String?, state: String, onClick: () -> Unit, modifier: Modifier
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .heightIn(min = 48.dp)
+            .dsCard()
             .clickable(onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = title
                 stateDescription = state
                 role = Role.Button
                 onClick { onClick(); true }
-            },
+            }
+            .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally)
     ) {
-        DSIcon("vezba", size = 20.dp, tint = DS.accent)
+        DSIcon(icon, size = 20.dp, tint = DS.accent)
         Text(
             text = title,
             color = DS.ink,
             style = Type.body,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f)
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
-        if (due > 0) {
-            Text(text = "$due", color = DS.warning, style = Type.body, fontWeight = FontWeight.SemiBold)
+        if (badge != null) {
+            Text(text = badge, color = DS.warning, style = Type.body, fontWeight = FontWeight.SemiBold)
         }
-        DSIcon("desno", size = 18.dp, tint = DS.inkMuted)
     }
 }
 

@@ -273,7 +273,7 @@ fun CardPiece(piece: PieceType, size: Dp) =
     )
 
 @Composable
-private fun PieceImage(piece: PieceType, color: PieceColor, modifier: Modifier) {
+internal fun PieceImage(piece: PieceType, color: PieceColor, modifier: Modifier) {
     val settings = SettingsManager.getInstance(LocalContext.current)
     val style = PieceStyle.entries.find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     AsyncImage(

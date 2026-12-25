@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "games": {
+    "immortal": {
+      "title": "Unsterbliche Partie",
+      "white": "Anderssen",
+      "black": "Kieseritzky",
+      "master": "Anderssen",
+      "place": "London",
+      "story": "Eine freie Partie, gespielt in einer Pause des großen Turniers. Anderssen opferte einen Läufer, beide Türme und die Dame und setzte dann mit drei Leichtfiguren matt.",
+      "notes": [
+        "Anderssen lässt den Läufer auf b5 stehen und bringt den Turm ins Spiel. Während Schwarz den Läufer schlägt, jagen die weißen Bauern die schwarze Dame.",
+        "Der Bauer greift die Dame an, der langsam die Felder ausgehen. Jede Flucht schenkt Weiß ein weiteres Tempo für den Angriff.",
+        "Entwicklung geht vor: Der Springer will nach d5, wo er die Dame angreift.",
+        "Weiß hat schon einen Turm auf g1 stehen lassen, nun lässt er auch den anderen auf a1 stehen. Der Bauer auf e5 schneidet die schwarze Dame von ihrem König ab.",
+        "Der Springer schlägt einen Bauern mit Schach. Der König kann nur nach d8.",
+        "Weiß gibt auch noch die Dame. Der schwarze Springer muss sie schlagen und deckt e7 nicht mehr.",
+        "Matt durch den Läufer, unterstützt von zwei Springern. Fast alle schwarzen Figuren stehen noch auf dem Brett, und keine kann helfen."
+      ],
+      "ending": "Weiß gab die Dame, zwei Türme und einen Läufer. Schwarz verlor nur drei Bauern, und es half ihm nichts."
+    },
+    "evergreen": {
+      "title": "Immergrüne Partie",
+      "white": "Anderssen",
+      "black": "Dufresne",
+      "master": "Anderssen",
+      "place": "Berlin",
+      "story": "Eine freie Partie, deren Schluss bis heute gelehrt wird. Ihren Namen verdankt sie einem immergrünen Blatt im Lorbeerkranz des Siegers.",
+      "notes": [
+        "Der Läufer schlägt einen Bauern und droht mit einem Abzugsangriff auf die Dame. Alle weißen Figuren zielen auf den König, der nicht rochiert hat.",
+        "Ein stiller Zug mitten im Angriff. Die letzte Figur greift ein, obwohl Schwarz den Springer auf f3 schlagen kann.",
+        "Ein Turmopfer. Schwarz schlägt mit dem Springer von c6 und öffnet der weißen Dame den Weg nach d7.",
+        "Die Dame opfert sich, um den König ins Freie zu ziehen. Dort wartet ein Doppelschach.",
+        "Läufer und Turm geben zugleich Schach. Gegen ein Doppelschach hilft kein Dazwischenziehen, der König muss fliehen.",
+        "Der Läufer folgt dem König. Wohin er auch geht, als Nächstes kommt das Matt.",
+        "Der Läufer schlägt den Springer und setzt matt. Der Bauer auf f6 nimmt dem König die letzten Felder."
+      ],
+      "ending": "Schwarz fehlte nur ein einziger Zug: Es drohte Matt auf g2. Weiß ließ es nicht mehr dazu kommen."
+    },
+    "opera": {
+      "title": "Opernpartie",
+      "white": "Morphy",
+      "black": "Herzog Karl und Graf Isouard",
+      "master": "Morphy",
+      "place": "Paris",
+      "story": "Morphy spielte in einer Loge der Pariser Oper, während der Vorstellung, gegen zwei Adlige, die sich berieten. Das beste Beispiel dafür, wie man durch schnelle Entwicklung gewinnt.",
+      "notes": [
+        "Die Dame greift zwei Ziele zugleich an: gemeinsam mit dem Läufer den Bauern auf f7 und dazu den Bauern auf b7.",
+        "Morphy gibt einen Springer für zwei Bauern und reißt die Königsstellung auf, bevor Schwarz entwickelt ist.",
+        "Die Rochade bringt den Turm mit einem Zug auf die offene Linie. Der gefesselte Springer auf d7 bekommt einen weiteren Angreifer.",
+        "Der Turm schlägt den Springer, denn der andere Turm nimmt sofort seinen Platz ein. Eine gefesselte Figur ist das beste Ziel.",
+        "Der Läufer verlässt b5 und öffnet der Dame den Weg nach b8. Schwarz schlägt mit dem Springer.",
+        "Ein Damenopfer. Der Springer muss sie schlagen, verlässt also d7 und öffnet dem Turm die Linie.",
+        "Matt durch Turm und Läufer. Nur diese beiden weißen Figuren sind übrig, und sie haben genügt."
+      ],
+      "ending": "Läufer und Turm am schwarzen Königsflügel zogen kein einziges Mal. Das ist der Preis langsamer Entwicklung."
+    },
+    "bardeleben": {
+      "title": "Schlacht bei Hastings",
+      "white": "Steinitz",
+      "black": "von Bardeleben",
+      "master": "Steinitz",
+      "place": "Hastings",
+      "story": "Steinitz war 59 und nicht mehr Weltmeister. Bei einem der stärksten Turniere seiner Zeit spielte er einen Angriff, der den Schönheitspreis gewann.",
+      "notes": [
+        "Der Bauer opfert sich, um dem Springer d4 frei zu machen. Der schwarze König steckt im Zentrum fest, Zeit zählt also mehr als ein Bauer.",
+        "Der Springer betritt das Feld, das der Bauer eben geräumt hat, und strebt nach e6.",
+        "Der Springer auf e6 teilt die schwarze Stellung in zwei Hälften. König und Turm stehen einander im Weg.",
+        "Die Dame droht, mit Hilfe des Springers auf g7 zu schlagen.",
+        "Der Turm schlägt den Springer und bietet sich selbst an. Schlägt ihn die Dame, fällt der Turm auf c8. Schlägt ihn der König, geht der weiße Angriff weiter und gewinnt.",
+        "Der Turm zieht mit Schach weiter. Wieder darf ihn die Dame nicht schlagen, denn der Turm auf c8 verlöre seine Deckung.",
+        "Das vierte Schach mit demselben Turm, und nie durfte die schwarze Dame ihn schlagen. Von hier aus sah Steinitz ein Matt in zehn Zügen."
+      ],
+      "ending": "Der Legende nach verließ Bardeleben wortlos den Saal und ließ seine Zeit ablaufen."
+    },
+    "rubinstein": {
+      "title": "Rubinsteins Unsterbliche",
+      "white": "Rotlewi",
+      "black": "Rubinstein",
+      "master": "Rubinstein",
+      "place": "Łódź",
+      "story": "Die schwarzen Läufer beherrschen zwei lange Diagonalen, und Rubinstein opfert fast alles andere. Einer der schönsten Siege, die je mit Schwarz gelangen.",
+      "notes": [
+        "Das Schach treibt den König in die Ecke, genau auf die Diagonale des anderen Läufers.",
+        "Der Springer springt auf den König zu und macht der Dame den Weg frei. Schlägt ihn die Dame, fällt der Läufer auf d3.",
+        "Die Dame droht mit Hilfe des Springers Matt auf h2. Weiß muss einen Bauern vor dem König ziehen.",
+        "Rubinstein lässt die Dame hängen und schlägt den Springer, der den Läufer auf e4 deckte.",
+        "Noch ein Opfer. Schlägt die Dame den Turm, deckt sie den Läufer auf e4 nicht mehr.",
+        "Der Läufer schlägt mit Schach auf der langen Diagonale. Die Dame stellt sich vor den König und ist gefesselt.",
+        "Ein stiller Zug zum Schluss. Es droht Matt auf h2, und die gefesselte Dame kann nicht helfen."
+      ],
+      "ending": "Weiß gab auf. Er hat die Dame und zwei Türme, aber das Matt ist nicht zu verhindern."
+    },
+    "reti": {
+      "title": "Rétis Miniatur",
+      "white": "Réti",
+      "black": "Tartakower",
+      "master": "Réti",
+      "place": "Wien",
+      "story": "Nur elf Züge zwischen zwei großen Meistern. Schwarz schlägt einen Bauern, statt sich zu entwickeln, und wird sofort bestraft.",
+      "notes": [
+        "Der Läufer wehrt das Schach ab und kommt zugleich ins Spiel. Réti lässt Schwarz den Bauern zurückgewinnen, denn das bringt ihm Zeit.",
+        "Die Rochade stellt den Turm hinter die Dame auf die offene Linie. Schwarz schlägt den Springer und ahnt nicht, was kommt.",
+        "Weiß opfert die Dame, um den König nach d8 zu locken, wo ein Doppelschach wartet.",
+        "Läufer und Turm geben zugleich Schach. Der König hat zwei Felder, und beide führen zum Matt.",
+        "Matt durch den Läufer, gestützt vom Turm auf der d-Linie. Wäre der König nach e8 gegangen, hätte der Turm mattgesetzt."
+      ],
+      "ending": "Die Lehre ist kurz: Entwickle zuerst deine Figuren, dann geh auf Bauernjagd."
+    },
+    "lasker": {
+      "title": "Die Reise des Königs",
+      "white": "Edward Lasker",
+      "black": "Thomas",
+      "master": "Lasker",
+      "place": "London",
+      "story": "Eine freie Partie in einem Londoner Klub. Der schwarze König startet auf g8 und wird auf g1 mattgesetzt, am anderen Ende des Bretts. Der Sieger ist Edward Lasker, nicht der Weltmeister Emanuel.",
+      "notes": [
+        "Ein Damenopfer gleich zu Beginn des Angriffs. Der König muss schlagen, und die Springer warten schon.",
+        "Springer und Läufer geben zugleich Schach. Wäre der König in die Ecke gegangen, hätte der andere Springer auf g6 mattgesetzt.",
+        "Der zweite Springer treibt den König weiter von zu Hause fort.",
+        "Der Bauer gibt Schach und versperrt den Rückweg.",
+        "Noch ein Bauer, noch ein Schritt in Richtung der weißen Seite.",
+        "Der weiße König geht ein Feld weiter und öffnet die Linie für einen Turm, der noch nicht gezogen hatte. Auch die lange Rochade wäre matt gewesen."
+      ],
+      "ending": "Der schwarze König überquerte das ganze Brett in sieben Zügen."
+    },
+    "century": {
+      "title": "Partie des Jahrhunderts",
+      "white": "Donald Byrne",
+      "black": "Fischer",
+      "master": "Fischer",
+      "place": "New York",
+      "story": "Bobby Fischer war erst 13. Gegen einen der stärksten amerikanischen Meister spielte er eine Partie, die die Schachpresse sofort die Partie des Jahrhunderts nannte.",
+      "notes": [
+        "Der Springer geht an den Rand und bietet sich an. Schlägt ihn Weiß, schlägt Schwarz auf e4 und greift Dame und Läufer an.",
+        "Schwarz schlägt einen Bauern und öffnet eine Linie zum König, der noch nicht rochiert hat.",
+        "Der Springer schlägt noch einen Bauern. Schlägt ihn die Dame, greift ein Turm auf e8 den Läufer an, der an den König gefesselt ist.",
+        "Der berühmte Zug: Fischer lässt die Dame stehen. Weiß schlägt sie und gerät in eine Serie von Abzugsschachs.",
+        "Der Läufer schlägt mit Schach. Von hier an geben Läufer und Springer abwechselnd Schach und sammeln unterwegs Figuren ein.",
+        "Der Bauer schlägt den Läufer und öffnet die Linie für den Turm, der nun die Dame auf a3 angreift.",
+        "Der Springer schlägt einen Bauern und greift den Turm an. Zusammen sind die schwarzen Figuren viel mehr wert als die weiße Dame.",
+        "Turm, zwei Läufer und Springer setzen matt, während die weiße Dame auf b8 nur zuschauen kann."
+      ],
+      "ending": "Sechzehn Jahre später wurde Fischer Weltmeister."
+    },
+    "gligoric": {
+      "title": "Gligorićs Sturm",
+      "white": "Petrosjan",
+      "black": "Gligorić",
+      "master": "Gligorić",
+      "place": "Zagreb",
+      "story": "Tigran Petrosjan, bis zum Vorjahr Weltmeister, war der am schwersten zu besiegende Spieler. Svetozar Gligorić bezwang ihn mit Schwarz in der Königsindischen Verteidigung, seiner Lieblingseröffnung.",
+      "notes": [
+        "Schwarz hat einen Springer geopfert, um den weißen König freizulegen. Nun treibt der Bauer die Dame in die Ecke.",
+        "Der Bauer auf f3 sperrt die weiße Dame ein. Weiß hat eine Figur mehr, spielt aber, als wäre die Dame nicht da.",
+        "Der Läufer besetzt die offene Diagonale zum weißen König. Eine schwarze Figur nach der anderen trifft ein.",
+        "Der Bauer schlägt und öffnet die g-Linie vor dem weißen König.",
+        "Kaum hat die Dame die Ecke verlassen, schickt der Läufer sie wieder zurück.",
+        "Der Turm schlägt den Springer. Schlägt der andere Springer zurück, gibt der Läufer auf f3 Schach und Schwarz gewinnt."
+      ],
+      "ending": "Petrosjan gab auf. Gligorić war zwölfmal Meister von Jugoslawien."
+    },
+    "spassky": {
+      "title": "Sechste Matchpartie",
+      "white": "Fischer",
+      "black": "Spasski",
+      "master": "Fischer",
+      "place": "Reykjavík",
+      "story": "Ein WM-Kampf mitten im Kalten Krieg. Fischer eröffnete fast immer mit dem Königsbauern, doch hier überraschte er alle. Am Ende, so heißt es, applaudierte sogar Spasski.",
+      "notes": [
+        "Zwei weiße Bauern rücken im Zentrum vor, und Schwarz kann sie nur schwer aufhalten.",
+        "Der Läufer bekommt das beste Feld. Der Bauer auf e6 ist schwach, und nichts kann den Läufer vertreiben.",
+        "Die Dame schwenkt zum Königsflügel und greift e6 an.",
+        "Die offene f-Linie gehört Weiß. Bald kommt auch der andere Turm hinzu.",
+        "Der Turm opfert sich für den Springer, der den König schützte.",
+        "Der andere Turm schlägt einen Bauern und bleibt direkt beim König. Schwarz hat nichts, um ihn zu vertreiben.",
+        "Die Dame gesellt sich zum Turm auf der f-Linie. Es droht ein Schach auf f8, und es gibt keine Verteidigung mehr."
+      ],
+      "ending": "Mit diesem Sieg ging Fischer im Match erstmals in Führung, und am Ende wurde er Weltmeister."
+    },
+    "kasparov": {
+      "title": "Kasparows Unsterbliche",
+      "white": "Kasparow",
+      "black": "Topalow",
+      "master": "Kasparow",
+      "place": "Wijk aan Zee",
+      "story": "Kasparow bietet beide Türme an und treibt den schwarzen König über das ganze Brett. Für viele ist es die schönste Partie des modernen Schachs.",
+      "notes": [
+        "Der Beginn einer großen Kombination. Schwarz hätte den Turm ablehnen können, nahm ihn aber.",
+        "Auch der andere Turm wird angeboten. Schlägt ihn die Dame, setzt Weiß mit Dame und Springer matt.",
+        "Die Dame schlägt einen Bauern und lässt den Springer auf a5 stehen. Der König schlägt ihn und tritt ins Freie.",
+        "Der Bauer versperrt den Rückweg. Der König muss weiter, auf die weiße Seite des Bretts zu.",
+        "Der König flieht, und die Dame folgt ihm mit Schachgeboten und lässt ihm keine Ruhe.",
+        "Der Läufer greift die schwarze Dame an, und sie darf ihn nicht schlagen: Matt wäre die Folge.",
+        "Der schwarze Turm greift die weiße Dame an, also lenkt Kasparow ihn mit einem Opfer von d2 ab. Danach fällt die schwarze Dame."
+      ],
+      "ending": "Von b8 kam der schwarze König bis nach e1, auf das Feld, auf dem der weiße König die Partie beginnt."
+    },
+    "carlsen": {
+      "title": "Eine Dame zum Schluss",
+      "white": "Carlsen",
+      "black": "Karjakin",
+      "master": "Carlsen",
+      "place": "New York",
+      "story": "Ein WM-Kampf, die letzte Schnellpartie, und das an Carlsens 26. Geburtstag. Du steigst im 31. Zug in die Partie ein.",
+      "notes": [
+        "Der Springer greift Dame und Turm zugleich an.",
+        "Der Turm besetzt ein starkes Feld im Zentrum, von dem aus er auf beide Seiten des Bretts schwenken kann.",
+        "Die Dame greift den Bauern auf f4 an. Fällt er, ist der Weg zum schwarzen König offen.",
+        "Das einzige gute Feld. Schwarz wird gleich Matt drohen, aber Weiß kommt ihm zuvor.",
+        "Zuerst das Schach. Der schwarze König tritt nach h7, genau dorthin, wo Carlsen ihn haben will.",
+        "Ein Damenopfer, das das Matt erzwingt. Schlägt der König, setzt der Turm auf h8 matt. Schlägt der Bauer, setzt der Turm auf f7 matt."
+      ],
+      "ending": "Karjakin gab auf, und Carlsen blieb Weltmeister."
+    }
+  }
+}

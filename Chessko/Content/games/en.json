@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "games": {
+    "immortal": {
+      "title": "The Immortal Game",
+      "white": "Anderssen",
+      "black": "Kieseritzky",
+      "master": "Anderssen",
+      "place": "London",
+      "story": "A friendly game, played during a break in a great tournament. Anderssen sacrificed a bishop, both rooks and the queen, then gave mate with three minor pieces.",
+      "notes": [
+        "Anderssen leaves the bishop on b5 and brings the rook into play. While Black takes the bishop, White's pawns chase the black queen.",
+        "The pawn attacks the queen, which is running out of squares. Every time she runs, White gains another move for the attack.",
+        "Development first: the knight is heading for d5, where it will attack the queen.",
+        "White has already left a rook on g1, and now leaves the other one on a1. The pawn on e5 cuts the black queen off from her king.",
+        "The knight takes a pawn with check. The king can only go to d8.",
+        "White gives up the queen too. The black knight has to take her, so it no longer guards e7.",
+        "Mate with the bishop, helped by two knights. Almost all of Black's pieces are still on the board, and none can help."
+      ],
+      "ending": "White gave up the queen, two rooks and a bishop. Black lost only three pawns, and it did not matter."
+    },
+    "evergreen": {
+      "title": "The Evergreen Game",
+      "white": "Anderssen",
+      "black": "Dufresne",
+      "master": "Anderssen",
+      "place": "Berlin",
+      "story": "A friendly game with a finish that is still taught today. It is named after an evergreen leaf in the winner's laurel wreath.",
+      "notes": [
+        "The bishop takes a pawn and threatens a discovered attack on the queen. All of White's pieces look towards the king, which has not castled.",
+        "A quiet move in the middle of the attack. The last piece joins in, even though Black can take the knight on f3.",
+        "A rook sacrifice. Black takes with the knight from c6 and opens the white queen's path to d7.",
+        "The queen is sacrificed to pull the king into the open. A double check is waiting.",
+        "Both the bishop and the rook give check. No piece can block a double check, so the king has to run.",
+        "The bishop follows the king. Wherever it goes, mate comes next.",
+        "The bishop takes the knight and gives mate. The pawn on f6 covers the last squares."
+      ],
+      "ending": "Black was only one move short: mate on g2 was coming. White never allowed it."
+    },
+    "opera": {
+      "title": "The Opera Game",
+      "white": "Morphy",
+      "black": "Duke Karl and Count Isouard",
+      "master": "Morphy",
+      "place": "Paris",
+      "story": "Morphy played in a box at the Paris opera, during the performance, against two noblemen who consulted each other. It is the best example of winning by fast development.",
+      "notes": [
+        "The queen attacks two targets at once: the pawn on f7, together with the bishop, and the pawn on b7.",
+        "Morphy gives a knight for two pawns and opens up the king before Black has developed.",
+        "Castling brings the rook to an open file in a single move. The pinned knight on d7 gets another attacker.",
+        "The rook takes the knight, because the other rook steps straight into its place. A pinned piece is the best target.",
+        "The bishop leaves b5 and opens the queen's path to b8. Black takes with the knight.",
+        "A queen sacrifice. The knight has to take her, so it leaves d7 and opens the file for the rook.",
+        "Mate with rook and bishop. They are the only two white pieces left, and they were enough."
+      ],
+      "ending": "Black's kingside bishop and rook never moved. That is the price of slow development."
+    },
+    "bardeleben": {
+      "title": "The Battle of Hastings",
+      "white": "Steinitz",
+      "black": "von Bardeleben",
+      "master": "Steinitz",
+      "place": "Hastings",
+      "story": "Steinitz was 59 and no longer world champion. At one of the strongest tournaments of its time he played an attack that won the brilliancy prize.",
+      "notes": [
+        "The pawn is sacrificed to free d4 for the knight. The black king is stuck in the centre, so time matters more than a pawn.",
+        "The knight takes the square the pawn has just freed and aims for e6.",
+        "The knight on e6 cuts Black's position in two. King and rook are in each other's way.",
+        "The queen threatens to take on g7, helped by the knight.",
+        "The rook takes the knight and offers itself. If the queen takes it, the rook on c8 falls. If the king takes it, White's attack goes on and wins.",
+        "The rook moves on with check. Again the queen cannot take it, because the rook on c8 would lose its defender.",
+        "The fourth check with the same rook, and the black queen could never take it. From here Steinitz saw mate in ten moves."
+      ],
+      "ending": "According to legend, Bardeleben left the hall without a word and let his time run out."
+    },
+    "rubinstein": {
+      "title": "Rubinstein's Immortal",
+      "white": "Rotlewi",
+      "black": "Rubinstein",
+      "master": "Rubinstein",
+      "place": "Łódź",
+      "story": "Black's bishops look down two long diagonals, and Rubinstein sacrifices almost everything else. One of the most beautiful wins ever played with Black.",
+      "notes": [
+        "The check drives the king into the corner, right onto the other bishop's diagonal.",
+        "The knight jumps towards the king and clears the way for the queen. If the white queen takes it, the bishop on d3 falls.",
+        "The queen threatens mate on h2, helped by the knight. White has to move a pawn in front of the king.",
+        "Rubinstein leaves his queen hanging and takes the knight that guarded the bishop on e4.",
+        "One more sacrifice. If the queen takes the rook, she no longer guards the bishop on e4.",
+        "The bishop takes with check on the long diagonal. The queen steps in front of the king and is pinned.",
+        "A quiet move to finish. Mate on h2 is coming, and the pinned queen cannot help."
+      ],
+      "ending": "White resigned. The queen and two rooks are there, but the mate cannot be stopped."
+    },
+    "reti": {
+      "title": "Réti's Miniature",
+      "white": "Réti",
+      "black": "Tartakower",
+      "master": "Réti",
+      "place": "Vienna",
+      "story": "Just eleven moves between two great masters. Black takes a pawn instead of developing and pays for it at once.",
+      "notes": [
+        "The bishop blocks the check and comes into play at the same time. Réti lets Black win the pawn back, because it gains time.",
+        "Castling puts the rook behind the queen on an open file. Black takes the knight and does not see what is coming.",
+        "White sacrifices the queen to lure the king to d8, where a double check is waiting.",
+        "Both the bishop and the rook give check. The king has two squares, and both lead to mate.",
+        "Mate with the bishop, backed by the rook on the d-file. Had the king gone to e8, the rook would have given mate."
+      ],
+      "ending": "The lesson is short: develop your pieces first, then go after pawns."
+    },
+    "lasker": {
+      "title": "The Black King's Journey",
+      "white": "Edward Lasker",
+      "black": "Thomas",
+      "master": "Lasker",
+      "place": "London",
+      "story": "A friendly game in a London club. The black king starts on g8 and is mated on g1, at the other end of the board. The winner is Edward Lasker, not the world champion Emanuel.",
+      "notes": [
+        "A queen sacrifice right at the start of the attack. The king has to take, and the knights are waiting.",
+        "Both the knight and the bishop give check. Had the king gone into the corner, the other knight would have mated on g6.",
+        "The second knight drives the king further from home.",
+        "The pawn gives check and closes the way back.",
+        "Another pawn, another step towards White's side of the board.",
+        "The white king moves one square and opens the line for a rook that had not moved yet. Castling queenside would also have been mate."
+      ],
+      "ending": "The black king crossed the whole board in seven moves."
+    },
+    "century": {
+      "title": "The Game of the Century",
+      "white": "Donald Byrne",
+      "black": "Fischer",
+      "master": "Fischer",
+      "place": "New York",
+      "story": "Bobby Fischer was only 13. Against one of the strongest American masters he played a game that the chess press immediately called the game of the century.",
+      "notes": [
+        "The knight goes to the edge and offers itself. If White takes it, Black takes on e4 and attacks both queen and bishop.",
+        "Black takes a pawn and opens a file towards the king, which has not castled yet.",
+        "The knight takes another pawn. If the white queen takes it, a rook on e8 attacks the bishop, which is pinned to the king.",
+        "The famous move: Fischer leaves his queen. White takes her and runs into a series of discovered checks.",
+        "The bishop takes with check. From here bishop and knight take turns giving check and pick up pieces on the way.",
+        "The pawn takes the bishop and opens the file for the rook, which now attacks the queen on a3.",
+        "The knight takes a pawn and attacks the rook. Together, Black's pieces are worth much more than the white queen.",
+        "Rook, two bishops and knight give mate, while the white queen on b8 can only watch."
+      ],
+      "ending": "Sixteen years later Fischer became world champion."
+    },
+    "gligoric": {
+      "title": "Gligorić's Storm",
+      "white": "Petrosian",
+      "black": "Gligorić",
+      "master": "Gligorić",
+      "place": "Zagreb",
+      "story": "Tigran Petrosian, world champion until the year before, was the hardest player to beat. Svetozar Gligorić brought him down with Black in the King's Indian Defence, his favourite opening.",
+      "notes": [
+        "Black has sacrificed a knight to open up the white king. Now the pawn drives the queen into the corner.",
+        "The pawn on f3 shuts the white queen in. White is a piece up, but plays as if the queen were not there.",
+        "The bishop takes the open diagonal towards the white king. Black's pieces arrive one after another.",
+        "The pawn takes and opens the g-file in front of the white king.",
+        "The queen has only just left the corner, and the bishop sends her straight back.",
+        "The rook takes the knight. If the other knight takes it, the bishop gives check on f3 and Black wins."
+      ],
+      "ending": "Petrosian resigned. Gligorić was champion of Yugoslavia twelve times."
+    },
+    "spassky": {
+      "title": "Game Six of the Match",
+      "white": "Fischer",
+      "black": "Spassky",
+      "master": "Fischer",
+      "place": "Reykjavik",
+      "story": "A world championship match in the middle of the Cold War. Fischer almost always opened with the king's pawn, and here he surprised everyone. At the end, they say, even Spassky applauded.",
+      "notes": [
+        "Two white pawns advance in the centre, and they are hard for Black to stop.",
+        "The bishop gets the best square. The pawn on e6 is weak, and nothing can drive the bishop away.",
+        "The queen moves over to the kingside and attacks e6.",
+        "The open f-file belongs to White. The other rook will soon join it.",
+        "The rook is sacrificed for the knight that guarded the king.",
+        "The other rook takes a pawn and stays right next to the king. Black has nothing to chase it away.",
+        "The queen joins the rook on the f-file. A check on f8 is coming and there is no defence left."
+      ],
+      "ending": "With this win Fischer took the lead in the match for the first time, and in the end he became world champion."
+    },
+    "kasparov": {
+      "title": "Kasparov's Immortal",
+      "white": "Kasparov",
+      "black": "Topalov",
+      "master": "Kasparov",
+      "place": "Wijk aan Zee",
+      "story": "Kasparov offers both rooks and drives the black king across the whole board. Many consider it the most beautiful game of modern chess.",
+      "notes": [
+        "The start of a great combination. Black could have declined the rook, but took it.",
+        "The other rook is offered too. If the queen takes it, White mates with queen and knight.",
+        "The queen takes a pawn and leaves the knight on a5. The king takes it and steps into the open.",
+        "The pawn closes the way back. The king goes on, towards White's side of the board.",
+        "The king runs, and the queen follows with checks and gives it no rest.",
+        "The bishop attacks the black queen, and she cannot take it: mate would follow.",
+        "The black rook attacks the white queen, so Kasparov lures it off d2 with a sacrifice. Then the black queen falls."
+      ],
+      "ending": "From b8 the black king ended up on e1, the square where the white king starts the game."
+    },
+    "carlsen": {
+      "title": "A Queen to Finish",
+      "white": "Carlsen",
+      "black": "Karjakin",
+      "master": "Carlsen",
+      "place": "New York",
+      "story": "A world championship match, the last rapid game, and on Carlsen's 26th birthday. You join the game at move 31.",
+      "notes": [
+        "The knight attacks both the queen and the rook.",
+        "The rook takes a strong square in the centre, from where it can swing to either side of the board.",
+        "The queen attacks the pawn on f4. Once it falls, the way to the black king is open.",
+        "The only good square. Black is about to threaten mate, but White gets there first.",
+        "Check first. The black king steps out to h7, exactly where Carlsen wants it.",
+        "A queen sacrifice that forces mate. If the king takes, the rook mates on h8. If the pawn takes, the rook mates on f7."
+      ],
+      "ending": "Karjakin resigned, and Carlsen remained world champion."
+    }
+  }
+}

@@ -107,7 +107,8 @@ class BoardWidthCapTest {
             ui + "OnlineGameView.kt" to listOf(derived, "fullBleed = fullBleed"),
             // Obe crtaju kroz `AnalysisBoard`, koji `fullBleed` predaje `BoardView`-u.
             ui + "AnalysisView.kt" to listOf(derived, "fullBleed = fullBleed"),
-            ui + "MistakePracticeView.kt" to listOf(derived, "PracticeBoard(viewModel, fullBleed,", "fullBleed = fullBleed")
+            ui + "MistakePracticeView.kt" to listOf(derived, "PracticeBoard(viewModel, fullBleed,", "fullBleed = fullBleed"),
+            ui + "GreatGameView.kt" to listOf(derived, "GameBoard(viewModel, fullBleed,", "fullBleed = fullBleed")
         )
         for ((path, expected) in callSites) {
             val src = read(path)
