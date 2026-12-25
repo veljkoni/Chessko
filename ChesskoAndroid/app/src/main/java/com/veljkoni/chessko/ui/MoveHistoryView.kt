@@ -1,5 +1,7 @@
 package com.veljkoni.chessko.ui
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -212,12 +214,17 @@ private fun MoveCell(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
+            // Dug potez uz veliki tekst se smanjuje; oznaka klase uvek ostaje cela.
+            val style = Type.moves
+            BasicText(
                 text = notation,
-                color = if (selected && !analysis) DS.warning else DS.ink,
-                style = Type.moves,
-                fontWeight = if (selected || emphasized) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1
+                style = style.copy(
+                    color = if (selected && !analysis) DS.warning else DS.ink,
+                    fontWeight = if (selected || emphasized) FontWeight.Bold else FontWeight.Medium
+                ),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize),
+                modifier = Modifier.weight(1f, fill = false)
             )
             if (moveClass != null) {
                 MoveClassBadge(moveClass)

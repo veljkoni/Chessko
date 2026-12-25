@@ -155,21 +155,15 @@ struct DSScreenBar<Leading: View, Title: View, Trailing: View>: View {
     }
 }
 
-/// Traka ekrana koji se otvara preko (Analiza, Podešavanja): naslov u sredini kao
-/// zaglavlje za čitač ekrana, jedna radnja levo (nazad) ili desno (zatvori).
+/// Traka ekrana koji se otvara preko (Analiza, Podešavanja, igra preko interneta):
+/// naslov u sredini kao zaglavlje za čitač ekrana i „zatvori" desno.
 struct DSTitleBar: View {
     let title: String
-    var onBack: (() -> Void)? = nil
-    var backLabel: String = ""
     var onClose: (() -> Void)? = nil
 
     var body: some View {
         DSScreenBar {
-            if let onBack {
-                button("levo", label: backLabel, action: onBack, alignment: .leading)
-            } else {
-                Color.clear.frame(width: 44, height: 44)
-            }
+            Color.clear.frame(width: 44, height: 44)
         } title: {
             Text(title)
                 .minimumScaleFactor(0.7)

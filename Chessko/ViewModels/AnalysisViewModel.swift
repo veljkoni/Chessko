@@ -56,6 +56,9 @@ final class AnalysisViewModel {
     /// Dubina je fiksna po spec-u 5.5 — analiza mora da traje predvidivo.
     private static let depth = 12
 
+    /// Bez motora ponovni pokusaj ne pomaze, pa se ne nudi.
+    var canRetry: Bool { stockfish.isAvailable }
+
     var isRunning: Bool {
         if case .running = phase { return true }
         return false

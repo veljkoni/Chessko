@@ -545,7 +545,14 @@ private fun StatGrid(items: List<Stat>) {
         modifier = Modifier.padding(vertical = DS.Space.m)
     ) { stat ->
         Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-            Text(text = stat.value, color = stat.color, style = Type.number)
+            // Jedan red: uz veliki tekst se smanjuje (kao na iOS-u), broj se ne lomi.
+            val style = Type.number
+            BasicText(
+                text = stat.value,
+                style = style.copy(color = stat.color),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize)
+            )
             Text(text = stat.label, color = DS.inkMuted, style = Type.caption)
         }
     }

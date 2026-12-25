@@ -91,8 +91,8 @@ struct AnalysisView: View {
                 .font(.dsBody)
                 .foregroundStyle(DS.inkMuted)
                 .multilineTextAlignment(.center)
-            // Partija bez poteza nema sta da pokusa ponovo.
-            if !viewModel.gameState.moveNotations.isEmpty {
+            // Partija bez poteza i aplikacija bez motora nemaju sta da pokusaju ponovo.
+            if !viewModel.gameState.moveNotations.isEmpty && analysis.canRetry {
                 Button(Loc("Pokušaj ponovo")) { startAnalysis() }
                     .buttonStyle(DSPrimaryButtonStyle())
                     .frame(maxWidth: 280)

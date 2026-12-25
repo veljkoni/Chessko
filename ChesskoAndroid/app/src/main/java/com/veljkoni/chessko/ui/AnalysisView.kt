@@ -126,7 +126,8 @@ fun AnalysisView(viewModel: GameViewModel, onClose: () -> Unit) {
             when {
                 error != null -> ReadableColumn {
                     ErrorMessage(error)
-                    if (notations.isNotEmpty()) {
+                    // Bez motora ponovni pokusaj ne pomaze.
+                    if (notations.isNotEmpty() && error != AnalysisError.ENGINE_UNAVAILABLE) {
                         PuzzleButton(
                             icon = "ponovo",
                             label = loc("Pokušaj ponovo"),
@@ -219,6 +220,7 @@ private fun ErrorMessage(error: AnalysisError) {
         color = DS.inkMuted,
         // iOS: `.dsBody` (`Chessko/Views/AnalysisView.swift:26`).
         style = Type.body,
+        textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 32.dp)
