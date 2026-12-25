@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -180,7 +181,11 @@ fun LessonBlocks(
         blocks.forEachIndexed { index, b ->
             // Razdelnik ispred naslova se ne crta: serifni naslov sa razmakom vec deli celine.
             if (b is LessonBlock.Divider && blocks.getOrNull(index + 1) is LessonBlock.Heading) return@forEachIndexed
-            prev?.let { Spacer(Modifier.height(gapBefore(it, b))) }
+            prev?.let {
+                // Posle vezbe: „Ponovo" ne sme da se nasloni na sledeci naslov.
+                val afterExercise = it is LessonBlock.Exercise && boardMode is LessonBoardMode.Inline
+                Spacer(Modifier.height(if (afterExercise) 28.dp else gapBefore(it, b)))
+            }
             prev = b
             if (b.carriesBoard() && boardMode is LessonBoardMode.Markers) {
                 LessonBoardMarker(
@@ -567,27 +572,10 @@ sealed interface LessonGlyph {
     @JvmInline value class Unknown(val symbol: String) : LessonGlyph
 }
 
-/// Jedino mesto koje crta `LessonGlyph` — svih **sedam pozivnih mesta**
-/// (`LessonDetailView.kt:168` + sest u `LearnView.kt`) prolazi kroz ovo, umesto
-/// da svako grana na tip samo.
+/// Jedino mesto koje crta `LessonGlyph`.
 ///
-/// Pozivno mesto nije isto sto i potpis, i raniji oblik ovog komentara je to
-/// mesao: potpisa koji PRIMAJU `LessonGlyph` ima **sest**, svi u `LearnView.kt`
-/// — pet parametara (`LBox`, `LBullet`, `LSectionHeader`, `MateExerciseCard`,
-/// `MatePuzzleCard`) i jedno polje (`OpeningLine.icon`). Sedmo pozivno mesto
-/// (naslovna ikona lekcije) ne prolazi ni kroz jedan od njih nego zove
-/// `lessonGlyph(...)` na licu mesta.
-///
-/// `tint` je OBAVEZAN (Faza 9, Task 1) — pre ovog taska ga `Icon` grana uopste
-/// nije primala, pa bi svaka konvertovana ikona pala na ambijentalni
-/// `LocalContentColor.current` (u ovoj aplikaciji `DS.ink`, jer Scaffold nema
-/// eksplicitan `containerColor` — `contentColorFor(background) == onBackground`).
-/// To ne prati boju susednog naslova (`accent`/`DS.warning`/`DS.danger`), za
-/// razliku od emoji-ja, koji je nosio SOPSTVENU boju. iOS `L_Box`/`L_Bullet`/
-/// `L_SectionHeader` (`Chessko/Views/LessonRenderer.swift:353-451`) rade tacno
-/// ovo — `Image(systemName:).foregroundStyle(color)`, isti `color` kao naslov
-/// pored — pa je `tint` ovde parametar, ne podrazumevana vrednost, da svako
-/// pozivno mesto MORA da ga svesno izabere.
+/// `tint` je OBAVEZAN, ne podrazumevan: ikona bi inace pala na `LocalContentColor`
+/// i razisla se sa bojom naslova pored sebe (iOS `LessonSymbolView` isto prima boju).
 @Composable
 internal fun LessonGlyphView(
     glyph: LessonGlyph,
@@ -607,7 +595,12 @@ internal fun LessonGlyphView(
         // Figura je nesto sira od ikone iste visine; `lineHeight = fontSize` i
         // centriranje drze je u istoj kutiji kao Material ikonu pored nje.
         is LessonGlyph.Glyph -> Box(modifier = modifier.size(iconSize), contentAlignment = Alignment.Center) {
-            Text(text = glyph.text, fontSize = fontSize, lineHeight = fontSize, color = tint, maxLines = 1)
+            // Unicode figura je sitnija od ikone iste velicine; skaliranje ne menja
+            // visinu reda.
+            Text(
+                text = glyph.text, fontSize = fontSize, lineHeight = fontSize, color = tint, maxLines = 1,
+                modifier = Modifier.graphicsLayer(scaleX = 1.5f, scaleY = 1.5f)
+            )
         }
         is LessonGlyph.Unknown -> Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -695,38 +688,9 @@ private val SYMBOL_TO_GLYPH: Map<String, LessonGlyph> = mapOf(
     "text.book.closed.fill" to LessonGlyph.Icon(Icons.Filled.MenuBook),
     "trophy.fill" to LessonGlyph.Icon(Icons.Filled.EmojiEvents),
 
-    // Faza 9, Task 3: 43. ikona, i jedina koju taj task prevodi.
-    //
-    // `square.grid.3x3.fill` je JEDINI od sedam koji se u isporucenom sadrzaju
-    // NIKAD ne javlja u telu lekcije: 8 pojava, svih 8 na doc-level `icon`
-    // polju (naslovna ikona lekcije „Tabla, figure i kretanje", svih 8 jezika;
-    // prebrojano obilaskom `icon` polja u svih 36 fajlova u
-    // `assets/lessons/`, ne preuzeto iz brief-a). Zato ovde nema izbora
-    // „ikona u zaglavlju, emoji u telu" — nema tela; jedino pozivno mesto je
-    // `LessonDetailView.kt:168`, plocica 50dp sa `accent@20%` podlogom, 24sp.
-    //
-    // Dve merene stvari su odlucile:
-    //  - Posle Task-a 2 su ostale cetiri doc-level vrednosti
-    //    (`bolt.fill` 10, `flag.checkered` 8, `flag.fill` 8,
-    //    `text.book.closed.fill` 2) tintovane Material ikone. Da je ova ostala
-    //    emoji, zaglavlje PRVE lekcije — one koju svaki korisnik otvara prvu —
-    //    nosilo bi jedini saren glif u tom redu, i to preko `accent` plocice
-    //    koja `tint` ocekuje.
-    //  - Zatecen emoji ♟️ (pesak) NIJE ono sto simbol znaci. SF
-    //    `square.grid.3x3.fill` je mreza 3x3 polja, a lekcija se zove „Tabla,
-    //    figure i kretanje" — iOS na tom mestu crta TABLU, ne figuru. `GridOn`
-    //    (okvir + 3x3 celija; proveren u raspakovanom sources jar-u
-    //    `material-icons-extended` 1.7.8 pre pisanja) vraca i znacenje i tint.
-    //    `Apps` je geometrijski blizi (9 odvojenih kvadratica) ali se na 24sp
-    //    cita kao fioka aplikacija, i tako bi se i zvao u kodu.
-    //
-    // Cena, izricito: u istoj lekciji sad stoje dve ikone iz iste porodice —
-    // ova u zaglavlju i `square.grid.2x2.fill` -> `GridView` na naslovu
-    // „Kako se svaka figura kreće". Razlicite su (4 krupne celije naspram
-    // ivicom uokvirene 3x3 mreze), razlicitih velicina (24sp naspram 18sp) i
-    // nisu jedna uz drugu, ali su blize jedna drugoj nego sto je ♟️ bio bilo
-    // cemu. Gubi se i jedini sahovski motiv u zaglavljima — sto je posledica
-    // toga da ga simbol nikad nije ni tvrdio.
+    // Ikona lekcije „Tabla, figure i kretanje" (samo u polju `icon` dokumenta):
+    // SF simbol je mreza polja, pa je `GridOn`. Na ekranu se od izgleda „Vece"
+    // vise ne crta; par ostaje da mapa pokriva ceo sadrzaj.
     "square.grid.3x3.fill" to LessonGlyph.Icon(Icons.Filled.GridOn),
 
     // Poslednjih 6 — dizajnerski pregled, spec § 9 (obe platforme isto, iOS

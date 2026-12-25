@@ -105,12 +105,14 @@ struct LessonRenderer: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(shown.enumerated()), id: \.element) { n, index in
                 view(for: blocks[index], at: index)
-                    .padding(.top, n == 0 ? 0 : Self.gap(before: blocks[shown[n - 1]], after: blocks[index]))
+                    .padding(.top, n == 0 ? 0 : gap(before: blocks[shown[n - 1]], after: blocks[index]))
             }
         }
     }
 
-    static func gap(before prev: LessonBlock, after cur: LessonBlock) -> CGFloat {
+    private func gap(before prev: LessonBlock, after cur: LessonBlock) -> CGFloat {
+        // Posle vežbe: „Ponovo" ne sme da se nasloni na sledeći naslov.
+        if case .inline = boardMode, case .exercise = prev { return 28 }
         if cur.isHeading { return DS.Space.xl }
         if cur == .divider || prev == .divider { return DS.Space.xl }
         if prev.isHeading { return DS.Space.s + 2 }
@@ -319,7 +321,9 @@ struct LessonSymbolView: View {
         case .sf(let sf):
             Image(systemName: sf).font(font).foregroundStyle(color)
         case .glyph(let g):
-            Text(g).font(font).foregroundStyle(color)
+            // Unicode figura je sitnija od SF simbola iste veličine; skaliranje
+            // ne menja visinu reda.
+            Text(g).font(font).foregroundStyle(color).scaleEffect(1.5)
         }
     }
 }
@@ -810,13 +814,14 @@ private struct ExerciseHeader: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if solved {
-                DSIcon("kvacica", size: 22)
-                    .foregroundStyle(DS.success)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Loc("Rešeno"))
-                    .transition(.scale.combined(with: .opacity))
-            }
+            // Mesto kvačice je zauzeto od početka, da se naslov ne prelama i tabla
+            // ne pomera pri rešavanju.
+            DSIcon("kvacica", size: 22)
+                .foregroundStyle(DS.success)
+                .opacity(solved ? 1 : 0)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Loc("Rešeno"))
+                .accessibilityHidden(!solved)
         }
     }
 }
@@ -851,7 +856,7 @@ private struct ExerciseFooter<Leading: View>: View {
                 DSIcon(icon, size: 18)
                     .foregroundStyle(tone.iconColor)
             }
-            Text(status)
+            Text(tone.icon == nil ? status : LessonLabels.withoutTrailingMark(status))
                 .font(.dsFootnote.weight(.medium))
                 .foregroundStyle(statusColor)
                 .fixedSize(horizontal: false, vertical: true)

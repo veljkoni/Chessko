@@ -157,3 +157,22 @@ object LessonParser {
     private fun <T> JSONArray.map(transform: (JSONObject) -> T): List<T> =
         (0 until length()).map { transform(getJSONObject(it)) }
 }
+
+/**
+ * Poruka vezbe bez „✓" ili emoji-ja na kraju (i razmaka ispred) — za mesto gde uz nju
+ * vec stoji ikona statusa. Poruka od samih znakova ostaje kakva jeste.
+ * iOS: `LessonLabels.withoutTrailingMark`.
+ */
+fun withoutTrailingMark(text: String): String {
+    var end = text.length
+    while (end > 0) {
+        val cp = text.codePointBefore(end)
+        if (!isTrailingMark(cp) && !Character.isWhitespace(cp)) break
+        end -= Character.charCount(cp)
+    }
+    return if (end == 0) text else text.substring(0, end)
+}
+
+/** Znakovi i simboli, emoji, i ono sto ih sastavlja (FE0F, ZWJ). */
+private fun isTrailingMark(cp: Int): Boolean =
+    cp in 0x2600..0x27BF || cp in 0x2B00..0x2BFF || cp in 0x1F000..0x1FAFF || cp == 0xFE0F || cp == 0x200D

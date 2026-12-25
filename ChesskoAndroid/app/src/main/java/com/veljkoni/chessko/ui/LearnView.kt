@@ -5,6 +5,8 @@ import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locF
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -458,6 +460,24 @@ internal fun lessonPieceStyle(): PieceStyle {
     return PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
 }
 
+/**
+ * Natpis na cipu: jedan red koji se smanjuje do 0,7 (iOS `minimumScaleFactor(0.7)`),
+ * da se dugacko ime ne prelomi usred reci. Jedan red drzi i cipove jednako visokim.
+ */
+@Composable
+private fun ChipLabel(text: String, color: Color) {
+    BasicText(
+        text = text,
+        style = Type.caption.copy(color = color, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = Type.caption.fontSize * 0.7f,
+            maxFontSize = Type.caption.fontSize,
+            stepSize = 0.25.sp
+        )
+    )
+}
+
 @Composable
 fun PieceExplorer(viewModel: LearnViewModel) {
     val piecesList = listOf(PieceType.PAWN, PieceType.KNIGHT, PieceType.BISHOP, PieceType.ROOK, PieceType.QUEEN, PieceType.KING)
@@ -488,13 +508,7 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                             Spacer(modifier = Modifier.width(6.dp))
                             // `srbName` je bukvalno srpski string u modelu; kljucevi
                             // postoje u `Loc.kt` na svih 8 jezika.
-                            Text(
-                                text = loc(piece.srbName),
-                                color = if (isSelected) DS.onAccent else DS.ink,
-                                style = Type.caption,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
+                            ChipLabel(loc(piece.srbName), if (isSelected) DS.onAccent else DS.ink)
                         }
                     }
                 }
@@ -549,7 +563,7 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                     contentPadding = PaddingValues(horizontal = DS.Space.s, vertical = DS.Space.s),
                     modifier = m.heightIn(min = 48.dp)
                 ) {
-                    Text(text = sc.label, style = Type.caption, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    ChipLabel(sc.label, if (active) DS.onAccent else DS.ink)
                 }
             }
             if (large) {
@@ -647,10 +661,14 @@ private fun ExerciseHeader(
             }
             Text(text = hint, color = DS.inkMuted, style = Type.footnote)
         }
-        // Kvacica stoji sama na kraju reda, pa nosi opis.
-        if (solved) {
-            DSIcon("kvacica", size = 22.dp, tint = DS.success, contentDescription = loc("Rešeno"))
-        }
+        // Mesto kvacice je zauzeto od pocetka, da se naslov ne prelama i tabla ne
+        // pomera pri resavanju. Kvacica stoji sama, pa nosi opis (samo kad se vidi).
+        DSIcon(
+            "kvacica",
+            size = 22.dp,
+            tint = if (solved) DS.success else Color.Transparent,
+            contentDescription = if (solved) loc("Rešeno") else null
+        )
     }
 }
 
@@ -668,16 +686,23 @@ private fun exerciseBoardModifier(): Modifier {
 
 /** `outcome` je ime ikone ishoda (`null` dok je vezba u toku) — ishod se prepoznaje i bez boje. */
 @Composable
-private fun ExerciseFooter(status: String, statusColor: Color, outcome: String?, onReset: () -> Unit) {
+private fun ExerciseFooter(
+    status: String,
+    statusColor: Color,
+    outcome: String?,
+    onReset: () -> Unit,
+    leading: @Composable () -> Unit = {}
+) {
     val statusRow: @Composable (Modifier) -> Unit = { m ->
         Row(
             modifier = m.heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
         ) {
+            leading()
             if (outcome != null) DSIcon(outcome, size = 18.dp, tint = statusColor)
             Text(
-                text = status,
+                text = if (outcome == null) status else withoutTrailingMark(status),
                 color = statusColor,
                 style = Type.footnote,
                 fontWeight = FontWeight.Medium,
@@ -771,7 +796,20 @@ fun OpeningExerciseCard(line: OpeningLine) {
                 state.statusMessage,
             statusColor = state.phase.color,
             outcome = state.phase.icon,
-            onReset = { state.reset() }
+            onReset = { state.reset() },
+            leading = {
+                // Pilule napretka: odigrano `success`, preostalo `fill`.
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat((line.uciMoves.size + 1) / 2) { n ->
+                        Box(
+                            modifier = Modifier
+                                .size(width = 18.dp, height = 4.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(if (n * 2 < state.movePointer) DS.success else DS.fill)
+                        )
+                    }
+                }
+            }
         )
     }
 }
@@ -830,7 +868,16 @@ fun MateExerciseCard(
                 isLost -> "zatvori"
                 else -> null
             },
-            onReset = { state.reset() }
+            onReset = { state.reset() },
+            leading = {
+                if (state.isThinking) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        color = DS.inkMuted,
+                        strokeWidth = 2.dp
+                    )
+                }
+            }
         )
     }
 }

@@ -253,4 +253,21 @@ enum LessonLabels {
     static func boxItems(_ text: String) -> [String] {
         text.components(separatedBy: " · ").map { $0.trimmingCharacters(in: .whitespaces) }
     }
+
+    /// Poruka vežbe bez „✓" ili emoji-ja na kraju (i razmaka ispred) — za mesto gde
+    /// uz nju već stoji ikona statusa. Poruka od samih znakova ostaje kakva jeste.
+    /// Android ekvivalent: `withoutTrailingMark` u `models/LessonContent.kt`.
+    static func withoutTrailingMark(_ text: String) -> String {
+        var scalars = text.unicodeScalars
+        while let last = scalars.last, isTrailingMark(last.value) || last.properties.isWhitespace {
+            scalars.removeLast()
+        }
+        return scalars.isEmpty ? text : String(scalars)
+    }
+
+    /// Znakovi i simboli, emoji, i ono što ih sastavlja (FE0F, ZWJ).
+    private static func isTrailingMark(_ v: UInt32) -> Bool {
+        (0x2600...0x27BF).contains(v) || (0x2B00...0x2BFF).contains(v)
+            || (0x1F000...0x1FAFF).contains(v) || v == 0xFE0F || v == 0x200D
+    }
 }

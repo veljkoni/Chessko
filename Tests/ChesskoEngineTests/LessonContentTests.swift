@@ -206,3 +206,15 @@ import Foundation
     #expect(LessonLabels.boxItems("a · b · c") == ["a", "b", "c"])
     #expect(LessonLabels.boxItems("jedan tekst") == ["jedan tekst"])
 }
+
+@Test func exerciseMessageLosesTheTrailingMarkBesideAStatusIcon() {
+    let strip = LessonLabels.withoutTrailingMark
+    #expect(strip("De8# — vezani top nije smeo na f8. ✓") == "De8# — vezani top nije smeo na f8.")
+    #expect(strip("Sjajno! Mat pronađen! 🏆") == "Sjajno! Mat pronađen!")
+    #expect(strip("Bravo! Mat! 🎉") == "Bravo! Mat!")
+    #expect(strip("将杀！🏆") == "将杀！")
+    #expect(strip("Gotovo ✔️") == "Gotovo")
+    #expect(strip("Mat u 1: Dd8#") == "Mat u 1: Dd8#")
+    #expect(strip("✓ na početku ostaje") == "✓ na početku ostaje")
+    #expect(strip("✓") == "✓")
+}
