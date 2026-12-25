@@ -83,10 +83,34 @@ class BoardWidthCapTest {
      */
     @Test
     fun everyPlayerBoardGoesEdgeToEdgeOnPhones() {
-        val screens = playerScreens + "src/main/java/com/veljkoni/chessko/ui/OnlineGameView.kt"
-        for (path in screens) {
-            assertTrue("$path mora da prosledi fullBleed tabli", "fullBleed = fullBleed" in read(path))
+        // Trazi se izraz na MESTU POZIVA, ne samo prosledjivanje parametra: ono bi
+        // ostalo u izvoru i kad pozivalac prosledi `false`.
+        val ui = "src/main/java/com/veljkoni/chessko/ui/"
+        val derived = "val fullBleed = side >= maxWidth - 0.5.dp"
+        val callSites = mapOf(
+            "src/main/java/com/veljkoni/chessko/MainActivity.kt" to listOf(
+                "val fullBleed = boardSize + evalWidth >= maxWidth - 0.5.dp",
+                "board(boardSize, fullBleed)",
+                "fullBleed = fullBleed"
+            ),
+            ui + "PuzzleView.kt" to listOf(
+                "PuzzleBoard(viewModel, Modifier.size(side), fullBleed = side >= screenWidth - 0.5.dp)",
+                "fullBleed = fullBleed"
+            ),
+            ui + "StepGameView.kt" to listOf(derived, "fullBleed = fullBleed"),
+            ui + "StepPracticeView.kt" to listOf(derived, "fullBleed = fullBleed"),
+            ui + "OnlineGameView.kt" to listOf(derived, "fullBleed = fullBleed")
+        )
+        for ((path, expected) in callSites) {
+            val src = read(path)
+            for (expression in expected) {
+                assertTrue("$path: nedostaje `$expression`", expression in src)
+            }
         }
+        assertTrue(
+            "tabla od ivice do ivice mora da se izuzme iz sistemskog gesta „nazad“",
+            "if (fullBleed) Modifier.systemGestureExclusion()" in read(ui + "BoardView.kt")
+        )
         assertTrue(
             "ekran Igra mora da oduzme eval traku kroz phoneSideInset",
             "phoneSideInset = evalWidth / 2" in read("src/main/java/com/veljkoni/chessko/MainActivity.kt")

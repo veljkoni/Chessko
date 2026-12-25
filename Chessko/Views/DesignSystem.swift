@@ -190,11 +190,23 @@ extension Font {
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod
     /// ikone, segmenti, oznaka „FIDE" (spec § 0 skala).
     static var dsLabel: Font { .appFont(.caption2) }
-    /// Natpis u traci tabova: 11,5 semibold.
-    static var dsTabLabel: Font { .system(size: scaledSize(11.5, relativeTo: .caption2), weight: .semibold) }
     /// Naslov pod-bloka BOLD (spec § 3). `dsHeading` je semibold. Naslovi SEKCIJA
     /// su `dsSection` (serif).
     static var dsSectionHeading: Font { .appFont(.headline).weight(.bold) }
+}
+
+/// Natpis u traci tabova: 11,5 semibold, raste kao `caption2`. Modifikator, a ne
+/// `Font`: `@ScaledMetric` čita okruženje na mestu primene, pa poštuje granicu
+/// `.dynamicTypeSize(...)` trake i menja se čim se promeni veličina teksta.
+private struct DSTabLabelFont: ViewModifier {
+    @ScaledMetric(relativeTo: .caption2) private var size: CGFloat = 11.5
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: .semibold))
+    }
+}
+
+extension View {
+    func dsTabLabel() -> some View { modifier(DSTabLabelFont()) }
 }
 
 // MARK: - Globalna pravila upotrebe (dizajnerski pregled, spec § 3)

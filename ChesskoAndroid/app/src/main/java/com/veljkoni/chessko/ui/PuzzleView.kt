@@ -87,7 +87,7 @@ fun PuzzleView(
                         .size(side),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (busy) PuzzleLoadState(viewModel) else PuzzleBoard(viewModel, Modifier.fillMaxSize())
+                    if (busy) PuzzleLoadState(viewModel) else PuzzleBoard(viewModel, Modifier.fillMaxSize(), fullBleed = false)
                 }
                 Column(
                     modifier = (if (isTablet) Modifier.width(TabletPanelWidth) else Modifier.weight(1f))
@@ -162,7 +162,7 @@ internal fun puzzleBoardSide(width: Dp, height: Dp, isTablet: Boolean, isLandsca
         phoneHeightReserve = if (isLandscape) DS.Space.l * 2 else 0.dp)
 
 @Composable
-private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier, fullBleed: Boolean = false) {
+private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier, fullBleed: Boolean) {
     val context = LocalContext.current
     val settings = remember { SettingsManager.getInstance(context) }
     val activeTheme = remember(settings.boardTheme) {

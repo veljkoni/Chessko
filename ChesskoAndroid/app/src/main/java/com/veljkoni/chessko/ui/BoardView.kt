@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -178,6 +179,10 @@ fun BoardView(
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(1f)
+            // Od ivice do ivice linije a i h leze u zoni sistemskog gesta „nazad", pa
+            // bi prevlacenje figure sa ivice vratilo ekran. Sistem po ivici postuje
+            // najvise 200 dp visine, pa visa tabla nije pokrivena celom visinom.
+            .then(if (fullBleed) Modifier.systemGestureExclusion() else Modifier)
             .clip(if (fullBleed) RectangleShape else RoundedCornerShape(6.dp))
             .background(Color(0xFF17234F))
             // spec § 5/§ 11 (P3): okvir table 1 dp u boji tamnog polja aktivne teme

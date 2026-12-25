@@ -131,7 +131,7 @@ struct ChesskoTabBar: View {
                             .frame(width: 24, height: 24)
                             .accessibilityHidden(true)
                         Text(tab.title)
-                            .font(.dsTabLabel)
+                            .dsTabLabel()
                             .lineLimit(1)
                     }
                     .foregroundStyle(selected ? DS.accent : DS.inkMuted)
