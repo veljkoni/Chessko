@@ -1,6 +1,5 @@
 package com.veljkoni.chessko.ui
 
-import com.veljkoni.chessko.ui.theme.ButtonShape
 import com.veljkoni.chessko.logic.loc
 
 import androidx.compose.animation.core.*
@@ -8,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -73,7 +71,7 @@ fun getMaterialAdvantage(gameState: GameState, color: PieceColor): Int {
     }
 }
 
-// Faza 6e, Task 5: dugme "Analiziraj partiju".
+// Faza 6e, Task 5: kada partija moze na analizu (dugmad su na mestima poziva).
 //
 // Ovde (ne u `MainActivity.kt`) zato sto ga koriste OBA mesta koja pokrecu
 // partiju protiv racunara -- slobodna partija na tabu Igra (`MainActivity.kt`,
@@ -93,33 +91,6 @@ fun getMaterialAdvantage(gameState: GameState, color: PieceColor): Int {
 fun canAnalyzeGame(viewModel: GameViewModel): Boolean =
     viewModel.isGameOver && viewModel.gameState.moveNotations.isNotEmpty()
 
-@Composable
-fun AnalysisButton(viewModel: GameViewModel, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
-    if (!canAnalyzeGame(viewModel)) return
-
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
-        shape = ButtonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = DS.accent,
-            contentColor = DS.onAccent
-        )
-    ) {
-        Icon(
-            imageVector = Icons.Default.Assessment,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(DS.Space.s))
-        Text(
-            text = loc("Analiziraj partiju"),
-            // iOS: `.dsBody.weight(.semibold)` (`Chessko/Views/GameView.swift:280`).
-            style = Type.body,
-            fontWeight = FontWeight.Bold
-        )
-    }
-}
 
 fun getStatusMessage(viewModel: GameViewModel): String {
     val status = viewModel.gameState.status

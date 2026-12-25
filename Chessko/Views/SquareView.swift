@@ -188,30 +188,24 @@ struct SquareView: View {
 
         // File letter (a–h) on the bottom display row
         if isBottomEdge {
-            VStack {
-                Spacer()
-                HStack {
-                    Spacer()
-                    Text(String("abcdefgh"["abcdefgh".index("abcdefgh".startIndex, offsetBy: position.col)]))
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(labelColor)
-                        .rotationEffect(.degrees(isFlipped ? -180 : 0))
-                        .padding(2)
-                }
-            }
+            coordinate(String("abcdefgh"["abcdefgh".index("abcdefgh".startIndex, offsetBy: position.col)]),
+                       isFileLetter: true, color: labelColor)
         }
 
         // Rank number (1–8) on the left display column
         if isLeftEdge {
-            VStack {
-                Text("\(8 - position.row)")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(labelColor)
-                    .rotationEffect(.degrees(isFlipped ? -180 : 0))
-                    .padding(2)
-                Spacer()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            coordinate("\(8 - position.row)", isFileLetter: false, color: labelColor)
         }
+    }
+
+    private func coordinate(_ text: String, isFileLetter: Bool, color: Color) -> some View {
+        let corner = coordinateCorner(isFileLetter: isFileLetter, isFlipped: isFlipped)
+        return Text(text)
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(color)
+            .rotationEffect(.degrees(isFlipped ? -180 : 0))
+            .padding(2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity,
+                   alignment: corner == .topLeading ? .topLeading : .bottomTrailing)
     }
 }

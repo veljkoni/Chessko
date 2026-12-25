@@ -349,15 +349,19 @@ private fun StepGameFooter(
                 DSIcon("kvacica", size = 18.dp, tint = DS.success)
                 Text(text = loc("Korak je završen"), color = DS.ink, style = Type.footnote, fontWeight = FontWeight.SemiBold)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Korak je vec upisan kao zavrsen (vidi komentar na mestu poziva) --
-                // analiza je dodatna informacija, ne uslov za nastavak Puta.
-                AnalysisButton(viewModel = viewModel, onClick = onAnalyze, modifier = Modifier.weight(1f))
+                // analiza je dodatna informacija, ne uslov za nastavak Puta. Kratak natpis
+                // i sirina po tekstu, da oba dugmeta stanu u po jedan red.
+                if (canAnalyzeGame(viewModel)) {
+                    PuzzleButton(icon = "analiza", label = loc("Analiza"), onClick = onAnalyze)
+                }
                 Button(
                     shape = ButtonShape,
                     onClick = onClose,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    colors = dsPrimaryButtonColors()
+                    colors = dsPrimaryButtonColors(),
+                    contentPadding = PaddingValues(horizontal = DS.Space.m)
                 ) {
                     Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
                 }

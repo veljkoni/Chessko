@@ -318,12 +318,25 @@ struct StepGameView: View {
                         .foregroundStyle(DS.ink)
                 }
 
-                Button {
-                    dismiss()
-                } label: {
-                    Text(Loc("Nazad na Put"))
+                HStack(spacing: 10) {
+                    // Analiza se otvara sama po kraju partije; ovim se vraća posle zatvaranja.
+                    if !viewModel.gameState.moveNotations.isEmpty {
+                        Button {
+                            showAnalysis = true
+                        } label: {
+                            DSButtonLabel(title: Loc("Analiza"), icon: "analiza")
+                        }
+                        .buttonStyle(DSSecondaryButtonStyle())
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text(Loc("Nazad na Put"))
+                    }
+                    .buttonStyle(DSPrimaryButtonStyle())
                 }
-                .buttonStyle(DSPrimaryButtonStyle())
             } else {
                 // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
                 // POBEDI odustao bi od izgubljene partije umesto da je odigra.

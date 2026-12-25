@@ -53,7 +53,7 @@ struct StepPracticeView: View {
                             .padding(.vertical, DS.Space.xl)
                         ScrollView {
                             VStack(spacing: DS.Space.l) {
-                                heading
+                                heading()
                                 progressHeader
                                 stats
                                 footer
@@ -99,7 +99,7 @@ struct StepPracticeView: View {
 
         return ScrollView {
             VStack(spacing: 0) {
-                measured(0) { heading }
+                measured(0) { heading(titleLines: isLandscape && !isTablet ? 2 : 1) }
                     .padding(.horizontal, inset)
                     .padding(.top, chrome.titleTop)
                 measured(1) { progressHeader.padding(.top, DS.Space.s) }
@@ -133,7 +133,7 @@ struct StepPracticeView: View {
         }
     }
 
-    private var heading: some View {
+    private func heading(titleLines: Int = 1) -> some View {
         let side = viewModel.playerColor == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
         let finished = DSPuzzleStatus(text: Loc("Korak je završen"), tone: .solved)
         let status: DSPuzzleStatus
@@ -144,16 +144,22 @@ struct StepPracticeView: View {
         } else {
             status = DSPuzzleStatus(text: viewModel.statusMessage, tone: viewModel.phase.instructionTone)
         }
+        let title: String?
+        if case .unavailable = viewModel.phase {
+            title = nil
+        } else {
+            title = viewModel.currentPuzzle.map { dsPuzzleTitle(themes: $0.themeList) }
+        }
         return DSPuzzleHeading(
-            title: viewModel.currentPuzzle.map { dsPuzzleTitle(themes: $0.themeList) }
-                ?? Loc("Pronađi najbolji potez"),
+            title: title,
             status: status,
             reserved: [
                 DSPuzzleStatus(text: side),
                 DSPuzzleStatus(text: Loc("Pogrešno. Pokušaj ponovo."), tone: .wrong),
                 DSPuzzleStatus(text: Loc("Greška — test kreće ispočetka"), tone: .wrong),
                 finished,
-            ]
+            ],
+            titleLines: titleLines
         )
     }
 

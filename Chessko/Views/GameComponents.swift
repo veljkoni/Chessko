@@ -615,9 +615,9 @@ func dsPuzzleTitle(themes: [String]) -> String {
     case "mateIn4":          return Loc("Mat u četiri poteza")
     case "mateIn5":          return Loc("Mat u pet poteza")
     case "mate":             return Loc("Mat")
-    case "fork":             return Loc("Vilica")
+    case "fork":             return Loc("Viljuška")
     case "pin":              return Loc("Vezivanje")
-    case "skewer":           return Loc("Nabijanje")
+    case "skewer":           return Loc("Probod")
     case "sacrifice":        return Loc("Žrtva")
     case "discoveredAttack": return Loc("Otkriveni napad")
     case "deflection":       return Loc("Odvlačenje")
@@ -631,21 +631,26 @@ func dsPuzzleTitle(themes: [String]) -> String {
 /// Naslov (serif 33) i red ispod njega. `reserved` su svi redovi koje ekran može da
 /// pokaže: crtaju se nevidljivo, pa visina (i tabla) ostaje ista kad se ishod promeni.
 struct DSPuzzleHeading: View {
-    let title: String
+    /// `nil`: zadatak nije dostupan, pa nema šta da se najavi iznad poruke o grešci.
+    let title: String?
     let status: DSPuzzleStatus
     let reserved: [DSPuzzleStatus]
+    /// Uska kolona (pejzaž na telefonu) daje naslovu dva reda.
+    var titleLines = 1
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(title)
-                .font(.dsScreen)
-                .foregroundStyle(DS.ink)
-                // Duži naslov se pri običnoj veličini sabija, da tabla ne skače od zadatka do zadatka.
-                .lineLimit(typeSize > .large ? nil : 1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
+            if let title {
+                Text(title)
+                    .font(.dsScreen)
+                    .foregroundStyle(DS.ink)
+                    // Duži naslov se pri običnoj veličini sabija, da tabla ne skače od zadatka do zadatka.
+                    .lineLimit(typeSize > .large ? nil : titleLines)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+            }
 
             ZStack(alignment: .topLeading) {
                 ForEach(reserved, id: \.self) { line($0).hidden() }

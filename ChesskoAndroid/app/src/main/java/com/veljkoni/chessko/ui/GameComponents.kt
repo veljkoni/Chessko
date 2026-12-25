@@ -658,9 +658,9 @@ fun puzzleTitle(themes: List<String>): String = when (puzzleTitleTheme(themes, p
     "mateIn4" -> loc("Mat u četiri poteza")
     "mateIn5" -> loc("Mat u pet poteza")
     "mate" -> loc("Mat")
-    "fork" -> loc("Vilica")
+    "fork" -> loc("Viljuška")
     "pin" -> loc("Vezivanje")
-    "skewer" -> loc("Nabijanje")
+    "skewer" -> loc("Probod")
     "sacrifice" -> loc("Žrtva")
     "discoveredAttack" -> loc("Otkriveni napad")
     "deflection" -> loc("Odvlačenje")
@@ -679,7 +679,9 @@ fun PuzzleHeading(
     title: String,
     status: PuzzleStatus,
     reserved: List<PuzzleStatus>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Uska kolona (pejzaz na telefonu) daje naslovu dva reda. */
+    titleLines: Int = 1
 ) {
     val enlarged = LocalDensity.current.fontScale > 1f
     val titleStyle = Type.screen
@@ -688,7 +690,8 @@ fun PuzzleHeading(
             text = title,
             style = titleStyle.copy(color = DS.ink),
             // Duzi naslov se pri obicnoj velicini sabija, da tabla ne skace od zadatka do zadatka.
-            maxLines = if (enlarged) Int.MAX_VALUE else 1,
+            maxLines = if (enlarged) Int.MAX_VALUE else titleLines,
+            overflow = TextOverflow.Ellipsis,
             autoSize = if (enlarged) null else TextAutoSize.StepBased(
                 minFontSize = titleStyle.fontSize * 0.7f, maxFontSize = titleStyle.fontSize
             ),

@@ -28,6 +28,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
+import com.veljkoni.chessko.logic.showsNextDayButton
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -111,7 +116,7 @@ fun PuzzleView(
             val margin = if (isTablet) 0.dp else 20.dp
             val dateRow: @Composable () -> Unit = {
                 Box(modifier = Modifier.padding(top = chrome.barTop.dp)) {
-                    PuzzleDateRow(viewModel, Modifier.height(chrome.bar.dp))
+                    PuzzleDateRow(viewModel, Modifier.heightIn(min = chrome.bar.dp))
                 }
             }
 
@@ -307,7 +312,11 @@ fun PuzzleDateRow(viewModel: PuzzleViewModel, modifier: Modifier = Modifier) {
                 text = puzzleDateTitle(viewModel.selectedDate),
                 color = DS.ink,
                 style = Type.body,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // Bez `fill`: kvacica iza datuma uvek dobija svoje mesto.
+                modifier = Modifier.weight(1f, fill = false)
             )
             // Nije dekorativna: datum levo od nje ne kaze „reseno".
             if (viewModel.isSolved(viewModel.selectedDate)) {
@@ -377,7 +386,7 @@ private fun PuzzleNumbers(viewModel: PuzzleViewModel) {
 
 /**
  * Jedan red: tokom resavanja „Prikaži rešenje", posle resenog „Sledeći zadatak"
- * (primarno), uz „Sledeći dan" kod dnevnog. Visina je stalna, da tabla ne skace.
+ * (primarno), uz okruglo „Sledeći dan" kod proslog dnevnog. Visina je stalna, da tabla ne skace.
  */
 @Composable
 fun PuzzleActionsRow(viewModel: PuzzleViewModel) {
@@ -396,17 +405,17 @@ fun PuzzleActionsRow(viewModel: PuzzleViewModel) {
                 modifier = Modifier.weight(1f)
             )
             PuzzlePhase.SOLVED -> {
-                // U vezbovnom rezimu bi „Sledeći dan" tiho izbacio korisnika iz vezbanja.
-                if (viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY && viewModel.canGoNext) {
-                    PuzzleButton(
-                        icon = "desno",
-                        label = loc("Sledeći dan"),
+                if (showsNextDayButton(viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY, viewModel.canGoNext)) {
+                    // Okruglo dugme iste visine: dve kapsule sa tekstom ne staju u jedan red.
+                    IconButton(
                         onClick = { viewModel.goToNext() },
-                        modifier = Modifier.weight(1f)
-                    )
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(DS.surface)
+                    ) {
+                        DSIcon("kalendar", size = 20.dp, tint = DS.ink, contentDescription = loc("Sledeći dan"))
+                    }
                 }
                 PuzzleButton(
-                    icon = "ponovo",
+                    icon = "desno",
                     label = loc("Sledeći zadatak"),
                     onClick = { viewModel.nextPuzzle() },
                     primary = true,

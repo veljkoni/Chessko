@@ -6202,13 +6202,13 @@
         }
       }
     },
-    "Vilica": {
+    "Viljuška": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vilica"
+            "value": "Viljuška"
           }
         },
         "en": {
@@ -6244,7 +6244,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "双叫"
+            "value": "击双"
           }
         },
         "hi": {
@@ -6308,13 +6308,13 @@
         }
       }
     },
-    "Nabijanje": {
+    "Probod": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nabijanje"
+            "value": "Probod"
           }
         },
         "en": {

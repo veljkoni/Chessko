@@ -179,7 +179,7 @@ struct PuzzleView: View {
             if viewModel.currentPuzzle == nil || isBusy {
                 VStack(spacing: 0) {
                     dateRow
-                        .frame(height: chrome.bar)
+                        .frame(minHeight: chrome.bar)
                         .padding(.top, chrome.barTop)
                         .frame(width: columnWidth)
                     Spacer()
@@ -191,7 +191,7 @@ struct PuzzleView: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         dateRow
-                            .frame(height: chrome.bar)
+                            .frame(minHeight: chrome.bar)
                             .padding(.top, chrome.barTop)
 
                         measured(.heading) { heading(puzzle) }
@@ -397,7 +397,7 @@ struct PuzzleView: View {
     // MARK: - Dugmad
 
     /// Jedan red: tokom rešavanja „Prikaži rešenje", posle rešenog „Sledeći zadatak"
-    /// (primarno), uz „Sledeći dan" kod dnevnog. Visina je stalna, da tabla ne skače.
+    /// (primarno), uz okruglo „Sledeći dan" kod prošlog dnevnog. Visina je stalna, da tabla ne skače.
     private var actionButtons: some View {
         HStack(spacing: 10) {
             switch viewModel.phase {
@@ -410,21 +410,25 @@ struct PuzzleView: View {
                 .buttonStyle(DSSecondaryButtonStyle())
 
             case .solved:
-                // U `.practice` režimu „Sledeći dan" bi korisnika tiho izbacio iz
-                // vežbanja u tuđi datum.
-                if viewModel.mode == .daily && viewModel.canGoNext {
+                if showsNextDayButton(isDaily: viewModel.mode == .daily, canGoNext: viewModel.canGoNext) {
+                    // Okruglo dugme iste visine: dve kapsule sa tekstom ne staju u jedan red.
                     Button {
                         viewModel.goToNext()
                     } label: {
-                        DSButtonLabel(title: Loc("Sledeći dan"), icon: "desno")
+                        DSIcon("kalendar", size: 20)
+                            .foregroundStyle(DS.ink)
+                            .frame(width: 46, height: 46)
+                            .background(DS.surface, in: Circle())
+                            .contentShape(Circle())
                     }
-                    .buttonStyle(DSSecondaryButtonStyle())
+                    .buttonStyle(DSPressableButtonStyle())
+                    .accessibilityLabel(Loc("Sledeći dan"))
                 }
 
                 Button {
                     viewModel.nextPuzzle()
                 } label: {
-                    DSButtonLabel(title: Loc("Sledeći zadatak"), icon: "ponovo")
+                    DSButtonLabel(title: Loc("Sledeći zadatak"), icon: "desno")
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
 

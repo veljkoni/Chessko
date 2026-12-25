@@ -1,7 +1,10 @@
 package com.veljkoni.chessko
 
 import com.veljkoni.chessko.logic.puzzleTitleTheme
+import com.veljkoni.chessko.logic.showsNextDayButton
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -16,5 +19,12 @@ class PuzzleTitleTest {
         assertEquals("pin", puzzleTitleTheme(listOf("advantage", "pin", "fork"), known))
         assertNull(puzzleTitleTheme(listOf("xyz"), known))
         assertNull(puzzleTitleTheme(emptyList(), known))
+    }
+
+    @Test
+    fun nextDayButtonShowsOnlyOnAPastDailyPuzzle() {
+        assertTrue(showsNextDayButton(isDaily = true, canGoNext = true))
+        assertFalse(showsNextDayButton(isDaily = true, canGoNext = false))
+        assertFalse(showsNextDayButton(isDaily = false, canGoNext = true))
     }
 }

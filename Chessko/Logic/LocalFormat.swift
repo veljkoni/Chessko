@@ -146,3 +146,21 @@ func puzzleTitleTheme(themes: [String], known: Set<String>) -> String? {
     }
     return themes.first { known.contains($0) }
 }
+
+/// Posle rešenog: „Sledeći dan" postoji samo na dnevnom zadatku iz prošlosti. U vežbanju
+/// bi korisnika tiho izbacio u tuđi datum.
+func showsNextDayButton(isDaily: Bool, canGoNext: Bool) -> Bool {
+    isDaily && canGoNext
+}
+
+// MARK: - Koordinate table
+
+enum CoordinateCorner: Equatable {
+    case topLeading, bottomTrailing
+}
+
+/// Ugao polja u koji ide slovo linije odnosno broj reda. Okrenuta tabla se rotira cela
+/// za 180°, pa ugao mora da bude suprotan da bi na ekranu ostao isti.
+func coordinateCorner(isFileLetter: Bool, isFlipped: Bool) -> CoordinateCorner {
+    isFileLetter != isFlipped ? .bottomTrailing : .topLeading
+}

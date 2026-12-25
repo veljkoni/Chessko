@@ -153,7 +153,9 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                             modifier = Modifier.size(side)
                         )
                     }
-                    val heading: @Composable () -> Unit = { StepPuzzleHeading(viewModel) }
+                    val heading: @Composable () -> Unit = {
+                        StepPuzzleHeading(viewModel, titleLines = if (isLandscape && !isTablet) 2 else 1)
+                    }
                     val progressHeader: @Composable () -> Unit = {
                         ProgressHeader(
                             progress = viewModel.stepProgress,
@@ -244,7 +246,7 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
 }
 
 @Composable
-private fun StepPuzzleHeading(viewModel: PuzzleViewModel) {
+private fun StepPuzzleHeading(viewModel: PuzzleViewModel, titleLines: Int) {
     val side = PuzzleStatus(sideToMoveText(viewModel.playerColor))
     val finished = PuzzleStatus(loc("Korak je završen"), InstructionTone.SOLVED)
     val status = when {
@@ -260,7 +262,8 @@ private fun StepPuzzleHeading(viewModel: PuzzleViewModel) {
             PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG),
             PuzzleStatus(loc("Greška — test kreće ispočetka"), InstructionTone.WRONG),
             finished
-        )
+        ),
+        titleLines = titleLines
     )
 }
 

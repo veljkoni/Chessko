@@ -133,3 +133,18 @@ private func pluralBasesInSource() throws -> Set<String> {
     #expect(puzzleTitleTheme(themes: ["xyz"], known: known) == nil)
     #expect(puzzleTitleTheme(themes: [], known: known) == nil)
 }
+
+@Test func nextDayButtonShowsOnlyOnAPastDailyPuzzle() {
+    #expect(showsNextDayButton(isDaily: true, canGoNext: true))
+    #expect(!showsNextDayButton(isDaily: true, canGoNext: false))
+    #expect(!showsNextDayButton(isDaily: false, canGoNext: true))
+}
+
+// Okrenuta tabla je ceo sloj zarotiran za 180°, pa se oznaka lepi za suprotan ugao
+// polja da bi na ekranu ostala tamo gde i na neokrenutoj (slova dole desno, brojevi gore levo).
+@Test func coordinateCornersStayPutOnAFlippedBoard() {
+    #expect(coordinateCorner(isFileLetter: true, isFlipped: false) == .bottomTrailing)
+    #expect(coordinateCorner(isFileLetter: false, isFlipped: false) == .topLeading)
+    #expect(coordinateCorner(isFileLetter: true, isFlipped: true) == .topLeading)
+    #expect(coordinateCorner(isFileLetter: false, isFlipped: true) == .bottomTrailing)
+}
