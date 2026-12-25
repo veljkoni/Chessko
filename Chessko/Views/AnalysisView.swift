@@ -201,7 +201,7 @@ struct AnalysisView: View {
                 flyingCapture: nil,
                 playerColor: input.mine ?? .white,
                 isPlayerTurn: false,
-                gameStatus: state.status.isCheck ? state.status : .playing,
+                gameStatus: state.status.onAnalysisBoard,
                 allowsStyleSwipe: false,
                 arrows: detail.map { [BoardArrow($0.played, .played), BoardArrow($0.better, .better)] } ?? [],
                 onTap: { _ in }
@@ -273,7 +273,7 @@ struct AnalysisView: View {
         if let index { return LocF("Greška %lld od %lld", index + 1, count) }
         if isTurningPoint { return Loc("Prelomni potez") }
         if count == 0 { return Loc("Bez većih grešaka") }
-        return move?.moveClass.accessibilityName ?? ""
+        return move.map { String(format: Loc("Potez %d od %d"), $0.ply + 1, input.replay.moves.count) } ?? ""
     }
 
     private func sentence(_ move: AnalyzedMove) -> String {
@@ -327,6 +327,14 @@ extension GameStatus {
         switch self {
         case .check, .checkmate: return true
         default: return false
+        }
+    }
+
+    /// Mat se crta kao šah: pregled partije nije mesto za konfete.
+    var onAnalysisBoard: GameStatus {
+        switch self {
+        case .check(let color), .checkmate(let color): return .check(color)
+        default: return .playing
         }
     }
 }

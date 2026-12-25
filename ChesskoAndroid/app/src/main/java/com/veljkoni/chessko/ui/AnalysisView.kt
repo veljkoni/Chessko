@@ -224,6 +224,7 @@ private fun ColumnScope.AnalysisResult(
             detail = detail,
             mistakes = mistakes,
             isTurningPoint = ply == analysis.turningPoint?.ply,
+            total = analysis.moves.size,
             onSelect = { ply = it }
         )
         AnalysisMoveList(
@@ -408,6 +409,7 @@ private fun Explanation(
     detail: MistakeDetail?,
     mistakes: List<AnalyzedMove>,
     isTurningPoint: Boolean,
+    total: Int,
     onSelect: (Int) -> Unit
 ) {
     val index = mistakes.indexOfFirst { it.ply == move.ply }
@@ -415,7 +417,7 @@ private fun Explanation(
         index >= 0 -> locF("Greška %d od %d", index + 1, mistakes.size)
         isTurningPoint -> loc("Prelomni potez")
         mistakes.isEmpty() -> loc("Bez većih grešaka")
-        else -> move.moveClass.accessibilityName
+        else -> locF("Potez %d od %d", move.ply + 1, total)
     }
     // Najmanja visina: da tabela ne skace dok se ide kroz greske.
     Row(
