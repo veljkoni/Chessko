@@ -33,6 +33,8 @@ struct AnalysisView: View {
             }
         }
         .background(DS.ground.ignoresSafeArea())
+        // iPad: tabla i objašnjenje moraju da stanu, pa veliki list umesto malog.
+        .presentationSizing(.page)
         .task { startAnalysis() }
         // Analiza od 81 pozicije ne sme da nastavi da melje kad ekran nestane.
         .onDisappear { analysis.cancel() }
