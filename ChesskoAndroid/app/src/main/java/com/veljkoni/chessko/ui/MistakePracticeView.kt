@@ -118,6 +118,7 @@ private fun Heading(viewModel: MistakePracticeViewModel, modifier: Modifier = Mo
     val status = when (viewModel.phase) {
         MistakePhase.PLAYING, MistakePhase.FINISHED -> null
         MistakePhase.CHECKING -> PuzzleStatus(loc("Proveravam…"))
+        MistakePhase.UNVERIFIED -> PuzzleStatus(loc("Provera nije uspela. Pokušaj ponovo."))
         MistakePhase.WRONG -> PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG)
         MistakePhase.SOLVED -> PuzzleStatus(
             if (viewModel.foundAlternative) locF("I to je dobar potez. Motor bi igrao %s.", better)

@@ -110,12 +110,16 @@ struct MistakePracticeView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+        .onChange(of: viewModel.phase) {
+            if let text = status.text { AccessibilityNotification.Announcement(text).post() }
+        }
     }
 
     private var status: (text: String?, tone: DSInstructionTone) {
         switch viewModel.phase {
         case .playing, .finished: return (nil, .hint)
         case .checking: return (Loc("Proveravam…"), .hint)
+        case .unverified: return (Loc("Provera nije uspela. Pokušaj ponovo."), .hint)
         case .wrong: return (Loc("Pogrešno. Pokušaj ponovo."), .wrong)
         case .solved:
             return viewModel.foundAlternative

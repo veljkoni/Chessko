@@ -7,6 +7,8 @@ import com.veljkoni.chessko.logic.MoveGenerator
 import com.veljkoni.chessko.logic.OpeningBook
 import com.veljkoni.chessko.models.ChessMove
 import com.veljkoni.chessko.models.GameState
+import com.veljkoni.chessko.models.MoveFlag
+import com.veljkoni.chessko.models.PieceType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -52,8 +54,28 @@ class HumanNetTest {
                 state = state.applying(move!!)
             }
         }
-        assertNotNull(book.move(listOf("e2e4", "e7e5", "g1f3", "b8c6"), HumanOpponent.Temper.OPEN, 0.5))
-        assertNull(book.move(listOf("a2a3"), HumanOpponent.Temper.OPEN, 0.5))
+        assertNotNull(book.move(position("e2e4 e7e5 g1f3 b8c6"), HumanOpponent.Temper.OPEN, 0.5))
+        // Isti raspored, drugi redosled poteza.
+        assertNotNull(book.move(position("g1f3 b8c6 e2e4 e7e5"), HumanOpponent.Temper.OPEN, 0.5))
+        assertNull(book.move(position("a2a3"), HumanOpponent.Temper.OPEN, 0.5))
+    }
+
+    private fun position(uci: String): GameState =
+        uci.split(" ").fold(GameState.initial()) { state, move -> state.applying(ChessMove.fromUCI(move, state)!!) }
+
+    /** Lik se protiv cudnih otvaranja razvija i ne vraca figure kuci. */
+    @Test
+    fun opponentsOpenSensibly() {
+        for (white in listOf("b1c3 e2e4 f1c4 g1f3 d2d3", "e2e3 d2d4 c2c4 b1c3 f1d3")) for (person in HumanOpponent.entries) {
+            var state = GameState.initial()
+            for (uci in white.split(" ")) {
+                state = state.applying(ChessMove.fromUCI(uci, state) ?: break)
+                val move = person.move(context, state, state.moveNotations.size, 0.4)!!
+                val pawn = state.board[move.from.row][move.from.col]!!.type == PieceType.PAWN
+                assertTrue("$person $white ${move.uci}", pawn || move.to.row != 0 || move.flag != MoveFlag.Normal)
+                state = state.applying(move)
+            }
+        }
     }
 
     @Test
@@ -61,14 +83,14 @@ class HumanNetTest {
         val random = Random(7)
         for (person in HumanOpponent.entries) {
             var state = GameState.initial()
-            val played = mutableListOf<String>()
+            var played = 0
             repeat(24) {
                 val move = person.move(context, state, played, random.nextDouble()) ?: return@repeat
                 assertTrue(move in MoveGenerator.legalMoves(state.currentTurn, state))
                 state = state.applying(move)
-                played += move.uci
+                played++
             }
-            assertTrue(played.size >= 10)
+            assertTrue(played >= 10)
         }
     }
 }

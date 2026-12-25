@@ -154,7 +154,7 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                         )
                     }
                     val heading: @Composable () -> Unit = {
-                        StepPuzzleHeading(viewModel, titleLines = if (isLandscape && !isTablet) 2 else 1)
+                        StepPuzzleHeading(viewModel, step.isThemePractice, titleLines = if (isLandscape && !isTablet) 2 else 1)
                     }
                     val progressHeader: @Composable () -> Unit = {
                         ProgressHeader(
@@ -172,7 +172,7 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                         }
                     }
                     val footer: @Composable () -> Unit = {
-                        StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
+                        StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, isTheme = step.isThemePractice, onClose = onClose)
                     }
                     if (isTablet && isLandscape) {
                         // spec § 13: korak vezbe u pejzazu na tabletu isto kao Zadaci —
@@ -246,9 +246,9 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
 }
 
 @Composable
-private fun StepPuzzleHeading(viewModel: PuzzleViewModel, titleLines: Int) {
+private fun StepPuzzleHeading(viewModel: PuzzleViewModel, isTheme: Boolean, titleLines: Int) {
     val side = PuzzleStatus(sideToMoveText(viewModel.playerColor))
-    val finished = PuzzleStatus(loc("Korak je završen"), InstructionTone.SOLVED)
+    val finished = PuzzleStatus(if (isTheme) loc("Vežba je završena") else loc("Korak je završen"), InstructionTone.SOLVED)
     val status = when {
         isStepFinished(viewModel.stepProgress, viewModel.stepFailed) -> finished
         viewModel.phase == PuzzlePhase.PLAYING -> side
@@ -366,7 +366,7 @@ private fun ProgressHeader(progress: Pair<Int, Int>, requiresFlawless: Boolean, 
  * stalna, da tabla ne skoci.
  */
 @Composable
-private fun StepFooter(progress: Pair<Int, Int>, stepFailed: Boolean, onClose: () -> Unit) {
+private fun StepFooter(progress: Pair<Int, Int>, stepFailed: Boolean, isTheme: Boolean, onClose: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         // `!stepFailed` je drugi branik za isti slucaj koji `isPlayerTurn` vec gasi na
         // izvoru: pao test NIJE zavrsen korak, ma koliko zadataka bilo reseno.
@@ -377,7 +377,7 @@ private fun StepFooter(progress: Pair<Int, Int>, stepFailed: Boolean, onClose: (
                 colors = dsPrimaryButtonColors(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) {
-                Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+                Text(text = if (isTheme) loc("Zatvori") else loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
             }
         }
     }

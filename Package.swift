@@ -29,6 +29,7 @@ let package = Package(
                 "Logic/StatsManager.swift",
                 "Logic/ProgressStore.swift",
                 "Logic/GameArchive.swift",
+                "Logic/ChessAI.swift",
                 "Logic/HumanNet.swift",
                 "Logic/HumanOpponent.swift",
                 "Logic/MoveGenerator.swift",

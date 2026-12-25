@@ -447,7 +447,10 @@ final class GameViewModel {
     /// True when the board should be displayed from black's perspective (rows and cols reversed).
     var isFlipped: Bool {
         if gameMode == .localFriend {
-            return UserDefaults.standard.bool(forKey: "rotateBoardInLocalPlay") && gameState.currentTurn == .black
+            // Posle mata niko nije na potezu, pa tabla ostaje okrenuta onome ko je matirao.
+            var facing = gameState.currentTurn
+            if case .checkmate(let loser) = gameState.status { facing = loser.opposite }
+            return UserDefaults.standard.bool(forKey: "rotateBoardInLocalPlay") && facing == .black
         } else {
             return playerColor == .black
         }
@@ -751,7 +754,6 @@ final class GameViewModel {
         let capturedGeneration = gameGeneration
         let stockfishRef = stockfish
         let person = opponent
-        let played = person == nil ? [] : allHistoryStates.dropFirst().compactMap { $0.lastMove?.uci }
 
         Task {
             try? await Task.sleep(for: .milliseconds(person == nil ? 300 : Int.random(in: 400...1100)))
@@ -760,7 +762,7 @@ final class GameViewModel {
 
             let human = await Task.detached(priority: .userInitiated) { () -> ChessMove? in
                 guard let person, let net = HumanNet.shared else { return nil }
-                return person.move(for: capturedState, played: played, net: net, book: .shared)
+                return person.move(for: capturedState, ply: capturedState.moveHistory.count, net: net, book: .shared)
             }.value
 
             if let human {
@@ -973,8 +975,9 @@ final class GameViewModel {
         else { return }
 
         gameState      = saved.gameState
-        history        = saved.history.map { ($0.state, $0.lastMove) }
-        // Do 2.8 se posle poteza računara čuvao prethodni potez; spisak odigranih je tačan.
+        // Do 2.8 se posle poteza računara čuvao prethodni potez, pa se poslednji potez svake
+        // pozicije uzima iz njenog spiska odigranih.
+        history        = saved.history.map { ($0.state, $0.state.moveHistory.last ?? $0.lastMove) }
         lastMove       = saved.gameState.moveHistory.last ?? saved.lastMove
         difficulty     = saved.difficulty
         playerColor    = saved.playerColor

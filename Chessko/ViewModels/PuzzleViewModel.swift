@@ -604,7 +604,7 @@ final class PuzzleViewModel {
         // Bez dodatnog haptika: `attempt()` je vec ispalio `.success` za resen
         // zadatak pre koji milisekundu, pa bi drugi bio samo buka.
         guard !(requireFlawless && stepFailed) else { return }
-        ProgressStore.shared.completeStep(stepId)
+        if currentStep?.isThemePractice != true { ProgressStore.shared.completeStep(stepId) }
     }
 
     /// Prva greska u `test` koraku obara ceo korak. Tabla ostaje na mestu ~1.4s

@@ -36,20 +36,19 @@ enum class HumanOpponent(
     enum class Temper(val tag: String) { ATTACK("attack"), SOLID("solid"), OPEN("open") }
 
     /** Potez lika; `null` kad mreze nema. `roll` (0..<1) dolazi spolja radi testa. */
-    fun move(context: Context, state: GameState, played: List<String>, roll: Double = Random.nextDouble()): ChessMove? {
-        OpeningBook.shared(context).move(played, temper, roll)
+    fun move(context: Context, state: GameState, ply: Int, roll: Double = Random.nextDouble()): ChessMove? {
+        OpeningBook.shared(context).move(state, temper, roll)
             ?.let { ChessMove.fromUCI(it, state) }?.let { return it }
-        val opening = played.size < OPENING_PLIES
-        val strength = if (opening) maxOf(rating, 1500) else rating
-        return pick(HumanNet.probabilities(context, state, strength, strength), state, opening, roll)
+        if (ply < OPENING_PLIES) return ChessAI(ChessAI.Difficulty.MEDIUM).bestMove(state.currentTurn, state)
+        return pick(HumanNet.probabilities(context, state, rating, rating), state, roll)
     }
 
     /** Narav pomera verovatnoce malo, jacinu ne menja; sasvim neverovatni potezi otpadaju. */
-    fun pick(options: List<Pair<ChessMove, Double>>, state: GameState, careful: Boolean, roll: Double): ChessMove? {
+    fun pick(options: List<Pair<ChessMove, Double>>, state: GameState, roll: Double): ChessMove? {
         val shaped = options.map { (move, p) -> move to p.pow(1 / looseness) * bias(move, state) }
         val top = shaped.maxOfOrNull { it.second } ?: return null
         if (top <= 0) return options.first().first
-        val kept = shaped.filter { it.second >= top * if (careful) 0.25 else 0.06 }
+        val kept = shaped.filter { it.second >= top * 0.06 }
         var left = roll * kept.sumOf { it.second }
         for ((move, w) in kept) {
             left -= w
@@ -71,7 +70,10 @@ enum class HumanOpponent(
     }
 
     companion object {
-        /** Koliko poluteza traje otvaranje, gde mreza van knjige igra opreznije. */
+        /**
+         * Mreza je ucena bez prvih deset poluteza i u njima bi, recimo, vracala skakaca kuci.
+         * Do tada van knjige igra racunar.
+         */
         const val OPENING_PLIES = 10
 
         fun from(raw: String?): HumanOpponent? = entries.firstOrNull { it.rawValue == raw }
@@ -81,16 +83,35 @@ enum class HumanOpponent(
 class OpeningBook(val lines: List<Line>) {
     data class Line(val weight: Int, val tags: List<String>, val moves: List<String>)
 
-    /** Sledeci potez iz knjige za do sada odigrane poteze, ili `null`. `roll` je 0..<1. */
-    fun move(played: List<String>, temper: HumanOpponent.Temper, roll: Double): String? {
-        val options = lines.filter { it.moves.size > played.size && it.moves.subList(0, played.size) == played }
-        val weights = options.map { it.weight * if (temper.tag in it.tags) 3.0 else 1.0 }
-        var left = roll * weights.sum()
-        for ((line, w) in options.zip(weights)) {
-            left -= w
-            if (left < 0) return line.moves[played.size]
+    /** Potezi po poziciji, pa knjiga vazi i kad se do iste pozicije dodje drugim redom. */
+    private val positions = HashMap<String, LinkedHashMap<String, MutableList<Line>>>().also { all ->
+        for (line in lines) {
+            var state = GameState.initial()
+            for (uci in line.moves) {
+                val move = ChessMove.fromUCI(uci, state) ?: break
+                all.getOrPut(key(state)) { LinkedHashMap() }.getOrPut(uci) { mutableListOf() }.add(line)
+                state = state.applyingForSearch(move)
+            }
         }
-        return options.lastOrNull()?.moves?.get(played.size)
+    }
+
+    /** Raspored figura i ko je na potezu. */
+    private fun key(state: GameState): String = state.fen.split(" ").take(2).joinToString(" ")
+
+    /**
+     * Potez iz knjige za poziciju, ili `null`. Linije koje odgovaraju naravi vaze trostruko.
+     * `roll` je 0..<1.
+     */
+    fun move(state: GameState, temper: HumanOpponent.Temper, roll: Double): String? {
+        val options = positions[key(state)]?.map { (uci, lines) ->
+            uci to lines.sumOf { it.weight * if (temper.tag in it.tags) 3.0 else 1.0 }
+        } ?: return null
+        var left = roll * options.sumOf { it.second }
+        for ((uci, w) in options) {
+            left -= w
+            if (left < 0) return uci
+        }
+        return options[options.lastIndex].first
     }
 
     companion object {

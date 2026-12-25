@@ -135,7 +135,7 @@ struct StepPracticeView: View {
 
     private func heading(titleLines: Int = 1) -> some View {
         let side = viewModel.playerColor == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
-        let finished = DSPuzzleStatus(text: Loc("Korak je završen"), tone: .solved)
+        let finished = DSPuzzleStatus(text: step.isThemePractice ? Loc("Vežba je završena") : Loc("Korak je završen"), tone: .solved)
         let status: DSPuzzleStatus
         if isStepFinished {
             status = finished
@@ -265,7 +265,7 @@ struct StepPracticeView: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text(Loc("Nazad na Put"))
+                    Text(step.isThemePractice ? Loc("Zatvori") : Loc("Nazad na Put"))
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
             }

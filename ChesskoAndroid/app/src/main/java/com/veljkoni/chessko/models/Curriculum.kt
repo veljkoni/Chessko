@@ -30,7 +30,12 @@ sealed class StepKind {
     ) : StepKind()
 }
 
-data class CurriculumStep(val id: String, val kind: StepKind)
+data class CurriculumStep(val id: String, val kind: StepKind) {
+    /** Vezba na temu gresaka („Moje greske") koristi ekran koraka, ali nije deo Puta. */
+    val isThemePractice: Boolean get() = id.startsWith(THEME_PREFIX)
+
+    companion object { const val THEME_PREFIX = "theme-" }
+}
 
 data class Chapter(
     val id: String,

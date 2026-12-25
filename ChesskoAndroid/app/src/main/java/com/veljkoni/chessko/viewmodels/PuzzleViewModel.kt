@@ -461,7 +461,7 @@ class PuzzleViewModel(
         // "test se zavrsava SAMO bez greske" bilo iskazano na mestu gde se
         // korak zaista zavrsava.
         if (stepRequiresFlawless && stepFailed) return
-        progressStore.completeStep(step.id)
+        if (!step.isThemePractice) progressStore.completeStep(step.id)
     }
 
     /// Prva greska u `test` koraku obara ceo korak. Tabla ostaje na mestu

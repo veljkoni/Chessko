@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
@@ -32,17 +31,14 @@ import com.veljkoni.chessko.logic.HapticManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -453,6 +449,7 @@ fun BoardView(
                             isLegalMove = isLegal,
                             isLastMove = isLast,
                             isInCheck = isInCheck,
+                            isMated = isInCheck && gameStatus is GameStatus.Checkmate,
                             hidePiece = isBeingDragged,
                             isLight = (boardRow + boardCol) % 2 == 0,
                             // Ne iOS formula: Android ne rotira tablu nego obilazi
@@ -503,10 +500,6 @@ fun BoardView(
                     .testTag("board.dragOverlay")
             )
         }
-
-        // Victory Confetti Overlay on Checkmate
-        // Analiza (`interactive = false`) prikazuje i mat koji je igrac izgubio, pa se tu ne slavi.
-        ConfettiOverlay(isTriggered = interactive && gameStatus is GameStatus.Checkmate)
         }
     }
 }
@@ -554,6 +547,8 @@ fun SquareView(
     isLegalMove: Boolean,
     isLastMove: Boolean,
     isInCheck: Boolean = false,
+    /** Matiran kralj: obara se na bok, kao na pravoj tabli, a crveno se smiri. */
+    isMated: Boolean = false,
     hidePiece: Boolean = false,
     isLight: Boolean,
     isBottomEdge: Boolean,
@@ -597,6 +592,15 @@ fun SquareView(
         label = "selectionScale"
     )
 
+    // Prvo stigne potez koji matira, pa kralj pada.
+    val fall by animateFloatAsState(
+        targetValue = if (isMated) 1f else 0f,
+        animationSpec = if (isMated) {
+            keyframes { durationMillis = 1150; 0f at 400 using FastOutLinearInEasing; 1f at 800; 0.93f at 930; 1f at 1150 }
+        } else snap(),
+        label = "fall"
+    )
+
     // Check pulse animation
     val checkTransition = rememberInfiniteTransition(label = "checkPulse")
     val checkAlpha by checkTransition.animateFloat(
@@ -614,8 +618,12 @@ fun SquareView(
             .then(baseModifier)
             .aspectRatio(1f)
     ) {
+        if (isMated) {
+            Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEF4444).copy(alpha = 0.42f * fall)))
+        }
+
         // King in Check Red Aura
-        if (isInCheck) {
+        if (isInCheck && !isMated) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -731,6 +739,10 @@ fun SquareView(
                 .fillMaxSize()
                 .padding(squareSize * PIECE_INSET_FRACTION)
                 .offset(x = translationX, y = translationY)
+                .graphicsLayer {
+                    rotationZ = 84f * fall
+                    this.translationY = size.height * 0.12f * fall
+                }
                 .scale(if (isSelected) selectionScale else 1.0f)
                 // Za `BoardDragSurvivesBoardChangeTest`: polazno polje mora ponovo da
                 // crta figuru kad prevlačenje prekine promena table.
@@ -783,79 +795,3 @@ fun getAssetName(piece: ChessPiece, style: PieceStyle): String {
     val type = piece.type.name.lowercase()
     return style.assetSuffix?.let { "piece_${color}_${type}_$it" } ?: "piece_${color}_${type}"
 }
-
-@Composable
-fun ConfettiOverlay(isTriggered: Boolean) {
-    if (!isTriggered) return
-
-    val particles = remember {
-        List(50) {
-            ConfettiParticle(
-                x = (0..1000).random() / 1000f,
-                y = -(0..500).random() / 1000f,
-                size = (10..22).random().toFloat(),
-                speedY = (0.005f + (0..100).random() / 10000f),
-                speedX = (-0.004f + (0..80).random() / 10000f),
-                rotation = (0..360).random().toFloat(),
-                rotationSpeed = (-6f + (0..120).random() / 10f),
-                color = listOf(
-                    Color(0xFFFFD700), // Gold
-                    Color(0xFF00D2FF), // Cyan
-                    Color(0xFFFF4081), // Pink
-                    Color(0xFF10B981), // Emerald
-                    Color(0xFFA855F7), // Purple
-                    Color.White
-                ).random()
-            )
-        }
-    }
-
-    var frameTime by remember { mutableStateOf(0L) }
-    LaunchedEffect(isTriggered) {
-        while (isTriggered) {
-            withFrameNanos { frameTime = it }
-        }
-    }
-
-    Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        val w = size.width
-        val h = size.height
-
-        for (p in particles) {
-            p.y += p.speedY
-            p.x += p.speedX
-            p.rotation += p.rotationSpeed
-
-            if (p.y > 1.1f) {
-                p.y = -0.1f
-                p.x = (0..1000).random() / 1000f
-            }
-
-            val px = p.x * w
-            val py = p.y * h
-
-            withTransform({
-                translate(left = px, top = py)
-                rotate(degrees = p.rotation)
-            }) {
-                drawRect(
-                    color = p.color,
-                    topLeft = Offset(-p.size / 2, -p.size / 2),
-                    size = Size(p.size, p.size * 0.55f)
-                )
-            }
-        }
-    }
-}
-
-private class ConfettiParticle(
-    var x: Float,
-    var y: Float,
-    val size: Float,
-    val speedY: Float,
-    val speedX: Float,
-    var rotation: Float,
-    val rotationSpeed: Float,
-    val color: Color
-)
-

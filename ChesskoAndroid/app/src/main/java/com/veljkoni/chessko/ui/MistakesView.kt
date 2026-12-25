@@ -304,7 +304,7 @@ private val MistakeTheme.title: String
 /** Pet zadataka iz baze na istu temu, po rejtingu igraca. */
 private val MistakeTheme.practiceStep: CurriculumStep
     get() = CurriculumStep(
-        id = "theme-$rawValue",
+        id = CurriculumStep.THEME_PREFIX + rawValue,
         kind = StepKind.Practice(
             themes = when (this) {
                 MistakeTheme.FORK -> listOf("fork")

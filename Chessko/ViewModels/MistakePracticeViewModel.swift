@@ -12,7 +12,7 @@ import Observation
 @MainActor
 final class MistakePracticeViewModel {
 
-    enum Phase: Equatable { case playing, checking, wrong, solved, shown, finished }
+    enum Phase: Equatable { case playing, checking, unverified, wrong, solved, shown, finished }
 
     /// Najveći gubitak (cp) sa kojim je i drugi potez dobar. Isti prag kao klasa „dobar".
     static let acceptedLoss = 50
@@ -37,7 +37,7 @@ final class MistakePracticeViewModel {
 
     var current: SavedMistake? { queue.indices.contains(index) ? queue[index] : nil }
     var playerColor: PieceColor { start?.currentTurn ?? .white }
-    var canMove: Bool { phase == .playing || phase == .wrong }
+    var canMove: Bool { phase == .playing || phase == .wrong || phase == .unverified }
 
     private var start: GameState? { current.flatMap { GameState.fromFEN($0.fen) } }
 
@@ -118,8 +118,14 @@ final class MistakePracticeViewModel {
         Task {
             let eval = await stockfish.evaluate(state: after)
             guard gen == generation else { return }
-            let loss = eval.map { GameAnalysis.cpLoss(before: .cp(mistake.scoreBefore), after: $0.score) }
-            if let loss, loss < Self.acceptedLoss {
+            // Motor nije odgovorio: potez nije ni tačan ni pogrešan, pa se ništa ne upisuje.
+            guard let eval else {
+                state = before
+                lastMove = nil
+                phase = .unverified
+                return
+            }
+            if GameAnalysis.cpLoss(before: .cp(mistake.scoreBefore), after: eval.score) < Self.acceptedLoss {
                 foundAlternative = true
                 finish()
             } else {

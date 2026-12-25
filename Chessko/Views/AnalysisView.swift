@@ -201,7 +201,7 @@ struct AnalysisView: View {
                 flyingCapture: nil,
                 playerColor: input.mine ?? .white,
                 isPlayerTurn: false,
-                gameStatus: state.status.onAnalysisBoard,
+                gameStatus: state.status.isCheck ? state.status : .playing,
                 allowsStyleSwipe: false,
                 arrows: detail.map { [BoardArrow($0.played, .played), BoardArrow($0.better, .better)] } ?? [],
                 onTap: { _ in }
@@ -327,14 +327,6 @@ extension GameStatus {
         switch self {
         case .check, .checkmate: return true
         default: return false
-        }
-    }
-
-    /// Mat se crta kao šah: pregled partije nije mesto za konfete.
-    var onAnalysisBoard: GameStatus {
-        switch self {
-        case .check(let color), .checkmate(let color): return .check(color)
-        default: return .playing
         }
     }
 }

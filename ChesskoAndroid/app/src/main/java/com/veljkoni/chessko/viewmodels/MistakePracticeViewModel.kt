@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 // promasaja se i dalje trazi resenje, ali se ne broji ponovo.
 // iOS: `ViewModels/MistakePracticeViewModel.swift`.
 
-enum class MistakePhase { PLAYING, CHECKING, WRONG, SOLVED, SHOWN, FINISHED }
+enum class MistakePhase { PLAYING, CHECKING, UNVERIFIED, WRONG, SOLVED, SHOWN, FINISHED }
 
 class MistakePracticeViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -73,7 +73,7 @@ class MistakePracticeViewModel(application: Application) : AndroidViewModel(appl
     var betterNotation by mutableStateOf("")
         private set
 
-    val canMove: Boolean get() = phase == MistakePhase.PLAYING || phase == MistakePhase.WRONG
+    val canMove: Boolean get() = phase == MistakePhase.PLAYING || phase == MistakePhase.WRONG || phase == MistakePhase.UNVERIFIED
 
     private val current: SavedMistake? get() = queue.getOrNull(index)
     private var recorded = false
@@ -153,8 +153,12 @@ class MistakePracticeViewModel(application: Application) : AndroidViewModel(appl
         phase = MistakePhase.CHECKING
         job = viewModelScope.launch {
             val eval = evaluate(after)
-            val loss = eval?.let { GameAnalysis.cpLoss(EngineScore.Cp(mistake.scoreBefore), it.score) }
-            if (loss != null && loss < ACCEPTED_LOSS) {
+            if (eval == null) {
+                // Motor nije odgovorio: potez nije ni tacan ni pogresan, pa se nista ne upisuje.
+                state = before
+                lastMove = null
+                phase = MistakePhase.UNVERIFIED
+            } else if (GameAnalysis.cpLoss(EngineScore.Cp(mistake.scoreBefore), eval.score) < ACCEPTED_LOSS) {
                 foundAlternative = true
                 finish()
             } else {

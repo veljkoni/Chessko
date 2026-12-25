@@ -149,6 +149,14 @@ class MainActivity : ComponentActivity() {
                 var showResetConfirm by remember { mutableStateOf(false) }
                 var showResignConfirm by remember { mutableStateOf(false) }
                 var dismissGameOverOverlay by remember { mutableStateOf(false) }
+                // Dijalog sa ishodom posle mata saceka da kralj padne.
+                var gameOverReady by remember { mutableStateOf(false) }
+                LaunchedEffect(gameViewModel.isGameOver) {
+                    gameOverReady = false
+                    if (!gameViewModel.isGameOver) return@LaunchedEffect
+                    if (gameViewModel.gameState.status is GameStatus.Checkmate) kotlinx.coroutines.delay(1700)
+                    gameOverReady = true
+                }
                 var showAnalysis by remember { mutableStateOf(false) }
                 var showMoveList by remember { mutableStateOf(false) }
                 // Radnja koja ceka potvrdu „Napustiti partiju?" (Nova partija, promena protivnika).
@@ -379,7 +387,7 @@ class MainActivity : ComponentActivity() {
 
                 // Kraj partije: ishod kao naslov, primarno „Nova igra", sporedno „Analiziraj
                 // partiju", „Zatvori" kao tekst-dugme.
-                if (gameViewModel.isGameOver && !dismissGameOverOverlay) {
+                if (gameViewModel.isGameOver && gameOverReady && !dismissGameOverOverlay) {
                     DSDialogCard(onDismiss = { dismissGameOverOverlay = true }) {
                         DSDialogTitle(getStatusMessage(gameViewModel))
                         Column(verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {

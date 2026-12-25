@@ -47,7 +47,7 @@ swift test              # ceo skup
 swift test --filter Perft
 ```
 
-Pokriveno (**230 testova** posle izgleda „Veče", 2026-12-25; Android JVM **276**, instrumentisani **72**; ispod je
+Pokriveno (**249 testova** posle 2.8 na grani `v2/analiza-koja-objasnjava`, 2026-12-25; Android JVM **292**, instrumentisani **80**; ispod je
 ranije stanje: **199 testova**, stanje posle talasa ispravki partije na vreme 2026-11-21 — `OnlineProtocolTests` 11 → **17**, `OnlineMachineTests` 41 → 68 → **71**; **196** pre talasa ispravki; **163** posle igre preko interneta 2026-11-15; bilo 111 posle dizajnerskog pregleda 2026-10): 7 perft testova za svih 6
 standardnih pozicija (uključujući početnu do dubine 5, 4.865.609 čvorova, ~75–85s), 4 testa prava
 rokade (uzimanje topa na sva 4 ugla, i partija bez topa koja i dalje nosi zastarelo pravo),
@@ -698,6 +698,48 @@ partije nije ostavilo zaglavljen ili tuđ potez: AI je odigrao svoj, ispravan po
 Popravka iz Task-a 4 (`NonCancellable` `"stop"`) je zato potvrđena izvorom i logikom, ne i
 snimljenim trenutkom prave trke.
 
+## Notacija (od 2.8)
+
+Partija čuva notaciju srpskim slovima (K D T L S), a **prikaz** je pretvara u slova jezika aplikacije:
+`MoveNotation` (`LocalFormat.swift` / isto ime fajla na Androidu), pozivna mesta zovu `LocMove(…)` / Android
+ekvivalent. sr/de KDTLS, fr RDTFC, it RDTAC, ru Кр Ф Л С К, en/zh/hi KQRBN. **Nov prikaz poteza mora kroz tu funkciju.**
+PGN je uvek engleski. Kad dve iste figure mogu na isto polje, piše se `Sbd2` / `T1a3` / `Dh4e1`.
+
+## Analiza sa objašnjenjem i „Moje greške" (od 2.8)
+
+Spec: `docs/superpowers/specs/2026-12-25-analiza-i-moje-greske-design.md`. iOS ⇄ Android imaju iste nazive.
+- **Razlog greške** računaju čista pravila, bez motora: `MistakeExplainer` (dozvoljen/propušten mat, nebranjena figura,
+  dozvoljena/propuštena viljuška, propušteno uzimanje). Kad nijedno ne važi, stoji samo gubitak u pionima.
+- `AnalysisView(input: AnalysisInput)` ima **svoju** tablu sa strelicama; `opensBoard` i „Pogledaj na tabli" više ne postoje.
+- **`GameArchive`** → `archive.json` (Application Support / `filesDir`): najviše 200 partija, samo sa ≥ 5 sopstvenih
+  poteza, bez koraka Puta; najviše 5 grešaka po partiji. Ponavljanje 1, 3, 7, 14, 30 dana (`MistakeSchedule`).
+- Ulaz: red „Moje greške" na tabu Zadaci.
+
+## Protivnici nalik ljudima (od 2.8)
+
+Šest likova (`HumanOpponent`: Mila 900, Stojan 1100, Vera 1300, Luka 1500, Nina 1700, Viktor 2000) na mreži
+**Maia-2** (CSSLab, MIT; licenca je u `Content/licenses/maia2.txt` i mora ostati u aplikaciji).
+- **`human.bin`** (21 MB, bajt-identičan na obe platforme) pravi `build_human_engine.py` iz `maia2-rapid` težina: int8 po
+  redu, BatchNorm spojen u konvolucije. Račun je naš, **bez nove biblioteke**: iOS `HumanNet.swift` (Accelerate), Android
+  `cpp/human_net.cpp` (`-O3` i u debug-u). Android ga mapira iz APK-a, zato `noCompress += "bin"`.
+- Obe platforme prolaze isti test protiv nezavisnog računa u numpy-ju (`HumanNetTests` / `HumanNetTest`, razlika < 0,003).
+  Sažimanje menja prvi izbor u 3 od 120 pozicija.
+- **Mreža je učena bez prvih 10 poluteza i u njima je neupotrebljiva** (Sf6–Sg8–Sf6…; legalni potezi, pa testovi legalnosti
+  to ne hvataju). Zato u prvih 10 poluteza igra `openings.json` (39 linija sa težinama i naravi, traži se **po poziciji**), a
+  van knjige `ChessAI(.medium)`. Čuva `opponentsOpenSensibly`. Posle toga potez se bira po verovatnoći (`looseness`, blag
+  uticaj naravi).
+- **Jačina je proverena međusobnim partijama, ne protiv ljudi:** Stojan–Mila 13,5/16, Vera–Stojan 11,5/16, Luka–Vera 9,5/16,
+  Nina–Luka 10/16, Viktor–Nina 30,5/40 (mereno pre izmene otvaranja). Rejting u tekstu je „oko".
+- Izbor protivnika je jedan ekran (`OpponentPickerView`): likovi, računar po nivoima, strana (i nasumično), „Igraj". Stari
+  meni na kartici protivnika i dijalog „Izaberi stranu" su obrisani. Izbor nivoa u Podešavanjima prebacuje na računar.
+  Korak Puta uvek igra računar. Ključ: iOS `chessko.opponent`, Android `opponent` u podešavanjima.
+
+## Mat na tabli (od 2.8)
+
+Konfeta više nema (vlasnik: previše). Matiran kralj se obori na bok (`SquareView.isMated`, obe platforme; 0,4 s posle poteza),
+crveno pulsiranje se smiri u punu boju, a dijalog sa ishodom na tabu Igra čeka 1,7 s (`gameOverReady`). „Smanji kretanje"
+preskače animaciju. U igri u dvoje se tabla posle mata ne okreće.
+
 ## Igra preko interneta
 
 Od 2026-11-15 (grana `v2/igra-preko-interneta`). Dva prijatelja igraju jedan protiv drugog, svako na svom
@@ -893,8 +935,8 @@ Pun spisak koraka za prodavnice vodi se u memoriji projekta (`izdanje-igra-preko
 ## Sadržaj lekcija
 
 Od Faze 3 tekst lekcija **nije u Swift-u**. Živi u
-`Chessko/Content/lessons/<id>.<jezik>.json` — 36 fajla (4 lekcije × 8 jezika + 2 lekcije
-× 2 jezika), `id ∈ {board-and-pieces, openings, middlegame, endgame, notation, tactics}`.
+`Chessko/Content/lessons/<id>.<jezik>.json` — 48 fajlova (6 lekcija × 8 jezika; Notacija i
+Taktika su na svih 8 od 2.8, tekst ispod koji kaže „samo sr i en" je istorija), `id ∈ {board-and-pieces, openings, middlegame, endgame, notation, tactics}`.
 
 ```bash
 python3 build_lesson_json.py     # ZAMRZNUT — odmah odustaje, ne regeneriše NIŠTA
@@ -1524,6 +1566,7 @@ Stari spisak ispod je stanje pre toga (149 JVM + 55 instrumentisanih) i ostaje k
   preispita, jedini pravi kandidat je `ChesskoAndroid/app/src/main/assets/nn-1c0000000000.nnue`
   (71 MB) — ali ga Android kod traži po imenu (`MainActivity.kt:85`), pa bi izbacivanje
   značilo da `git clone` više nije dovoljan da se aplikacija sagradi.
+- **ZATVORENO u 2.8 (vidi „Notacija"); unos ispod je istorija.**
 - **Notacija poteza nema razlikovanje dvosmislenih poteza (disambiguation).**
   `GameState.baseNotation` (`GameState.swift:252`) vraća `"\(letter)\(dest)"` bez ijedne
   provere da li i druga istovrsna figura može na isto polje — kad oba skakača mogu na d2,
@@ -1921,7 +1964,7 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
 - [x] **Lokalizacija na 8 jezika** — String Catalog (`Chessko/Localizable.xcstrings`), izvorni
       jezik srpski (`sr`), prevodi: en/fr/de/it/ru/zh-Hans/hi. Generiše se skriptom
       `build_localizations.py` (od Faze 3 samo UI: 241 ključ × 8 jezika).
-      Notacija poteza (K/D/T/L/S) namerno NIJE lokalizovana (tehnička + izbegava stale save-ove);
+      Notacija poteza se od 2.8 PRIKAZUJE slovima jezika (vidi „Notacija"), a čuva srpskim;
       "En passant" ostaje univerzalni termin.
 - [x] **Izbor jezika u aplikaciji** — hamburger meni (gore-levo na ekranu Igra) → `SettingsSheet`
       sa sekcijama Težina + Jezik. Live prebacivanje bez restarta preko `LocalizationManager`
@@ -3945,3 +3988,11 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   `packageReleaseUniversalApk`: versionCode 10 / versionName 2.7, nije `debuggable`, `puzzles.sqlite` `Stored`, dozvole
   `VIBRATE` + `INTERNET`. Bundle nepotpisan (`app/build/outputs/bundle/release/`), potpis radi vlasnik. Release APK nije
   pokretan na emulatoru, samo debug istog koda. iOS verzija u projektu je i dalje 1.2 (2); podešava je vlasnik pri arhiviranju.
+
+- **2026-12-25** — Grana `v2/analiza-koja-objasnjava` (2.8, **nije spojena ni poslata**; vlasnik ne objavljuje 2.7): notacija
+  na jeziku aplikacije, analiza sa razlogom i strelicama, „Moje greške", arhiva partija, Notacija i Taktika na 8 jezika,
+  protivnici nalik ljudima — vidi tri nova odeljka iznad „Igra preko interneta". Usput ispravljeno: iOS je posle poteza
+  računara čuvao prethodni `lastMove` (posle nastavka partije pogrešan potez u arhivi), Android je pri učitavanju gubio
+  poteze istorije, „Vrati" posle kraja partije je na Androidu bilo dozvoljeno, a `Loc.kt` je prešao granicu od 64 KB po metodi pa je rečnik podeljen na četiri dela. Provereno pravim
+  dodirima na simulatoru (iPhone, iPad za analizu) i emulatoru (i 360×640 sa uvećanim tekstom). Nije provereno: pravi
+  telefoni, Android tablet, čitači ekrana. Greške iz partija starijih od poslednjih 200 ne mogu pojedinačno da se obrišu. Snimci za prodavnicu 2.7 više ne odgovaraju aplikaciji.

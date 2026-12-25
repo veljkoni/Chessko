@@ -15,6 +15,8 @@ struct GameView: View {
     @State private var showSettings = false
     @State private var showAnalysis = false
     @State private var dismissGameOverOverlay = false
+    /// Dijalog sa ishodom posle mata sačeka da kralj padne.
+    @State private var gameOverReady = false
     @State private var showMoveList = false
     /// Izmerene visine blokova u portretu (bez razmaka), da red akcija ostane na ekranu i
     /// kad je tekst viši nego što je računato.
@@ -50,6 +52,14 @@ struct GameView: View {
         }
         .background(AppBackgroundView())
         .overlay(gameOverOverlay)
+        .task(id: viewModel.isGameOver) {
+            gameOverReady = false
+            guard viewModel.isGameOver else { return }
+            if case .checkmate = viewModel.gameState.status {
+                guard (try? await Task.sleep(for: .milliseconds(1700))) != nil else { return }
+            }
+            withAnimation(.easeInOut(duration: 0.3)) { gameOverReady = true }
+        }
         .overlay(promotionOverlay)
         .alert(Loc("Napustiti partiju?"), isPresented: $showNewGameConfirm) {
             Button(Loc("Napusti"), role: .destructive) {
@@ -545,7 +555,7 @@ struct GameView: View {
     /// pogledati). Poruka je rodno neutralna.
     @ViewBuilder
     private var gameOverOverlay: some View {
-        if viewModel.isGameOver && !dismissGameOverOverlay {
+        if viewModel.isGameOver && gameOverReady && !dismissGameOverOverlay {
             DSDialogCard(onDismiss: closeGameOver) {
                 DSDialogTitle(viewModel.statusMessage)
 

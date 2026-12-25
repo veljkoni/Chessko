@@ -30,9 +30,35 @@ func humanNetMatchesTheReference(fen: String, rating: Int, expected: [String: Do
     for line in book.allLines { #expect(GameReplay(uci: line).moves.count == line.count, "\(line)") }
 }
 
-@Test func bookFollowsTheGameAndStopsOutsideIt() {
-    #expect(book.move(after: ["e2e4", "e7e5", "g1f3", "b8c6"], temper: .open, roll: 0.5) != nil)
-    #expect(book.move(after: ["a2a3"], temper: .open, roll: 0.5) == nil)
+private func position(_ uci: String) -> GameState { GameReplay(uci: uci.split(separator: " ").map(String.init)).states.last! }
+
+@Test func bookKnowsPositionsNotMoveOrder() {
+    #expect(book.move(in: position("e2e4 e7e5 g1f3 b8c6"), temper: .open, roll: 0.5) != nil)
+    // Isti raspored, drugi redosled poteza.
+    #expect(book.move(in: position("g1f3 b8c6 e2e4 e7e5"), temper: .open, roll: 0.5) != nil)
+    #expect(book.move(in: position("a2a3"), temper: .open, roll: 0.5) == nil)
+}
+
+/// Pet poteza lika protiv čudnih otvaranja: razvija se, ne vraća figure kući i ne šeta damu.
+@Test(arguments: ["a2a3 b2b4 c1b2 e2e3 g2g3", "b1c3 e2e4 f1c4 g1f3 d2d3", "e2e3 d2d4 c2c4 b1c3 f1d3",
+                  "e2e4 g1f3 f1c4 d2d3 b1c3", "d2d4 g1f3 g2g3 f1g2 c2c4", "c2c3 d2d4 g1f3 c1f4 e2e3"])
+func opponentsOpenSensibly(white: String) throws {
+    let net = try #require(net)
+    for (index, opponent) in HumanOpponent.allCases.enumerated() {
+        var state = GameState.initial(), line: [String] = [], home = 0
+        for (i, uci) in white.split(separator: " ").enumerated() {
+            guard let mine = ChessMove.fromUCI(String(uci), in: state) else { break }
+            state = state.applying(mine)
+            let roll = Double((index * 7 + i * 3) % 10) / 10
+            let move = try #require(opponent.move(for: state, ply: state.moveHistory.count, net: net, book: book, roll: roll))
+            let piece = try #require(state.board[move.from.row][move.from.col])
+            if piece.type != .pawn, move.to.row == 0, move.flag == .normal { home += 1 }
+            state = state.applying(move)
+            line.append(state.moveNotations.last!)
+        }
+        print("OTV", opponent, white, "|", line.joined(separator: " "))
+        #expect(home == 0, "\(opponent): \(line)")
+    }
 }
 
 @Test func everyOpponentPlaysALegalGame() throws {
@@ -40,13 +66,12 @@ func humanNetMatchesTheReference(fen: String, rating: Int, expected: [String: Do
     var seed = 7.0
     func roll() -> Double { seed = (seed * 16807).truncatingRemainder(dividingBy: 2147483647); return seed / 2147483647 }
     for opponent in HumanOpponent.allCases {
-        var state = GameState.initial(), played: [String] = []
-        for _ in 0..<20 {
-            guard let move = opponent.move(for: state, played: played, net: net, book: book, roll: roll()) else { break }
+        var state = GameState.initial()
+        for ply in 0..<24 {
+            guard let move = opponent.move(for: state, ply: ply, net: net, book: book, roll: roll()) else { break }
             #expect(MoveGenerator.legalMoves(for: state.currentTurn, in: state).contains(move))
             state = state.applying(move)
-            played.append(move.uci)
         }
-        #expect(played.count >= 10)
+        #expect(state.moveHistory.count >= 10)
     }
 }

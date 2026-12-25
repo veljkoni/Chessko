@@ -41,6 +41,8 @@ struct SquareView: View {
     let isLastMove: Bool
     let isLight: Bool
     var isInCheck: Bool = false
+    /// Matiran kralj: obara se na bok, kao na pravoj tabli, a crveno se smiri.
+    var isMated: Bool = false
     var hidePiece: Bool = false
     /// True when this square is on the bottom display row — shows file label (a–h).
     var isBottomEdge: Bool = false
@@ -56,14 +58,20 @@ struct SquareView: View {
     @State private var checkPulse = false
     @State private var selectPulse = false
     @State private var dotAnimated = false
+    @State private var fallen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
             // Base square
             baseColor
 
+            if isMated {
+                Color(hex: "#EF4444").opacity(fallen ? 0.42 : 0)
+            }
+
             // King in Check Red Aura
-            if isInCheck {
+            if isInCheck && !isMated {
                 RadialGradient(
                     colors: [
                         Color(hex: "#EF4444").opacity(checkPulse ? 0.85 : 0.40),
@@ -109,6 +117,8 @@ struct SquareView: View {
                 GeometryReader { geo in
                     PieceImageView(piece: piece)
                         .padding(geo.size.width * 0.05)
+                        .rotationEffect(.degrees(fallen ? 84 : 0))
+                        .offset(y: fallen ? geo.size.height * 0.12 : 0)
                         .rotationEffect(.degrees(isFlipped ? -180 : 0))
                         .scaleEffect(isSelected ? (selectPulse ? 1.07 : 1.0) : 1.0)
                         .transition(.scale.combined(with: .opacity))
@@ -137,6 +147,11 @@ struct SquareView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .onChange(of: isMated, initial: true) { _, mated in
+            guard mated else { fallen = false; return }
+            // Prvo stigne potez koji matira, pa kralj pada.
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.75, bounce: 0.28).delay(0.4)) { fallen = true }
+        }
     }
 
     // MARK: - Colors

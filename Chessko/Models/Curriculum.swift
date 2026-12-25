@@ -47,6 +47,10 @@ struct CurriculumStep: Codable, Hashable {
     let id: String
     let kind: StepKind
 
+    /// Vežba na temu grešaka („Moje greške") koristi ekran koraka, ali nije deo Puta.
+    static let themePrefix = "theme-"
+    var isThemePractice: Bool { id.hasPrefix(Self.themePrefix) }
+
     /// Sirove vrednosti `GameDifficulty`-ja iz aplikacije. Stoje kao literali,
     /// a ne kao referenca na sam enum, jer `GameDifficulty` zivi u app target-u
     /// (uvozi SwiftUI) a ovaj fajl mora da ostane na nivou Foundation-a zbog

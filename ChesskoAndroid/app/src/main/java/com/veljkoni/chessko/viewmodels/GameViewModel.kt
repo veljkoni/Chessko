@@ -359,7 +359,7 @@ class GameViewModel(
         }
 
     val canUndo: Boolean
-        get() = gameMode != GameMode.ONLINE && history.isNotEmpty() && !isThinking && !isReviewing
+        get() = gameMode != GameMode.ONLINE && history.isNotEmpty() && !isThinking && !isGameOver && !isReviewing
 
     // Online: predaju vodi OnlineMachine (Task 13/14), ne ovaj model.
     val canResign: Boolean
@@ -368,7 +368,9 @@ class GameViewModel(
     val isFlipped: Boolean
         get() = if (gameMode == GameMode.LOCAL_FRIEND) {
             if (SettingsManager.getInstance(getApplication()).rotateBoardInLocalPlay) {
-                gameState.currentTurn == PieceColor.BLACK
+                // Posle mata niko nije na potezu, pa tabla ostaje okrenuta onome ko je matirao.
+                val mated = gameState.status as? GameStatus.Checkmate
+                (mated?.color?.opposite ?: gameState.currentTurn) == PieceColor.BLACK
             } else {
                 playerColor == PieceColor.BLACK
             }
@@ -754,14 +756,14 @@ class GameViewModel(
         val currentStockfishLevel = stockfishLevel
 
         val person = opponent
-        val played = if (person == null) emptyList() else playedMoves.map { it.uci }
+        val ply = history.size
 
         aiJob = viewModelScope.launch {
             delay(if (person == null) 300L else Random.nextLong(400, 1100))
             
             // Calculate best move on background thread
             val move = withContext(Dispatchers.Default) {
-                val human = person?.move(getApplication(), capturedState, played)
+                val human = person?.move(getApplication(), capturedState, ply)
                 if (human != null) {
                     human
                 } else if (currentDifficulty == GameDifficulty.STOCKFISH) {
@@ -989,6 +991,9 @@ class GameViewModel(
     }
 
     /** Zapis cuva samo polja, pa se vrsta promocije prepoznaje po tabli posle poteza. */
+    private fun GameState.moveLeadingTo(next: GameState): ChessMove? =
+        MoveGenerator.legalMoves(currentTurn, this).firstOrNull { applyingForSearch(it).board == next.board }
+
     private fun GameState.moveLeadingTo(next: GameState, from: Position, to: Position): ChessMove? =
         MoveGenerator.legalMoves(currentTurn, this)
             .filter { it.from == from && it.to == to }
@@ -1036,6 +1041,8 @@ class GameViewModel(
                     // ponovnog otvaranja aplikacije istorija je ostajala bez poteza.
                     entryMove = tempHistory.lastOrNull()?.first?.moveLeadingTo(entryState, from, to)
                 }
+                // Zapisi starijih verzija su ostajali bez poteza; nadje se po sledecoj poziciji.
+                if (entryMove == null) entryMove = tempHistory.lastOrNull()?.first?.moveLeadingTo(entryState)
                 tempHistory.add(Pair(entryState, entryMove))
             }
             
@@ -1050,6 +1057,8 @@ class GameViewModel(
                     savedLastMove = prevState.moveLeadingTo(savedState, from, to)
                 }
             }
+
+            if (savedLastMove == null) savedLastMove = tempHistory.lastOrNull()?.first?.moveLeadingTo(savedState)
 
             val savedMoveNotations = mutableListOf<String>()
             if (json.has("moveNotations")) {

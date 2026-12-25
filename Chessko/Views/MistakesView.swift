@@ -237,7 +237,7 @@ extension MistakeTheme {
         case .mate: themes = ["mateIn1", "mateIn2"]
         default: themes = ["hangingPiece"]
         }
-        return CurriculumStep(id: "theme-\(rawValue)", kind: .practice(themes: themes, count: 5, ratingRange: 600...2200))
+        return CurriculumStep(id: CurriculumStep.themePrefix + rawValue, kind: .practice(themes: themes, count: 5, ratingRange: 600...2200))
     }
 }
 

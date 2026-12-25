@@ -453,6 +453,8 @@ add("Predaj", "Resign", "Abandonner", "Aufgeben", "Abbandona", "Сдаться",
 # Task 4 dizajnerskog pregleda (spec § 5): Igra — akciona traka, kartica igrača, kraj partije.
 add("Više", "More", "Plus", "Mehr", "Altro", "Ещё", "更多", "और")
 # Protivnici nalik ljudima (`OpponentPickerView`)
+add("Provera nije uspela. Pokušaj ponovo.", "The check didn’t work. Try again.", "La vérification a échoué. Réessaie.", "Die Prüfung ist fehlgeschlagen. Versuch es noch einmal.", "La verifica non è riuscita. Riprova.", "Проверка не удалась. Попробуй ещё раз.", "检查失败，请重试。", "जाँच नहीं हो पाई। फिर से कोशिश करें।")
+add("Vežba je završena", "Practice complete", "Exercice terminé", "Übung abgeschlossen", "Esercizio completato", "Упражнение завершено", "练习完成", "अभ्यास पूरा हुआ")
 add("Izaberi protivnika", "Choose an opponent", "Choisis un adversaire", "Wähle einen Gegner", "Scegli un avversario", "Выбери соперника", "选择对手", "प्रतिद्वंद्वी चुनें")
 add("Igraju kao ljudi: razmišljaju i greše u skladu sa svojim rejtingom.", "They play like people: they think and make mistakes at the level of their rating.", "Ils jouent comme des humains : ils réfléchissent et se trompent selon leur classement.", "Sie spielen wie Menschen: Sie denken und machen Fehler, passend zu ihrer Wertung.", "Giocano come persone: pensano e sbagliano in base al loro punteggio.", "Они играют как люди: думают и ошибаются на уровне своего рейтинга.", "他们像真人一样下棋：思考和失误都符合各自的等级分。", "ये इंसानों की तरह खेलते हैं: अपनी रेटिंग के अनुसार सोचते और गलतियाँ करते हैं।")
 add("Igraj", "Play", "Jouer", "Spielen", "Gioca", "Играть", "开始", "खेलें")
