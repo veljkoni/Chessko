@@ -29,6 +29,8 @@ let package = Package(
                 "Logic/StatsManager.swift",
                 "Logic/ProgressStore.swift",
                 "Logic/GameArchive.swift",
+                "Logic/HumanNet.swift",
+                "Logic/HumanOpponent.swift",
                 "Logic/MoveGenerator.swift",
                 "Logic/ZobristTable.swift",
                 "Logic/PuzzleRepository.swift",

@@ -5,6 +5,7 @@ project("stockfish")
 add_library(stockfishjni SHARED
         # Stockfish files:
         bridge.cpp
+        human_net.cpp
         stockfish/engine.cpp
         # stockfish/main.cpp
         stockfish/timeman.cpp
@@ -29,6 +30,9 @@ add_library(stockfishjni SHARED
         stockfish/misc.cpp
         stockfish/tune.cpp
 )
+
+# Množenje matrica bez optimizacije traje sekunde, pa je uključena i u debug build-u.
+set_source_files_properties(human_net.cpp PROPERTIES COMPILE_OPTIONS "-O3;-ffast-math")
 
 target_include_directories(stockfishjni PRIVATE
         stockfish

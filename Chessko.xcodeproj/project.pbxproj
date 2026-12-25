@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10CA7A300000000000001041 /* human.bin in Resources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001042 /* human.bin */; };
+		10CA7A300000000000001031 /* OpponentPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001032 /* OpponentPickerView.swift */; };
+		10CA7A300000000000001021 /* HumanOpponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001022 /* HumanOpponent.swift */; };
+		10CA7A300000000000001011 /* HumanNet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001012 /* HumanNet.swift */; };
 		03BA8BC3E785458B933E3985 /* ChessPuzzle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03ECC8B40DD749EA914DA61C /* ChessPuzzle.swift */; };
 		0EDF68A95E104F4FBC084E78 /* move-self.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = BFDE9AD864ED479FA9B3560F /* move-self.mp3 */; };
 		10CA7A1000000000000000A1 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 10CA7A1000000000000000A2 /* Localizable.xcstrings */; };
@@ -82,6 +86,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		10CA7A300000000000001042 /* human.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = human.bin; sourceTree = "<group>"; };
+		10CA7A300000000000001032 /* OpponentPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpponentPickerView.swift; sourceTree = "<group>"; };
+		10CA7A300000000000001022 /* HumanOpponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HumanOpponent.swift; sourceTree = "<group>"; };
+		10CA7A300000000000001012 /* HumanNet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HumanNet.swift; sourceTree = "<group>"; };
 		03B4A9461A9A431BB1C05988 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		03ECC8B40DD749EA914DA61C /* ChessPuzzle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChessPuzzle.swift; sourceTree = "<group>"; };
 		10CA7A1000000000000000A2 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -202,6 +210,7 @@
 				10CA7A1000000000000000T2 /* AnalysisView.swift */,
 				10CA7A300000000000000E02 /* MistakePracticeView.swift */,
 				10CA7A300000000000000D02 /* MistakesView.swift */,
+				10CA7A300000000000001032 /* OpponentPickerView.swift */,
 				10CA7A300000000000000C02 /* BoardArrows.swift */,
 			);
 			path = Views;
@@ -253,6 +262,7 @@
 				EF19F3B9D71945BB9A651A9D /* capture.mp3 */,
 				BFDE9AD864ED479FA9B3560F /* move-self.mp3 */,
 				10CA7A1000000000000000C1 /* nn-37f18f62d772.nnue */,
+				10CA7A300000000000001042 /* human.bin */,
 				10CA7A1000000000000000C3 /* nn-1111cefa1111.nnue */,
 				E438AB95F72D4C4CB1243B49 /* puzzles.sqlite */,
 				10CA7A1000000000000000C6 /* Content */,
@@ -281,6 +291,8 @@
 				10CA7A1000000000000000N2 /* UCIScoreParser.swift */,
 				10CA7A2000000000000000P2 /* LocalFormat.swift */,
 				10CA7A300000000000000B02 /* GameArchive.swift */,
+				10CA7A300000000000001022 /* HumanOpponent.swift */,
+				10CA7A300000000000001012 /* HumanNet.swift */,
 				C0DE00000000000000000A04 /* OnlineConnection.swift */,
 			);
 			path = Logic;
@@ -367,6 +379,7 @@
 				F6BB829DAB6F4BDEBDB7F8BA /* capture.mp3 in Resources */,
 				0EDF68A95E104F4FBC084E78 /* move-self.mp3 in Resources */,
 				10CA7A1000000000000000C2 /* nn-37f18f62d772.nnue in Resources */,
+				10CA7A300000000000001041 /* human.bin in Resources */,
 				10CA7A1000000000000000C4 /* nn-1111cefa1111.nnue in Resources */,
 				953F5BE085B54B8E8B4B00D5 /* puzzles.sqlite in Resources */,
 				10CA7A1000000000000000C5 /* Content in Resources */,
@@ -394,6 +407,9 @@
 				10CA7A1000000000000000N1 /* UCIScoreParser.swift in Sources */,
 				10CA7A2000000000000000P1 /* LocalFormat.swift in Sources */,
 				10CA7A300000000000000B01 /* GameArchive.swift in Sources */,
+				10CA7A300000000000001031 /* OpponentPickerView.swift in Sources */,
+				10CA7A300000000000001021 /* HumanOpponent.swift in Sources */,
+				10CA7A300000000000001011 /* HumanNet.swift in Sources */,
 				10CA7A1000000000000000L1 /* LessonContent.swift in Sources */,
 				10CA7A1000000000000000U1 /* Curriculum.swift in Sources */,
 				10CA7A1000000000000000L3 /* LessonRepository.swift in Sources */,

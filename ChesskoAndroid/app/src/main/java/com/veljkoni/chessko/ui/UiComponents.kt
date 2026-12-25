@@ -54,7 +54,7 @@ fun getPlayerName(viewModel: GameViewModel, color: PieceColor): String {
     return if (viewModel.gameMode == GameMode.LOCAL_FRIEND) {
         if (color == PieceColor.WHITE) loc("Beli") else loc("Crni")
     } else {
-        if (color == viewModel.playerColor) loc("Ti") else loc("Računar")
+        if (color == viewModel.playerColor) loc("Ti") else viewModel.opponent?.displayName ?: loc("Računar")
     }
 }
 
@@ -99,7 +99,7 @@ fun getStatusMessage(viewModel: GameViewModel): String {
             } else if (viewModel.gameMode == GameMode.ONLINE) {
                 if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else loc("Prijatelj je na potezu")
             } else {
-                if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else loc("Računar razmišlja")
+                if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else thinkingText(viewModel.opponent)
             }
         }
         is GameStatus.Check -> {

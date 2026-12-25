@@ -165,6 +165,9 @@ final class GameViewModel {
         }
         return .medium
     }()
+    /// Lik protiv kog se igra; `nil` = računar na nivou `difficulty`.
+    private(set) var opponent: HumanOpponent? = nil
+    static let opponentKey = "chessko.opponent"
     private var hasRecordedGameEnd: Bool = false
     var stockfishLevel: StockfishLevel = .intermediate
     var promotionMove: ChessMove?
@@ -297,7 +300,7 @@ final class GameViewModel {
         } else {
             result = .draw
         }
-        GameArchive.shared.add(opponent: archivedOpponent, playerIsWhite: archivedSide, result: result,
+        GameArchive.shared.add(opponent: archivedOpponent, person: gameMode == .vsComputer ? opponent : nil, playerIsWhite: archivedSide, result: result,
                                moves: allHistoryStates.dropFirst().compactMap { $0.lastMove?.uci })
     }
 
@@ -464,7 +467,7 @@ final class GameViewModel {
             } else {
                 return gameState.currentTurn == playerColor
                     ? Loc("Tvoj potez")
-                    : Loc("Računar razmišlja")
+                    : opponent.map { LocF("%@ razmišlja", $0.name) } ?? Loc("Računar razmišlja")
             }
         case .check(let c):
             if gameMode == .localFriend {
@@ -714,7 +717,15 @@ final class GameViewModel {
 
     // MARK: - Difficulty
 
+    func setOpponent(_ new: HumanOpponent?) {
+        opponent = new
+        UserDefaults.standard.set(new?.rawValue, forKey: Self.opponentKey)
+        save()
+    }
+
+    /// Izbor nivoa je izbor računara, pa lik prestaje da igra.
     func setDifficulty(_ newDifficulty: GameDifficulty) {
+        if opponent != nil { setOpponent(nil) }
         difficulty = newDifficulty
         UserDefaults.standard.set(newDifficulty.rawValue, forKey: "selectedDifficulty")
         save()
@@ -739,13 +750,22 @@ final class GameViewModel {
         let capturedDepth = stockfishLevel.searchDepth
         let capturedGeneration = gameGeneration
         let stockfishRef = stockfish
+        let person = opponent
+        let played = person == nil ? [] : allHistoryStates.dropFirst().compactMap { $0.lastMove?.uci }
 
         Task {
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await Task.sleep(for: .milliseconds(person == nil ? 300 : Int.random(in: 400...1100)))
 
             let move: ChessMove?
 
-            if capturedDifficulty == .stockfish && stockfishRef.isAvailable {
+            let human = await Task.detached(priority: .userInitiated) { () -> ChessMove? in
+                guard let person, let net = HumanNet.shared else { return nil }
+                return person.move(for: capturedState, played: played, net: net, book: .shared)
+            }.value
+
+            if let human {
+                move = human
+            } else if capturedDifficulty == .stockfish && stockfishRef.isAvailable {
                 move = await stockfishRef.bestMove(for: capturedState, depth: capturedDepth)
             } else {
                 let aiDiff = capturedDifficulty.chessAIDifficulty
@@ -786,11 +806,10 @@ final class GameViewModel {
 
                 let newState = self.gameState.applying(move)
                 self.gameState = newState
-                self.save()   // persist after AI move
-
                 withAnimation(.easeInOut(duration: 0.2)) {
                     self.lastMove = move
                 }
+                self.save()   // posle `lastMove`: inače se čuva prethodni potez
                 self.archiveIfFinished()
 
                 switch newState.status {
@@ -860,13 +879,16 @@ final class GameViewModel {
         let playerColor: PieceColor
         let stockfishLevel: StockfishLevel
         let gameMode: GameMode
+        let opponent: HumanOpponent?
 
         private enum CodingKeys: String, CodingKey {
-            case gameState, history, lastMove, difficulty, playerColor, stockfishLevel, gameMode
+            case gameState, history, lastMove, difficulty, playerColor, stockfishLevel, gameMode, opponent
         }
 
         init(gameState: GameState, history: [HistoryEntry], lastMove: ChessMove?,
-             difficulty: GameDifficulty, playerColor: PieceColor, stockfishLevel: StockfishLevel, gameMode: GameMode) {
+             difficulty: GameDifficulty, playerColor: PieceColor, stockfishLevel: StockfishLevel, gameMode: GameMode,
+             opponent: HumanOpponent?) {
+            self.opponent       = opponent
             self.gameState      = gameState
             self.history        = history
             self.lastMove       = lastMove
@@ -885,6 +907,7 @@ final class GameViewModel {
             playerColor    = (try? c.decode(PieceColor.self,     forKey: .playerColor)) ?? .white
             stockfishLevel = (try? c.decode(StockfishLevel.self, forKey: .stockfishLevel)) ?? .intermediate
             gameMode       = (try? c.decode(GameMode.self,       forKey: .gameMode)) ?? .vsComputer
+            opponent       = try? c.decode(HumanOpponent.self,   forKey: .opponent)
         }
     }
 
@@ -928,7 +951,8 @@ final class GameViewModel {
             difficulty:     difficulty,
             playerColor:    playerColor,
             stockfishLevel: stockfishLevel,
-            gameMode:       gameMode
+            gameMode:       gameMode,
+            opponent:       opponent
         )
         if let data = try? JSONEncoder().encode(snap) {
             UserDefaults.standard.set(data, forKey: savedGameKey)
@@ -937,6 +961,7 @@ final class GameViewModel {
 
     /// Restore state from UserDefaults; no-op if nothing is saved or data is corrupt.
     private func load() {
+        opponent = UserDefaults.standard.string(forKey: Self.opponentKey).flatMap(HumanOpponent.init)
         if let raw = UserDefaults.standard.string(forKey: "selectedDifficulty"),
            let diff = GameDifficulty(rawValue: raw) {
             difficulty = diff
@@ -949,11 +974,13 @@ final class GameViewModel {
 
         gameState      = saved.gameState
         history        = saved.history.map { ($0.state, $0.lastMove) }
-        lastMove       = saved.lastMove
+        // Do 2.8 se posle poteza računara čuvao prethodni potez; spisak odigranih je tačan.
+        lastMove       = saved.gameState.moveHistory.last ?? saved.lastMove
         difficulty     = saved.difficulty
         playerColor    = saved.playerColor
         stockfishLevel = saved.stockfishLevel
         gameMode       = saved.gameMode
+        opponent       = saved.opponent
 
         // If it's the AI's turn at load time, trigger it
         if gameMode == .vsComputer && gameState.currentTurn != playerColor && !isGameOver {
@@ -1011,6 +1038,7 @@ final class GameViewModel {
     /// odigrati.
     func startStepGame(difficulty: GameDifficulty, startFEN: String?) {
         self.difficulty = difficulty
+        opponent = nil   // korak propisuje računar i nivo
         gameMode = .vsComputer
 
         if !gameState.moveNotations.isEmpty && !isGameOver {
@@ -1143,8 +1171,8 @@ final class GameViewModel {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         pgn += "[Date \"\(formatter.string(from: Date()))\"]\n"
-        pgn += "[White \"\(gameMode == .localFriend ? "Player 1" : (playerColor == .white ? "Player" : (gameMode == .online ? "Friend" : "Chessko AI")))\"]\n"
-        pgn += "[Black \"\(gameMode == .localFriend ? "Player 2" : (playerColor == .black ? "Player" : (gameMode == .online ? "Friend" : "Chessko AI")))\"]\n"
+        pgn += "[White \"\(gameMode == .localFriend ? "Player 1" : (playerColor == .white ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? "Chessko AI")))\"]\n"
+        pgn += "[Black \"\(gameMode == .localFriend ? "Player 2" : (playerColor == .black ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? "Chessko AI")))\"]\n"
 
         let result: String
         switch gameState.status {

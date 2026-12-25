@@ -252,6 +252,8 @@ struct DSPlayerRow: View {
     let color: PieceColor
     let name: String
     var isComputer: Bool = false
+    /// Lik umesto računara: njegova figura u krugu.
+    var person: HumanOpponent? = nil
     var subtitle: String? = nil
     /// Isti red za čitač ekrana kad kaže više nego što se vidi.
     var subtitleAccessibility: String? = nil
@@ -315,7 +317,9 @@ struct DSPlayerRow: View {
     private var avatar: some View {
         ZStack {
             Circle().fill(DS.surface)
-            if isComputer {
+            if let person {
+                OpponentAvatar(piece: person.piece, color: color)
+            } else if isComputer {
                 DSIcon("igra_fill", size: 32)
                     .foregroundStyle(DS.accent)
             } else {

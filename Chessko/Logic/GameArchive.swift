@@ -57,6 +57,8 @@ struct ArchivedGame: Codable, Equatable, Identifiable, Sendable {
     /// „yyyy-MM-dd".
     let day: String
     let opponent: ArchivedOpponent
+    /// Lik protiv kog je igrano; nema ga u partijama sa računarom i prijateljem.
+    var person: HumanOpponent?
     /// `nil` u igri u dvoje.
     let playerIsWhite: Bool?
     let result: ArchivedResult
@@ -174,14 +176,14 @@ final class GameArchive {
         return String(hash, radix: 16)
     }
 
-    func add(opponent: ArchivedOpponent, playerIsWhite: Bool?, result: ArchivedResult,
+    func add(opponent: ArchivedOpponent, person: HumanOpponent? = nil, playerIsWhite: Bool?, result: ArchivedResult,
              moves: [String], day: String = ProgressStore.dayKey()) {
         let own = playerIsWhite == false ? moves.count / 2 : (moves.count + 1) / 2
         guard own >= Self.minOwnMoves else { return }
         let id = Self.gameId(opponent: opponent, playerIsWhite: playerIsWhite, moves: moves)
         guard game(id) == nil else { return }
         mutate {
-            $0.games.insert(ArchivedGame(id: id, day: day, opponent: opponent, playerIsWhite: playerIsWhite,
+            $0.games.insert(ArchivedGame(id: id, day: day, opponent: opponent, person: person, playerIsWhite: playerIsWhite,
                                          result: result, moves: moves, accuracy: nil, analyzed: false), at: 0)
             $0.games = Array($0.games.prefix(Self.maxGames))
         }

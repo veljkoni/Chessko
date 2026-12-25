@@ -174,7 +174,7 @@ struct MistakesView: View {
                     Text(game.result.text)
                         .font(.dsBody.weight(.semibold))
                         .foregroundStyle(DS.ink)
-                    Text(verbatim: "\(game.opponent.text) · \(Self.date(game.day))")
+                    Text(verbatim: "\(game.person?.name ?? game.opponent.text) · \(Self.date(game.day))")
                         .font(.dsFootnote)
                         .foregroundStyle(DS.inkMuted)
                 }

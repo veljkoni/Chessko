@@ -164,7 +164,7 @@ struct SettingsSheet: View {
             SettingsHeading(Loc("Težina protivnika (AI)"))
             ForEach(GameDifficulty.allCases, id: \.self) { diff in
                 choiceRow(diff.title, detail: diff.subtitle,
-                          isSelected: gameViewModel.difficulty == diff) {
+                          isSelected: gameViewModel.opponent == nil && gameViewModel.difficulty == diff) {
                     gameViewModel.setDifficulty(diff)
                 }
             }
@@ -294,6 +294,7 @@ struct SettingsSheet: View {
             .overlay(alignment: .top) { DS.line.frame(height: 1) }
             linkRow("Stockfish", url: "https://stockfishchess.org")
             linkRow("Lichess", url: "https://lichess.org")
+            linkRow("Maia-2 (CSSLab, MIT)", url: "https://github.com/CSSLab/maia2")
         }
     }
 

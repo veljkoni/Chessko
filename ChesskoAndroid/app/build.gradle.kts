@@ -52,6 +52,8 @@ android {
         // emulatoru pre ovog dodatka: svih 8 instrumentisanih testova je
         // padalo na tacno toj gresci u konstruktoru.
         noCompress += "sqlite"
+        // `human.bin` se mapira pravo iz APK-a (`HumanNet`).
+        noCompress += "bin"
     }
     externalNativeBuild {
         cmake {

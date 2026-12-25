@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
 
                 var showSettings by remember { mutableStateOf(false) }
                 var showNewGameMenu by remember { mutableStateOf(false) }
-                var showColorPicker by remember { mutableStateOf(false) }
+                var showOpponents by remember { mutableStateOf(false) }
                 var showChessClock by remember { mutableStateOf(false) }
                 // Igra preko interneta: odmah otvorena samo ako postoji sacuvana partija
                 // (cita se iz SharedPreferences, `OnlineViewModel` se NE pravi pri pokretanju).
@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
                                 description = loc("Igraj protiv veštačke inteligencije sa izborom boje")
                             ) {
                                 showNewGameMenu = false
-                                requestNewGame { showColorPicker = true }
+                                showOpponents = true
                             }
                             DSRowDivider()
                             NewGameOptionRow(
@@ -258,37 +258,26 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (showColorPicker) {
-                    DSDialogCard(onDismiss = { showColorPicker = false }) {
-                        val start: (PieceColor) -> Unit = { color ->
-                            showColorPicker = false
-                            gameViewModel.newGame(GameMode.VS_COMPUTER, color)
-                        }
-                        DSDialogTitle(loc("Izaberi stranu"))
-                        Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.m)) {
-                            SideOption(loc("Beli"), Modifier.weight(1f), { start(PieceColor.WHITE) }) {
-                                DSPieceTile(ChessPiece(PieceType.KING, PieceColor.WHITE), Modifier.fillMaxWidth())
-                            }
-                            SideOption(
-                                loc("Nasumično"), Modifier.weight(1f),
-                                { start(if (Math.random() < 0.5) PieceColor.WHITE else PieceColor.BLACK) }
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(1f)
-                                        .clip(RoundedCornerShape(DS.Radius.m))
-                                        .background(DS.fill),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    DSIcon("nasumicno", size = 32.dp, tint = DS.accent)
+                if (showOpponents) {
+                    FullScreenDestination(onDismiss = { showOpponents = false }) {
+                        OpponentPickerView(
+                            viewModel = gameViewModel,
+                            onStart = { choice ->
+                                requestNewGame {
+                                    showOpponents = false
+                                    if (choice.person == null) {
+                                        gameViewModel.difficulty = choice.difficulty
+                                        gameViewModel.stockfishLevel = choice.level
+                                    }
+                                    gameViewModel.opponent = choice.person
+                                    gameViewModel.newGame(
+                                        GameMode.VS_COMPUTER,
+                                        choice.side ?: if (Math.random() < 0.5) PieceColor.WHITE else PieceColor.BLACK
+                                    )
                                 }
-                            }
-                            SideOption(loc("Crni"), Modifier.weight(1f), { start(PieceColor.BLACK) }) {
-                                DSPieceTile(ChessPiece(PieceType.KING, PieceColor.BLACK), Modifier.fillMaxWidth())
-                            }
-                        }
-                        DSDialogCloseButton(onClick = { showColorPicker = false })
+                            },
+                            onClose = { showOpponents = false }
+                        )
                     }
                 }
 
@@ -473,12 +462,7 @@ class MainActivity : ComponentActivity() {
                                         viewModel = gameViewModel,
                                         color = topColor,
                                         pieceStyle = activeStyle,
-                                        onPlayFriend = {
-                                            requestNewGame { gameViewModel.newGame(GameMode.LOCAL_FRIEND, PieceColor.WHITE) }
-                                        },
-                                        onPlayComputer = {
-                                            requestNewGame { showColorPicker = true }
-                                        }
+                                        onClick = { showOpponents = true }
                                     )
                                 }
                                 val turnHeader: @Composable (Boolean) -> Unit = { large ->
@@ -750,32 +734,6 @@ private fun NewGameOptionRow(
     }
 }
 
-/** Izbor strane: plocica i natpis kao jedno dugme. */
-@Composable
-private fun SideOption(
-    label: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
-    tile: @Composable () -> Unit
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(DS.Radius.m))
-            .clickable(role = Role.Button, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DS.Space.s)
-    ) {
-        tile()
-        Text(
-            text = label,
-            color = DS.ink,
-            style = Type.body,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
 private fun isComputerSide(viewModel: GameViewModel, color: PieceColor): Boolean =
     viewModel.gameMode == GameMode.VS_COMPUTER && color != viewModel.playerColor
 
@@ -800,6 +758,7 @@ private fun opponentElo(difficulty: GameDifficulty, level: StockfishLevel): Stri
 
 /** „Srednje, oko 1300". Rejting se izostavlja kad ga nema (Stockfish „Maksimalno"). */
 private fun opponentSubtitle(viewModel: GameViewModel): String {
+    viewModel.opponent?.let { return it.ratingText }
     val label = viewModel.difficulty.label
     val elo = opponentElo(viewModel.difficulty, viewModel.stockfishLevel) ?: return label
     return label + ", " + loc("oko %@").replace("%@", elo)
@@ -807,117 +766,27 @@ private fun opponentSubtitle(viewModel: GameViewModel): String {
 
 /**
  * Protivnik (gore): ime, drugi red „Srednje, oko 1300" i strelica; tap otvara izbor
- * protivnika i nivoa. Ko je na potezu pise u `GameTurnHeader`-u. Promena nivoa vazi
- * odmah; promena protivnika pokrece novu partiju (uz potvrdu ako je partija u toku).
+ * protivnika. Ko je na potezu pise u `GameTurnHeader`-u.
  */
 @Composable
-private fun GameOpponentRow(
-    viewModel: GameViewModel,
-    color: PieceColor,
-    pieceStyle: PieceStyle,
-    onPlayFriend: () -> Unit,
-    onPlayComputer: () -> Unit
-) {
-    var menuOpen by remember { mutableStateOf(false) }
+private fun GameOpponentRow(viewModel: GameViewModel, color: PieceColor, pieceStyle: PieceStyle, onClick: () -> Unit) {
     val computer = isComputerSide(viewModel, color)
     val subtitle = if (computer) opponentSubtitle(viewModel) else null
     val side = if (color == PieceColor.BLACK) loc("igra crnima") else loc("igra belima")
-
-    Box {
-        DSPlayerRow(
-            color = color,
-            name = getPlayerName(viewModel, color),
-            pieceStyle = pieceStyle,
-            isComputer = computer,
-            subtitle = subtitle,
-            subtitleDescription = subtitle?.let { "$it, $side" },
-            isActive = isActiveSide(viewModel, color),
-            materialAdvantage = getMaterialAdvantage(viewModel.gameState, color),
-            capturedPieces = if (color == PieceColor.WHITE) viewModel.gameState.capturedByWhite else viewModel.gameState.capturedByBlack,
-            showsChevron = true,
-            onClick = { menuOpen = true }
-        )
-        DropdownMenu(
-            expanded = menuOpen,
-            onDismissRequest = { menuOpen = false },
-            containerColor = DS.surface,
-            shape = DialogShape
-        ) {
-            val itemColors = MenuDefaults.itemColors(
-                textColor = DS.ink,
-                leadingIconColor = DS.ink,
-                trailingIconColor = DS.accent
-            )
-            if (viewModel.gameMode == GameMode.VS_COMPUTER) {
-                GameDifficulty.values().forEach { diff ->
-                    val selected = viewModel.difficulty == diff
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = diff.title,
-                                style = Type.body,
-                                color = if (selected) DS.accent else DS.ink,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                            )
-                        },
-                        trailingIcon = if (selected) {
-                            { DSIcon("kvacica", size = 20.dp) }
-                        } else null,
-                        onClick = {
-                            viewModel.difficulty = diff
-                            menuOpen = false
-                        },
-                        colors = itemColors
-                    )
-                }
-                // Stockfish nivo, kad je izabran Stockfish (paritet sa iOS menijem).
-                if (viewModel.difficulty == GameDifficulty.STOCKFISH) {
-                    DSRowDivider()
-                    StockfishLevel.values().forEach { level ->
-                        val selected = viewModel.stockfishLevel == level
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = loc(level.label),
-                                    style = Type.body,
-                                    color = if (selected) DS.accent else DS.ink,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                                )
-                            },
-                            trailingIcon = if (selected) {
-                                { DSIcon("kvacica", size = 20.dp) }
-                            } else null,
-                            onClick = {
-                                viewModel.stockfishLevel = level
-                                menuOpen = false
-                            },
-                            colors = itemColors
-                        )
-                    }
-                }
-                DSRowDivider()
-                DropdownMenuItem(
-                    text = { Text(text = loc("Igraj sa prijateljem"), style = Type.body) },
-                    leadingIcon = { DSIcon("prijatelj") },
-                    onClick = {
-                        menuOpen = false
-                        onPlayFriend()
-                    },
-                    colors = itemColors
-                )
-            } else {
-                DropdownMenuItem(
-                    text = { Text(text = loc("Igraj protiv računara"), style = Type.body) },
-                    leadingIcon = { DSIcon("racunar") },
-                    onClick = {
-                        menuOpen = false
-                        onPlayComputer()
-                    },
-                    colors = itemColors
-                )
-            }
-        }
-    }
+    DSPlayerRow(
+        color = color,
+        name = getPlayerName(viewModel, color),
+        pieceStyle = pieceStyle,
+        isComputer = computer,
+        person = if (computer) viewModel.opponent else null,
+        subtitle = subtitle,
+        subtitleDescription = subtitle?.let { "$it, $side" },
+        isActive = isActiveSide(viewModel, color),
+        materialAdvantage = getMaterialAdvantage(viewModel.gameState, color),
+        capturedPieces = if (color == PieceColor.WHITE) viewModel.gameState.capturedByWhite else viewModel.gameState.capturedByBlack,
+        showsChevron = true,
+        onClick = onClick
+    )
 }
 
 /** Ko je na potezu; u pregledu „Potez N od M", na kraju ishod. */
@@ -929,7 +798,7 @@ private fun turnTitle(viewModel: GameViewModel): String = when {
     viewModel.gameMode == GameMode.LOCAL_FRIEND ->
         if (viewModel.gameState.currentTurn == PieceColor.WHITE) loc("Beli je na potezu") else loc("Crni je na potezu")
     viewModel.gameState.currentTurn == viewModel.playerColor -> loc("Ti si na potezu")
-    else -> loc("Računar razmišlja")
+    else -> thinkingText(viewModel.opponent)
 }
 
 /** Izabran potez u listi (broj poteza sa spiska); `null` = ziva partija. */

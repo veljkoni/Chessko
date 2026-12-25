@@ -73,7 +73,9 @@ data class ArchivedGame(
     val moves: List<String>,
     /** Tacnost igraca posle analize; `null` dok nije analizirana ili je prekratka. */
     val accuracy: Double? = null,
-    val analyzed: Boolean = false
+    val analyzed: Boolean = false,
+    /** Lik protiv kog je igrano; nema ga u partijama sa racunarom i prijateljem. */
+    val person: HumanOpponent? = null
 ) {
     val mine: PieceColor? get() = playerIsWhite?.let { if (it) PieceColor.WHITE else PieceColor.BLACK }
 }
@@ -130,14 +132,15 @@ class GameArchive(initial: ArchiveSnapshot = ArchiveSnapshot(), private val pers
         playerIsWhite: Boolean?,
         result: ArchivedResult,
         moves: List<String>,
-        day: String = today()
+        day: String = today(),
+        person: HumanOpponent? = null
     ) {
         val own = if (playerIsWhite == false) moves.size / 2 else (moves.size + 1) / 2
         if (own < MIN_OWN_MOVES) return
         val id = gameId(opponent, playerIsWhite, moves)
         if (game(id) != null) return
         mutate {
-            it.copy(games = (listOf(ArchivedGame(id, day, opponent, playerIsWhite, result, moves)) + it.games).take(MAX_GAMES))
+            it.copy(games = (listOf(ArchivedGame(id, day, opponent, playerIsWhite, result, moves, person = person)) + it.games).take(MAX_GAMES))
         }
     }
 
@@ -275,6 +278,7 @@ internal object ArchiveJson {
             JSONObject().put("id", g.id).put("day", g.day).put("opponent", g.opponent.rawValue)
                 .putOpt("playerIsWhite", g.playerIsWhite).put("result", g.result.rawValue)
                 .put("moves", JSONArray(g.moves)).putOpt("accuracy", g.accuracy).put("analyzed", g.analyzed)
+                .putOpt("person", g.person?.rawValue)
         }))
         .put("mistakes", JSONArray(s.mistakes.map { m ->
             JSONObject().put("id", m.id).put("fen", m.fen).put("played", m.played).put("better", m.better)
@@ -296,7 +300,8 @@ internal object ArchiveJson {
                     result = ArchivedResult.entries.first { it.rawValue == g.getString("result") },
                     moves = List(moves.length()) { moves.getString(it) },
                     accuracy = if (g.isNull("accuracy")) null else g.getDouble("accuracy"),
-                    analyzed = g.getBoolean("analyzed")
+                    analyzed = g.getBoolean("analyzed"),
+                    person = HumanOpponent.from(g.optString("person"))
                 )
             },
             mistakes = root.getJSONArray("mistakes").objects().map { m ->

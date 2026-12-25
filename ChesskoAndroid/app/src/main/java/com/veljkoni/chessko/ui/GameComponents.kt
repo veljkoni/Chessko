@@ -43,6 +43,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.text.style.TextAlign
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.locF
 import com.veljkoni.chessko.logic.puzzleTitleTheme
@@ -250,6 +251,8 @@ fun DSPlayerRow(
     pieceStyle: PieceStyle,
     modifier: Modifier = Modifier,
     isComputer: Boolean = false,
+    /** Lik umesto racunara: njegova figura u krugu. */
+    person: HumanOpponent? = null,
     subtitle: String? = null,
     subtitleDescription: String? = null,
     status: PlayerCardStatus? = null,
@@ -278,7 +281,9 @@ fun DSPlayerRow(
                 .then(if (isActive) Modifier.border(2.dp, DS.accent, CircleShape) else Modifier),
             contentAlignment = Alignment.Center
         ) {
-            if (isComputer) {
+            if (person != null) {
+                OpponentAvatar(person.piece, color)
+            } else if (isComputer) {
                 DSIcon("igra_fill", size = 32.dp, tint = DS.accent)
             } else {
                 // UVEK kralj boje igraca — ne cita poziciju na tabli. Greska ucitavanja

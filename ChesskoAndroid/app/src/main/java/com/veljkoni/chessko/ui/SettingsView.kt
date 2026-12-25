@@ -190,7 +190,7 @@ fun SettingsView(
                     ChoiceRow(
                         title = diff.title,
                         detail = diff.subtitle,
-                        isSelected = gameViewModel.difficulty == diff,
+                        isSelected = gameViewModel.opponent == null && gameViewModel.difficulty == diff,
                         onClick = { gameViewModel.difficulty = diff }
                     )
                 }
@@ -315,6 +315,7 @@ fun SettingsView(
                 }
                 LinkRow(label = loc("Stockfish"), url = "https://stockfishchess.org")
                 LinkRow(label = loc("Lichess"), url = "https://lichess.org")
+                LinkRow(label = "Maia-2 (CSSLab, MIT)", url = "https://github.com/CSSLab/maia2")
             }
         }
     }

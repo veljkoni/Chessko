@@ -257,7 +257,7 @@ private fun LazyItemScope.GameRow(game: ArchivedGame, onOpen: () -> Unit, onDele
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = game.result.text, color = DS.ink, style = Type.body, fontWeight = FontWeight.SemiBold)
                         Text(
-                            text = "${game.opponent.text} · ${gameDate(game.day)}",
+                            text = "${game.person?.displayName ?: game.opponent.text} · ${gameDate(game.day)}",
                             color = DS.inkMuted,
                             style = Type.footnote
                         )

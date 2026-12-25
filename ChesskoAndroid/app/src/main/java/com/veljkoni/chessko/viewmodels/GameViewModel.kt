@@ -15,6 +15,7 @@ import com.veljkoni.chessko.online.replayUci
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -122,6 +123,13 @@ class GameViewModel(
             settings.updateDifficulty(value)
         }
 
+    /** Lik protiv kog se igra; korak Puta uvek igra racunar. */
+    var opponent: HumanOpponent?
+        get() = if (stepDifficultyOverride != null || isStepGame) null else settings.opponent
+        set(value) {
+            settings.updateOpponent(value)
+        }
+
     var stockfishLevel: StockfishLevel
         get() = settings.stockfishLevel
         set(value) {
@@ -210,6 +218,9 @@ class GameViewModel(
             )
         }
 
+    private val opponentPgnName: String
+        get() = opponent?.rawValue?.replaceFirstChar { it.uppercase() } ?: "Chessko AI"
+
     /** Potezi od pocetne pozicije; staje ako sacuvan zapis negde nema potez. */
     private val playedMoves: List<ChessMove>
         get() = allHistoryStates.drop(1).map { it.second }.takeWhile { it != null }.filterNotNull()
@@ -235,7 +246,10 @@ class GameViewModel(
             else -> ArchivedResult.WIN
         }
         GameArchive.getInstance(getApplication())
-            .add(archivedOpponent, archivedSide, result, playedMoves.map { it.uci })
+            .add(
+                archivedOpponent, archivedSide, result, playedMoves.map { it.uci },
+                person = if (gameMode == GameMode.VS_COMPUTER) opponent else null
+            )
     }
 
     /** Kraj na tabli ili predaja; ne radi nista dok partija traje. */
@@ -644,8 +658,8 @@ class GameViewModel(
         sb.appendLine("[Event \"Chessko Game\"]")
         sb.appendLine("[Site \"Chessko App\"]")
         sb.appendLine("[Date \"${java.time.LocalDate.now()}\"]")
-        sb.appendLine("[White \"${if (gameMode == GameMode.LOCAL_FRIEND) "Player 1" else if (playerColor == PieceColor.WHITE) "Player" else if (gameMode == GameMode.ONLINE) "Friend" else "Chessko AI"}\"]")
-        sb.appendLine("[Black \"${if (gameMode == GameMode.LOCAL_FRIEND) "Player 2" else if (playerColor == PieceColor.BLACK) "Player" else if (gameMode == GameMode.ONLINE) "Friend" else "Chessko AI"}\"]")
+        sb.appendLine("[White \"${if (gameMode == GameMode.LOCAL_FRIEND) "Player 1" else if (playerColor == PieceColor.WHITE) "Player" else if (gameMode == GameMode.ONLINE) "Friend" else opponentPgnName}\"]")
+        sb.appendLine("[Black \"${if (gameMode == GameMode.LOCAL_FRIEND) "Player 2" else if (playerColor == PieceColor.BLACK) "Player" else if (gameMode == GameMode.ONLINE) "Friend" else opponentPgnName}\"]")
 
         val result = when (val s = gameState.status) {
             is GameStatus.Checkmate -> if (s.color == PieceColor.WHITE) "0-1" else "1-0"
@@ -739,12 +753,18 @@ class GameViewModel(
         val currentDifficulty = difficulty
         val currentStockfishLevel = stockfishLevel
 
+        val person = opponent
+        val played = if (person == null) emptyList() else playedMoves.map { it.uci }
+
         aiJob = viewModelScope.launch {
-            delay(300) // slight delay to look natural
+            delay(if (person == null) 300L else Random.nextLong(400, 1100))
             
             // Calculate best move on background thread
             val move = withContext(Dispatchers.Default) {
-                if (currentDifficulty == GameDifficulty.STOCKFISH) {
+                val human = person?.move(getApplication(), capturedState, played)
+                if (human != null) {
+                    human
+                } else if (currentDifficulty == GameDifficulty.STOCKFISH) {
                     if (StockfishEngine.engineStarted) {
                         val uciMove = StockfishEngine.getBestMove(capturedState.fen, currentStockfishLevel.depth)
                         if (uciMove != null) {

@@ -9,7 +9,7 @@ struct GameView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var showColorPicker = false
+    @State private var showOpponents = false
     @State private var showNewGameConfirm = false
     @State private var showResignConfirm = false
     @State private var showSettings = false
@@ -51,7 +51,6 @@ struct GameView: View {
         .background(AppBackgroundView())
         .overlay(gameOverOverlay)
         .overlay(promotionOverlay)
-        .overlay(colorPickerOverlay)
         .alert(Loc("Napustiti partiju?"), isPresented: $showNewGameConfirm) {
             Button(Loc("Napusti"), role: .destructive) {
                 if let selection = pendingSelection {
@@ -81,6 +80,11 @@ struct GameView: View {
                           onStart: { viewModel.goToStart() },
                           onEnd: { viewModel.goToEnd() },
                           onSelectMove: { viewModel.goToMove($0) })
+        }
+        .sheet(isPresented: $showOpponents) {
+            OpponentPickerView(viewModel: viewModel, gameInProgress: gameInProgress) {
+                dismissGameOverOverlay = false
+            }
         }
         .sheet(isPresented: $showSettings) {
             SettingsSheet(gameViewModel: viewModel, localization: localization)
@@ -386,13 +390,14 @@ struct GameView: View {
     /// izbor protivnika i nivoa. Ko je na potezu piše u `turnHeader`-u.
     private var opponentRow: some View {
         let color = topColor
-        return Menu {
-            opponentMenu
+        return Button {
+            showOpponents = true
         } label: {
             DSPlayerRow(
                 color: color,
                 name: headerLabel(for: color),
                 isComputer: isComputer(color),
+                person: isComputer(color) ? viewModel.opponent : nil,
                 subtitle: isComputer(color) ? opponentSubtitle : nil,
                 subtitleAccessibility: isComputer(color)
                     ? opponentSubtitle + ", " + (color == .black ? Loc("igra crnima") : Loc("igra belima"))
@@ -407,52 +412,9 @@ struct GameView: View {
         .buttonStyle(DSPressableButtonStyle())
     }
 
-    /// Izbor protivnika i nivoa (spec § 5 — „Računar" i „Srednje" iz stare
-    /// Android trake prelaze ovde). Promena protivnika pokreće novu partiju
-    /// (uz potvrdu ako je partija u toku); promena nivoa važi odmah.
-    @ViewBuilder
-    private var opponentMenu: some View {
-        if viewModel.gameMode == .vsComputer {
-            Picker(Loc("Težina"), selection: Binding(
-                get: { viewModel.difficulty },
-                set: { viewModel.setDifficulty($0) }
-            )) {
-                ForEach(GameDifficulty.allCases, id: \.self) { diff in
-                    Text(diff.title).tag(diff)
-                }
-            }
-            .pickerStyle(.inline)
-
-            if viewModel.difficulty == .stockfish {
-                Picker(Loc("Stockfish nivo"), selection: Binding(
-                    get: { viewModel.stockfishLevel },
-                    set: { viewModel.setStockfishLevel($0) }
-                )) {
-                    ForEach(StockfishLevel.allCases, id: \.self) { level in
-                        Text(level.label).tag(level)
-                    }
-                }
-                .pickerStyle(.menu)
-            }
-
-            Divider()
-
-            Button {
-                handleNewGameSelection(.localFriend)
-            } label: {
-                Label(Loc("Igraj sa prijateljem"), image: "ui.prijatelj")
-            }
-        } else {
-            Button {
-                handleNewGameSelection(.computer)
-            } label: {
-                Label(Loc("Igraj protiv računara"), image: "ui.racunar")
-            }
-        }
-    }
-
     /// „Srednje, oko 1300". Rejting se izostavlja kad ga nema (Stockfish „Maksimalno").
     private var opponentSubtitle: String {
+        if let person = viewModel.opponent { return person.ratingText }
         guard let elo = opponentElo else { return viewModel.difficulty.label }
         return viewModel.difficulty.label + ", "
             + LocF("oko %@", elo.trimmingCharacters(in: CharacterSet(charactersIn: "~")))
@@ -479,7 +441,8 @@ struct GameView: View {
         if viewModel.gameMode == .localFriend {
             return viewModel.gameState.currentTurn == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
         }
-        return viewModel.gameState.currentTurn == viewModel.playerColor ? Loc("Ti si na potezu") : Loc("Računar razmišlja")
+        return viewModel.gameState.currentTurn == viewModel.playerColor ? Loc("Ti si na potezu")
+            : viewModel.opponent.map { LocF("%@ razmišlja", $0.name) } ?? Loc("Računar razmišlja")
     }
 
     /// „Poslednji potez: La7" — za poziciju koja je na tabli; prazno na početnoj.
@@ -524,7 +487,7 @@ struct GameView: View {
             // i ispravljena 2026-06-26.)
             return color.srbAdjective.capitalized
         } else {
-            return color == viewModel.playerColor ? Loc("Ti") : Loc("Računar")
+            return color == viewModel.playerColor ? Loc("Ti") : viewModel.opponent?.name ?? Loc("Računar")
         }
     }
 
@@ -535,33 +498,13 @@ struct GameView: View {
         return max(0, color == .white ? w - b : b - w)
     }
 
-    // MARK: - Color Picker Overlay
-
-    @ViewBuilder
-    private var colorPickerOverlay: some View {
-        if showColorPicker {
-            DSDialogCard(onDismiss: closeColorPicker) {
-                DSDialogTitle(Loc("Izaberi stranu"))
-
-                HStack(spacing: DS.Space.l) {
-                    colorButton(color: .white)
-                    colorButton(color: .black)
-                }
-
-                Button(Loc("Zatvori"), action: closeColorPicker)
-                    .buttonStyle(DSTextButtonStyle())
-            }
-            .transition(.opacity.combined(with: .scale(scale: 0.95)))
-        }
-    }
-
-    private func closeColorPicker() {
-        withAnimation(.spring(duration: 0.25)) { showColorPicker = false }
+    private var gameInProgress: Bool {
+        !viewModel.isGameOver && !viewModel.gameState.moveHistory.isEmpty
     }
 
     private func handleNewGameSelection(_ selection: PendingSelection) {
-        let gameInProgress = !viewModel.isGameOver && !viewModel.gameState.moveHistory.isEmpty
-        if gameInProgress {
+        // Izbor protivnika sam pita, tek kad se dodirne „Igraj".
+        if gameInProgress && selection != .computer {
             pendingSelection = selection
             showNewGameConfirm = true
         } else {
@@ -573,9 +516,7 @@ struct GameView: View {
         dismissGameOverOverlay = false
         switch selection {
         case .computer:
-            withAnimation(.spring(duration: 0.25)) {
-                showColorPicker = true
-            }
+            showOpponents = true
         case .localFriend:
             viewModel.newGame(gameMode: .localFriend, playerColor: .white)
         case .chessClock:
@@ -583,27 +524,6 @@ struct GameView: View {
         case .restart:
             viewModel.newGame(gameMode: viewModel.gameMode, playerColor: viewModel.playerColor)
         }
-    }
-
-    private func colorButton(color: PieceColor) -> some View {
-        Button {
-            dismissGameOverOverlay = false
-            withAnimation(.spring(duration: 0.25)) { showColorPicker = false }
-            viewModel.newGame(playerColor: color)
-        } label: {
-            VStack(spacing: DS.Space.s) {
-                DSPieceTile(piece: ChessPiece(type: .king, color: color))
-                Text(color.srbAdjective.capitalized)
-                    .font(.dsBody.weight(.semibold))
-                    .foregroundStyle(DS.ink)
-            }
-            .frame(maxWidth: 120)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(DSPressableButtonStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(color.srbAdjective.capitalized)
-        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - Promotion Overlay
@@ -631,7 +551,7 @@ struct GameView: View {
 
                 VStack(spacing: DS.Space.s) {
                     Button(Loc("Nova igra")) {
-                        withAnimation(.spring(duration: 0.3)) { showColorPicker = true }
+                        showOpponents = true
                     }
                     .buttonStyle(DSPrimaryButtonStyle())
 

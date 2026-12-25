@@ -61,6 +61,10 @@ class SettingsManager private constructor(context: Context) {
     var stockfishLevel by mutableStateOf(StockfishLevel.valueOf(prefs.getString("stockfishLevel", "INTERMEDIATE") ?: "INTERMEDIATE"))
         private set
 
+    /** Lik protiv kog se igra; `null` = racunar na nivou [difficulty]. */
+    var opponent by mutableStateOf(HumanOpponent.from(prefs.getString("opponent", null)))
+        private set
+
     init {
         // Jednom (idempotentno): obrisana tema se prepisuje, obrisan stil se BRISE — upisan
         // podrazumevani stil bi posle izgledao kao korisnikov izbor.
@@ -146,7 +150,14 @@ class SettingsManager private constructor(context: Context) {
         prefs.edit().putBoolean("showEvalBar", value).apply()
     }
 
+    fun updateOpponent(value: HumanOpponent?) {
+        opponent = value
+        prefs.edit().putString("opponent", value?.rawValue).apply()
+    }
+
+    /** Izbor nivoa je izbor racunara, pa lik prestaje da igra. */
     fun updateDifficulty(value: GameDifficulty) {
+        if (opponent != null) updateOpponent(null)
         difficulty = value
         prefs.edit().putString("difficulty", value.name).apply()
     }
