@@ -213,7 +213,7 @@ class PuzzleViewModel(
             // poruka mora da kaze sta se upravo desilo, jer se tabla za koji
             // trenutak sama zameni novim zadacima.
             PuzzlePhase.WRONG_MOVE -> if (stepFailed) loc("Greška — test kreće ispočetka") else loc("Pogrešno. Pokušaj ponovo.")
-            PuzzlePhase.SOLVED -> loc("Odlično! Zadatak rešen! 🎉")
+            PuzzlePhase.SOLVED -> loc("Odlično! Zadatak rešen!")
             PuzzlePhase.SHOWING_SOLUTION -> loc("Rešenje...")
         }
 

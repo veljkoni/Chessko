@@ -369,7 +369,7 @@ private fun PuzzleTitle(viewModel: PuzzleViewModel) {
         reserved = listOf(
             side,
             PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG),
-            PuzzleStatus(loc("Odlično! Zadatak rešen! 🎉"), InstructionTone.SOLVED),
+            PuzzleStatus(loc("Odlično! Zadatak rešen!"), InstructionTone.SOLVED),
             done
         )
     )

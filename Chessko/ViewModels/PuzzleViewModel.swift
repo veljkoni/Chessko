@@ -229,7 +229,7 @@ final class PuzzleViewModel {
             return stepFailed
                 ? Loc("Greška — test kreće ispočetka")
                 : Loc("Pogrešno. Pokušaj ponovo.")
-        case .solved:          return Loc("Odlično! Zadatak rešen! 🎉")
+        case .solved:          return Loc("Odlično! Zadatak rešen!")
         case .showingSolution: return Loc("Rešenje...")
         }
     }

@@ -5036,55 +5036,55 @@
         }
       }
     },
-    "Odlično! Zadatak rešen! 🎉": {
+    "Odlično! Zadatak rešen!": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odlično! Zadatak rešen! 🎉"
+            "value": "Odlično! Zadatak rešen!"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excellent! Puzzle solved! 🎉"
+            "value": "Excellent! Puzzle solved!"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Excellent ! Problème résolu ! 🎉"
+            "value": "Excellent ! Problème résolu !"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgezeichnet! Aufgabe gelöst! 🎉"
+            "value": "Ausgezeichnet! Aufgabe gelöst!"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ottimo! Problema risolto! 🎉"
+            "value": "Ottimo! Problema risolto!"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отлично! Задача решена! 🎉"
+            "value": "Отлично! Задача решена!"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "太棒了！谜题已解决！🎉"
+            "value": "太棒了！谜题已解决！"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बढ़िया! पहेली हल हो गई! 🎉"
+            "value": "बढ़िया! पहेली हल हो गई!"
           }
         }
       }
@@ -6244,7 +6244,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "击双"
+            "value": "双叫"
           }
         },
         "hi": {

@@ -383,7 +383,7 @@ struct PuzzleView: View {
             reserved: [
                 DSPuzzleStatus(text: side),
                 DSPuzzleStatus(text: Loc("Pogrešno. Pokušaj ponovo."), tone: .wrong),
-                DSPuzzleStatus(text: Loc("Odlično! Zadatak rešen! 🎉"), tone: .solved),
+                DSPuzzleStatus(text: Loc("Odlično! Zadatak rešen!"), tone: .solved),
                 done,
             ]
         )
