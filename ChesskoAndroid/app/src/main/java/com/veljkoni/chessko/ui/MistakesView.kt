@@ -232,52 +232,55 @@ private fun LazyItemScope.GameRow(game: ArchivedGame, onOpen: () -> Unit, onDele
     val delete = loc("Obriši partiju")
     Box(modifier = Modifier.animateItem()) {
         Centered {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .combinedClickable(
-                        role = Role.Button,
-                        onLongClickLabel = delete,
-                        onLongClick = { menu = true },
-                        onClick = onOpen
-                    )
-                    .semantics { customActions = listOf(CustomAccessibilityAction(delete) { onDelete(); true }) }
-                    .padding(vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DS.Space.m)
-            ) {
-                when (game.opponent) {
-                    ArchivedOpponent.COMPUTER -> DSIcon("racunar", size = 22.dp, tint = DS.inkMuted)
-                    ArchivedOpponent.FRIEND -> DSIcon("prijatelj", size = 22.dp, tint = DS.inkMuted)
-                    ArchivedOpponent.ONLINE -> DSIcon("online", size = 22.dp, tint = DS.inkMuted)
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = game.result.text, color = DS.ink, style = Type.body, fontWeight = FontWeight.SemiBold)
+            // Meni je uz red, ne uz ivicu ekrana.
+            Box {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .combinedClickable(
+                            role = Role.Button,
+                            onLongClickLabel = delete,
+                            onLongClick = { menu = true },
+                            onClick = onOpen
+                        )
+                        .semantics { customActions = listOf(CustomAccessibilityAction(delete) { onDelete(); true }) }
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DS.Space.m)
+                ) {
+                    when (game.opponent) {
+                        ArchivedOpponent.COMPUTER -> DSIcon("racunar", size = 22.dp, tint = DS.inkMuted)
+                        ArchivedOpponent.FRIEND -> DSIcon("prijatelj", size = 22.dp, tint = DS.inkMuted)
+                        ArchivedOpponent.ONLINE -> DSIcon("online", size = 22.dp, tint = DS.inkMuted)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = game.result.text, color = DS.ink, style = Type.body, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = "${game.opponent.text} · ${gameDate(game.day)}",
+                            color = DS.inkMuted,
+                            style = Type.footnote
+                        )
+                    }
                     Text(
-                        text = "${game.opponent.text} · ${gameDate(game.day)}",
-                        color = DS.inkMuted,
-                        style = Type.footnote
+                        text = if (game.analyzed) game.accuracy?.let { locPercent(it) } ?: "" else loc("Analiziraj"),
+                        color = if (game.analyzed) DS.ink else DS.accent,
+                        style = Type.footnote,
+                        textAlign = TextAlign.End
+                    )
+                    DSIcon("desno", size = 18.dp, tint = DS.inkMuted)
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DS.surface) {
+                    DropdownMenuItem(
+                        text = { Text(text = delete, color = DS.danger, style = Type.body) },
+                        onClick = {
+                            menu = false
+                            onDelete()
+                        }
                     )
                 }
-                Text(
-                    text = if (game.analyzed) game.accuracy?.let { locPercent(it) } ?: "" else loc("Analiziraj"),
-                    color = if (game.analyzed) DS.ink else DS.accent,
-                    style = Type.footnote,
-                    textAlign = TextAlign.End
-                )
-                DSIcon("desno", size = 18.dp, tint = DS.inkMuted)
             }
             DSRowDivider()
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = DS.surface) {
-            DropdownMenuItem(
-                text = { Text(text = delete, color = DS.danger, style = Type.body) },
-                onClick = {
-                    menu = false
-                    onDelete()
-                }
-            )
         }
     }
 }
