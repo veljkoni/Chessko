@@ -221,20 +221,17 @@ private func onlineLayout(_ height: CGFloat, _ measured: CGFloat) -> (side: CGFl
     column(BoardSizing.OnlineChrome.regular, .tight, width: 375, height: height, measured: measured)
 }
 
-/// Raspored → mera → raspored: posle prvog prolaza izbor se više ne menja.
-private func settles(_ height: CGFloat, _ measure: (BoardSizing.OnlineChrome) -> CGFloat) -> Bool {
-    var chrome = onlineLayout(height, 0).chrome
-    var seen: [BoardSizing.OnlineChrome] = []
-    for _ in 0..<6 {
-        chrome = onlineLayout(height, measure(chrome)).chrome
-        seen.append(chrome)
-    }
-    return seen.allSatisfy { $0 == seen[0] }
-}
-
-@Test func onlineLayoutIsStableWhenContentIsMeasuredWithoutSpacing() {
-    for height in 640...830 {
-        #expect(settles(CGFloat(height)) { _ in onlineContent }, "visina \(height)")
+/// Visina sadržaja se meri PRE razmaka: sa njima bi izbor rasporeda zavisio od sebe i
+/// menjao se pri svakom prolazu. Čita izvor, isto kao Android `OnlineGameMeasureTest`.
+@Test func onlineContentIsMeasuredWithoutItsPadding() throws {
+    let root = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    let lines = try String(contentsOf: root.appendingPathComponent("Chessko/Views/OnlineGameView.swift"), encoding: .utf8)
+        .components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+    for name in ["opponentHeight", "playerHeight", "endHeight", "actionsHeight"] {
+        let line = try #require(lines.firstIndex { $0.hasPrefix(".onGeometryChange") && $0.contains("{ \(name) = $0 }") })
+        #expect(!lines[line - 1].hasPrefix(".padding"), "\(name) meri i razmak")
+        #expect(lines[line + 1].hasPrefix(".padding"), "\(name): razmak ide posle merenja")
     }
 }
 

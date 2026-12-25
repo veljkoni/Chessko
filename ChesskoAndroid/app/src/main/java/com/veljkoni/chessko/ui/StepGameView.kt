@@ -264,7 +264,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
         // kao ekran Igra (Task 4), bez recenice na „Vi".
         AlertDialog(
             onDismissRequest = { showResignConfirm = false },
-            title = { Text(text = loc("Predati partiju?"), color = DS.ink, fontWeight = FontWeight.Bold) },
+            title = { Text(text = loc("Predati partiju?"), color = DS.ink, style = Type.section) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.resign()

@@ -322,7 +322,7 @@ class MainActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = dismiss,
                         // Isti tekst kao iOS (obracanje „ti", spec § 3/§ 16).
-                        title = { Text(text = loc("Napustiti partiju?"), color = DS.ink, fontWeight = FontWeight.Bold) },
+                        title = { Text(text = loc("Napustiti partiju?"), color = DS.ink, style = Type.section) },
                         text = { Text(text = loc("Partija je u toku. Sigurno želiš da počneš iznova?"), color = DS.ink) },
                         confirmButton = {
                             TextButton(onClick = {
@@ -348,7 +348,7 @@ class MainActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = { showResignConfirm = false },
                         // spec § 5: „Predati partiju?" · „Nastavi" (accent) · „Predaj" (danger, 6,54 / 6,69).
-                        title = { Text(text = loc("Predati partiju?"), color = DS.ink, fontWeight = FontWeight.Bold) },
+                        title = { Text(text = loc("Predati partiju?"), color = DS.ink, style = Type.section) },
                         confirmButton = {
                             TextButton(onClick = {
                                 gameViewModel.resign()

@@ -81,7 +81,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
  *
  * ## Presuda Faze 10: vrednosti se NE pomeraju, ekrani dolaze skali
  *
- * Zateceno stanje: skala nudi 22/17/15/12 (+13 mono), a **161 pozivno mesto**
+ * Zateceno stanje: skala nudi 22/17/15/12 (+13 mono, ukinut u 2.7), a **161 pozivno mesto**
  * na ekranima zakucava velicinu samostalno. Cetiri najcesce su 13 (31x),
  * 12 (31x), 11 (31x) i 14 (29x) — dakle oko 30% poklapanja sa skalom.
  * Pitanje je bilo da li se skala pomera ka ekranima ili ekrani ka skali.
@@ -105,7 +105,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
  * Od izgleda „Vece" (2.7) `title` je serif 24 (bio 22 bold), uz nove serif korake
  * `screen` 33 / `section` 22 / `number` 26 i `reading` 16,5. Ostalo poklapanje i dalje vazi:
  * `heading` 17 = headline,
- * `body` 15 = subheadline, `caption` 12 = caption, `mono` 13 = footnote.
+ * `body` 15 = subheadline, `caption` 12 = caption.
  *
  * Zato skala NE ide ka ekranima. Ona je jedina strana koja ima poreklo;
  * brojevi na ekranima su 161 nezavisna odluka doneta ekran po ekran, i mere
@@ -165,7 +165,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
  *
  * ## Cena, izricito
  *
- * Oko 60 pozivnih mesta (ceo 13-tier osim monospace i ceo 14-tier), plus
+ * Oko 60 pozivnih mesta (ceo 13-tier i ceo 14-tier), plus
  * delovi 16/18 tiera, menjaju velicinu. Najvidljivija je promena tela
  * lekcije 13 → 15, koja preliva svaku lekciju na oba jezika. Zato vizuelna
  * provera mora da obidje SVAKI ekran, ne uzorak.

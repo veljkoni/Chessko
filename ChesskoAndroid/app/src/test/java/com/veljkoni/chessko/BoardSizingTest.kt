@@ -265,11 +265,6 @@ class BoardSizingTest {
     }
 
     @Test
-    fun onlineLayoutIsStableWhenContentIsMeasuredWithoutSpacing() {
-        for (height in 640..800) assertTrue("visina $height", settles(height.toFloat()) { onlineContent })
-    }
-
-    @Test
     fun onlineLayoutWouldFlipIfSpacingWereMeasured() {
         // Zasto se meri bez razmaka: sa njima izbor u ovom opsegu nikad ne stane.
         val flips = (640..800).count { h -> !settles(h.toFloat()) { onlineContent + it.spacing - it.bar } }

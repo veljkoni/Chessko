@@ -201,7 +201,9 @@ private fun RunningView(progress: Float, done: Int, total: Int) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(4.dp)),
             color = DS.accent,
-            trackColor = DS.fill
+            trackColor = DS.fill,
+            // Bez Material tackice na kraju trake (iOS je nema).
+            drawStopIndicator = {}
         )
         // Bez `loc()`: goli brojevi se ne prevode, isti obrazac kao iOS
         // (`Text(verbatim: "\(done) / \(total)")`).

@@ -117,7 +117,7 @@ fun SettingsView(
     if (showResetStatsConfirm) {
         AlertDialog(
             onDismissRequest = { showResetStatsConfirm = false },
-            title = { Text(text = loc("Potvrda"), color = DS.ink, fontWeight = FontWeight.Bold) },
+            title = { Text(text = loc("Potvrda"), color = DS.ink, style = Type.section) },
             text = { Text(text = loc("Da li želiš da resetuješ celu statistiku?"), color = DS.ink) },
             confirmButton = {
                 TextButton(onClick = {

@@ -285,7 +285,8 @@ object BoardSizing {
             /** Red poteza. Ponuda remija (tekst i dva dugmeta) zauzme i stanje i ovaj red. */
             const val RIBBON_HEIGHT = 50f
             val REGULAR = OnlineChrome(52f, 2f, 10f, 10f, 4f, 8f, 4f)
-            val TIGHT = OnlineChrome(48f, 0f, 4f, 4f, 2f, 2f, 2f)
+            // Traka je i ovde 52: dodir od 48 i njen razmak ne mogu nize.
+            val TIGHT = OnlineChrome(52f, 0f, 4f, 4f, 2f, 2f, 2f)
         }
     }
 

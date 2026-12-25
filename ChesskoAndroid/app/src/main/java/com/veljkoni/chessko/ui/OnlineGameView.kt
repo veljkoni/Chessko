@@ -172,7 +172,7 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
                         OnlineCloseConfirm.CLOCK_RUNS -> loc("Sat i dalje teče.")
                     },
                     color = DS.ink,
-                    fontWeight = FontWeight.Bold
+                    style = Type.section
                 )
             },
             confirmButton = {
@@ -202,7 +202,7 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
     if (showResignConfirm) {
         AlertDialog(
             onDismissRequest = { showResignConfirm = false },
-            title = { Text(text = loc("Predati partiju?"), color = DS.ink, fontWeight = FontWeight.Bold) },
+            title = { Text(text = loc("Predati partiju?"), color = DS.ink, style = Type.section) },
             confirmButton = {
                 TextButton(onClick = {
                     showResignConfirm = false

@@ -5,6 +5,7 @@ import android.graphics.BlurMaskFilter
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Paint
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -138,6 +139,8 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
     // Nema NavHost-a (projekat nema androidx.navigation i nece je dobiti).
     // Ruta je obicno stanje, a ekran koraka zamenjuje listu.
     route?.let { r ->
+        // Sistemsko „nazad" vraca na listu, isto kao dugme u koraku. Lekcija ima svoj.
+        BackHandler { route = null }
         Box(modifier = modifier.fillMaxSize().padding(top = topInset)) {
             when (r) {
                 is StepRoute.Lesson -> LessonDetailView(

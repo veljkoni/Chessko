@@ -192,7 +192,7 @@ fun OnlineLobbyView(vm: OnlineViewModel, modifier: Modifier = Modifier) {
                 Text(
                     text = loc("Kod %@ te poziva na partiju").replace("%@", OnlineCode.format(invitedFrom)),
                     color = DS.ink,
-                    fontWeight = FontWeight.Bold
+                    style = Type.section
                 )
             },
             text = {
