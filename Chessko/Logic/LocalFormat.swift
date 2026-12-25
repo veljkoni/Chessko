@@ -164,3 +164,33 @@ enum CoordinateCorner: Equatable {
 func coordinateCorner(isFileLetter: Bool, isFlipped: Bool) -> CoordinateCorner {
     isFileLetter != isFlipped ? .bottomTrailing : .topLeading
 }
+
+// MARK: - Zapis poteza po jeziku
+
+/// Partija se u aplikaciji ČUVA sa srpskim slovima (K D T L S), zbog partija sačuvanih
+/// starijim verzijama. Na ekran izlazi kroz `localized`, a u PGN kroz `english`.
+/// Android: `MoveNotation` u `logic/LocalFormat.kt`, ista tabela.
+enum MoveNotation {
+    /// Slova za kralja, damu, topa, lovca i skakača. Kineski i hindi koriste
+    /// međunarodna (engleska) slova, kao u njihovim lekcijama.
+    static func letters(languageCode: String) -> [Character: String] {
+        let set: [String]
+        switch languageCode.split(separator: "-").first.map(String.init) ?? languageCode {
+        case "sr", "de": set = ["K", "D", "T", "L", "S"]
+        case "fr": set = ["R", "D", "T", "F", "C"]
+        case "it": set = ["R", "D", "T", "A", "C"]
+        case "ru": set = ["Кр", "Ф", "Л", "С", "К"]
+        default: set = ["K", "Q", "R", "B", "N"]
+        }
+        return Dictionary(uniqueKeysWithValues: zip("KDTLS", set))
+    }
+
+    /// Velika slova iz `KDTLS` u zapisu su uvek figura (kolone su mala slova, rokada je `O`).
+    static func localized(_ stored: String, languageCode: String) -> String {
+        let map = letters(languageCode: languageCode)
+        return stored.map { map[$0] ?? String($0) }.joined()
+    }
+
+    /// PGN je međunarodni format: slova su uvek engleska, bez obzira na jezik aplikacije.
+    static func english(_ stored: String) -> String { localized(stored, languageCode: "en") }
+}

@@ -106,3 +106,34 @@ data class EvaluationLabel(val text: String, val isMate: Boolean) {
         }
     }
 }
+
+/**
+ * Zapis poteza po jeziku. Partija se u aplikaciji CUVA sa srpskim slovima (K D T L S), zbog
+ * partija sacuvanih starijim verzijama. Na ekran izlazi kroz [localized], a u PGN kroz
+ * [english]. iOS: `MoveNotation` u `Logic/LocalFormat.swift`, ista tabela.
+ */
+object MoveNotation {
+    /**
+     * Slova za kralja, damu, topa, lovca i skakaca. Kineski i hindi koriste medjunarodna
+     * (engleska) slova, kao u njihovim lekcijama.
+     */
+    fun letters(languageCode: String): Map<Char, String> {
+        val set = when (languageCode.substringBefore('-')) {
+            "sr", "de" -> listOf("K", "D", "T", "L", "S")
+            "fr" -> listOf("R", "D", "T", "F", "C")
+            "it" -> listOf("R", "D", "T", "A", "C")
+            "ru" -> listOf("Кр", "Ф", "Л", "С", "К")
+            else -> listOf("K", "Q", "R", "B", "N")
+        }
+        return "KDTLS".toList().zip(set).toMap()
+    }
+
+    /** Velika slova iz `KDTLS` u zapisu su uvek figura (kolone su mala slova, rokada je `O`). */
+    fun localized(stored: String, languageCode: String): String {
+        val map = letters(languageCode)
+        return stored.map { map[it] ?: it.toString() }.joinToString("")
+    }
+
+    /** PGN je medjunarodni format: slova su uvek engleska, bez obzira na jezik aplikacije. */
+    fun english(stored: String): String = localized(stored, "en")
+}

@@ -601,7 +601,7 @@ class GameViewModel(
             if (i % 2 == 0) {
                 sb.append("${i / 2 + 1}. ")
             }
-            sb.append("${notations[i]} ")
+            sb.append("${MoveNotation.english(notations[i])} ")
         }
         if (notations.isNotEmpty()) {
             sb.append(result)

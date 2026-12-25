@@ -425,8 +425,31 @@ data class GameState(
                 return s
             }
 
-            val letter = piece.type.srbNotationLetter
+            val letter = piece.type.srbNotationLetter + disambiguation(move, piece, state)
             return if (isCapture) "${letter}x$dest" else "$letter$dest"
+        }
+
+        /**
+         * Dodatak polja sa kog figura polazi, samo kad ista takva figura legalno moze na isto
+         * polje: kolona ako razlikuje, inace red, inace oboje („Sbd2", „T1e2", „Da4d1").
+         */
+        private fun disambiguation(move: ChessMove, piece: ChessPiece, state: GameState): String {
+            if (piece.type == PieceType.KING) return ""
+            val hasTwin = (0 until 64).any {
+                val at = Position(it / 8, it % 8)
+                at != move.from && state.board[at.row][at.col]?.let { p -> p.type == piece.type && p.color == piece.color } == true
+            }
+            if (!hasTwin) return ""
+            val rivals = MoveGenerator.legalMoves(piece.color, state)
+                .filter { it.to == move.to && it.from != move.from && state.board[it.from.row][it.from.col]?.type == piece.type }
+                .map { it.from }
+            if (rivals.isEmpty()) return ""
+            val square = move.from.algebraic
+            return when {
+                rivals.none { it.col == move.from.col } -> square.take(1)
+                rivals.none { it.row == move.from.row } -> square.takeLast(1)
+                else -> square
+            }
         }
 
         private fun isInsufficientMaterial(s: GameState): Boolean {

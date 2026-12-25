@@ -487,7 +487,7 @@ struct GameView: View {
         let index = viewModel.currentReviewMoveIndex
         let notations = viewModel.gameState.moveNotations
         guard index > 0, index <= notations.count else { return "" }
-        return LocF("Poslednji potez: %@", notations[index - 1])
+        return LocF("Poslednji potez: %@", LocMove(notations[index - 1]))
     }
 
     private var showsCheck: Bool {

@@ -163,6 +163,12 @@ func LocDecimal(_ value: Double, fractionDigits: Int = 1, signed: Bool = false) 
                         languageCode: LocalizationManager.shared.effectiveCode)
 }
 
+/// Zapis poteza slovima jezika aplikacije: „Sf3" / „Nf3" / „Кf3".
+@MainActor
+func LocMove(_ stored: String) -> String {
+    MoveNotation.localized(stored, languageCode: LocalizationManager.shared.effectiveCode)
+}
+
 /// Procenat (vrednost 0…100) u formatu jezika aplikacije („41,9 %" / „41.9%").
 @MainActor
 func LocPercent(_ value0to100: Double, fractionDigits: Int = 1) -> String {

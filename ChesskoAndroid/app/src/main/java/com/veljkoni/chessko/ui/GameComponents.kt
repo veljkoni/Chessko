@@ -52,6 +52,7 @@ import coil.compose.AsyncImage
 import com.veljkoni.chessko.R
 import com.veljkoni.chessko.logic.EvaluationLabel
 import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.models.ChessPiece
 import com.veljkoni.chessko.models.MoveClass
 import com.veljkoni.chessko.models.PieceColor
@@ -460,7 +461,7 @@ fun MoveRibbon(
         current !in 1..notations.size -> null
         else -> {
             val ply = current - 1
-            "${ply / 2 + 1}${if (ply % 2 == 0) "." else "…"} ${notations[ply]}"
+            "${ply / 2 + 1}${if (ply % 2 == 0) "." else "…"} ${locMove(notations[ply])}"
         }
     }
     Column(modifier = modifier.fillMaxWidth()) {
@@ -534,7 +535,7 @@ private fun RibbonMoves(notations: List<String>, current: Int, available: Dp) {
                     color = if (isCurrent) gold else ink,
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
                 )
-            ) { append(notations[ply]) }
+            ) { append(locMove(notations[ply])) }
         }
     }
 

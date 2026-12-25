@@ -499,7 +499,7 @@ struct MoveRibbon: View {
             return notations.isEmpty ? Loc("Potezi će se pojaviti ovde") : Loc("Početna pozicija")
         }
         let ply = current - 1
-        return "\(ply / 2 + 1)\(ply.isMultiple(of: 2) ? "." : "…") \(notations[ply])"
+        return "\(ply / 2 + 1)\(ply.isMultiple(of: 2) ? "." : "…") \(LocMove(notations[ply]))"
     }
 
     /// Poslednjih `count` celih poteza do izabranog (na početku partije prvih `count`).
@@ -525,7 +525,7 @@ struct MoveRibbon: View {
 
     private func move(_ ply: Int) -> some View {
         let isCurrent = ply == current - 1
-        return Text(notations[ply])
+        return Text(LocMove(notations[ply]))
             .fontWeight(isCurrent ? .bold : .medium)
             .foregroundStyle(isCurrent ? DS.warning : DS.ink)
     }

@@ -194,7 +194,7 @@
       "style": "rule",
       "icon": "book.fill",
       "title": "The same thing inside the app",
-      "text": "A game is written down in pairs, with the move number in front: **1.e4 e5 2.Nf3 Nc6** means White played e4 first, Black answered e5, and then White brought the knight out to f3. The same record grows alongside the board on the Play screen — with one difference: the app writes the piece letters in Serbian, so the knight is **S** and the bishop **L**. The shape of the record is exactly the one you have just learned."
+      "text": "A game is written down in pairs, with the move number in front: **1.e4 e5 2.Nf3 Nc6** means White played e4 first, Black answered e5, and then White brought the knight out to f3. The same record grows alongside the board on the Play screen, move by move."
     }
   ],
   "language": "en"

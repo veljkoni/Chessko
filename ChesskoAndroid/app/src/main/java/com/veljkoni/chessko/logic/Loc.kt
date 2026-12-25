@@ -792,6 +792,8 @@ object Loc {
 fun loc(key: String): String = Loc.get(key)
 fun locF(key: String, vararg args: Any): String = Loc.format(key, *args)
 fun locPlural(key: String, n: Int, vararg args: Any): String = Loc.plural(key, n, *args)
+/** Zapis poteza slovima jezika aplikacije: „Sf3" / „Nf3" / „Кf3". */
+fun locMove(stored: String): String = MoveNotation.localized(stored, Loc.fileLanguageCode())
 fun locDecimal(value: Double, fractionDigits: Int = 1, signed: Boolean = false): String =
     LocalNumber.decimal(value, fractionDigits, signed, Loc.fileLanguageCode())
 fun locPercent(value0to100: Double, fractionDigits: Int = 1): String =

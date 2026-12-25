@@ -2,6 +2,7 @@ package com.veljkoni.chessko.ui
 
 import com.veljkoni.chessko.logic.locPercent
 import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.logic.locPlural
 import com.veljkoni.chessko.logic.EvaluationLabel
 import com.veljkoni.chessko.models.BeginnerExplanation
@@ -325,7 +326,7 @@ private fun TurningPointBand(move: AnalyzedMove, onOpen: (() -> Unit)?) {
     val loss = EvaluationLabel.loss(move.cpLoss)
     val sentence = explanation(move)
     val description = "${loc("Prelomni potez")}, ${move.moveClass.accessibilityName}, " +
-        "${move.displayNotation}, $loss. $sentence" + if (onOpen != null) " ${loc("Pogledaj na tabli")}" else ""
+        "${locMove(move.displayNotation)}, $loss. $sentence" + if (onOpen != null) " ${loc("Pogledaj na tabli")}" else ""
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -350,7 +351,7 @@ private fun TurningPointBand(move: AnalyzedMove, onOpen: (() -> Unit)?) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
                 ) {
-                    Text(text = move.displayNotation, color = DS.ink, style = Type.screen)
+                    Text(text = locMove(move.displayNotation), color = DS.ink, style = Type.screen)
                     MoveClassBadge(move.moveClass, style = Type.heading)
                 }
                 Text(text = sentence, color = DS.ink, style = Type.body)

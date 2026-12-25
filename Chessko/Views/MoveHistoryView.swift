@@ -132,7 +132,7 @@ struct MoveTable: View {
 
     private func moveCell(ply: Int, number: Int, isWhite: Bool) -> some View {
         let selected = isSelected(ply)
-        let notation = notations[ply]
+        let notation = LocMove(notations[ply])
         let cls = moveClass?(ply)
         let isAnalysis = moveClass != nil
         let moveLabel = isWhite ? "\(number). \(notation)" : "\(number)… \(notation)"

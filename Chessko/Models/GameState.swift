@@ -248,9 +248,26 @@ struct GameState: Sendable, Codable {
             return s
         }
 
-        // Piece move: "Sf3" or "Sxf3"
-        let letter = piece.type.srbNotationLetter
+        // Piece move: "Sf3", "Sxf3", or "Sbd2" when another knight could also go there
+        let letter = piece.type.srbNotationLetter + disambiguation(for: move, piece: piece, in: state)
         return isCapture ? "\(letter)x\(dest)" : "\(letter)\(dest)"
+    }
+
+    /// Dodatak polja sa kog figura polazi, samo kad ista takva figura legalno može na isto
+    /// polje: kolona ako razlikuje, inače red, inače oboje („Sbd2", „T1e2", „Da4d1").
+    private static func disambiguation(for move: ChessMove, piece: ChessPiece, in state: GameState) -> String {
+        guard piece.type != .king else { return "" }
+        let twins = (0..<64).map { Position(row: $0 / 8, col: $0 % 8) }.filter {
+            $0 != move.from && state.board[$0.row][$0.col] == piece
+        }
+        guard !twins.isEmpty else { return "" }
+        let rivals = Set(MoveGenerator.legalMoves(for: piece.color, in: state)
+            .filter { $0.to == move.to && twins.contains($0.from) }.map(\.from))
+        guard !rivals.isEmpty else { return "" }
+        let square = move.from.algebraic
+        if !rivals.contains(where: { $0.col == move.from.col }) { return String(square.prefix(1)) }
+        if !rivals.contains(where: { $0.row == move.from.row }) { return String(square.suffix(1)) }
+        return square
     }
 
     /// Lightweight apply used ONLY inside MoveGenerator and AI search.

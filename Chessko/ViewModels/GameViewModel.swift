@@ -1107,7 +1107,7 @@ final class GameViewModel {
             if index % 2 == 0 {
                 pgn += "\(index / 2 + 1). "
             }
-            pgn += "\(notation) "
+            pgn += "\(MoveNotation.english(notation)) "
         }
         if !gameState.moveNotations.isEmpty {
             pgn += result

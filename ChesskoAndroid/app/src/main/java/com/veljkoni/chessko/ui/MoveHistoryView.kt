@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.logic.ReviewPosition
 import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.models.MoveClass
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.DSRowDivider
@@ -152,8 +153,8 @@ fun MoveTableRow(
                 modifier = Modifier.widthIn(min = 34.dp).clearAndSetSemantics { }
             )
             MoveCell(
-                notation = notations[whitePly],
-                label = "$number. ${notations[whitePly]}",
+                notation = locMove(notations[whitePly]),
+                label = "$number. ${locMove(notations[whitePly])}",
                 selected = isSelected(whitePly),
                 emphasized = emphasizedPly == whitePly,
                 analysis = moveClass != null,
@@ -163,8 +164,8 @@ fun MoveTableRow(
             )
             if (blackPly < notations.size) {
                 MoveCell(
-                    notation = notations[blackPly],
-                    label = "$number… ${notations[blackPly]}",
+                    notation = locMove(notations[blackPly]),
+                    label = "$number… ${locMove(notations[blackPly])}",
                     selected = isSelected(blackPly),
                     emphasized = emphasizedPly == blackPly,
                     analysis = moveClass != null,

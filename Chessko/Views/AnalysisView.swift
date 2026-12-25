@@ -171,7 +171,7 @@ struct AnalysisView: View {
                         .font(.dsFootnote)
                         .foregroundStyle(DS.inkMuted)
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
-                        Text(verbatim: move.displayNotation)
+                        Text(verbatim: LocMove(move.displayNotation))
                             .font(.dsScreen)
                             .foregroundStyle(DS.ink)
                         MoveClassBadge(moveClass: move.moveClass, font: .appFont(.title2).weight(.bold))
@@ -201,7 +201,7 @@ struct AnalysisView: View {
         .allowsHitTesting(opensBoard)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim:
-            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(move.displayNotation), \(loss). \(sentence)\(link)"))
+            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(LocMove(move.displayNotation)), \(loss). \(sentence)\(link)"))
         .accessibilityAddTraits(opensBoard ? .isButton : [])
         .accessibilityRemoveTraits(opensBoard ? [] : .isButton)
     }

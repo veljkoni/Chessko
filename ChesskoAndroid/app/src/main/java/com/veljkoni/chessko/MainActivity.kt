@@ -3,6 +3,7 @@ package com.veljkoni.chessko
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.DSRowDivider
 import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.logic.locF
 
 import android.app.Application
@@ -945,7 +946,7 @@ private fun lastMoveText(viewModel: GameViewModel): String {
     val notations = viewModel.gameState.moveNotations
     val played = ReviewPosition.toNotation(viewModel.currentReviewMoveIndex, viewModel.totalReviewMoves, notations.size)
     val notation = notations.getOrNull(played - 1) ?: return ""
-    return loc("Poslednji potez: %@").replace("%@", notation)
+    return loc("Poslednji potez: %@").replace("%@", locMove(notation))
 }
 
 /**
