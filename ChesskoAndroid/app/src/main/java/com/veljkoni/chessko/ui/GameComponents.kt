@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -76,7 +77,7 @@ import kotlin.math.abs
 //  - `GameActionBar`    Vrati · Predaj · Vise
 //  - `PuzzleHeading` / `PuzzleStats` / `PuzzleButton`  naslov, red ishoda, tezina i rejting, dugme
 //  - `MoveClassBadge`   oznaka klase poteza (★ ! ✓ ?! ? ??)
-//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — tekuca vezba u lekciji
+//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — tekuca vezba u lekciji, izabran potez u Analizi
 //  - dugmad i oblik dijaloga: `ui/theme/Components.kt`, dijalog: `DSDialogCard`
 
 // ── Ikona ─────────────────────────────────────────────────────────────────────
@@ -132,7 +133,8 @@ fun DSIcon(
 }
 
 /**
- * Tekuca vezba u lekciji (izabran potez u listi je `warning`, bez podloge): `accent`
+ * Tekuca vezba u lekciji i izabran potez u Analizi (u listi poteza partije izabran
+ * potez je `warning`, bez podloge): `accent`
  * 12 % (svetla) / 16 % (tamna) preko `surface` (spec § 2 „Izvedene boje" — nije nov
  * token). Tekst na njoj je `accent`.
  */
@@ -912,18 +914,10 @@ val MoveClass.symbol: String
         MoveClass.BLUNDER -> "??"
     }
 
-/** Puna oznaka (najbolji, greska, promasaj) ili obris. */
-val MoveClass.badgeFilled: Boolean
-    get() = this == MoveClass.BEST || this == MoveClass.MISTAKE || this == MoveClass.BLUNDER
-
-/**
- * Boja = porodica. `accent` se NE koristi za klasu: on znaci radnju, ne ocenu.
- * Izabran potez u istoj listi je podebljan i `warning`.
- */
+/** Boja = porodica. `accent` se NE koristi za klasu: on znaci radnju, ne ocenu. */
 val MoveClass.badgeColor: Color
     @Composable get() = when (this) {
-        MoveClass.BEST, MoveClass.EXCELLENT -> DS.success
-        MoveClass.GOOD -> DS.inkMuted
+        MoveClass.BEST, MoveClass.EXCELLENT, MoveClass.GOOD -> DS.success
         MoveClass.INACCURACY, MoveClass.MISTAKE -> DS.warning
         MoveClass.BLUNDER -> DS.danger
     }
@@ -943,31 +937,17 @@ val MoveClass.accessibilityName: String
     }
 
 /**
- * Oznaka klase poteza (spec § 6): `Radius.s`, visina 22, `Type.caption` bold.
- * Puna: `surface` na boji klase (5,04 / 8,78 za `success`); obris: boja klase na
- * providnom. Upotreba u Analizi je Task 6.
+ * Oznaka klase (★ ! ✓ ?! ? ??): sam simbol u boji porodice, bez plocice. Citac
+ * ekrana cita naziv klase.
  */
 @Composable
-fun MoveClassBadge(moveClass: MoveClass, modifier: Modifier = Modifier) {
-    val color = moveClass.badgeColor
-    val shape = RoundedCornerShape(DS.Radius.s)
+fun MoveClassBadge(moveClass: MoveClass, modifier: Modifier = Modifier, style: TextStyle = Type.footnote) {
     val name = moveClass.accessibilityName
-    Box(
-        modifier = modifier
-            .heightIn(min = 22.dp)
-            .widthIn(min = 22.dp)
-            .clip(shape)
-            .background(if (moveClass.badgeFilled) color else Color.Transparent)
-            .then(if (moveClass.badgeFilled) Modifier else Modifier.border(1.dp, color, shape))
-            .padding(horizontal = 5.dp)
-            .clearAndSetSemantics { contentDescription = name },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = moveClass.symbol,
-            color = if (moveClass.badgeFilled) DS.surface else color,
-            style = Type.caption,
-            fontWeight = FontWeight.Bold
-        )
-    }
+    Text(
+        text = moveClass.symbol,
+        color = moveClass.badgeColor,
+        style = style,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier.clearAndSetSemantics { contentDescription = name }
+    )
 }

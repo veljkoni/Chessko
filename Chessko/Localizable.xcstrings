@@ -9647,59 +9647,6 @@
         }
       }
     },
-    "Gotovo": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gotovo"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminé"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fertig"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fatto"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готово"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完成"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हो गया"
-          }
-        }
-      }
-    },
     "Stockfish nivo": {
       "extractionState": "manual",
       "localizations": {
@@ -10389,55 +10336,55 @@
         }
       }
     },
-    "Izgled table": {
+    "Tabla": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izgled table"
+            "value": "Tabla"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Board Appearance"
+            "value": "Board"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apparence de l'échiquier"
+            "value": "Échiquier"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brett-Aussehen"
+            "value": "Brett"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aspetto della scacchiera"
+            "value": "Scacchiera"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внешний вид доски"
+            "value": "Доска"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋盘外观"
+            "value": "棋盘"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बोर्ड का रूप"
+            "value": "बोर्ड"
           }
         }
       }
@@ -10654,55 +10601,55 @@
         }
       }
     },
-    "Stil figura": {
+    "Figure": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stil figura"
+            "value": "Figure"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Piece Style"
+            "value": "Pieces"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Style des pièces"
+            "value": "Pièces"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Figurenstil"
+            "value": "Figuren"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stile dei pezzi"
+            "value": "Pezzi"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стиль фигур"
+            "value": "Фигуры"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "棋子风格"
+            "value": "棋子"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मोहरों की शैली"
+            "value": "मोहरे"
           }
         }
       }
@@ -12085,55 +12032,55 @@
         }
       }
     },
-    "Verzija 1.0.0": {
+    "Verzija %@": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verzija 1.0.0"
+            "value": "Verzija %@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version 1.0.0"
+            "value": "Version %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version 1.0.0"
+            "value": "Version %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version 1.0.0"
+            "value": "Version %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versione 1.0.0"
+            "value": "Versione %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Версия 1.0.0"
+            "value": "Версия %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "版本 1.0.0"
+            "value": "版本 %@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "संस्करण 1.0.0"
+            "value": "संस्करण %@"
           }
         }
       }
@@ -16007,55 +15954,55 @@
         }
       }
     },
-    "Evaluaciona traka (Eval Bar)": {
+    "Evaluaciona traka": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evaluaciona traka (Eval Bar)"
+            "value": "Evaluaciona traka"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Evaluation Bar (Eval Bar)"
+            "value": "Evaluation bar"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barre d'évaluation (Eval Bar)"
+            "value": "Barre d'évaluation"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewertungsleiste (Eval Bar)"
+            "value": "Bewertungsleiste"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barra di valutazione (Eval Bar)"
+            "value": "Barra di valutazione"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шкала оценки (Eval Bar)"
+            "value": "Шкала оценки"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "局面评估条（Eval Bar）"
+            "value": "局面评估条"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मूल्यांकन पट्टी (Eval Bar)"
+            "value": "मूल्यांकन पट्टी"
           }
         }
       }
@@ -17597,55 +17544,161 @@
         }
       }
     },
-    "Tačnost": {
+    "Tačnost belog": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tačnost"
+            "value": "Tačnost belog"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accuracy"
+            "value": "White's accuracy"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Précision"
+            "value": "Précision des blancs"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Genauigkeit"
+            "value": "Genauigkeit Weiß"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisione"
+            "value": "Precisione del bianco"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Точность"
+            "value": "Точность белых"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "准确率"
+            "value": "白方准确率"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सटीकता"
+            "value": "सफ़ेद की सटीकता"
+          }
+        }
+      }
+    },
+    "Tačnost crnog": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tačnost crnog"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black's accuracy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Précision des noirs"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genauigkeit Schwarz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisione del nero"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Точность чёрных"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑方准确率"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काले की सटीकता"
+          }
+        }
+      }
+    },
+    "Pogledaj na tabli": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pogledaj na tabli"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View on board"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir sur l'échiquier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Brett ansehen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda sulla scacchiera"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Посмотреть на доске"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在棋盘上查看"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोर्ड पर देखें"
           }
         }
       }

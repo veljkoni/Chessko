@@ -3,12 +3,10 @@ import SwiftUI
 // MARK: - Analysis View
 //
 // Cist prikaz gotovog `GameAnalysis`-a. Ne racuna nista — sve brojke stizu iz
-// `GameAnalysis` (Foundation-only, testirano). Dizajnerski pregled § 6: klasa
-// poteza je simbol + ispuna (`MoveClassBadge`, `GameComponents.swift`), `accent`
-// se za klasu NE koristi (u istoj listi znaci „izabran potez"); lista poteza je
-// ista komponenta kao u Igri (`MoveHistoryView`); prelomni potez nosi `warning`
-// ikonu, gubitak u pionima („−2,3") i recenicu za pocetnika. Android:
-// `ui/AnalysisView.kt`, ista pravila.
+// `GameAnalysis` (Foundation-only, testirano). Izgled „Veče": dva velika procenta,
+// prelomni potez u `surface` traci cele sirine sa „Pogledaj na tabli" i tabela
+// poteza (`MoveTable`) sa oznakom posle poteza. `accent` se za klasu poteza NE
+// koristi. Android: `ui/AnalysisView.kt`, ista pravila.
 
 struct AnalysisView: View {
 
@@ -16,50 +14,61 @@ struct AnalysisView: View {
     @State private var analysis = AnalysisViewModel()
     @Environment(\.dismiss) private var dismiss
 
+    /// Sirina citljive kolone na iPad-u.
+    private let contentWidth: CGFloat = 560
+
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            DSTitleBar(title: Loc("Analiza partije"), onClose: { dismiss() })
             ScrollView {
-                VStack(spacing: DS.Space.l) {
-                    switch analysis.phase {
-                    case .idle:
-                        ProgressView().padding(.top, DS.Space.xl)
-                    case .running(let done, let total):
-                        runningView(done: done, total: total)
-                    case .failed(let message):
-                        Text(message)
-                            .font(.dsBody)
-                            .foregroundStyle(DS.inkMuted)
-                            .multilineTextAlignment(.center)
-                            .padding(.top, DS.Space.xl)
-                    case .done(let result):
-                        accuracySection(result)
-                        if let tp = result.turningPoint { turningPointCard(tp) }
-                        moveList(result)
-                    }
-                }
-                .padding(DS.Space.l)
-                .frame(maxWidth: .infinity)
-            }
-            .background(DS.ground)
-            .navigationTitle(Loc("Analiza partije"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(Loc("Zatvori")) { dismiss() }
-                }
+                content
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, DS.Space.xl)
             }
         }
-        .task {
-            analysis.start(
-                states: viewModel.allHistoryStates,
-                notations: viewModel.gameState.moveNotations
-            )
-        }
+        .background(DS.ground.ignoresSafeArea())
+        .task { startAnalysis() }
         // Analiza od 81 pozicije ne sme da nastavi da melje kad ekran nestane.
         .onDisappear { analysis.cancel() }
     }
 
-    // MARK: - Napredak
+    private func startAnalysis() {
+        analysis.start(
+            states: viewModel.allHistoryStates,
+            notations: viewModel.gameState.moveNotations
+        )
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch analysis.phase {
+        case .idle:
+            ProgressView().padding(.top, DS.Space.xl)
+        case .running(let done, let total):
+            column { runningView(done: done, total: total) }
+        case .failed(let message):
+            column { failedView(message) }
+        case .done(let result):
+            VStack(spacing: 0) {
+                column { accuracySection(result) }
+                    .padding(.top, DS.Space.m)
+                if let tp = result.turningPoint {
+                    turningPointBand(tp).padding(.top, 22)
+                }
+                column { moveList(result) }
+                    .padding(.top, DS.Space.s)
+            }
+        }
+    }
+
+    private func column<Content: View>(@ViewBuilder _ inner: () -> Content) -> some View {
+        inner()
+            .padding(.horizontal, 20)
+            .frame(maxWidth: contentWidth)
+            .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Napredak i greska
 
     private func runningView(done: Int, total: Int) -> some View {
         VStack(spacing: DS.Space.m) {
@@ -76,91 +85,120 @@ struct AnalysisView: View {
         .padding(.top, DS.Space.xl)
     }
 
+    private func failedView(_ message: String) -> some View {
+        VStack(spacing: DS.Space.l) {
+            Text(message)
+                .font(.dsBody)
+                .foregroundStyle(DS.inkMuted)
+                .multilineTextAlignment(.center)
+            // Partija bez poteza nema sta da pokusa ponovo.
+            if !viewModel.gameState.moveNotations.isEmpty {
+                Button(Loc("Pokušaj ponovo")) { startAnalysis() }
+                    .buttonStyle(DSPrimaryButtonStyle())
+                    .frame(maxWidth: 280)
+            }
+        }
+        .padding(.top, DS.Space.xl)
+    }
+
     // MARK: - Tacnost
 
-    /// § 6 / § 17: ispod `GameAnalysis.minMovesForAccuracy` sopstvenih poteza
-    /// strana dobija „—" i napomenu ispod kartica (`inkMuted` na `ground`).
+    /// Ispod `GameAnalysis.minMovesForAccuracy` sopstvenih poteza strana dobija
+    /// „—" i napomenu.
     private func accuracySection(_ result: GameAnalysis) -> some View {
         let white = result.reliableAccuracy(white: true)
         let black = result.reliableAccuracy(white: false)
+        let whiteBox = accuracyBox(title: Loc("Tačnost belog"), value: white)
+        let blackBox = accuracyBox(title: Loc("Tačnost crnog"), value: black)
         return VStack(alignment: .leading, spacing: DS.Space.s) {
-            HStack(spacing: DS.Space.l) {
-                accuracyBox(title: Loc("beli").capitalized, value: white)
-                accuracyBox(title: Loc("crni").capitalized, value: black)
+            // Kad dva broja ne staju jedan pored drugog (veliki tekst, uzak
+            // ekran), idu jedan ispod drugog.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    whiteBox
+                    DS.line.frame(width: 1)
+                    blackBox.padding(.leading, 20)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: DS.Space.m) {
+                    whiteBox
+                    DS.line.frame(height: 1)
+                    blackBox
+                }
             }
             if white == nil || black == nil {
                 Text(Loc("Premalo poteza za procenu tačnosti."))
-                    .font(.dsCaption)
+                    .font(.dsFootnote)
                     .foregroundStyle(DS.inkMuted)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private func accuracyBox(title: String, value: Double?) -> some View {
-        VStack(spacing: DS.Space.xs) {
-            Text(title)
-                .font(.dsCaption)
-                .foregroundStyle(DS.inkMuted)
-            // Lokalni format jezika aplikacije (spec § 3): „41,9 %" na srpskom.
+        VStack(alignment: .leading, spacing: 2) {
+            // Lokalni format jezika aplikacije: „41,9 %" na srpskom.
             Text(verbatim: value.map { LocPercent($0) } ?? "\u{2014}")
-                .font(.dsTitle)
+                .font(.dsSerif(40, relativeTo: .largeTitle))
                 .foregroundStyle(DS.ink)
-            Text(Loc("Tačnost"))
-                .font(.dsCaption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(title)
+                .font(.dsFootnote)
                 .foregroundStyle(DS.inkMuted)
         }
-        .frame(maxWidth: .infinity)
-        .padding(DS.Space.m)
-        .dsCard(radius: DS.Radius.m) // spec § 3: surface + 1 pt line
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
     // MARK: - Prelomni potez
 
-    /// § 6: ikona `warning` (bila `danger`/boja klase), „2.g4  −2,3" i recenica za
-    /// pocetnika umesto „2.g4 (−233)".
-    private func turningPointCard(_ move: AnalyzedMove) -> some View {
+    /// Cela traka je dugme: potez, oznaka, recenica za pocetnika i veza ka tabli.
+    private func turningPointBand(_ move: AnalyzedMove) -> some View {
         let loss = EvaluationLabel.loss(cpLoss: move.cpLoss,
                                         languageCode: LocalizationManager.shared.effectiveCode)
         let sentence = explanation(for: move)
-        return HStack(alignment: .top, spacing: DS.Space.m) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(DS.warning)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: DS.Space.xs) {
-                Text(Loc("Prelomni potez"))
-                    .font(.dsCaption)
-                    .foregroundStyle(DS.inkMuted)
-                HStack(spacing: DS.Space.s) {
-                    MoveClassBadge(moveClass: move.moveClass)
-                    Text(verbatim: move.displayNotation)
-                        .font(.dsHeading)
+        return Button {
+            open(move)
+        } label: {
+            column {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(Loc("Prelomni potez"))
+                        .font(.dsFootnote)
+                        .foregroundStyle(DS.inkMuted)
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
+                        Text(verbatim: move.displayNotation)
+                            .font(.dsScreen)
+                            .foregroundStyle(DS.ink)
+                        MoveClassBadge(moveClass: move.moveClass, font: .appFont(.title2).weight(.bold))
+                    }
+                    Text(sentence)
+                        .font(.appFont(.callout))
                         .foregroundStyle(DS.ink)
-                    Text(verbatim: loss)
-                        .font(.dsHeading)
-                        .foregroundStyle(DS.ink)
-                        .monospacedDigit()
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: DS.Space.xs) {
+                        Text(Loc("Pogledaj na tabli"))
+                            .font(.dsBody.weight(.semibold))
+                        DSIcon("desno", size: 18)
+                    }
+                    .foregroundStyle(DS.accent)
+                    .padding(.top, DS.Space.s)
                 }
-                Text(sentence)
-                    .font(.dsBody)
-                    .foregroundStyle(DS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 0)
+            .padding(.vertical, 18)
+            .background(DS.surface)
+            .contentShape(Rectangle())
         }
-        .padding(DS.Space.m)
-        .dsCard(radius: DS.Radius.m) // spec § 3: surface + 1 pt line
-        .contentShape(Rectangle())
-        .onTapGesture { open(move) }
+        .buttonStyle(DSPressableButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim:
-            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(move.displayNotation), \(loss). \(sentence)"))
+            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(move.displayNotation), \(loss). \(sentence) \(Loc("Pogledaj na tabli"))"))
         .accessibilityAddTraits(.isButton)
     }
 
-    /// Recenica za pocetnika (§ 6). Strana je ona koja je odigrala potez.
+    /// Recenica za pocetnika. Strana je ona koja je odigrala potez.
     private func explanation(for move: AnalyzedMove) -> String {
         switch move.beginnerExplanation {
         case .pawnsLost(let n):
@@ -175,24 +213,21 @@ struct AnalysisView: View {
 
     // MARK: - Lista poteza
 
-    /// § 6: ista lista kao u Igri (broj · beli · crni), oznaka klase ispred poteza,
-    /// izabran red na accent tinti. Izabran je potez koji je korisnik vec otvorio u
-    /// pregledu partije (isti `viewingMoveIndex` kao u Igri); tap otvara potez na tabli.
-    /// Lista je unutar skrola ekrana, pa dobija punu visinu (bez sopstvenog skrola).
+    /// Izabran je potez koji je korisnik vec otvorio u pregledu partije (isti
+    /// `viewingMoveIndex` kao u Igri); tap otvara potez na tabli.
     private func moveList(_ result: GameAnalysis) -> some View {
         let classes = Dictionary(uniqueKeysWithValues: result.moves.map { ($0.ply, $0.moveClass) })
-        let rows = (result.moves.count + 1) / 2
-        return MoveHistoryView(
+        return MoveTable(
             notations: result.moves.map(\.notation),
             selectedMoveIndex: viewModel.viewingMoveIndex,
             highlightsLastMoveWhenLive: false,
             moveClass: { classes[$0] },
+            emphasizedPly: result.turningPoint?.ply,
             onSelectMove: { index in   // broj odigranih poluteza (ply + 1)
                 viewModel.goToMove(index)
                 dismiss()
             }
         )
-        .frame(height: CGFloat(rows) * MoveHistoryView.rowHeight)
     }
 
     /// Otvara poziciju POSLE odigranog poteza u zatecenom review modu.

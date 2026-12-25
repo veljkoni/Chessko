@@ -1,9 +1,11 @@
 package com.veljkoni.chessko.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -37,20 +39,16 @@ import kotlinx.coroutines.flow.drop
 /** Najmanja visina jednog reda liste poteza, sa linijom ispod. */
 val MoveRowHeight = 48.dp
 
-/** Visina cele liste od `rows` redova: redovi i linija iznad prvog. */
-fun moveListHeight(rows: Int) = MoveRowHeight * rows + 1.dp
-
 /**
- * Cela lista poteza (deli je i Analiza): tabela broj · beli · crni bez kartice, redovi
+ * Cela lista poteza u partiji: tabela broj · beli · crni bez kartice, redovi
  * razdvojeni linijom `line`, izabran potez `warning` podebljan. Prazno stanje: „Potezi
- * će se pojaviti ovde".
+ * će se pojaviti ovde". Red (`MoveTableRow`) deli i Analiza, koja ga crta u svom skrolu.
  *
  * Visinu odredjuje pozivalac (`Modifier.height`/`weight`).
  * iOS: `Chessko/Views/MoveHistoryView.swift`.
  *
  * @param selectedMoveIndex izabrana pozicija kao broj odigranih poluteza
  *   (1 = posle prvog belog poteza); `null` = ziva partija.
- * @param moveClass opciona klasa poteza po polutezu (od 0) — oznaka ispred notacije.
  */
 @Composable
 fun MoveHistoryView(
@@ -58,7 +56,6 @@ fun MoveHistoryView(
     modifier: Modifier = Modifier,
     selectedMoveIndex: Int? = null,
     highlightsLastMoveWhenLive: Boolean = true,
-    moveClass: ((Int) -> MoveClass?)? = null,
     onSelectMove: (Int) -> Unit = {}
 ) {
     val rowCount = (notations.size + 1) / 2
@@ -113,46 +110,70 @@ fun MoveHistoryView(
         DSRowDivider()
         LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
             items(rowCount) { row ->
-                val number = row + 1
-                val whitePly = row * 2
-                val blackPly = whitePly + 1
-                Box(contentAlignment = Alignment.BottomCenter) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = MoveRowHeight),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "$number",
-                            color = DS.inkMuted,
-                            style = Type.moves,
-                            maxLines = 1,
-                            modifier = Modifier.widthIn(min = 34.dp).clearAndSetSemantics { }
-                        )
-                        MoveCell(
-                            notation = notations[whitePly],
-                            label = "$number. ${notations[whitePly]}",
-                            selected = isSelected(whitePly),
-                            moveClass = moveClass?.invoke(whitePly),
-                            onClick = { onSelectMove(whitePly + 1) },
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (blackPly < notations.size) {
-                            MoveCell(
-                                notation = notations[blackPly],
-                                label = "$number… ${notations[blackPly]}",
-                                selected = isSelected(blackPly),
-                                moveClass = moveClass?.invoke(blackPly),
-                                onClick = { onSelectMove(blackPly + 1) },
-                                modifier = Modifier.weight(1f)
-                            )
-                        } else {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-                    DSRowDivider()
-                }
+                MoveTableRow(row = row, notations = notations, isSelected = ::isSelected, onSelectMove = onSelectMove)
             }
         }
+    }
+}
+
+/**
+ * Jedan red tabele poteza (broj · beli · crni) sa linijom ispod.
+ *
+ * @param moveClass klasa poteza po polutezu (od 0). Kad postoji (Analiza): oznaka stoji iza
+ *   notacije, a izabran potez je podebljan na `selectionTint`, ne `warning` — tamo ta boja
+ *   vec znaci netacnost i gresku.
+ * @param emphasizedPly polutez koji je podebljan i kad nije izabran (prelomni).
+ */
+@Composable
+fun MoveTableRow(
+    row: Int,
+    notations: List<String>,
+    isSelected: (Int) -> Boolean,
+    onSelectMove: (Int) -> Unit,
+    moveClass: ((Int) -> MoveClass?)? = null,
+    emphasizedPly: Int? = null
+) {
+    val number = row + 1
+    val whitePly = row * 2
+    val blackPly = whitePly + 1
+    Box(contentAlignment = Alignment.BottomCenter) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = MoveRowHeight),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "$number",
+                color = DS.inkMuted,
+                style = Type.moves,
+                maxLines = 1,
+                modifier = Modifier.widthIn(min = 34.dp).clearAndSetSemantics { }
+            )
+            MoveCell(
+                notation = notations[whitePly],
+                label = "$number. ${notations[whitePly]}",
+                selected = isSelected(whitePly),
+                emphasized = emphasizedPly == whitePly,
+                analysis = moveClass != null,
+                moveClass = moveClass?.invoke(whitePly),
+                onClick = { onSelectMove(whitePly + 1) },
+                modifier = Modifier.weight(1f)
+            )
+            if (blackPly < notations.size) {
+                MoveCell(
+                    notation = notations[blackPly],
+                    label = "$number… ${notations[blackPly]}",
+                    selected = isSelected(blackPly),
+                    emphasized = emphasizedPly == blackPly,
+                    analysis = moveClass != null,
+                    moveClass = moveClass?.invoke(blackPly),
+                    onClick = { onSelectMove(blackPly + 1) },
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+        DSRowDivider()
     }
 }
 
@@ -161,6 +182,8 @@ private fun MoveCell(
     notation: String,
     label: String,
     selected: Boolean,
+    emphasized: Boolean,
+    analysis: Boolean,
     moveClass: MoveClass?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -175,19 +198,31 @@ private fun MoveCell(
                 role = Role.Button
                 this.selected = selected
             },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        if (moveClass != null) {
-            MoveClassBadge(moveClass)
+        Row(
+            modifier = if (selected && analysis) {
+                Modifier
+                    .offset(x = -DS.Space.s)
+                    .background(selectionTint, RoundedCornerShape(DS.Radius.s))
+                    .padding(horizontal = DS.Space.s, vertical = DS.Space.xs)
+            } else {
+                Modifier
+            },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = notation,
+                color = if (selected && !analysis) DS.warning else DS.ink,
+                style = Type.moves,
+                fontWeight = if (selected || emphasized) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1
+            )
+            if (moveClass != null) {
+                MoveClassBadge(moveClass)
+            }
         }
-        Text(
-            text = notation,
-            color = if (selected) DS.warning else DS.ink,
-            style = Type.moves,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1
-        )
     }
 }
 

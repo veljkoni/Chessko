@@ -8,6 +8,7 @@ import SwiftUI
 //
 //  - `DSIcon`             nacrtana ikona iz kataloga (`ui.<ime>`)
 //  - `DSScreenBar`        traka na vrhu ekrana (umesto sistemske)
+//  - `DSTitleBar`         naslov sa „zatvori" / „nazad" (Analiza, Podešavanja)
 //  - `DSPlayerRow`        red igrača / protivnika
 //  - `DSTurnHeader`       ko je na potezu, poslednji potez, uzete figure i procena
 //  - `MoveRibbon`         jedan red poteza sa strelicama za pregled
@@ -22,8 +23,8 @@ import SwiftUI
 // MARK: - Izvedena boja izbora
 
 extension DS {
-    /// Izabran dan u kalendaru i tekuća vežba u lekciji (izabran potez u listi je
-    /// `warning`, bez podloge): `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
+    /// Izabran dan u kalendaru, tekuća vežba u lekciji i izabran potez u Analizi
+    /// (u listi poteza na Igri je `warning`, bez podloge): `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
     /// (spec § 2 „Izvedene boje" — nije nov token, računa se iz `accent`-a).
     /// Tekst na njoj je `accent` (7,02 / 4,87).
     static let selectionTint = Color(UIColor { traits in
@@ -151,6 +152,47 @@ struct DSScreenBar<Leading: View, Title: View, Trailing: View>: View {
         .foregroundStyle(DS.ink)
         .padding(.horizontal, horizontalPadding)
         .frame(minHeight: height)
+    }
+}
+
+/// Traka ekrana koji se otvara preko (Analiza, Podešavanja): naslov u sredini kao
+/// zaglavlje za čitač ekrana, jedna radnja levo (nazad) ili desno (zatvori).
+struct DSTitleBar: View {
+    let title: String
+    var onBack: (() -> Void)? = nil
+    var backLabel: String = ""
+    var onClose: (() -> Void)? = nil
+
+    var body: some View {
+        DSScreenBar {
+            if let onBack {
+                button("levo", label: backLabel, action: onBack, alignment: .leading)
+            } else {
+                Color.clear.frame(width: 44, height: 44)
+            }
+        } title: {
+            Text(title)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+        } trailing: {
+            if let onClose {
+                button("zatvori", label: Loc("Zatvori"), action: onClose, alignment: .trailing)
+            } else {
+                Color.clear.frame(width: 44, height: 44)
+            }
+        }
+        .padding(.top, DS.Space.s)
+    }
+
+    private func button(_ icon: String, label: String, action: @escaping () -> Void,
+                        alignment: Alignment) -> some View {
+        Button(action: action) {
+            DSIcon(icon)
+                .frame(width: 44, height: 44, alignment: alignment)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(label)
     }
 }
 
@@ -790,7 +832,7 @@ struct GameActionBar<MoreMenu: View>: View {
 // MARK: - Oznaka klase poteza
 
 extension MoveClass {
-    /// Simbol klase (spec § 6): ★ ! ✓ ?! ? ??
+    /// Simbol klase: ★ ! ✓ ?! ? ??
     var symbol: String {
         switch self {
         case .best:       return "\u{2605}"
@@ -803,21 +845,11 @@ extension MoveClass {
     }
 
     /// Boja = porodica. `accent` se NE koristi za klasu: on znači radnju, ne ocenu.
-    /// Izabran potez u istoj listi je podebljan i `warning`.
     var badgeColor: Color {
         switch self {
-        case .best, .excellent:     return DS.success
-        case .good:                 return DS.inkMuted
-        case .inaccuracy, .mistake: return DS.warning
-        case .blunder:              return DS.danger
-        }
-    }
-
-    /// Ispuna = klasa: puna (najbolji, greška, promašaj) ili obris.
-    var badgeFilled: Bool {
-        switch self {
-        case .best, .mistake, .blunder: return true
-        default:                        return false
+        case .best, .excellent, .good: return DS.success
+        case .inaccuracy, .mistake:    return DS.warning
+        case .blunder:                 return DS.danger
         }
     }
 
@@ -836,21 +868,16 @@ extension MoveClass {
     }
 }
 
-/// Oznaka klase poteza (spec § 6): `Radius.s`, visina 22, `Type.caption` bold.
-/// Puna oznaka: `surface` na boji klase (5,04 / 8,78 za `success`); obris: boja
-/// klase na providnom. Upotreba u Analizi je Task 6.
+/// Oznaka klase (★ ! ✓ ?! ? ??): sam simbol u boji porodice, bez pločice. Čitač
+/// ekrana čita naziv klase.
 struct MoveClassBadge: View {
     let moveClass: MoveClass
+    var font: Font = .appFont(.footnote).weight(.bold)
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: DS.Radius.s, style: .continuous)
         Text(moveClass.symbol)
-            .font(.dsCaption.weight(.bold))
-            .foregroundStyle(moveClass.badgeFilled ? DS.surface : moveClass.badgeColor)
-            .padding(.horizontal, 5)
-            .frame(minWidth: 22, minHeight: 22)
-            .background(moveClass.badgeFilled ? moveClass.badgeColor : Color.clear, in: shape)
-            .overlay(shape.strokeBorder(moveClass.badgeColor, lineWidth: moveClass.badgeFilled ? 0 : 1))
+            .font(font)
+            .foregroundStyle(moveClass.badgeColor)
             .accessibilityLabel(moveClass.accessibilityName)
     }
 }

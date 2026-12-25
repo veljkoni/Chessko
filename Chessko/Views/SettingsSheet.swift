@@ -56,10 +56,9 @@ enum BoardTheme: String, CaseIterable, Identifiable, Sendable {
 // Presented from the game screen's top-left hamburger button.
 // Lets the player set AI difficulty, choose the app language, customize the board, and configure sound/haptics.
 //
-// spec § 15: grupe su sopstvene `surface` kartice sa 1 pt `line` ivicom i `line` razdelnicima
-// (`SettingsGroup`), u `ScrollView`-u nad `DS.ground`. Inset-grouped `List` ne prima okvir
-// (Task 2), pa je lista zamenjena. Redosled grupa je referentni i za Android
-// (`ChesskoAndroid/.../ui/SettingsView.kt`): Statistika, Težina, Izgled table, Stil figura,
+// Izgled „Veče": bez kartica — serif naslov grupe, redovi razdvojeni linijom `line`,
+// tema i stil kao redovi pločica. Redosled grupa je isti na Androidu
+// (`ChesskoAndroid/.../ui/SettingsView.kt`): Statistika, Težina, Tabla, Figure,
 // Igra i pravila, Jezik (jedan red), Izgled, Ostalo, O aplikaciji.
 
 struct SettingsSheet: View {
@@ -67,9 +66,6 @@ struct SettingsSheet: View {
     var gameViewModel: GameViewModel
     var localization: LocalizationManager
     @Environment(\.dismiss) private var dismiss
-
-    /// spec § 15: adaptivna mreža, najmanje 88 pt po koloni (teme i stilovi isto).
-    private let tileColumns = [GridItem(.adaptive(minimum: 88), spacing: DS.Space.s, alignment: .top)]
 
     @AppStorage("soundEnabled")          private var soundEnabled:          Bool   = true
     @AppStorage("hapticsEnabled")        private var hapticsEnabled:        Bool   = true
@@ -96,31 +92,25 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: DS.Space.xl) {
-                    statisticsGroup
-                    difficultyGroup
-                    boardGroup
-                    piecesGroup
-                    gameplayGroup
-                    languageGroup
-                    appearanceGroup
-                    otherGroup
-                    aboutGroup
-                }
-                .padding(.horizontal, DS.Space.l)
-                .padding(.vertical, DS.Space.l)
-            }
-            // spec § 3: podloga ekrana je `DS.ground`, grupe `DS.surface` — nijedna sistemska boja.
-            .background(DS.ground)
-            .toolbarBackground(DS.ground, for: .navigationBar)
-            .navigationTitle(Loc("Podešavanja"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(Loc("Gotovo")) { dismiss() }
+            VStack(spacing: 0) {
+                DSTitleBar(title: Loc("Podešavanja"), onClose: { dismiss() })
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        statisticsGroup
+                        difficultyGroup
+                        boardGroup
+                        piecesGroup
+                        gameplayGroup
+                        languageGroup
+                        appearanceGroup
+                        otherGroup
+                        aboutGroup
+                    }
+                    .settingsColumn()
                 }
             }
+            .background(DS.ground.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .alert(Loc("Potvrda"), isPresented: $showResetStatsConfirm) {
                 Button(Loc("Resetuj"), role: .destructive) {
                     StatsManager.shared.resetStats()
@@ -138,335 +128,212 @@ struct SettingsSheet: View {
 
     private var statisticsGroup: some View {
         let stats = StatsManager.shared
-        return SettingsGroup(title: Loc("Statistika igranja")) {
-            VStack(spacing: DS.Space.m) {
-                HStack {
-                    StatBox(label: Loc("Odigrano"), value: "\(stats.gamesPlayed)", color: DS.ink)
-                    Spacer()
-                    StatBox(label: Loc("Pobede"), value: "\(stats.gamesWon)", color: DS.success)
-                    Spacer()
-                    StatBox(label: Loc("Porazi"), value: "\(stats.gamesLost)", color: DS.danger)
-                    Spacer()
-                    // spec § 15: „Remi" nije upozorenje — `ink`.
-                    StatBox(label: Loc("Remi"), value: "\(stats.gamesDrawn)", color: DS.ink)
+        return VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Statistika igranja"))
+            SettingsRowDivider()
+            StatGrid(items: [
+                .init(label: Loc("Odigrano"), value: "\(stats.gamesPlayed)", color: DS.ink),
+                .init(label: Loc("Pobede"), value: "\(stats.gamesWon)", color: DS.success),
+                .init(label: Loc("Porazi"), value: "\(stats.gamesLost)", color: DS.danger),
+                // „Remi" nije upozorenje — `ink`.
+                .init(label: Loc("Remi"), value: "\(stats.gamesDrawn)", color: DS.ink),
+            ])
+            SettingsRowDivider()
+            StatGrid(items: [
+                .init(label: Loc("Uspešnost"), value: LocPercent(Double(stats.winRate), fractionDigits: 0), color: DS.ink),
+                .init(label: Loc("Najbolji niz"), value: "\(stats.bestWinStreak)", color: DS.warning),
+                .init(label: Loc("Rešeno zadataka"), value: "\(stats.puzzlesSolved)", color: DS.ink),
+                .init(label: Loc("Rejting zadataka"), value: "\(stats.puzzleRating)", color: DS.ink),
+            ])
+            if stats.gamesPlayed > 0 || stats.puzzlesSolved > 0 {
+                Button(role: .destructive) {
+                    showResetStatsConfirm = true
+                } label: {
+                    Text(Loc("Resetuj statistiku"))
+                        .font(.appFont(.callout))
+                        .foregroundStyle(DS.danger)
+                        .settingsRow()
                 }
-
-                SettingsRowDivider()
-
-                HStack {
-                    StatBox(label: Loc("Uspešnost"), value: LocPercent(Double(stats.winRate), fractionDigits: 0), color: DS.ink)
-                    Spacer()
-                    StatBox(label: Loc("Najbolji niz"), value: "\(stats.bestWinStreak) 🔥", color: DS.warning)
-                    Spacer()
-                    StatBox(label: Loc("Rešeno zadataka"), value: "\(stats.puzzlesSolved) 🧩", color: DS.ink)
-                    Spacer()
-                    StatBox(label: Loc("Rejting zadataka"), value: "\(stats.puzzleRating)", color: DS.ink)
-                }
-
-                if stats.gamesPlayed > 0 || stats.puzzlesSolved > 0 {
-                    SettingsRowDivider()
-                    Button(role: .destructive) {
-                        showResetStatsConfirm = true
-                    } label: {
-                        Text(Loc("Resetuj statistiku"))
-                            .font(.dsCaption.weight(.medium))
-                            .foregroundStyle(DS.danger)
-                    }
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                }
+                .buttonStyle(DSPressableButtonStyle())
             }
-            .padding(DS.Space.l)
         }
     }
 
     private var difficultyGroup: some View {
-        SettingsGroup(title: Loc("Težina protivnika (AI)")) {
-            let all = Array(GameDifficulty.allCases.enumerated())
-            ForEach(all, id: \.element) { index, diff in
-                if index > 0 { SettingsRowDivider() }
-                Button {
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Težina protivnika (AI)"))
+            ForEach(GameDifficulty.allCases, id: \.self) { diff in
+                choiceRow(diff.title, detail: diff.subtitle,
+                          isSelected: gameViewModel.difficulty == diff) {
                     gameViewModel.setDifficulty(diff)
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(diff.title)
-                                .font(.dsBody)
-                                .bold(gameViewModel.difficulty == diff)
-                                .foregroundStyle(gameViewModel.difficulty == diff ? DS.accent : DS.ink)
-                            Text(diff.subtitle)
-                                .font(.dsLabel)
-                                .foregroundStyle(DS.inkMuted)
-                        }
-                        Spacer()
-                        if gameViewModel.difficulty == diff {
-                            Image(systemName: "checkmark")
-                                .foregroundStyle(DS.accent)
-                        }
-                    }
-                    .settingsRowPadding()
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
             }
         }
     }
 
-    // spec § 15: jedan naslov po grupi — bez unutrašnjeg „Tema table" ispod „Izgled table".
     private var boardGroup: some View {
-        SettingsGroup(title: Loc("Izgled table")) {
-            LazyVGrid(columns: tileColumns, spacing: DS.Space.m) {
-                // Podaci iz `BoardTheme.allCases` — brisanje/dodavanje teme je izmena enum-a.
-                ForEach(BoardTheme.allCases) { theme in
-                    let isSelected = boardTheme == theme.rawValue
-                    Button {
-                        boardTheme = theme.rawValue
-                    } label: {
-                        VStack(spacing: DS.Space.xs + 2) {
-                            VStack(spacing: 0) {
-                                HStack(spacing: 0) {
-                                    theme.lightSquareColor.frame(width: 22, height: 22)
-                                    theme.darkSquareColor.frame(width: 22, height: 22)
-                                }
-                                HStack(spacing: 0) {
-                                    theme.darkSquareColor.frame(width: 22, height: 22)
-                                    theme.lightSquareColor.frame(width: 22, height: 22)
-                                }
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.s))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: DS.Radius.s)
-                                    .strokeBorder(isSelected ? DS.accent : DS.line, lineWidth: isSelected ? 2.5 : 1)
-                            )
-                            .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
-
-                            SettingsTileLabel(text: theme.label, isSelected: isSelected)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Tabla"))
+            // Podaci iz `BoardTheme.allCases` — brisanje/dodavanje teme je izmena enum-a.
+            SettingsTiles(items: BoardTheme.allCases, minTile: 48, label: \.label,
+                          isSelected: { boardTheme == $0.rawValue },
+                          select: { boardTheme = $0.rawValue }) { theme in
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        theme.lightSquareColor
+                        theme.darkSquareColor
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    HStack(spacing: 0) {
+                        theme.darkSquareColor
+                        theme.lightSquareColor
+                    }
                 }
             }
-            .padding(DS.Space.l)
-
-            SettingsRowDivider()
-            toggleRow(Loc("Prikaži koordinate"), systemImage: "character.textbox", isOn: $showCoordinates)
-            SettingsRowDivider()
-            toggleRow(Loc("Prikaži poslednji potez"), systemImage: "arrow.left.and.right.square", isOn: $showLastMoveHighlight)
-            SettingsRowDivider()
-            toggleRow(Loc("Prikaži moguća polja"), systemImage: "circle.dashed", isOn: $showLegalMoves)
-            SettingsRowDivider()
-            toggleRow(Loc("Prevlačenje levo/desno"), systemImage: "arrow.left.and.right", isOn: $swipeToChangeBoardTheme)
+            toggleRow(Loc("Prikaži koordinate"), isOn: $showCoordinates)
+            toggleRow(Loc("Prikaži poslednji potez"), isOn: $showLastMoveHighlight)
+            toggleRow(Loc("Prikaži moguća polja"), isOn: $showLegalMoves)
+            toggleRow(Loc("Prevlačenje levo/desno"), isOn: $swipeToChangeBoardTheme)
         }
     }
 
-    // spec § 15: bez unutrašnjeg „Stil" ispod „Stil figura".
     private var piecesGroup: some View {
-        SettingsGroup(title: Loc("Stil figura")) {
-            LazyVGrid(columns: tileColumns, spacing: DS.Space.m) {
-                // Podaci iz `PieceStyle.allCases` — brisanje/dodavanje stila je izmena enum-a.
-                ForEach(PieceStyle.allCases) { style in
-                    let isSelected = pieceStyle == style.rawValue
-                    Button {
-                        pieceStyle = style.rawValue
-                    } label: {
-                        VStack(spacing: DS.Space.xs + 2) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: DS.Radius.s)
-                                    .fill(DS.fill)
-                                    .frame(width: 44, height: 44)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: DS.Radius.s)
-                                            .strokeBorder(isSelected ? DS.accent : DS.line, lineWidth: isSelected ? 2 : 1)
-                                    )
-                                PieceImageView(
-                                    piece: ChessPiece(type: .knight, color: .white),
-                                    styleOverride: style
-                                )
-                                .frame(width: 30, height: 30)
-                            }
-                            .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
-
-                            SettingsTileLabel(text: style.label, isSelected: isSelected)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+        let theme = BoardTheme(rawValue: boardTheme) ?? .classic
+        return VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Figure"))
+            // Podaci iz `PieceStyle.allCases` — brisanje/dodavanje stila je izmena enum-a.
+            // Figura stoji na tamnom polju izabrane teme (staklene bele se na svetlom ne vide).
+            SettingsTiles(items: PieceStyle.allCases, minTile: 56, label: \.label,
+                          isSelected: { pieceStyle == $0.rawValue },
+                          select: { pieceStyle = $0.rawValue }) { style in
+                ZStack {
+                    theme.darkSquareColor
+                    PieceImageView(piece: ChessPiece(type: .knight, color: .white), styleOverride: style)
+                        .padding(7)
                 }
             }
-            .padding(DS.Space.l)
-
-            SettingsRowDivider()
-            toggleRow(Loc("Prevlačenje gore/dole"), systemImage: "arrow.up.and.down", isOn: $swipeToChangePieceStyle)
+            toggleRow(Loc("Prevlačenje gore/dole"), isOn: $swipeToChangePieceStyle)
         }
     }
 
     private var gameplayGroup: some View {
-        SettingsGroup(title: Loc("Igra i pravila")) {
-            toggleRow(Loc("Automatska promocija u damu"), systemImage: "crown", isOn: $autoPromoteToQueen)
-            SettingsRowDivider()
-            toggleRow(Loc("Rotiraj tablu u lokalnoj igri"), systemImage: "arrow.triangle.2.circlepath", isOn: $rotateBoardInLocalPlay)
-            SettingsRowDivider()
-            toggleRow(Loc("Evaluaciona traka (Eval Bar)"), systemImage: "chart.bar.xaxis", isOn: $showEvalBar)
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Igra i pravila"))
+            toggleRow(Loc("Automatska promocija u damu"), isOn: $autoPromoteToQueen)
+            toggleRow(Loc("Rotiraj tablu u lokalnoj igri"), isOn: $rotateBoardInLocalPlay)
+            toggleRow(Loc("Evaluaciona traka"), isOn: $showEvalBar)
                 .onChange(of: showEvalBar) { _, _ in
                     gameViewModel.updateEvaluation()
                 }
         }
     }
 
-    /// spec § 15: jezik je JEDAN red „Jezik · Srpski ›" u šestoj grupi; lista je na
-    /// sledećem ekranu. Grupa nema naslov — naslov „Jezik" iznad reda „Jezik" bio bi dupli.
+    /// Jezik je JEDAN red „Jezik · Srpski ›"; lista je na sledećem ekranu. Bez
+    /// naslova — naslov „Jezik" iznad reda „Jezik" bio bi dupli.
     private var languageGroup: some View {
-        SettingsGroup(title: nil) {
-            NavigationLink {
-                LanguageListView(localization: localization)
-            } label: {
-                HStack(spacing: DS.Space.m) {
-                    rowIcon("globe")
-                    Text(Loc("Jezik"))
-                        .font(.dsBody)
-                        .foregroundStyle(DS.ink)
-                    Spacer(minLength: DS.Space.s)
-                    Text(currentLanguageLabel)
-                        .font(.dsBody)
-                        .foregroundStyle(DS.inkMuted)
-                        .lineLimit(1)
-                    Image(systemName: "chevron.right")
-                        .font(.dsCaption.weight(.semibold))
-                        .foregroundStyle(DS.inkMuted)
-                }
-                .settingsRowPadding()
-                .contentShape(Rectangle())
+        NavigationLink {
+            LanguageListView(localization: localization)
+        } label: {
+            HStack(spacing: DS.Space.m) {
+                Text(Loc("Jezik"))
+                    .font(.appFont(.callout))
+                    .foregroundStyle(DS.ink)
+                Spacer(minLength: DS.Space.s)
+                Text(currentLanguageLabel)
+                    .font(.appFont(.callout))
+                    .foregroundStyle(DS.inkMuted)
+                DSIcon("desno", size: 18)
+                    .foregroundStyle(DS.inkMuted)
             }
-            .buttonStyle(.plain)
+            .settingsRow()
         }
+        .buttonStyle(DSPressableButtonStyle())
+        .padding(.top, DS.Space.xl)
     }
 
     private var appearanceGroup: some View {
-        SettingsGroup(title: Loc("Izgled")) {
-            themeRow(Loc("Sistem"), value: "system", icon: "circle.lefthalf.filled")
-            SettingsRowDivider()
-            themeRow(Loc("Svetla"), value: "light",  icon: "sun.max")
-            SettingsRowDivider()
-            themeRow(Loc("Tamna"),  value: "dark",   icon: "moon")
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Izgled"))
+            themeRow(Loc("Sistem"), value: "system")
+            themeRow(Loc("Svetla"), value: "light")
+            themeRow(Loc("Tamna"), value: "dark")
         }
     }
 
     private var otherGroup: some View {
-        SettingsGroup(title: Loc("Ostalo")) {
-            toggleRow(Loc("Zvuk"), systemImage: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill", isOn: $soundEnabled)
-            SettingsRowDivider()
-            toggleRow(Loc("Vibracija"), systemImage: hapticsEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash", isOn: $hapticsEnabled)
+        VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("Ostalo"))
+            toggleRow(Loc("Zvuk"), isOn: $soundEnabled)
+            toggleRow(Loc("Vibracija"), isOn: $hapticsEnabled)
         }
     }
 
     private var aboutGroup: some View {
-        SettingsGroup(title: Loc("O aplikaciji")) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Chessko")
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return VStack(alignment: .leading, spacing: 0) {
+            SettingsHeading(Loc("O aplikaciji"))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: "Chessko")
                     .font(.dsHeading)
                     .foregroundStyle(DS.ink)
-                Text(Loc("Verzija 1.0.0"))
-                    .font(.dsBody)
+                Text(LocF("Verzija %@", version))
+                    .font(.dsFootnote)
                     .foregroundStyle(DS.inkMuted)
-
-                SettingsRowDivider()
-                    .padding(.vertical, 4)
-
                 Text(Loc("Ova aplikacija je otvorenog koda, koristi Stockfish šahovski pokretač pod GPLv3 licencom i preuzima šahovske zadatke iz slobodne Lichess baze."))
-                    .font(.dsCaption)
+                    .font(.dsFootnote)
                     .foregroundStyle(DS.inkMuted)
-                    .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 16) {
-                    Link(destination: URL(string: "https://stockfishchess.org")!) {
-                        Label("Stockfish", systemImage: "safari")
-                            .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(DS.accent)
-                    }
-                    Link(destination: URL(string: "https://lichess.org")!) {
-                        Label("Lichess", systemImage: "safari")
-                            .font(.dsCaption.weight(.semibold))
-                            .foregroundStyle(DS.accent)
-                    }
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 2)
+                    .padding(.top, DS.Space.s)
             }
+            .padding(.vertical, DS.Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DS.Space.l)
+            .overlay(alignment: .top) { DS.line.frame(height: 1) }
+            linkRow("Stockfish", url: "https://stockfishchess.org")
+            linkRow("Lichess", url: "https://lichess.org")
         }
     }
 
     // MARK: Rows
 
-    struct StatBox: View {
-        let label: String
-        let value: String
-        let color: Color
-
-        var body: some View {
-            VStack(spacing: 2) {
-                Text(value)
-                    .font(.dsHeading)
-                    .bold()
-                    .foregroundStyle(color)
-                Text(label)
-                    .font(.dsLabel)
-                    .foregroundStyle(DS.inkMuted)
-                    .multilineTextAlignment(.center)
-            }
-        }
-    }
-
-    /// spec § 15: ikone u redovima su `inkMuted` (5,86 / 5,43), ne `accent`.
-    private func rowIcon(_ systemImage: String) -> some View {
-        Image(systemName: systemImage)
-            .font(.dsBody)
-            .foregroundStyle(DS.inkMuted)
-            .frame(width: 24)
-    }
-
-    private func toggleRow(_ title: String, systemImage: String, isOn: Binding<Bool>) -> some View {
+    private func toggleRow(_ title: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
-            HStack(spacing: DS.Space.m) {
-                rowIcon(systemImage)
-                Text(title)
-                    .font(.dsBody)
-                    .foregroundStyle(DS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(title)
+                .font(.appFont(.callout))
+                .foregroundStyle(DS.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .tint(DS.accent)
-        .padding(.horizontal, DS.Space.l)
-        .padding(.vertical, DS.Space.s)
-        .frame(minHeight: 44)
+        .settingsRow()
     }
 
-    private func themeRow(_ label: String, value: String, icon: String) -> some View {
-        Button {
-            colorScheme = value
-        } label: {
-            HStack(spacing: DS.Space.m) {
-                rowIcon(icon)
-                Text(label)
-                    .font(.dsBody)
-                    .foregroundStyle(DS.ink)
-                Spacer()
-                if colorScheme == value {
-                    Image(systemName: "checkmark").foregroundStyle(DS.accent)
-                }
-            }
-            .settingsRowPadding()
-            .contentShape(Rectangle())
+    /// Red sa jednim od više izbora: izabran je `accent`, sa kvačicom.
+    private func choiceRow(_ title: String, detail: String? = nil, isSelected: Bool,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            SettingsChoiceLabel(title: title, detail: detail, isSelected: isSelected)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(colorScheme == value ? .isSelected : [])
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func themeRow(_ label: String, value: String) -> some View {
+        choiceRow(label, isSelected: colorScheme == value) {
+            colorScheme = value
+        }
+    }
+
+    private func linkRow(_ title: String, url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            HStack {
+                Text(verbatim: title)
+                    .font(.appFont(.callout))
+                    .foregroundStyle(DS.accent)
+                Spacer()
+                DSIcon("desno", size: 18)
+                    .foregroundStyle(DS.inkMuted)
+            }
+            .settingsRow()
+        }
+        .buttonStyle(DSPressableButtonStyle())
     }
 
     private var currentLanguageLabel: String {
@@ -479,7 +346,7 @@ struct SettingsSheet: View {
     }
 }
 
-// MARK: - Language list (spec § 15)
+// MARK: - Language list
 
 /// Lista jezika, isti redosled na obe platforme: Sistem, pa `AppLanguage.all`
 /// (Deutsch, English, Français, Italiano, Srpski, Русский, हिन्दी, 中文 (简体)).
@@ -489,20 +356,20 @@ private struct LanguageListView: View {
     var localization: LocalizationManager
 
     var body: some View {
+        // Sistemska traka ostaje zbog prevlačenja za povratak.
         ScrollView {
-            SettingsGroup(title: nil) {
+            VStack(spacing: 0) {
                 languageRow(code: nil,
                             name: Loc("Sistem"),
                             detail: AppLanguage.all.first(where: { $0.code == LocalizationManager.systemFallback() })?.endonym)
                 ForEach(AppLanguage.all) { lang in
-                    SettingsRowDivider()
                     languageRow(code: lang.code, name: lang.endonym, detail: nil)
                 }
             }
-            .padding(DS.Space.l)
+            .padding(.top, DS.Space.s)
+            .settingsColumn()
         }
-        .background(DS.ground)
-        .toolbarBackground(DS.ground, for: .navigationBar)
+        .background(DS.ground.ignoresSafeArea())
         .navigationTitle(Loc("Jezik"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -512,54 +379,32 @@ private struct LanguageListView: View {
         return Button {
             localization.setLanguage(code)
         } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(.dsBody)
-                        .foregroundStyle(isSelected ? DS.accent : DS.ink)
-                    if let detail {
-                        Text(detail)
-                            .font(.dsCaption)
-                            .foregroundStyle(DS.inkMuted)
-                    }
-                }
-                Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark").foregroundStyle(DS.accent)
-                }
-            }
-            .settingsRowPadding()
-            .contentShape(Rectangle())
+            SettingsChoiceLabel(title: name, detail: detail, isSelected: isSelected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(DSPressableButtonStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-// MARK: - Grouped list building blocks (spec § 3, § 15)
+// MARK: - Delovi
 
-/// Grupa: naslov (`DSSectionHeader`, opciono) + `surface` kartica sa 1 pt `line` ivicom.
-/// Redovi se razdvajaju sa `SettingsRowDivider()` (spec § 3 „Grupe").
-private struct SettingsGroup<Content: View>: View {
-    let title: String?
-    @ViewBuilder let content: Content
-
+/// Naslov grupe: serif, zaglavlje za čitač ekrana.
+private struct SettingsHeading: View {
+    let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s) {
-            if let title {
-                DSSectionHeader(title)
-            }
-            VStack(spacing: 0) {
-                content
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
-            .dsCard()
-        }
+        // Naslov od jedne reči se smanjuje umesto da se prelomi usred reči.
+        DSSectionHeader(text)
+            .lineLimit(text.contains(" ") ? nil : 1)
+            .minimumScaleFactor(0.5)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, DS.Space.xl)
+            .padding(.bottom, DS.Space.m)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Razdelnik između redova grupe: 1 pt `DS.line`.
+/// Razdelnik: 1 pt `DS.line`.
 private struct SettingsRowDivider: View {
     var body: some View {
         DS.line
@@ -568,30 +413,186 @@ private struct SettingsRowDivider: View {
     }
 }
 
-/// Labela ispod pločice teme/stila — spec § 15: `Type.caption`, najviše 2 reda sa
-/// rezervisanom visinom, `minimumScaleFactor(0.9)`.
-private struct SettingsTileLabel: View {
-    let text: String
+private struct SettingsChoiceLabel: View {
+    let title: String
+    let detail: String?
     let isSelected: Bool
 
     var body: some View {
-        Text(text)
-            .font(.dsCaption.weight(isSelected ? .semibold : .medium))
-            .foregroundStyle(isSelected ? DS.accent : DS.ink)
-            .multilineTextAlignment(.center)
-            .lineLimit(2, reservesSpace: true)
-            .minimumScaleFactor(0.9)
-            .frame(maxWidth: .infinity)
+        HStack(spacing: DS.Space.m) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.appFont(.callout).weight(isSelected ? .semibold : .regular))
+                    .foregroundStyle(isSelected ? DS.accent : DS.ink)
+                if let detail {
+                    Text(detail)
+                        .font(.dsFootnote)
+                        .foregroundStyle(DS.inkMuted)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if isSelected {
+                DSIcon("kvacica", size: 20)
+                    .foregroundStyle(DS.accent)
+            }
+        }
+        .settingsRow()
+    }
+}
+
+/// Mreža: kolona nikad uža od `minColumn`; kad ne staju sve, prelazi u nove redove.
+private struct WrappingGrid: Layout {
+    let minColumn: CGFloat
+    var spacing: CGFloat = 10
+    var rowSpacing: CGFloat = DS.Space.m
+
+    private func metrics(width: CGFloat, count: Int) -> (columns: Int, column: CGFloat) {
+        let fitting = Int((width + spacing) / (minColumn + spacing))
+        // Kad ne staju sve u jedan red, dva reda su ujednačena (3+3, a ne 5+1).
+        let columns = max(1, fitting >= count ? count : min(fitting, (count + 1) / 2))
+        return (columns, (width - CGFloat(columns - 1) * spacing) / CGFloat(columns))
+    }
+
+    private func rowHeights(_ subviews: Subviews, columns: Int, column: CGFloat) -> [CGFloat] {
+        stride(from: 0, to: subviews.count, by: columns).map { start in
+            subviews[start..<min(start + columns, subviews.count)]
+                .map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }
+                .max() ?? 0
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let (columns, column) = metrics(width: width, count: subviews.count)
+        let heights = rowHeights(subviews, columns: columns, column: column)
+        return CGSize(width: width,
+                      height: heights.reduce(0, +) + rowSpacing * CGFloat(max(0, heights.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (columns, column) = metrics(width: bounds.width, count: subviews.count)
+        let heights = rowHeights(subviews, columns: columns, column: column)
+        var y = bounds.minY
+        for (row, height) in heights.enumerated() {
+            for index in (row * columns)..<min((row + 1) * columns, subviews.count) {
+                let x = bounds.minX + CGFloat(index - row * columns) * (column + spacing)
+                subviews[index].place(at: CGPoint(x: x, y: y), anchor: .topLeading,
+                                      proposal: ProposedViewSize(width: column, height: height))
+            }
+            y += height + rowSpacing
+        }
+    }
+}
+
+/// Širina najduže reči iz `texts` u sistemskom fontu — kolona ne sme biti uža,
+/// da se nijedna reč ne lomi.
+private func longestWordWidth(_ texts: [String], size: CGFloat, weight: UIFont.Weight) -> CGFloat {
+    let font = UIFont.systemFont(ofSize: size, weight: weight)
+    let words = texts.flatMap { $0.split(separator: " ").map(String.init) }
+    return (words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0).rounded(.up) + 2
+}
+
+/// Red pločica (tema, stil): uzorak i ime ispod; izabrana ima okvir `accent` 2,5.
+private struct SettingsTiles<Item: Identifiable, Preview: View>: View {
+    let items: [Item]
+    let minTile: CGFloat
+    let label: (Item) -> String
+    let isSelected: (Item) -> Bool
+    let select: (Item) -> Void
+    @ViewBuilder let preview: (Item) -> Preview
+    @ScaledMetric(relativeTo: .caption2) private var labelSize: CGFloat = 11.5
+
+    var body: some View {
+        let longest = longestWordWidth(items.map(label), size: labelSize, weight: .semibold)
+        WrappingGrid(minColumn: max(minTile, longest)) {
+            ForEach(items) { item in
+                let selected = isSelected(item)
+                Button { select(item) } label: {
+                    VStack(spacing: 6) {
+                        preview(item)
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay {
+                                if selected {
+                                    // Okvir 2,5 sa razmakom 2 oko pločice.
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(DS.accent, lineWidth: 2.5)
+                                        .padding(-4.5)
+                                }
+                            }
+                        Text(label(item))
+                            .font(.system(size: labelSize, weight: selected ? .semibold : .regular))
+                            .foregroundStyle(selected ? DS.accent : DS.inkMuted)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .top)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(DSPressableButtonStyle())
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 14)
+    }
+}
+
+/// Brojevi statistike: veliki serif broj i ime ispod.
+private struct StatGrid: View {
+    struct Item: Identifiable {
+        var id: String { label }
+        let label: String
+        let value: String
+        let color: Color
+    }
+
+    let items: [Item]
+    @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 12
+
+    var body: some View {
+        WrappingGrid(minColumn: max(72, longestWordWidth(items.map(\.label), size: labelSize, weight: .regular)),
+                     spacing: DS.Space.s) {
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.value)
+                        .font(.dsNumber)
+                        .foregroundStyle(item.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(item.label)
+                        .font(.system(size: labelSize))
+                        .foregroundStyle(DS.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, DS.Space.m)
     }
 }
 
 private extension View {
-    /// Unutrašnji razmak reda u grupi: `Space.l` vodoravno, `Space.m` uspravno, najmanje 44 pt.
-    func settingsRowPadding() -> some View {
+    /// Red podešavanja: linija iznad, najmanje 53 pt.
+    func settingsRow() -> some View {
         self
-            .padding(.horizontal, DS.Space.l)
-            .padding(.vertical, DS.Space.m)
-            .frame(minHeight: 44)
+            .padding(.vertical, DS.Space.s)
+            .frame(maxWidth: .infinity, minHeight: 53, alignment: .leading)
+            .overlay(alignment: .top) { DS.line.frame(height: 1) }
+            .contentShape(Rectangle())
+    }
+
+    /// Čitljiva kolona: margine 20, na iPad-u najviše 560, u sredini.
+    func settingsColumn() -> some View {
+        self
+            .padding(.horizontal, 20)
+            .padding(.bottom, DS.Space.xl)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
     }
 }
 

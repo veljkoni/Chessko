@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Move History View
 //
-// Cela lista poteza (deli je i Analiza): tabela broj · beli · crni bez kartice,
+// Cela lista poteza (njene redove, `MoveTable`, deli i Analiza): tabela broj · beli · crni bez kartice,
 // redovi razdvojeni linijom `line`, izabran potez `warning` podebljan. Prazno
 // stanje: „Potezi će se pojaviti ovde".
 //
@@ -18,29 +18,9 @@ struct MoveHistoryView: View {
     var selectedMoveIndex: Int? = nil
     /// U živoj partiji (`selectedMoveIndex == nil`) istakni poslednji potez.
     var highlightsLastMoveWhenLive: Bool = true
-    /// Opciona klasa poteza po polutezu (od 0) — oznaka ispred notacije (Analiza).
-    var moveClass: ((Int) -> MoveClass?)? = nil
     var onSelectMove: ((Int) -> Void)? = nil
 
     static let rowHeight: CGFloat = 44
-
-    private struct MoveRow: Identifiable {
-        let id: Int          // 0-based broj reda
-        var number: Int { id + 1 }
-        let whitePly: Int
-        let blackPly: Int?
-    }
-
-    private var rows: [MoveRow] {
-        stride(from: 0, to: notations.count, by: 2).map { i in
-            MoveRow(id: i / 2, whitePly: i, blackPly: i + 1 < notations.count ? i + 1 : nil)
-        }
-    }
-
-    private func isSelected(_ ply: Int) -> Bool {
-        if let sel = selectedMoveIndex { return sel == ply + 1 }
-        return highlightsLastMoveWhenLive && ply == notations.count - 1
-    }
 
     var body: some View {
         Group {
@@ -54,11 +34,10 @@ struct MoveHistoryView: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(spacing: 0) {
-                            ForEach(rows) { row in
-                                rowView(row).id(row.id)
-                            }
-                        }
+                        MoveTable(notations: notations,
+                                  selectedMoveIndex: selectedMoveIndex,
+                                  highlightsLastMoveWhenLive: highlightsLastMoveWhenLive,
+                                  onSelectMove: onSelectMove)
                     }
                     .overlay(alignment: .top) { DS.line.frame(height: 1) }
                     .scrollBounceBehavior(.basedOnSize)
@@ -88,8 +67,49 @@ struct MoveHistoryView: View {
             proxy.scrollTo(target, anchor: .center)
         }
     }
+}
 
-    @ViewBuilder
+// MARK: - Tabela poteza
+
+/// Redovi tabele bez sopstvenog skrola: Igra ih stavlja u listu iznad, Analiza u
+/// skrol celog ekrana (pa redovi rastu sa veličinom teksta i ništa se ne seče).
+struct MoveTable: View {
+    let notations: [String]
+    var selectedMoveIndex: Int? = nil
+    var highlightsLastMoveWhenLive: Bool = true
+    /// Sa klasom (Analiza): oznaka stoji IZA poteza, a izabran potez je podebljan na
+    /// blagoj tinti — zlatna tu već znači netačnost i grešku.
+    var moveClass: ((Int) -> MoveClass?)? = nil
+    /// Potez koji se ističe samo debljinom (prelomni potez).
+    var emphasizedPly: Int? = nil
+    var onSelectMove: ((Int) -> Void)? = nil
+
+    private struct MoveRow: Identifiable {
+        let id: Int          // 0-based broj reda
+        var number: Int { id + 1 }
+        let whitePly: Int
+        let blackPly: Int?
+    }
+
+    private var rows: [MoveRow] {
+        stride(from: 0, to: notations.count, by: 2).map { i in
+            MoveRow(id: i / 2, whitePly: i, blackPly: i + 1 < notations.count ? i + 1 : nil)
+        }
+    }
+
+    private func isSelected(_ ply: Int) -> Bool {
+        if let sel = selectedMoveIndex { return sel == ply + 1 }
+        return highlightsLastMoveWhenLive && ply == notations.count - 1
+    }
+
+    var body: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(rows) { row in
+                rowView(row).id(row.id)
+            }
+        }
+    }
+
     private func rowView(_ row: MoveRow) -> some View {
         HStack(spacing: 0) {
             Text(verbatim: "\(row.number)")
@@ -106,31 +126,42 @@ struct MoveHistoryView: View {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
         }
-        .frame(minHeight: Self.rowHeight)
+        .frame(minHeight: MoveHistoryView.rowHeight)
         .overlay(alignment: .bottom) { DS.line.frame(height: 1) }
     }
 
-    @ViewBuilder
     private func moveCell(ply: Int, number: Int, isWhite: Bool) -> some View {
         let selected = isSelected(ply)
         let notation = notations[ply]
         let cls = moveClass?(ply)
+        let isAnalysis = moveClass != nil
         let moveLabel = isWhite ? "\(number). \(notation)" : "\(number)… \(notation)"
+        let bold = selected || emphasizedPly == ply
 
-        Button {
+        return Button {
             onSelectMove?(ply + 1)
         } label: {
-            HStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 9) {
+                Text(notation)
+                    .font(.dsMoves)
+                    .fontWeight(bold ? .bold : .medium)
+                    .foregroundStyle(selected && !isAnalysis ? DS.warning : DS.ink)
                 if let cls {
                     MoveClassBadge(moveClass: cls)
                 }
-                Text(notation)
-                    .font(.dsMoves)
-                    .fontWeight(selected ? .bold : .medium)
-                    .foregroundStyle(selected ? DS.warning : DS.ink)
-                    .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, minHeight: MoveHistoryView.rowHeight, alignment: .leading)
+            .background {
+                if selected && isAnalysis {
+                    RoundedRectangle(cornerRadius: DS.Radius.s, style: .continuous)
+                        .fill(DS.selectionTint)
+                        .padding(.vertical, 4)
+                        .padding(.leading, -6)
+                        .padding(.trailing, 6)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(DSPressableButtonStyle())
