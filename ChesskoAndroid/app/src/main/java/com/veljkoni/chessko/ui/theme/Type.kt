@@ -289,6 +289,23 @@ object Type {
         lineHeight = 15.sp
     )
 
+    /** Red ispod imena ili naslova, 13 (iOS `dsFootnote`). */
+    val footnote: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 18.sp
+    )
+
+    /** Potezi u redu i listi: 15 medium, cifre jednake sirine (iOS `dsMoves`). */
+    val moves: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontFeatureSettings = "tnum"
+    )
+
     /** Natpis u donjoj traci i rail-u: 11,5 semibold (iOS `dsTabLabel`). */
     val tab: TextStyle = TextStyle(
         fontFamily = FontFamily.Default,

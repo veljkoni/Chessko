@@ -316,7 +316,7 @@ private fun OnlineGameContent(
     }
 }
 
-// ── Kartice ───────────────────────────────────────────────────────────────────
+// ── Igraci ───────────────────────────────────────────────────────────────────
 
 private fun isActive(game: GameViewModel, color: PieceColor): Boolean =
     game.gameState.currentTurn == color && !game.isGameOver && game.onlineResult == null
@@ -331,7 +331,7 @@ private fun captured(game: GameViewModel, color: PieceColor) =
 private fun FriendCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceStyle) {
     val color = if (game.playerColor == PieceColor.WHITE) PieceColor.BLACK else PieceColor.WHITE
     val active = isActive(game, color)
-    PlayerCard(
+    DSPlayerRow(
         color = color,
         name = loc("Prijatelj"),
         pieceStyle = pieceStyle,
@@ -362,7 +362,7 @@ private fun MyCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceSt
         active -> PlayerCardStatus.ToMove(inCheck = isInCheck(game, color))
         else -> null
     }
-    PlayerCard(
+    DSPlayerRow(
         color = color,
         name = loc("Ti"),
         pieceStyle = pieceStyle,
@@ -375,7 +375,7 @@ private fun MyCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceSt
 }
 
 /**
- * Sat strane u kartici. Crta se samo dok partija sa satom TRAJE (`Playing`), a
+ * Sat strane u redu igraca. Crta se samo dok partija sa satom TRAJE (`Playing`), a
  * osvezava na 100 ms samo tada; bez sata nema nijedne periodicne rekompozicije.
  * Lokalna nula je samo `0:00` — nista ne reaguje, kraj dolazi od servera (`flag`).
  */
@@ -387,7 +387,7 @@ private fun OnlineClockText(vm: OnlineViewModel, color: PieceColor, active: Bool
     Text(
         text = OnlineViewModel.clockText(ms),
         color = if (ms < 10_000) DS.danger else if (active) DS.ink else DS.inkMuted,
-        style = Type.clock(Type.title.fontSize),
+        style = Type.clock(Type.number.fontSize),
         maxLines = 1,
         modifier = Modifier.testTag("online.clock.$color")
     )
@@ -491,7 +491,7 @@ private fun DrawOfferBox(vm: OnlineViewModel) {
             Button(
                 onClick = { vm.answerDraw(false) },
                 shape = ButtonShape,
-                colors = dsSecondaryButtonColors(),
+                colors = dsSecondaryButtonColors(onSurface = true),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
             ) { Text(text = loc("Odbij"), style = Type.body, fontWeight = FontWeight.Bold) }
         }

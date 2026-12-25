@@ -90,8 +90,6 @@ add("Ti", "You", "Vous", "Du", "Tu", "Вы", "你", "आप")
 # na objavama koje se vide u SVAKOJ partiji (sah, mat).
 # "Beli"/"Crni" NISU ovde: kljucevi "beli"/"crni" postoje, a generisanje simbola
 # im pravi isti simbol pa build puca. GameView zato koristi `.capitalized`.
-add("Beli igra", "White to move", "Aux blancs de jouer", "Weiß am Zug", "Muove il Bianco", "Ход белых", "白方走棋", "सफ़ेद की चाल")
-add("Crni igra", "Black to move", "Aux noirs de jouer", "Schwarz am Zug", "Muove il Nero", "Ход чёрных", "黑方走棋", "काली की चाल")
 add("Šah! Beli kralj je napadnut.", "Check! The white king is under attack.", "Échec ! Le roi blanc est attaqué.", "Schach! Der weiße König wird angegriffen.", "Scacco! Il re bianco è sotto attacco.", "Шах! Белый король под боем.", "将军！白王受到攻击。", "शह! सफ़ेद राजा पर हमला है।")
 add("Šah! Crni kralj je napadnut.", "Check! The black king is under attack.", "Échec ! Le roi noir est attaqué.", "Schach! Der schwarze König wird angegriffen.", "Scacco! Il re nero è sotto attacco.", "Шах! Чёрный король под боем.", "将军！黑王受到攻击。", "शह! काले राजा पर हमला है।")
 add("Predati partiju?", "Resign the game?", "Abandonner la partie ?", "Partie aufgeben?", "Abbandonare la partita?", "Сдать партию?", "认输？", "बाज़ी छोड़ें?")
@@ -108,7 +106,6 @@ add("Težak", "Hard", "Difficile", "Schwer", "Difficile", "Сложный", "困
 # ── Game status messages ────────────────────────────────────────────────────
 add("Tvoj potez", "Your move", "À vous de jouer", "Du bist am Zug", "Tocca a te", "Ваш ход", "轮到你了", "आपकी चाल")
 add("Prijatelj je na potezu", "Your friend’s move", "Au tour de ton ami", "Dein Freund ist am Zug", "Tocca al tuo amico", "Ход друга", "轮到朋友了", "दोस्त की चाल")
-add("Računar razmišlja...", "Computer is thinking…", "L’ordinateur réfléchit…", "Computer denkt nach…", "Il computer sta pensando…", "Компьютер думает…", "电脑思考中…", "कंप्यूटर सोच रहा है…")
 add("Šah! Tvoj kralj je napadnut.", "Check! Your king is under attack.", "Échec ! Votre roi est attaqué.", "Schach! Dein König wird angegriffen.", "Scacco! Il tuo re è sotto attacco.", "Шах! Ваш король под атакой.", "将军！你的国王被攻击。", "शह! आपके राजा पर हमला है।")
 add("Šah! Napadaš kralja.", "Check! You attack the king.", "Échec ! Vous attaquez le roi.", "Schach! Du greifst den König an.", "Scacco! Attacchi il re.", "Шах! Вы атакуете короля.", "将军！你在攻击对方国王。", "शह! आप राजा पर हमला कर रहे हैं।")
 add("Pat – remi!", "Stalemate – draw!", "Pat – nulle !", "Patt – remis!", "Stallo – patta!", "Пат – ничья!", "逼和——平局！", "गतिरोध – ड्रॉ!")
@@ -475,6 +472,16 @@ add("Partija je predata · pobeda crnih", "Game resigned · Black wins", "Partie
 add("Pregled partije", "Game Review", "Analyse de la partie", "Partieanalyse", "Revisione partita", "Обзор партии", "复盘分析", "खेल समीक्षा")
 add("Početna pozicija", "Initial position", "Position initiale", "Ausgangsposition", "Posizione iniziale", "Начальная позиция", "初始位置", "प्रारंभिक स्थिति")
 add("Potez %d od %d", "Move %d of %d", "Coup %d sur %d", "Zug %d von %d", "Mossa %d di %d", "Ход %d из %d", "第 %d 步（共 %d 步）", "चाल %d / %d")
+# Izgled „Veče", ekran Igra: naslov ko je na potezu, poslednji potez, pregled partije.
+add("Ti si na potezu", "Your turn", "À toi de jouer", "Du bist am Zug", "Tocca a te", "Твой ход", "轮到你了", "तुम्हारी चाल")
+add("Računar razmišlja", "Computer is thinking", "L’ordinateur réfléchit", "Computer denkt nach", "Il computer sta pensando", "Компьютер думает", "电脑思考中", "कंप्यूटर सोच रहा है")
+add("Beli je na potezu", "White to move", "Aux Blancs de jouer", "Weiß am Zug", "Muove il Bianco", "Ход белых", "白方走棋", "सफ़ेद की चाल")
+add("Crni je na potezu", "Black to move", "Aux Noirs de jouer", "Schwarz am Zug", "Muove il Nero", "Ход чёрных", "黑方走棋", "काले की चाल")
+add("Poslednji potez: %@", "Last move: %@", "Dernier coup : %@", "Letzter Zug: %@", "Ultima mossa: %@", "Последний ход: %@", "上一步：%@", "पिछली चाल: %@")
+add("oko %@", "about %@", "environ %@", "etwa %@", "circa %@", "около %@", "约 %@", "लगभग %@")
+add("Prethodni", "Previous", "Précédent", "Zurück", "Precedente", "Предыдущий", "上一步", "पिछला")
+add("Sledeći", "Next", "Suivant", "Weiter", "Successivo", "Следующий", "下一步", "अगला")
+add("Kraj", "End", "Fin", "Ende", "Fine", "Конец", "末尾", "अंत")
 add("Evaluaciona traka (Eval Bar)", "Evaluation Bar (Eval Bar)", "Barre d'évaluation (Eval Bar)", "Bewertungsleiste (Eval Bar)", "Barra di valutazione (Eval Bar)", "Шкала оценки (Eval Bar)", "局面评估条（Eval Bar）", "मूल्यांकन पट्टी (Eval Bar)")
 add("Prikazuje ocenu pozicije u realnom vremenu pored table", "Shows real-time position evaluation next to the board", "Affiche l'évaluation en temps réel à côté de l'échiquier", "Zeigt die Stellungsbewertung in Echtzeit neben dem Brett", "Mostra la valutazione della posizione in tempo reale accanto alla scacchiera", "Показывает оценку позиции в реальном времени рядом с доской", "在棋盘旁实时显示局面优劣评估", "बोर्ड के बगल में वास्तविक समय में स्थिति का मूल्यांकन दिखाता है")
 

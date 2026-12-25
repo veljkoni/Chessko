@@ -14,11 +14,13 @@ struct GameView: View {
     @State private var showSettings = false
     @State private var showAnalysis = false
     @State private var dismissGameOverOverlay = false
-    /// Visina dela iznad liste poteza (kartice, tabla, akcije) u portretu —
-    /// lista dobija ostatak visine ekrana (spec § 5).
-    @State private var portraitFixedHeight: CGFloat = 0
-    /// Isto za panel u pejzažu — panel skroluje ako gornji deo ne staje.
-    @State private var landscapeFixedHeight: CGFloat = 0
+    @State private var showMoveList = false
+    /// Izmerene visine blokova u portretu (bez razmaka), da red akcija ostane na ekranu i
+    /// kad je tekst viši nego što je računato.
+    @State private var blockHeights: [PortraitBlock: CGFloat] = [:]
+    private enum PortraitBlock { case opponent, turn, ribbon, actions }
+    /// Panel u pejzažu: visina dela iznad liste; lista dobija ostatak.
+    @State private var panelTopHeight: CGFloat = 0
 
     enum PendingSelection {
         case computer
@@ -31,103 +33,61 @@ struct GameView: View {
     @State private var showChessClock = false
     @State private var showOnline = false
 
-    /// Najmanja visina liste poteza (tri reda + unutrašnji razmak).
-    private static let minMoveListHeight: CGFloat = MoveHistoryView.rowHeight * 3 + DS.Space.s
-    /// Širina panela u pejzažu (spec § 5 „Telefon pejzaž", § 13).
+    /// Širina panela u pejzažu.
     private static let landscapePanelWidth: CGFloat = 400
+    /// Bočna margina teksta u portretu.
+    private static let sideMargin: CGFloat = 20
 
     var body: some View {
-        NavigationStack {
-            GeometryReader { geo in
-                let isLandscape = geo.size.width > geo.size.height
-                if isLandscape {
-                    landscapeLayout(size: geo.size)
-                } else {
-                    portraitLayout(size: geo.size)
-                }
+        // Bez sistemske navigacione trake: ekran crta svoju (`DSScreenBar`).
+        GeometryReader { geo in
+            if geo.size.width > geo.size.height {
+                landscapeLayout(size: geo.size)
+            } else {
+                portraitLayout(size: geo.size)
             }
-            .navigationTitle("Chessko")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            handleNewGameSelection(.computer)
-                        } label: {
-                            Label(Loc("Igraj protiv računara"), systemImage: "cpu")
-                        }
-
-                        Button {
-                            handleNewGameSelection(.localFriend)
-                        } label: {
-                            Label(Loc("Igraj sa prijateljem"), systemImage: "person.2")
-                        }
-
-                        Button {
-                            handleNewGameSelection(.chessClock)
-                        } label: {
-                            Label(Loc("Šahovski sat"), systemImage: "timer")
-                        }
-
-                        Button {
-                            showOnline = true
-                        } label: {
-                            Label(Loc("Igraj preko interneta"), systemImage: "globe")
-                        }
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-                // spec § 5: „Vrati" i „Predaj" su prešli iz zaglavlja u akcionu
-                // traku ispod table (paritet sa Androidom).
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Image(systemName: "line.3.horizontal")
-                    }
-                    .accessibilityLabel(Loc("Podešavanja"))
-                }
-            }
-            .background(AppBackgroundView())
-            .toolbarBackground(DS.ground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .overlay(gameOverOverlay)
-            .overlay(promotionOverlay)
-            .overlay(colorPickerOverlay)
-            .alert(Loc("Napustiti partiju?"), isPresented: $showNewGameConfirm) {
-                Button(Loc("Napusti"), role: .destructive) {
-                    if let selection = pendingSelection {
-                        executeNewGameSelection(selection)
-                        pendingSelection = nil
-                    }
-                }
-                Button(Loc("Nastavi"), role: .cancel) {
+        }
+        .background(AppBackgroundView())
+        .overlay(gameOverOverlay)
+        .overlay(promotionOverlay)
+        .overlay(colorPickerOverlay)
+        .alert(Loc("Napustiti partiju?"), isPresented: $showNewGameConfirm) {
+            Button(Loc("Napusti"), role: .destructive) {
+                if let selection = pendingSelection {
+                    executeNewGameSelection(selection)
                     pendingSelection = nil
                 }
-            } message: {
-                Text(Loc("Partija je u toku. Sigurno želiš da počneš iznova?"))
             }
-            // spec § 5: „Predati partiju?" · „Nastavi" (otkazivanje) · „Predaj"
-            // (destruktivno). Bez teksta na „Vi" — obraćanje je „ti" svuda.
-            .alert(Loc("Predati partiju?"), isPresented: $showResignConfirm) {
-                Button(Loc("Predaj"), role: .destructive) {
-                    viewModel.resign()
-                }
-                Button(Loc("Nastavi"), role: .cancel) {}
+            Button(Loc("Nastavi"), role: .cancel) {
+                pendingSelection = nil
             }
-            .sheet(isPresented: $showSettings) {
-                SettingsSheet(gameViewModel: viewModel, localization: localization)
+        } message: {
+            Text(Loc("Partija je u toku. Sigurno želiš da počneš iznova?"))
+        }
+        // spec § 5: „Predati partiju?" · „Nastavi" (otkazivanje) · „Predaj"
+        // (destruktivno). Bez teksta na „Vi" — obraćanje je „ti" svuda.
+        .alert(Loc("Predati partiju?"), isPresented: $showResignConfirm) {
+            Button(Loc("Predaj"), role: .destructive) {
+                viewModel.resign()
             }
-            .fullScreenCover(isPresented: $showChessClock) {
-                ChessClockView()
-            }
-            .fullScreenCover(isPresented: $showOnline) {
-                OnlineGameView()
-            }
-            .sheet(isPresented: $showAnalysis) {
-                AnalysisView(viewModel: viewModel)
-            }
+            Button(Loc("Nastavi"), role: .cancel) {}
+        }
+        .sheet(isPresented: $showMoveList) {
+            MoveListSheet(notations: viewModel.gameState.moveNotations,
+                          selectedMoveIndex: viewModel.viewingMoveIndex,
+                          onSelectMove: { viewModel.goToMove($0) })
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsSheet(gameViewModel: viewModel, localization: localization)
+        }
+        .fullScreenCover(isPresented: $showChessClock) {
+            ChessClockView()
+        }
+        .fullScreenCover(isPresented: $showOnline) {
+            OnlineGameView()
+        }
+        .sheet(isPresented: $showAnalysis) {
+            AnalysisView(viewModel: viewModel)
         }
     }
 
@@ -137,100 +97,194 @@ struct GameView: View {
     /// samo po širini — telefon). Split View / Slide Over = `compact` = telefon.
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
 
-    /// Strana table — zajednička funkcija `BoardSizing.boardSide` (spec § 13);
-    /// raspored ispod čita samo ovu vrednost. Telefon: širina do 560, u pejzažu
-    /// visina − 2·`Space.s` (zatečeno); tablet: do 800.
-    private func boardSide(for size: CGSize, isLandscape: Bool) -> CGFloat {
-        BoardSizing.boardSide(width: size.width, height: size.height,
-                              isTablet: isTablet, isLandscape: isLandscape,
-                              phoneHeightReserve: isLandscape ? DS.Space.s * 2 : 0,
-                              phoneSideInset: evalBarWidth / 2)
-    }
-
     private var evalBarWidth: CGFloat { showEvalBar ? EvalBarView.width + DS.Space.xs : 0 }
 
-    /// Portret: od vrha — kartica protivnika, tabla, kartica igrača, akcije,
-    /// (pregled), lista poteza koja zauzima ostatak visine (spec § 5, § 13).
-    /// Ništa nije centrirano po visini.
-    @ViewBuilder
-    private func portraitLayout(size: CGSize) -> some View {
-        let side = boardSide(for: size, isLandscape: false)
-        let topPadding = DS.Space.xs
-        let bottomPadding = DS.Space.l
-        let tabBarClearance = FloatingTabBar.clearance(hSize)
-        // Telefon: tabla (i eval traka) ide do ivica, ostalo ima umetak. Tablet:
-        // umetak ostaje na celoj koloni.
-        let childInset = isTablet ? 0 : DS.Space.s
-        let listHeight = max(
-            Self.minMoveListHeight,
-            size.height - portraitFixedHeight - DS.Space.m - topPadding - bottomPadding - tabBarClearance
-        )
+    // MARK: Traka na vrhu
 
-        ScrollView {
-            VStack(spacing: DS.Space.m) {
-                VStack(spacing: DS.Space.m) {
-                    opponentCard
-                        .padding(.horizontal, childInset)
-                    boardRow(side: side)
-                        .environment(\.boardIsFullBleed, side + evalBarWidth >= size.width)
-                    Group {
-                        playerCard
-                        actionBar(compact: size.width < 360)
-                        if viewModel.totalReviewMoves > 0 {
-                            reviewControlsView
-                        }
-                    }
-                    .padding(.horizontal, childInset)
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { portraitFixedHeight = $0 }
-
-                moveList
-                    .frame(height: listHeight)
-                    .padding(.horizontal, childInset)
+    private var newGameMenu: some View {
+        Menu {
+            Button {
+                handleNewGameSelection(.computer)
+            } label: {
+                Label(Loc("Igraj protiv računara"), image: "ui.racunar")
             }
-            .frame(maxWidth: side + evalBarWidth)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, isTablet ? DS.Space.s : 0)
-            .padding(.top, topPadding)
-            .padding(.bottom, bottomPadding)
+
+            Button {
+                handleNewGameSelection(.localFriend)
+            } label: {
+                Label(Loc("Igraj sa prijateljem"), image: "ui.prijatelj")
+            }
+
+            Button {
+                handleNewGameSelection(.chessClock)
+            } label: {
+                Label(Loc("Šahovski sat"), image: "ui.sat")
+            }
+
+            Button {
+                showOnline = true
+            } label: {
+                Label(Loc("Igraj preko interneta"), image: "ui.online")
+            }
+        } label: {
+            DSIcon("plus")
+                .foregroundStyle(DS.ink)
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaPadding(.bottom, tabBarClearance)
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(Loc("Nova igra"))
     }
 
-    /// Pejzaž (spec § 5, § 13): tabla i panel 400 kao par, centrirani, vrhovi
-    /// poravnati; lista poteza ide do dna table. Na tabletu razmaci `Space.xl`
-    /// (isti koje `BoardSizing` oduzima), na telefonu zatečeni `Space.l`/`Space.s`.
-    @ViewBuilder
-    private func landscapeLayout(size: CGSize) -> some View {
-        let side = boardSide(for: size, isLandscape: true)
-        let gap = isTablet ? DS.Space.xl : DS.Space.l
-        let panelWidth = max(0, min(Self.landscapePanelWidth,
-                                    size.width - side - evalBarWidth - gap * 3))
+    private var settingsButton: some View {
+        Button {
+            showSettings = true
+        } label: {
+            DSIcon("podesavanja")
+                .foregroundStyle(DS.ink)
+                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityLabel(Loc("Podešavanja"))
+    }
 
-        HStack(alignment: .top, spacing: gap) {
-            boardRow(side: side)
+    private var stepControls: some View {
+        MoveStepControls(
+            canStepBackward: viewModel.canStepBackward,
+            canStepForward: viewModel.canStepForward,
+            onStart: { viewModel.goToStart() },
+            onBack: { viewModel.stepBackward() },
+            onForward: { viewModel.stepForward() },
+            onEnd: { viewModel.goToEnd() }
+        )
+    }
 
-            // Lista dobija ostatak visine panela (do dna table); kad gornji deo ne
-            // staje (nizak telefon, traka pregleda), panel skroluje umesto da seče.
-            let listHeight = max(Self.minMoveListHeight, side - landscapeFixedHeight - DS.Space.s)
+    // MARK: Portret
+
+    /// Od vrha: traka, protivnik, tabla, ko je na potezu, red poteza, akcije. Traka
+    /// stoji, ostalo skroluje samo kad ne staje (vrlo velik tekst). Veličinu table i
+    /// razmake daje `BoardSizing.gamePortrait`.
+    private func portraitLayout(size: CGSize) -> some View {
+        let clearance = FloatingTabBar.clearance(hSize)
+        let layout = BoardSizing.gamePortrait(
+            width: size.width, height: size.height - clearance, isTablet: isTablet,
+            measuredBlocks: blockHeights.values.reduce(0, +),
+            sideInset: evalBarWidth / 2)
+        let chrome = layout.chrome
+        // Tablet: kolona široka kao tabla (sa eval trakom).
+        let columnWidth = isTablet ? layout.side + evalBarWidth : size.width
+        let margin = isTablet ? 0 : Self.sideMargin
+
+        return VStack(spacing: 0) {
+            DSScreenBar(height: chrome.bar, horizontalPadding: isTablet ? 0 : 18) {
+                newGameMenu
+            } title: {
+                EmptyView()
+            } trailing: {
+                settingsButton
+            }
+            .frame(maxWidth: columnWidth)
+
             ScrollView {
-                VStack(spacing: DS.Space.s) {
-                    VStack(spacing: DS.Space.s) {
-                        opponentCard
-                        playerCard
-                        actionBar(compact: false)
-                        if viewModel.totalReviewMoves > 0 {
-                            reviewControlsView
-                        }
-                    }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { landscapeFixedHeight = $0 }
+                VStack(spacing: 0) {
+                    measured(.opponent, opponentRow)
+                        .padding(.top, chrome.opponentTop)
+                        .padding(.bottom, chrome.opponentBottom)
+                        .padding(.horizontal, margin)
 
-                    moveList
-                        .frame(height: listHeight)
+                    boardRow(side: layout.side)
+
+                    measured(.turn, turnHeader(large: false))
+                        .padding(.top, chrome.turnTop)
+                        .padding(.bottom, chrome.turnBottom)
+                        .padding(.horizontal, margin)
+
+                    measured(.ribbon, MoveRibbon(
+                        notations: viewModel.gameState.moveNotations,
+                        selectedMoveIndex: viewModel.viewingMoveIndex,
+                        onSelectMove: { viewModel.goToMove($0) },
+                        onOpenList: { showMoveList = true }
+                    ))
+
+                    measured(.actions, actionBar)
+                        .padding(.top, chrome.actionsTop)
+                        .padding(.bottom, chrome.actionsBottom)
+                        .padding(.horizontal, isTablet ? 0 : DS.Space.l)
                 }
+                .frame(maxWidth: columnWidth)
+                .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxWidth: .infinity)
+        .safeAreaPadding(.bottom, clearance)
+    }
+
+    private func measured(_ block: PortraitBlock, _ content: some View) -> some View {
+        content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { blockHeights[block] = $0 }
+    }
+
+    // MARK: Pejzaž
+
+    /// Tabla i panel 400 kao par, vrhovi poravnati. U panelu: traka, protivnik, ko je
+    /// na potezu, cela lista, akcije na dnu table. Kad gornji deo ne staje (nizak
+    /// telefon), skroluje on, a akcije ostaju. Pregled partije: na tabletu ispod liste,
+    /// na telefonu u traci, da listi ne uzima visinu.
+    private func landscapeLayout(size: CGSize) -> some View {
+        let side = BoardSizing.boardSide(width: size.width, height: size.height,
+                                         isTablet: isTablet, isLandscape: true,
+                                         phoneHeightReserve: DS.Space.s * 2)
+        let gap = isTablet ? 28 : DS.Space.l
+        let panelWidth = max(0, min(Self.landscapePanelWidth,
+                                    size.width - side - evalBarWidth - gap * 3))
+        let chrome = isTablet ? BoardSizing.GameChrome.regular : .tight
+        let hasMoves = viewModel.totalReviewMoves > 0
+
+        return HStack(alignment: .top, spacing: gap) {
+            boardRow(side: side)
+
+            VStack(spacing: 0) {
+                DSScreenBar(height: chrome.bar, horizontalPadding: 0) {
+                    newGameMenu
+                } title: {
+                    if !isTablet && hasMoves {
+                        stepControls.frame(maxWidth: 220)
+                    }
+                } trailing: {
+                    settingsButton
+                }
+
+                GeometryReader { area in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            VStack(spacing: 0) {
+                                opponentRow
+                                    .padding(.top, isTablet ? DS.Space.l : 0)
+                                    .padding(.bottom, isTablet ? 26 : chrome.opponentBottom)
+                                turnHeader(large: isTablet)
+                                    .padding(.bottom, isTablet ? 20 : chrome.turnBottom)
+                            }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelTopHeight = $0 }
+
+                            MoveHistoryView(
+                                notations: viewModel.gameState.moveNotations,
+                                selectedMoveIndex: viewModel.viewingMoveIndex,
+                                onSelectMove: { viewModel.goToMove($0) }
+                            )
+                            .frame(height: max(MoveHistoryView.rowHeight * 2, area.size.height - panelTopHeight))
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+
+                if isTablet && hasMoves {
+                    stepControls
+                        .padding(.top, DS.Space.s)
+                }
+                actionBar
+                    .padding(.top, isTablet ? DS.Space.l : DS.Space.xs)
+            }
             .frame(width: panelWidth, height: side)
         }
         .padding(.vertical, isTablet ? DS.Space.xl : DS.Space.s)
@@ -262,123 +316,47 @@ struct GameView: View {
                 onTap:            { viewModel.tap(position: $0) }
             )
             .frame(width: side, height: side)
+            // Ravna tabla bez uglova i senke na svakom rasporedu ovog ekrana.
+            .environment(\.boardIsFullBleed, true)
         }
     }
 
-    private var moveList: some View {
-        MoveHistoryView(
-            notations: viewModel.gameState.moveNotations,
-            selectedMoveIndex: viewModel.viewingMoveIndex,
-            onSelectMove: { viewModel.goToMove($0) }
-        )
-    }
-
-    // MARK: - Akciona traka (spec § 5)
+    // MARK: - Akciona traka
 
     private var canAnalyze: Bool {
         viewModel.isGameOver && !viewModel.gameState.moveNotations.isEmpty
     }
 
-    private func actionBar(compact: Bool) -> some View {
+    private var actionBar: some View {
         GameActionBar(
             canUndo: viewModel.canUndo,
             canResign: viewModel.canResign,
-            compact: compact,
             onUndo: { viewModel.undo() },
             onResign: { showResignConfirm = true }
         ) {
             // „Više": Podeli, Nova partija, Analiza. Analiza je ovde u OBA
             // rasporeda (portret i pejzaž dele traku) i u dijalogu kraja partije.
             ShareLink(item: viewModel.generatePGN()) {
-                Label(Loc("Podeli"), systemImage: "square.and.arrow.up")
+                Label(Loc("Podeli"), image: "ui.podeli")
             }
             .disabled(viewModel.gameState.moveNotations.isEmpty)
 
             Button {
                 handleNewGameSelection(.restart)
             } label: {
-                Label(Loc("Nova partija"), systemImage: "arrow.counterclockwise")
+                Label(Loc("Nova partija"), image: "ui.ponovo")
             }
 
             Button {
                 showAnalysis = true
             } label: {
-                Label(Loc("Analiza"), systemImage: "chart.bar.doc.horizontal")
+                Label(Loc("Analiza"), image: "ui.analiza")
             }
             .disabled(!canAnalyze)
         }
     }
 
-    // MARK: - Review Controls
-
-    private var reviewControlsView: some View {
-        HStack {
-            Button {
-                viewModel.goToStart()
-            } label: {
-                Image(systemName: "backward.end.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 44, height: 38)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!viewModel.canStepBackward)
-            .accessibilityLabel(Loc("Početna pozicija"))
-
-            Button {
-                viewModel.stepBackward()
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .bold))
-                    .frame(width: 44, height: 38)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!viewModel.canStepBackward)
-
-            Spacer()
-
-            let label: String = {
-                if viewModel.totalReviewMoves == 0 || viewModel.currentReviewMoveIndex == 0 {
-                    return Loc("Početna pozicija")
-                } else {
-                    return String(format: Loc("Potez %d od %d"), viewModel.currentReviewMoveIndex, viewModel.totalReviewMoves)
-                }
-            }()
-
-            Text(label)
-                .font(.dsCaption.weight(.semibold))
-                .foregroundStyle(viewModel.isReviewing ? DS.accent : DS.ink)
-
-            Spacer()
-
-            Button {
-                viewModel.stepForward()
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 17, weight: .bold))
-                    .frame(width: 44, height: 38)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!viewModel.canStepForward)
-
-            Button {
-                viewModel.goToEnd()
-            } label: {
-                Image(systemName: "forward.end.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(width: 44, height: 38)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!viewModel.canStepForward)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(DS.ink)
-        .padding(.horizontal, DS.Space.s)
-        .padding(.vertical, DS.Space.xs)
-        // spec § 3: kartica (`surface` + `line`), ne materijal.
-        .dsCard()
-    }
-
-    // MARK: - Kartice igrača (spec § 5)
+    // MARK: - Igrači i ko je na potezu
 
     private var topColor: PieceColor { viewModel.isFlipped ? .white : .black }
     private var bottomColor: PieceColor { viewModel.isFlipped ? .black : .white }
@@ -388,36 +366,28 @@ struct GameView: View {
     }
 
     private func isActive(_ color: PieceColor) -> Bool {
-        viewModel.gameState.currentTurn == color && !viewModel.isGameOver
-    }
-
-    /// Strana `color` je u šahu (spec § 5: šah se kaže u kartici, ne u posebnom redu).
-    private func isInCheck(_ color: PieceColor) -> Bool {
-        if case .check(let c) = viewModel.gameState.status { return c == color }
-        return false
+        viewModel.gameState.currentTurn == color && !viewModel.isGameOver && !viewModel.isReviewing
     }
 
     private func isComputer(_ color: PieceColor) -> Bool {
         viewModel.gameMode == .vsComputer && color != viewModel.playerColor
     }
 
-    /// Kartica protivnika (gore): ime + drugi red „Srednje · ~1300 · igra
-    /// crnima" + strelica; tap otvara izbor protivnika i nivoa.
-    private var opponentCard: some View {
+    /// Protivnik (gore): ime, drugi red „Srednje, oko 1300" i strelica; tap otvara
+    /// izbor protivnika i nivoa. Ko je na potezu piše u `turnHeader`-u.
+    private var opponentRow: some View {
         let color = topColor
-        let status: PlayerCardStatus? = {
-            guard isActive(color) else { return nil }
-            if isComputer(color) { return viewModel.isThinking ? .thinking : nil }
-            return .toMove(inCheck: isInCheck(color))
-        }()
         return Menu {
             opponentMenu
         } label: {
-            DSPlayerCard(
+            DSPlayerRow(
                 color: color,
                 name: headerLabel(for: color),
-                subtitle: isComputer(color) ? opponentSubtitle(computerColor: color) : nil,
-                status: status,
+                isComputer: isComputer(color),
+                subtitle: isComputer(color) ? opponentSubtitle : nil,
+                subtitleAccessibility: isComputer(color)
+                    ? opponentSubtitle + ", " + (color == .black ? Loc("igra crnima") : Loc("igra belima"))
+                    : nil,
                 isActive: isActive(color),
                 materialAdvantage: materialAdvantage(for: color),
                 capturedPieces: captured(by: color),
@@ -461,54 +431,75 @@ struct GameView: View {
             Button {
                 handleNewGameSelection(.localFriend)
             } label: {
-                Label(Loc("Igraj sa prijateljem"), systemImage: "person.2")
+                Label(Loc("Igraj sa prijateljem"), image: "ui.prijatelj")
             }
         } else {
             Button {
                 handleNewGameSelection(.computer)
             } label: {
-                Label(Loc("Igraj protiv računara"), systemImage: "cpu")
+                Label(Loc("Igraj protiv računara"), image: "ui.racunar")
             }
         }
     }
 
-    /// „Srednje · ~1300 · igra crnima". Elo se izostavlja kad ga nema
-    /// (Stockfish „Maksimalno") — nikad „–".
-    private func opponentSubtitle(computerColor: PieceColor) -> String {
-        var parts: [String] = [viewModel.difficulty.label]
-        if let elo = opponentElo { parts.append(elo) }
-        parts.append(computerColor == .black ? Loc("igra crnima") : Loc("igra belima"))
-        return parts.joined(separator: " · ")
+    /// „Srednje, oko 1300". Rejting se izostavlja kad ga nema (Stockfish „Maksimalno").
+    private var opponentSubtitle: String {
+        guard let elo = opponentElo else { return viewModel.difficulty.label }
+        return viewModel.difficulty.label + ", "
+            + LocF("oko %@", elo.trimmingCharacters(in: CharacterSet(charactersIn: "~")))
     }
 
     private var opponentElo: String? {
         switch viewModel.difficulty {
-        case .beginner:  return "~500"
-        case .easy:      return "~900"
-        case .medium:    return "~1300"
-        case .hard:      return "~1700"
+        case .beginner:  return "500"
+        case .easy:      return "900"
+        case .medium:    return "1300"
+        case .hard:      return "1700"
         case .stockfish: return viewModel.stockfishLevel.elo
         }
     }
 
-    /// Kartica igrača (dole): „Na potezu" + tačka, kraj partije kao `Type.body`,
-    /// procena desno (kad je eval uključen).
-    private var playerCard: some View {
+    /// Ko je na potezu; u pregledu „Potez N od M", na kraju ishod.
+    private var turnTitle: String {
+        if viewModel.isReviewing {
+            return viewModel.currentReviewMoveIndex == 0
+                ? Loc("Početna pozicija")
+                : String(format: Loc("Potez %d od %d"), viewModel.currentReviewMoveIndex, viewModel.totalReviewMoves)
+        }
+        if viewModel.isGameOver { return viewModel.statusMessage }
+        if viewModel.gameMode == .localFriend {
+            return viewModel.gameState.currentTurn == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
+        }
+        return viewModel.gameState.currentTurn == viewModel.playerColor ? Loc("Ti si na potezu") : Loc("Računar razmišlja")
+    }
+
+    /// „Poslednji potez: La7" — za poziciju koja je na tabli; prazno na početnoj.
+    private var lastMoveText: String {
+        let index = viewModel.currentReviewMoveIndex
+        let notations = viewModel.gameState.moveNotations
+        guard index > 0, index <= notations.count else { return "" }
+        return LocF("Poslednji potez: %@", notations[index - 1])
+    }
+
+    private var showsCheck: Bool {
+        guard !viewModel.isReviewing, case .check = viewModel.gameState.status else { return false }
+        return true
+    }
+
+    /// Naslov ispod table i podaci igrača na dnu: uzete figure, prednost, procena
+    /// (kad je eval uključen).
+    private func turnHeader(large: Bool) -> some View {
         let color = bottomColor
-        let status: PlayerCardStatus? = {
-            if viewModel.isGameOver { return .result(viewModel.statusMessage) }
-            guard isActive(color) else { return nil }
-            if isComputer(color) { return viewModel.isThinking ? .thinking : nil }
-            return .toMove(inCheck: isInCheck(color))
-        }()
-        return DSPlayerCard(
+        return DSTurnHeader(
+            title: turnTitle,
+            subtitle: lastMoveText,
+            inCheck: showsCheck,
+            isThinking: viewModel.isThinking && !viewModel.isReviewing,
+            large: large,
             color: color,
-            name: headerLabel(for: color),
-            status: status,
-            isActive: isActive(color),
-            materialAdvantage: materialAdvantage(for: color),
             capturedPieces: captured(by: color),
             flyingCapture: viewModel.flyingCapture,
+            materialAdvantage: materialAdvantage(for: color),
             evaluation: showEvalBar
                 ? DSEvaluation.make(score: viewModel.evaluationScore, mateIn: viewModel.evaluationMateIn)
                 : nil
@@ -540,28 +531,23 @@ struct GameView: View {
     @ViewBuilder
     private var colorPickerOverlay: some View {
         if showColorPicker {
-            ZStack {
-                DS.scrim.ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(.spring(duration: 0.25)) { showColorPicker = false }
-                    }
+            DSDialogCard(onDismiss: closeColorPicker) {
+                DSDialogTitle(Loc("Izaberi stranu"))
 
-                VStack(spacing: 24) {
-                    Text(Loc("Izaberi stranu"))
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(DS.onScrim)
-
-                    HStack(spacing: 20) {
-                        colorButton(color: .white)
-                        colorButton(color: .black)
-                    }
+                HStack(spacing: DS.Space.l) {
+                    colorButton(color: .white)
+                    colorButton(color: .black)
                 }
-                .padding(28)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-                .padding(.horizontal, 40)
+
+                Button(Loc("Zatvori"), action: closeColorPicker)
+                    .buttonStyle(DSTextButtonStyle())
             }
             .transition(.opacity.combined(with: .scale(scale: 0.95)))
         }
+    }
+
+    private func closeColorPicker() {
+        withAnimation(.spring(duration: 0.25)) { showColorPicker = false }
     }
 
     private func handleNewGameSelection(_ selection: PendingSelection) {
@@ -596,23 +582,19 @@ struct GameView: View {
             withAnimation(.spring(duration: 0.25)) { showColorPicker = false }
             viewModel.newGame(playerColor: color)
         } label: {
-            VStack(spacing: 10) {
-                PieceImageView(piece: ChessPiece(type: .king, color: color))
-                    .frame(width: 64, height: 64)
-                    .padding(12)
-                    .background(
-                        DS.onScrim.opacity(0.18),
-                        in: RoundedRectangle(cornerRadius: 14)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(DS.onScrim.opacity(0.35), lineWidth: 1)
-                    )
+            VStack(spacing: DS.Space.s) {
+                DSPieceTile(piece: ChessPiece(type: .king, color: color))
                 Text(color.srbAdjective.capitalized)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(DS.onScrim)
+                    .font(.dsBody.weight(.semibold))
+                    .foregroundStyle(DS.ink)
             }
+            .frame(maxWidth: 120)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(color.srbAdjective.capitalized)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: - Promotion Overlay
@@ -620,8 +602,7 @@ struct GameView: View {
     @ViewBuilder
     private var promotionOverlay: some View {
         if viewModel.showPromotion {
-            // Sam birac zivi u `PromotionOverlay` — deli ga sa ekranom `game`
-            // koraka Puta. Izgled je nepromenjen (kod je prenet doslovno).
+            // Birac deli sa ekranom `game` koraka Puta i igrom preko interneta.
             PromotionOverlay(color: viewModel.playerColor) { type in
                 viewModel.confirmPromotion(type)
             }
@@ -630,65 +611,39 @@ struct GameView: View {
 
     // MARK: - Game Over Overlay
 
-    /// Kraj partije (spec § 5, § 3): `surface` + `Radius.l`; primarno „Nova
-    /// igra", sporedno „Analiziraj partiju" (jedan naziv za radnju — nema više
-    /// „Pregledaj partiju"), „Zatvori" kao tekst-dugme u `accent` (bez njega
-    /// se završna pozicija ne bi mogla pogledati). Poruka je rodno neutralna.
+    /// Kraj partije: ishod kao naslov, primarno „Nova igra", sporedno „Analiziraj
+    /// partiju", „Zatvori" kao tekst-dugme (bez njega se završna pozicija ne bi mogla
+    /// pogledati). Poruka je rodno neutralna.
     @ViewBuilder
     private var gameOverOverlay: some View {
         if viewModel.isGameOver && !dismissGameOverOverlay {
-            ZStack {
-                DS.scrim.ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.25)) { dismissGameOverOverlay = true }
+            DSDialogCard(onDismiss: closeGameOver) {
+                DSDialogTitle(viewModel.statusMessage)
+
+                VStack(spacing: DS.Space.s) {
+                    Button(Loc("Nova igra")) {
+                        withAnimation(.spring(duration: 0.3)) { showColorPicker = true }
+                    }
+                    .buttonStyle(DSPrimaryButtonStyle())
+
+                    if canAnalyze {
+                        Button(Loc("Analiziraj partiju")) {
+                            dismissGameOverOverlay = true
+                            showAnalysis = true
+                        }
+                        .buttonStyle(DSSecondaryButtonStyle(onSurface: true))
                     }
 
-                VStack(spacing: DS.Space.l) {
-                    Text(gameOverEmoji)
-                        .font(.system(size: 56))
-                        .accessibilityHidden(true)
-                    Text(viewModel.statusMessage)
-                        .font(.dsTitle)
-                        .foregroundStyle(DS.ink)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    VStack(spacing: DS.Space.s) {
-                        Button(Loc("Nova igra")) {
-                            withAnimation(.spring(duration: 0.3)) { showColorPicker = true }
-                        }
-                        .buttonStyle(DSPrimaryButtonStyle())
-
-                        if canAnalyze {
-                            Button(Loc("Analiziraj partiju")) {
-                                dismissGameOverOverlay = true
-                                showAnalysis = true
-                            }
-                            .buttonStyle(DSSecondaryButtonStyle())
-                        }
-
-                        Button(Loc("Zatvori")) {
-                            withAnimation(.easeInOut(duration: 0.25)) { dismissGameOverOverlay = true }
-                        }
+                    Button(Loc("Zatvori"), action: closeGameOver)
                         .buttonStyle(DSTextButtonStyle())
-                    }
                 }
-                .padding(DS.Space.xl)
-                .frame(maxWidth: 400)
-                .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.Radius.l, style: .continuous))
-                .padding(.horizontal, DS.Space.xl)
             }
             .transition(.opacity)
         }
     }
 
-    private var gameOverEmoji: String {
-        switch viewModel.gameState.status {
-        case .checkmate(let c): return c == viewModel.playerColor ? "😔" : "🏆"
-        case .resigned(let c):  return c == viewModel.playerColor ? "🏳️" : "🏆"
-        case .draw:             return "🤝"
-        default:                return ""
-        }
+    private func closeGameOver() {
+        withAnimation(.easeInOut(duration: 0.25)) { dismissGameOverOverlay = true }
     }
 }
 

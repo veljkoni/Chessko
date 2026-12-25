@@ -325,7 +325,7 @@ private fun TurningPointCard(move: AnalyzedMove, onClick: () -> Unit) {
 // MARK: - Lista poteza
 //
 // § 6: ista lista kao u Igri (broj · beli · crni), oznaka klase ispred poteza,
-// izabran red na accent tinti. Izabran je potez koji je korisnik vec otvorio u
+// izabran potez podebljan u `warning`. Izabran je potez koji je korisnik vec otvorio u
 // pregledu partije (isti `viewingMoveIndex` kao u Igri); tap otvara potez na tabli.
 // Ekran vec skroluje, pa lista dobija punu visinu (svi redovi, bez unutrasnjeg skrola).
 
@@ -339,7 +339,7 @@ private fun AnalysisMoveList(
     val rows = (analysis.moves.size + 1) / 2
     MoveHistoryView(
         notations = analysis.moves.map { it.notation },
-        modifier = Modifier.height(MoveRowHeight * rows + DS.Space.xs * 2),
+        modifier = Modifier.height(moveListHeight(rows)),
         selectedMoveIndex = selectedMoveIndex,
         highlightsLastMoveWhenLive = false,
         moveClass = { classes[it] },

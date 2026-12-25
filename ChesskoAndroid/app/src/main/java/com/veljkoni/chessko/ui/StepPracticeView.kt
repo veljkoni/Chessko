@@ -323,7 +323,7 @@ private fun StepFooter(progress: Pair<Int, Int>, stepFailed: Boolean, onClose: (
             Text(text = loc("Korak je završen"), color = DS.ink, fontWeight = FontWeight.SemiBold)
         }
         Button(
-            shape = ButtonShape, // spec § 3: Radius.m, nigde „stadion"
+            shape = ButtonShape,
             onClick = onClose,
             colors = ButtonDefaults.buttonColors(containerColor = DS.accent, contentColor = DS.onAccent),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

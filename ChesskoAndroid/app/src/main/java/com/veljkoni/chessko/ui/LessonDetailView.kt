@@ -293,7 +293,7 @@ private fun LessonContent(
         ) {
             HorizontalDivider(color = DS.line)
             Button(
-                shape = ButtonShape, // spec § 3/§ 9: Radius.m, nigde „stadion"
+                shape = ButtonShape,
                 onClick = onComplete,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 colors = dsPrimaryButtonColors()

@@ -257,7 +257,7 @@ struct OnlineGameView: View {
 
     private func card(color: PieceColor, name: String, status: PlayerCardStatus?) -> some View {
         TimelineView(.periodic(from: .now, by: vm.isTimedGame ? 0.1 : 3600)) { _ in
-            DSPlayerCard(
+            DSPlayerRow(
                 color: color,
                 name: name,
                 status: status,
@@ -377,7 +377,7 @@ struct OnlineGameView: View {
                 Button(Loc("Prihvati")) { vm.answerDraw(true) }
                     .buttonStyle(DSPrimaryButtonStyle())
                 Button(Loc("Odbij")) { vm.answerDraw(false) }
-                    .buttonStyle(DSSecondaryButtonStyle())
+                    .buttonStyle(DSSecondaryButtonStyle(onSurface: true))
             }
         }
         .padding(DS.Space.m)

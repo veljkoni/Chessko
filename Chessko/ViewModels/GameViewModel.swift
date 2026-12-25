@@ -410,8 +410,8 @@ final class GameViewModel {
         case .playing:
             if gameMode == .localFriend {
                 return gameState.currentTurn == .white
-                    ? Loc("Beli igra")
-                    : Loc("Crni igra")
+                    ? Loc("Beli je na potezu")
+                    : Loc("Crni je na potezu")
             } else if gameMode == .online {
                 return gameState.currentTurn == playerColor
                     ? Loc("Tvoj potez")
@@ -419,7 +419,7 @@ final class GameViewModel {
             } else {
                 return gameState.currentTurn == playerColor
                     ? Loc("Tvoj potez")
-                    : Loc("Računar razmišlja...")
+                    : Loc("Računar razmišlja")
             }
         case .check(let c):
             if gameMode == .localFriend {
@@ -432,18 +432,13 @@ final class GameViewModel {
                     : Loc("Šah! Napadaš kralja.")
             }
         // Ishod je rodno neutralan (spec § 5, § 16): „Partija je predata · pobeda
-        // crnih", ne „Izgubio si". 🎉 ostaje tamo gde je i bio (emoji u porukama
-        // se ne diraju, § 0) — kad pobedi igrač, odnosno u partiji u dvoje za mat.
+        // crnih", ne „Izgubio si". Bez emoji-ja (izgled „Veče") — poruka je naslov.
         case .checkmate(let c):
-            let base = c == .white ? Loc("Mat · pobeda crnih") : Loc("Mat · pobeda belih")
-            let celebrate = gameMode == .localFriend || c != playerColor
-            return celebrate ? base + " 🎉" : base
+            return c == .white ? Loc("Mat · pobeda crnih") : Loc("Mat · pobeda belih")
         case .resigned(let c):
-            let base = c == .white
+            return c == .white
                 ? Loc("Partija je predata · pobeda crnih")
                 : Loc("Partija je predata · pobeda belih")
-            let celebrate = gameMode != .localFriend && c != playerColor
-            return celebrate ? base + " 🎉" : base
         case .draw(let reason):
             switch reason {
             case .stalemate:            return Loc("Pat – remi!")

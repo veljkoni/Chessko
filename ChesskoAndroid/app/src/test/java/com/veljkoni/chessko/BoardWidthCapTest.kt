@@ -39,7 +39,7 @@ class BoardWidthCapTest {
         "src/main/java/com/veljkoni/chessko/ui/StepPracticeView.kt"
     )
 
-    /** Poziv zajednicke funkcije `boardSide(` — ne `gameBoardSide(`/`stepBoardSide(`. */
+    /** Poziv zajednicke funkcije `boardSide(` — ne `stepBoardSide(`. */
     private val sharedCall = Regex("(?<![A-Za-z_])boardSide\\(")
 
     /**
@@ -89,9 +89,11 @@ class BoardWidthCapTest {
         val derived = "val fullBleed = side >= maxWidth - 0.5.dp"
         val callSites = mapOf(
             "src/main/java/com/veljkoni/chessko/MainActivity.kt" to listOf(
-                "val fullBleed = boardSize + evalWidth >= maxWidth - 0.5.dp",
-                "board(boardSize, fullBleed)",
-                "fullBleed = fullBleed"
+                // Igra: tabla je ravna na svakom rasporedu (i kad na niskom telefonu
+                // popusti pa ne ide do ivice), a sirinu daje `gamePortrait`.
+                "val boardSize = layout.side.dp",
+                "val layout = gamePortrait(",
+                "fullBleed = true"
             ),
             ui + "PuzzleView.kt" to listOf(
                 "PuzzleBoard(viewModel, Modifier.size(side), fullBleed = side >= screenWidth - 0.5.dp)",

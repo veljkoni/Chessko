@@ -25,6 +25,7 @@ struct ContentView: View {
     }
 
     @State private var selectedTab: AppTab = .game
+    @State private var openDialogs = 0
 
     // Neizabran tab sistemske trake (`inkMuted`) se podesava jednom, u `ChesskoApp.init`.
 
@@ -56,8 +57,16 @@ struct ContentView: View {
 
             if compact {
                 ChesskoTabBar(selection: $selectedTab)
+                    .overlay {
+                        DS.scrim
+                            .ignoresSafeArea(edges: [.bottom, .horizontal])
+                            .opacity(openDialogs > 0 ? 1 : 0)
+                            .allowsHitTesting(false)
+                            .animation(.easeInOut(duration: 0.2), value: openDialogs > 0)
+                    }
             }
         }
+        .environment(\.openDialogs, $openDialogs)
         .tint(DS.accent)
         .fullScreenCover(isPresented: $showOnlineAtLaunch) {
             OnlineGameView()
@@ -149,7 +158,7 @@ struct ChesskoTabBar: View {
         // Kao sistemska traka: natpisi ne rastu preko ove granice, a veći prikaz
         // daje „large content viewer".
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .background(DS.ground.ignoresSafeArea(edges: .bottom))
+        .background(DS.ground.ignoresSafeArea(edges: [.bottom, .horizontal]))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isTabBar)
     }

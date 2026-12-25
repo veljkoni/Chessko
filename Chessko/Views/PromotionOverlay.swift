@@ -10,8 +10,79 @@ import SwiftUI
 // promociji — a korak koji se zavrsava tek kad partija dodje do kraja ne bi
 // mogao da se zavrsi.
 //
-// Kod je PRENET doslovno iz `GameView`-a (ukljucujuci `.title3` umesto
-// `Font.ds*`), da slobodna partija izgleda identicno kao pre izdvajanja.
+// Izgled „Veče": kartica `surface` na scrim-u, serif naslov, bez materijala.
+
+/// Kartica dijaloga na `DS.scrim`: `surface`, `Radius.l`, najviše 400. Kad sadržaj ne
+/// staje po visini (vrlo velik tekst, telefon u pejzažu), skroluje.
+struct DSDialogCard<Content: View>: View {
+    /// Dodir van kartice; `nil` = izbor je obavezan.
+    var onDismiss: (() -> Void)? = nil
+    @ViewBuilder let content: () -> Content
+    @Environment(\.openDialogs) private var openDialogs
+
+    var body: some View {
+        ZStack {
+            DS.scrim.ignoresSafeArea()
+                .onTapGesture { onDismiss?() }
+
+            ViewThatFits(in: .vertical) {
+                card
+                ScrollView { card }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .frame(maxWidth: 400)
+            .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.Radius.l, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.l, style: .continuous))
+            .padding(DS.Space.xl)
+        }
+        .accessibilityAddTraits(.isModal)
+        .onAppear { openDialogs.wrappedValue += 1 }
+        .onDisappear { openDialogs.wrappedValue -= 1 }
+    }
+
+    private var card: some View {
+        VStack(spacing: 20, content: content)
+            .frame(maxWidth: .infinity)
+            .padding(DS.Space.xl)
+    }
+}
+
+extension EnvironmentValues {
+    /// Broj otvorenih dijaloga u tabu. Traka tabova stoji ispod sadržaja, van domašaja
+    /// scrim-a, pa se po ovome i sama zatamni (`ContentView`).
+    @Entry var openDialogs: Binding<Int> = .constant(0)
+}
+
+/// Naslov dijaloga: serif, u sredini, prelazi u više redova.
+struct DSDialogTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.dsTitle)
+            .foregroundStyle(DS.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Figura na tamnom polju izabrane table: jedina podloga na kojoj se svaki stil i obe
+/// boje sigurno vide u obe teme.
+struct DSPieceTile: View {
+    let piece: ChessPiece
+    @AppStorage("boardTheme") private var boardTheme: String = BoardTheme.classic.rawValue
+
+    var body: some View {
+        PieceImageView(piece: piece)
+            .padding(DS.Space.s)
+            .frame(maxWidth: .infinity)
+            .aspectRatio(1, contentMode: .fit)
+            .background((BoardTheme(rawValue: boardTheme) ?? .classic).darkSquareColor,
+                        in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+    }
+}
 
 struct PromotionOverlay: View {
 
@@ -20,34 +91,20 @@ struct PromotionOverlay: View {
     let onSelect: (PieceType) -> Void
 
     var body: some View {
-        ZStack {
-            DS.scrim.ignoresSafeArea()
+        DSDialogCard {
+            DSDialogTitle(Loc("Izaberi figuru"))
 
-            VStack(spacing: 20) {
-                Text(Loc("Izaberi figuru"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(DS.onScrim)
-
-                HStack(spacing: 12) {
-                    ForEach([PieceType.queen, .rook, .bishop, .knight], id: \.self) { type in
-                        Button {
-                            onSelect(type)
-                        } label: {
-                            PieceImageView(piece: ChessPiece(type: type, color: color))
-                                .frame(width: 64, height: 64)
-                                .padding(10)
-                                .background(DS.onScrim.opacity(0.15), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(DS.onScrim.opacity(0.3), lineWidth: 1)
-                                )
-                        }
+            HStack(spacing: DS.Space.s) {
+                ForEach([PieceType.queen, .rook, .bishop, .knight], id: \.self) { type in
+                    Button {
+                        onSelect(type)
+                    } label: {
+                        DSPieceTile(piece: ChessPiece(type: type, color: color))
                     }
+                    .buttonStyle(DSPressableButtonStyle())
+                    .accessibilityLabel(type.srbName)
                 }
             }
-            .padding(28)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20))
-            .padding(.horizontal, 24)
         }
         .transition(.opacity.combined(with: .scale(scale: 0.95)))
     }

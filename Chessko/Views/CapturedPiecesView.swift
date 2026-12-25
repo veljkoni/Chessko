@@ -25,33 +25,37 @@ struct CapturedPiecesView: View {
         return all
     }
 
-    private let pieceSize: CGFloat = 28
+    var pieceSize: CGFloat = 20
+
+    /// Iste figure se preklapaju jače, pa i dugačak niz staje u red.
+    private func overlap(at index: Int) -> CGFloat {
+        guard index > 0 else { return 0 }
+        return sorted[index].type == sorted[index - 1].type ? -pieceSize * 0.5 : -pieceSize * 0.15
+    }
 
     var body: some View {
-        HStack(spacing: 4) {
-            if sorted.isEmpty && !isDestination {
-                // § 5 / § 19: nigde „–" kao prazno stanje (i bez sistemske
-                // `.tertiary` boje). Pozivalac (`DSPlayerCard`) red ionako ne
-                // crta kad nema uzetih figura; ovde ostaje samo visina reda.
-                Color.clear.frame(width: 0, height: pieceSize)
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: -6) {
-                        ForEach(Array(sorted.enumerated()), id: \.offset) { _, piece in
-                            PieceImageView(piece: piece)
-                                .frame(width: pieceSize, height: pieceSize)
-                                .transition(.asymmetric(
-                                    insertion: .scale(scale: 0.15).combined(with: .opacity),
-                                    removal: .opacity
-                                ))
-                        }
-                    }
-                    .animation(.spring(duration: 0.4, bounce: 0.3), value: sorted.count)
+        // Red ima istu visinu i kad je prazan (figura još leti ka njemu).
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                ForEach(Array(sorted.enumerated()), id: \.offset) { index, piece in
+                    PieceImageView(piece: piece)
+                        .frame(width: pieceSize, height: pieceSize)
+                        .padding(.leading, overlap(at: index))
+                        .transition(.asymmetric(
+                            insertion: .scale(scale: 0.15).combined(with: .opacity),
+                            removal: .opacity
+                        ))
                 }
             }
-            Spacer()
+            .animation(.spring(duration: 0.4, bounce: 0.3), value: sorted.count)
         }
+        .defaultScrollAnchor(.trailing)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .frame(height: pieceSize)
+        // Figure su više od reda sitnog teksta: bez ovoga bi prva uzeta pomerila ekran.
+        .padding(.vertical, -2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(sorted.map(\.type.srbName).joined(separator: ", "))
     }
 }
 

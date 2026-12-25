@@ -94,4 +94,69 @@ class BoardSizingTest {
         assertEquals(BoardSizing.PHONE_MAX_SIDE, DS.maxBoardSide.value, 0f)
         assertEquals(800f, BoardSizing.TABLET_MAX_SIDE, 0f)
     }
+
+    // ── Igra, telefon u portretu (izgled „Vece") ────────────────────────────────
+    //
+    // Red akcija (Vrati, Predaj, Vise) mora da stane na ekran bez skrolovanja. Prostor
+    // ekrana = prozor − statusna traka (24) − donja traka (80) − sistemska navigacija
+    // (24 gest, 48 tri dugmeta). iOS: isti testovi u `BoardSizingTests.swift`.
+
+    private fun game(w: Float, h: Float, measured: Float = 0f, inset: Float = 0f) =
+        BoardSizing.gamePortrait(w, h, isTablet = false, measuredBlocks = measured, sideInset = inset)
+
+    @Test
+    fun gameOnUsualPhoneKeepsTheFullWidthBoard() {
+        val g = game(393f, 852f - 24f - 80f - 24f)
+        assertEquals(393f, g.side, 0f)
+        assertEquals(BoardSizing.GameChrome.REGULAR, g.chrome)
+        // Isti telefon sa tri dugmeta: popustaju razmaci, ne tabla.
+        val buttons = game(393f, 852f - 24f - 80f - 48f)
+        assertEquals(393f, buttons.side, 0f)
+    }
+
+    @Test
+    fun gameOnShortPhoneKeepsTheActionsOnScreen() {
+        for (navigation in listOf(24f, 48f)) {
+            val space = 640f - 24f - 80f - navigation
+            val g = game(360f, space)
+            assertEquals(BoardSizing.GameChrome.TIGHT, g.chrome)
+            // Staje, i popusta samo koliko mora: nista visine ne ostaje neiskorisceno.
+            assertEquals(space, g.side + g.chrome.contentHeight, 0.001f)
+            assertTrue("tabla ${g.side}", g.side >= 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
+        }
+    }
+
+    @Test
+    fun gameTightChromeAloneCanSaveTheFullWidth() {
+        val space = 393f + BoardSizing.GameChrome.TIGHT.contentHeight
+        val g = game(393f, space)
+        assertEquals(393f, g.side, 0f)
+        assertEquals(BoardSizing.GameChrome.TIGHT, g.chrome)
+    }
+
+    @Test
+    fun gameTwoLineStatusShrinksTheBoardNotTheActions() {
+        // Dvoredna poruka o kraju partije: izmereni sadrzaj je visi za jedan red (27).
+        val space = 640f - 24f - 80f - 24f
+        val measured = BoardSizing.GameChrome.BLOCKS + 27f
+        val g = game(360f, space, measured = measured)
+        assertEquals(space, g.side + g.chrome.spacing + measured, 0.001f)
+    }
+
+    @Test
+    fun gameWithHugeTextScrollsInsteadOfATinyBoard() {
+        assertEquals(360f, game(360f, 512f, measured = 420f).side, 0f)
+    }
+
+    @Test
+    fun gameEvalBarNarrowsTheBoardOnUsualPhone() {
+        assertEquals(381f, game(393f, 724f, inset = 6f).side, 0f)
+    }
+
+    @Test
+    fun gameOnTabletFollowsTheTable() {
+        val g = BoardSizing.gamePortrait(800f, 1112f, isTablet = true, measuredBlocks = 0f, sideInset = 6f)
+        assertEquals(760f, g.side, 0f)
+        assertEquals(BoardSizing.GameChrome.REGULAR, g.chrome)
+    }
 }

@@ -78,6 +78,72 @@ enum BoardSizing {
         return clamp(s, max: tabletMaxSide)
     }
 
+    // MARK: Igra u portretu (izgled „Veče")
+
+    /// Razmaci ekrana Igra u portretu, od vrha: traka sa „+" i podešavanjima,
+    /// protivnik, tabla, ko je na potezu, red poteza, akcije. Ekran čita ove brojeve,
+    /// pa je `contentHeight` stvarna visina svega osim table pri običnoj veličini teksta.
+    struct GameChrome: Equatable, Sendable {
+        let bar: CGFloat
+        let opponentTop: CGFloat
+        let opponentBottom: CGFloat
+        let turnTop: CGFloat
+        let turnBottom: CGFloat
+        let actionsTop: CGFloat
+        let actionsBottom: CGFloat
+
+        /// Sadržaj bez razmaka pri običnoj veličini teksta: red protivnika i naslov (po dva
+        /// reda teksta, najviše 48), red poteza (dodir 44 i dve linije) i akcije (44).
+        static let blocks: CGFloat = 48 + 48 + 46 + 44
+
+        static let regular = GameChrome(bar: 48, opponentTop: 2, opponentBottom: 14,
+                                        turnTop: 16, turnBottom: 12,
+                                        actionsTop: 16, actionsBottom: 8)
+        /// Nizak ekran: isti sadržaj, manji razmaci.
+        static let tight = GameChrome(bar: 44, opponentTop: 0, opponentBottom: 8,
+                                      turnTop: 8, turnBottom: 6,
+                                      actionsTop: 4, actionsBottom: 4)
+
+        /// Zbir razmaka i trake, bez sadržaja.
+        var spacing: CGFloat {
+            bar + opponentTop + opponentBottom + turnTop + turnBottom + actionsTop + actionsBottom
+        }
+
+        /// Visina svega osim table pri običnoj veličini teksta.
+        var contentHeight: CGFloat { spacing + Self.blocks }
+    }
+
+    struct GamePortrait: Equatable, Sendable {
+        let side: CGFloat
+        let chrome: GameChrome
+    }
+
+    /// Ispod ovog udela pune strane tabla više ne popušta (vrlo velik tekst): ostaje
+    /// puna, a ekran skroluje.
+    static let gameMinBoardShare: CGFloat = 0.55
+
+    /// Tabla na ekranu Igra u portretu. Red akcija mora da stane bez skrolovanja, pa
+    /// prvo popuštaju razmaci (`tight`), a tek onda tabla, i to samo koliko mora.
+    /// `measuredBlocks` je izmerena visina sadržaja BEZ razmaka (0 dok nije izmerena);
+    /// važi kad je veća od računate — dvoredna poruka, veći tekst, viša slova. Razmaci su
+    /// izostavljeni iz merenja da izbor `regular`/`tight` ne bi menjao ono što se meri.
+    static func gamePortrait(
+        width: CGFloat,
+        height: CGFloat,
+        isTablet: Bool,
+        measuredBlocks: CGFloat,
+        sideInset: CGFloat = 0
+    ) -> GamePortrait {
+        let full = boardSide(width: width, height: height, isTablet: isTablet,
+                             isLandscape: false, phoneSideInset: sideInset)
+        let blocks = max(GameChrome.blocks, measuredBlocks)
+        let fitsRegular = height - GameChrome.regular.spacing - blocks >= full
+        let chrome = fitsRegular ? GameChrome.regular : .tight
+        let left = height - chrome.spacing - blocks
+        let side = left >= full * gameMinBoardShare ? min(full, left) : full
+        return GamePortrait(side: side, chrome: chrome)
+    }
+
     private static func clamp(_ s: CGFloat, max upper: CGFloat) -> CGFloat {
         Swift.max(0, Swift.min(s, upper))
     }

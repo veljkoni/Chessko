@@ -218,8 +218,8 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                     }
                 }
             } else {
-                // spec § 7: sadrzaj od vrha, iste komponente kao Igra — kartica
-                // protivnika („Računar · Početnik"), tabla, kartica igraca („Na potezu"
+                // spec § 7: sadrzaj od vrha, iste komponente kao Igra — red
+                // protivnika („Računar · Početnik"), tabla, red igraca („Na potezu"
                 // umesto posebnog reda „Tvoj potez"), pa napomena. § 13: kolona
                 // siroka kao tabla, centrirana.
                 Column(
@@ -293,14 +293,15 @@ private fun stepActive(viewModel: GameViewModel, color: PieceColor): Boolean =
 private fun stepCaptured(viewModel: GameViewModel, color: PieceColor) =
     if (color == PieceColor.WHITE) viewModel.gameState.capturedByWhite else viewModel.gameState.capturedByBlack
 
-/** Kartica protivnika „Računar · Početnik" — bez strelice: nivo zadaje korak. */
+/** Red protivnika „Računar · Početnik" — bez strelice: nivo zadaje korak. */
 @Composable
 private fun StepOpponentCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     val color = if (viewModel.playerColor == PieceColor.WHITE) PieceColor.BLACK else PieceColor.WHITE
     val active = stepActive(viewModel, color)
-    PlayerCard(
+    DSPlayerRow(
         color = color,
         name = loc("Računar"),
+        isComputer = true,
         pieceStyle = pieceStyle,
         subtitle = viewModel.difficulty.label,
         status = if (active && viewModel.isThinking) PlayerCardStatus.Thinking else null,
@@ -310,7 +311,7 @@ private fun StepOpponentCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     )
 }
 
-/** Kartica igraca: „Na potezu" (+ „· Šah"), kraj partije kao `Type.body`. */
+/** Red igraca: „Na potezu" (+ „· Šah"), kraj partije kao `Type.body`. */
 @Composable
 private fun StepPlayerCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     val color = viewModel.playerColor
@@ -322,7 +323,7 @@ private fun StepPlayerCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
             inCheck = (viewModel.gameState.status as? GameStatus.Check)?.color == color
         )
     }
-    PlayerCard(
+    DSPlayerRow(
         color = color,
         name = loc("Ti"),
         pieceStyle = pieceStyle,
@@ -354,7 +355,7 @@ private fun StepGameFooter(
             // ovo dugme je cisto dodatna informacija, ne uslov za nastavak Puta.
             AnalysisButton(viewModel = viewModel, onClick = onAnalyze)
             Button(
-                shape = ButtonShape, // spec § 3: Radius.m, nigde „stadion"
+                shape = ButtonShape,
                 onClick = onClose,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = DS.accent, contentColor = DS.onAccent)

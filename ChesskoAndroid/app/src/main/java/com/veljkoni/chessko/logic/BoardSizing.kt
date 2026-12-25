@@ -87,4 +87,80 @@ object BoardSizing {
         }
         return s.coerceIn(0f, TABLET_MAX_SIDE)
     }
+
+    // ── Igra u portretu (izgled „Vece") ─────────────────────────────────────────
+
+    /**
+     * Razmaci ekrana Igra u portretu, od vrha: traka sa „+" i podesavanjima, protivnik,
+     * tabla, ko je na potezu, red poteza, akcije. Ekran cita ove brojeve, pa je
+     * `contentHeight` stvarna visina svega osim table pri obicnoj velicini teksta.
+     * iOS ima isto, sa dodirom 44 umesto 48.
+     */
+    data class GameChrome(
+        val bar: Float,
+        val opponentTop: Float,
+        val opponentBottom: Float,
+        val turnTop: Float,
+        val turnBottom: Float,
+        val actionsTop: Float,
+        val actionsBottom: Float
+    ) {
+        /** Zbir razmaka i trake, bez sadrzaja. */
+        val spacing: Float
+            get() = bar + opponentTop + opponentBottom + turnTop + turnBottom + actionsTop + actionsBottom
+
+        /** Visina svega osim table pri obicnoj velicini teksta. */
+        val contentHeight: Float get() = spacing + BLOCKS
+
+        companion object {
+            /**
+             * Sadrzaj bez razmaka pri obicnoj velicini teksta: red protivnika (48), naslov
+             * i red ispod njega (49), red poteza (dodir 48 i dve linije), akcije (48).
+             */
+            const val BLOCKS = 48f + 49f + 50f + 48f
+
+            val REGULAR = GameChrome(
+                bar = 48f, opponentTop = 2f, opponentBottom = 14f,
+                turnTop = 16f, turnBottom = 12f, actionsTop = 16f, actionsBottom = 8f
+            )
+
+            /** Nizak ekran: isti sadrzaj, manji razmaci. */
+            val TIGHT = GameChrome(
+                bar = 48f, opponentTop = 0f, opponentBottom = 8f,
+                turnTop = 8f, turnBottom = 6f, actionsTop = 4f, actionsBottom = 4f
+            )
+        }
+    }
+
+    data class GamePortrait(val side: Float, val chrome: GameChrome)
+
+    /**
+     * Ispod ovog udela pune strane tabla vise ne popusta (vrlo velik tekst): ostaje
+     * puna, a ekran skroluje.
+     */
+    const val GAME_MIN_BOARD_SHARE = 0.55f
+
+    /**
+     * Tabla na ekranu Igra u portretu. Red akcija mora da stane bez skrolovanja, pa prvo
+     * popustaju razmaci (`TIGHT`), a tek onda tabla, i to samo koliko mora.
+     *
+     * @param measuredBlocks izmerena visina sadrzaja BEZ razmaka (0 dok nije izmerena);
+     *   vazi kad je veca od racunate — dvoredna poruka, veci tekst, visa slova. Razmaci
+     *   su izostavljeni iz merenja da izbor `REGULAR`/`TIGHT` ne bi menjao ono sto se meri.
+     */
+    fun gamePortrait(
+        width: Float,
+        height: Float,
+        isTablet: Boolean,
+        measuredBlocks: Float,
+        sideInset: Float = 0f
+    ): GamePortrait {
+        val full = boardSide(width, height, isTablet, isLandscape = false, phoneSideInset = sideInset)
+        val blocks = maxOf(GameChrome.BLOCKS, measuredBlocks)
+        val fitsRegular = height - GameChrome.REGULAR.spacing - blocks >= full
+        val chrome = if (fitsRegular) GameChrome.REGULAR else GameChrome.TIGHT
+        val left = height - chrome.spacing - blocks
+        val side = if (left >= full * GAME_MIN_BOARD_SHARE) minOf(full, left) else full
+        return GamePortrait(side, chrome)
+    }
 }

@@ -1,16 +1,12 @@
 package com.veljkoni.chessko.ui
 
 import com.veljkoni.chessko.ui.theme.ButtonShape
-import com.veljkoni.chessko.logic.locDecimal
 import com.veljkoni.chessko.logic.loc
-import com.veljkoni.chessko.logic.locF
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material3.*
@@ -19,22 +15,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.ImageLoader
-import coil.compose.AsyncImage
 import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.GameMode
 import com.veljkoni.chessko.viewmodels.GameViewModel
 import kotlin.math.max
-
-// `PlayerHeaderCard` je zamenjen zajednickom `PlayerCard` (`ui/GameComponents.kt`,
-// dizajnerski pregled § 5): status „Na potezu" i kraj partije u kartici, procena
-// samo u kartici igraca, aktivna ivica 2 dp.
 
 @Composable
 fun ThinkingDots() {
@@ -114,7 +102,7 @@ fun AnalysisButton(viewModel: GameViewModel, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp),
-        shape = RoundedCornerShape(DS.Radius.m),
+        shape = ButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = DS.accent,
             contentColor = DS.onAccent
@@ -141,11 +129,11 @@ fun getStatusMessage(viewModel: GameViewModel): String {
     return when (status) {
         is GameStatus.Playing -> {
             if (viewModel.gameMode == GameMode.LOCAL_FRIEND) {
-                if (viewModel.gameState.currentTurn == PieceColor.WHITE) loc("Beli igra") else loc("Crni igra")
+                if (viewModel.gameState.currentTurn == PieceColor.WHITE) loc("Beli je na potezu") else loc("Crni je na potezu")
             } else if (viewModel.gameMode == GameMode.ONLINE) {
                 if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else loc("Prijatelj je na potezu")
             } else {
-                if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else loc("Računar razmišlja...")
+                if (viewModel.gameState.currentTurn == color) loc("Tvoj potez") else loc("Računar razmišlja")
             }
         }
         is GameStatus.Check -> {
@@ -156,21 +144,12 @@ fun getStatusMessage(viewModel: GameViewModel): String {
                 if (targetColor == color) loc("Šah! Tvoj kralj je napadnut.") else loc("Šah! Napadaš kralja.")
             }
         }
-        // Ishod je rodno neutralan (spec § 5, § 16): „Partija je predata · pobeda
-        // crnih", ne „Izgubio si". 🎉 ostaje tamo gde je i bio (emoji u porukama se
-        // ne diraju, § 0). Isto kao iOS `GameViewModel.statusMessage`.
-        is GameStatus.Checkmate -> {
-            val loserColor = status.color
-            val base = if (loserColor == PieceColor.WHITE) loc("Mat · pobeda crnih") else loc("Mat · pobeda belih")
-            val celebrate = viewModel.gameMode == GameMode.LOCAL_FRIEND || loserColor != color
-            if (celebrate) "$base 🎉" else base
-        }
-        is GameStatus.Resigned -> {
-            val loserColor = status.color
-            val base = if (loserColor == PieceColor.WHITE) loc("Partija je predata · pobeda crnih") else loc("Partija je predata · pobeda belih")
-            val celebrate = viewModel.gameMode != GameMode.LOCAL_FRIEND && loserColor != color
-            if (celebrate) "$base 🎉" else base
-        }
+        // Ishod je rodno neutralan: „Partija je predata · pobeda crnih", ne „Izgubio si".
+        // Bez emoji-ja — poruka je naslov. Isto kao iOS `GameViewModel.statusMessage`.
+        is GameStatus.Checkmate ->
+            if (status.color == PieceColor.WHITE) loc("Mat · pobeda crnih") else loc("Mat · pobeda belih")
+        is GameStatus.Resigned ->
+            if (status.color == PieceColor.WHITE) loc("Partija je predata · pobeda crnih") else loc("Partija je predata · pobeda belih")
         is GameStatus.Draw -> {
             when (status.reason) {
                 is DrawReason.Stalemate -> loc("Pat – remi!")

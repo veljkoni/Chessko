@@ -185,6 +185,10 @@ extension Font {
     static var dsBody: Font { .appFont(.subheadline) }
     /// Prigušen, sitan tekst — podnaslovi, oznake.
     static var dsCaption: Font { .appFont(.caption) }
+    /// Red ispod imena i ispod naslova, 13.
+    static var dsFootnote: Font { .appFont(.footnote) }
+    /// Potezi u redu ispod table i u listi, 15 medium, tabularne cifre.
+    static var dsMoves: Font { .appFont(.subheadline).weight(.medium).monospacedDigit() }
     /// Potezi i rejting: sistemski font sa tabularnim ciframa.
     static var dsMono: Font { .system(.footnote).monospacedDigit() }
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod

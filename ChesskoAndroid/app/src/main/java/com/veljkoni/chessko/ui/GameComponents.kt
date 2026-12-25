@@ -8,17 +8,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -28,39 +26,94 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.R
 import com.veljkoni.chessko.logic.EvaluationLabel
+import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.models.ChessPiece
 import com.veljkoni.chessko.models.MoveClass
 import com.veljkoni.chessko.models.PieceColor
 import com.veljkoni.chessko.models.PieceType
-import com.veljkoni.chessko.ui.theme.ButtonShape
 import com.veljkoni.chessko.ui.theme.DS
+import com.veljkoni.chessko.ui.theme.DSRowDivider
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 import com.veljkoni.chessko.ui.theme.Type
 import kotlin.math.abs
 
-// Zajednicke komponente (dizajnerski pregled, spec § 18 korak 4). Koriste ih Igra
-// (§ 5), Zadaci i koraci Puta (§ 7) i Analiza (§ 6). iOS ima iste u
-// `Chessko/Views/GameComponents.swift` — ista imena uloga, iste vrednosti.
+// Zajednicke komponente. Koriste ih Igra, Zadaci, koraci Puta, igra preko interneta i
+// Analiza. iOS ima iste u `Chessko/Views/GameComponents.swift` — ista imena, iste
+// vrednosti (dodir je ovde 48, tamo 44).
 //
-//  - `PlayerCard`       kartica igraca / protivnika
-//  - `InstructionBox`   okvir uputstva (fill, bez ivice, sijalica)
+//  - `DSIcon`           ikona iz seta aplikacije (`ic_ui_*`)
+//  - `DSScreenBar`      traka na vrhu ekrana
+//  - `DSPlayerRow`      red igraca / protivnika
+//  - `DSTurnHeader`     ko je na potezu, ispod table
+//  - `MoveRibbon`       red poteza; cela lista je `MoveHistoryView` / `MoveListSheet`
 //  - `GameActionBar`    Vrati · Predaj · Vise
+//  - `InstructionBox`   okvir uputstva (fill, bez ivice, sijalica)
 //  - `MoveClassBadge`   oznaka klase poteza (★ ! ✓ ?! ? ??)
-//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — izabran potez/red
-//  - dugmad i oblik dijaloga: `ui/theme/Components.kt`
-//
-// Lista poteza je `MoveHistoryView` (`ui/MoveHistoryView.kt`).
+//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — izabran red
+//  - dugmad i oblik dijaloga: `ui/theme/Components.kt`, dijalog: `DSDialogCard`
+
+// ── Ikona ─────────────────────────────────────────────────────────────────────
+
+private val dsIcons: Map<String, Int> = mapOf(
+    "analiza" to R.drawable.ic_ui_analiza,
+    "desno" to R.drawable.ic_ui_desno,
+    "dole" to R.drawable.ic_ui_dole,
+    "igra_fill" to R.drawable.ic_ui_igra_fill,
+    "levo" to R.drawable.ic_ui_levo,
+    "online" to R.drawable.ic_ui_online,
+    "plus" to R.drawable.ic_ui_plus,
+    "podeli" to R.drawable.ic_ui_podeli,
+    "podesavanja" to R.drawable.ic_ui_podesavanja,
+    "ponovo" to R.drawable.ic_ui_ponovo,
+    "predaj" to R.drawable.ic_ui_predaj,
+    "prijatelj" to R.drawable.ic_ui_prijatelj,
+    "racunar" to R.drawable.ic_ui_racunar,
+    "sat" to R.drawable.ic_ui_sat,
+    "vise" to R.drawable.ic_ui_vise,
+    "vrati" to R.drawable.ic_ui_vrati
+)
+
+/**
+ * Ikona iz seta aplikacije, isto ime kao na iOS-u. Dekorativna je dok se ne zada
+ * `contentDescription` — opis dobija samo ikona koja stoji sama. Ime van spiska pada
+ * odmah, ne crta se praznina.
+ */
+@Composable
+fun DSIcon(
+    name: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    tint: Color = LocalContentColor.current,
+    contentDescription: String? = null
+) {
+    Icon(
+        painter = painterResource(dsIcons.getValue(name)),
+        contentDescription = contentDescription,
+        tint = tint,
+        modifier = modifier.size(size)
+    )
+}
 
 /**
  * Izabran red / potez: `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
@@ -69,120 +122,184 @@ import kotlin.math.abs
 val selectionTint: Color
     @Composable get() = DS.accent.copy(alpha = if (LocalChesskoColors.current.isDark) 0.16f else 0.12f)
 
-// ── Kartica igraca ────────────────────────────────────────────────────────────
+// ── Traka na vrhu ekrana ──────────────────────────────────────────────────────
 
-/** Status u kartici igraca (spec § 5). Poseban red „Tvoj potez" ne postoji. */
+/**
+ * Traka na vrhu ekrana, 48: radnja levo, naslov, radnja desno. Dodir je 48, a ikona
+ * stoji uz ivicu sadrzaja (`horizontalPadding`), pa se dugmad pomera za svoj prazan rub.
+ */
+@Composable
+fun DSScreenBar(
+    modifier: Modifier = Modifier,
+    height: Dp = 48.dp,
+    horizontalPadding: Dp = 18.dp,
+    leading: @Composable () -> Unit = {},
+    title: @Composable () -> Unit = {},
+    trailing: @Composable () -> Unit = {}
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = height)
+            .padding(horizontal = horizontalPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.offset(x = -DSBarIconInset).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+            contentAlignment = Alignment.Center
+        ) { leading() }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { title() }
+        Box(
+            modifier = Modifier.offset(x = DSBarIconInset).sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+            contentAlignment = Alignment.Center
+        ) { trailing() }
+    }
+}
+
+/** Prazan rub oko ikone 24 u dodiru 48. */
+private val DSBarIconInset = 12.dp
+
+/** Dugme u `DSScreenBar`: ikona stoji sama, pa ima opis. */
+@Composable
+fun DSBarButton(icon: String, contentDescription: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        DSIcon(icon, tint = DS.ink, contentDescription = contentDescription)
+    }
+}
+
+// ── Red igraca ────────────────────────────────────────────────────────────────
+
+/**
+ * Status u redu igraca — koriste ga ekrani bez `DSTurnHeader`-a (korak Puta, igra
+ * preko interneta).
+ */
 sealed interface PlayerCardStatus {
     /**
-     * „Na potezu" (`Type.caption` medium, `ink`) + tacka `success`. `inCheck`: strana na
-     * potezu je u sahu → „Na potezu · Šah" (sah u `danger`), deo labele kartice.
+     * „Na potezu" i tacka `success`. `inCheck`: strana na potezu je u sahu →
+     * „Na potezu · Šah" (sah u `danger`), deo labele reda za citac ekrana.
      */
     data class ToMove(val inCheck: Boolean = false) : PlayerCardStatus
     /** Racunar razmislja — tri tacke. */
     data object Thinking : PlayerCardStatus
-    /** Kraj partije (mat, predaja, remi) — `Type.body`, `ink`. */
+    /** Kraj partije (mat, predaja, remi). */
     data class Result(val text: String) : PlayerCardStatus
 }
 
-/** Procena u kartici igraca — logika i testovi: `EvaluationLabel` (`logic/LocalFormat.kt`). */
+/** Procena pozicije — logika i testovi: `EvaluationLabel` (`logic/LocalFormat.kt`). */
 typealias Evaluation = EvaluationLabel
 
 fun evaluationOf(score: Double, mateIn: Int?): Evaluation = EvaluationLabel.of(score, mateIn)
 
+/** Uzete figure i materijalna prednost („+3") uz desnu ivicu reda. */
+@Composable
+private fun CapturedSummary(pieces: List<ChessPiece>, pieceStyle: PieceStyle, materialAdvantage: Int) {
+    if (pieces.isEmpty()) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.xs)
+    ) {
+        CapturedPiecesView(pieces = pieces, pieceStyle = pieceStyle, modifier = Modifier.weight(1f, fill = false))
+        if (materialAdvantage > 0) {
+            Text(
+                text = "+$materialAdvantage",
+                color = DS.inkMuted,
+                style = Type.caption,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1
+            )
+        }
+    }
+}
+
 /**
- * Kartica igraca / protivnika (spec § 5): `surface` + ivica (`line` 1 dp, aktivna
- * `accent` 2 dp — 7,69 / 7,03), avatar kralja, ime, opcioni drugi red (nivo
- * protivnika — ako ga nema, red se NE prikazuje i ime je vertikalno centrirano;
- * nikad „–"), status, uzete figure, procena desno i strelica kad se karta tapa.
+ * Red igraca / protivnika: bez kartice. Krug 44 (skakac za racunar, kralj svoje boje
+ * za ljude), ime, opcioni drugi red (nivo — ako ga nema, red se NE prikazuje), uzete
+ * figure u redu imena, sat (`trailing`) i strelica kad se red tapa. Onaj ko je na
+ * potezu ima `accent` prsten oko kruga.
+ *
+ * @param subtitleDescription isti red za citac ekrana kad kaze vise nego sto se vidi.
  */
 @Composable
-fun PlayerCard(
+fun DSPlayerRow(
     color: PieceColor,
     name: String,
     pieceStyle: PieceStyle,
     modifier: Modifier = Modifier,
+    isComputer: Boolean = false,
     subtitle: String? = null,
+    subtitleDescription: String? = null,
     status: PlayerCardStatus? = null,
     isActive: Boolean = false,
     materialAdvantage: Int = 0,
     capturedPieces: List<ChessPiece> = emptyList(),
-    evaluation: Evaluation? = null,
     showsChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(DS.Radius.m)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(shape)
-            .background(DS.surface)
-            .border(if (isActive) 2.dp else 1.dp, if (isActive) DS.accent else DS.line, shape)
+            .heightIn(min = 48.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            // Jedna labela za citac ekrana: ime, nivo, status (ukljucujuci „Šah"), procena.
-            .semantics(mergeDescendants = true) { }
-            .padding(horizontal = DS.Space.m, vertical = DS.Space.s),
+            // Jedna labela za citac ekrana: ime, nivo, status (ukljucujuci „Šah").
+            .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.m)
+        horizontalArrangement = Arrangement.spacedBy(13.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(38.dp)
-                .clip(RoundedCornerShape(DS.Radius.s))
-                .background(DS.fill),
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(DS.surface)
+                .then(if (isActive) Modifier.border(2.dp, DS.accent, CircleShape) else Modifier),
             contentAlignment = Alignment.Center
         ) {
-            // Avatar je UVEK kralj boje igraca — ne cita poziciju na tabli. § 17
-            // („prazan avatar Ti", snimak 44): ista datoteka se tu nije iscrtala ni
-            // na tabli (ceo beli prvi red prazan), a na pravom tabletu (snimci 92,
-            // 102, 107) se crta — dakle neuspelo ucitavanje SVG-a u toj sesiji, ne
-            // logika avatara. Zato se greska ucitavanja sada belezi umesto da prode
-            // tiho (vidi IMPLEMENTACIJA-LOG, Task 11).
-            val kingAsset = getAssetName(ChessPiece(PieceType.KING, color), pieceStyle)
-            AsyncImage(
-                model = "file:///android_asset/pieces/$kingAsset.svg",
-                contentDescription = null,
-                modifier = Modifier.size(26.dp),
-                onError = { state ->
-                    Log.w("PlayerCard", "Avatar $kingAsset.svg nije ucitan", state.result.throwable)
-                }
-            )
+            if (isComputer) {
+                DSIcon("igra_fill", size = 32.dp, tint = DS.accent)
+            } else {
+                // UVEK kralj boje igraca — ne cita poziciju na tabli. Greska ucitavanja
+                // se belezi umesto da prode tiho.
+                val kingAsset = getAssetName(ChessPiece(PieceType.KING, color), pieceStyle)
+                AsyncImage(
+                    model = "file:///android_asset/pieces/$kingAsset.svg",
+                    contentDescription = null,
+                    modifier = Modifier.size(30.dp),
+                    onError = { state ->
+                        Log.w("DSPlayerRow", "Avatar $kingAsset.svg nije ucitan", state.result.throwable)
+                    }
+                )
+            }
         }
 
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = name,
                     color = DS.ink,
-                    style = Type.body,
-                    fontWeight = FontWeight.SemiBold,
+                    style = Type.section,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (materialAdvantage > 0) {
-                    // spec § 3: statican broj nije `accent`.
-                    Text(
-                        text = "+$materialAdvantage",
-                        color = DS.inkMuted,
-                        style = Type.caption,
-                        fontWeight = FontWeight.Medium
-                    )
+                Spacer(modifier = Modifier.width(DS.Space.s))
+                // Ime ima prednost; figure dobijaju ostatak i stoje uz desnu ivicu.
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    CapturedSummary(capturedPieces, pieceStyle, materialAdvantage)
                 }
             }
             if (!subtitle.isNullOrEmpty()) {
                 Text(
                     text = subtitle,
                     color = DS.inkMuted,
-                    style = Type.caption,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = Type.footnote,
+                    // Vrlo velik tekst sme u vise redova umesto da se sece.
+                    maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (subtitleDescription != null) {
+                        Modifier.semantics { contentDescription = subtitleDescription }
+                    } else Modifier
                 )
             }
             when (status) {
@@ -191,41 +308,273 @@ fun PlayerCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(DS.success))
-                    Text(text = loc("Na potezu"), color = DS.ink, style = Type.caption, fontWeight = FontWeight.Medium)
+                    Text(text = loc("Na potezu"), color = DS.ink, style = Type.footnote, fontWeight = FontWeight.Medium)
                     if (status.inCheck) {
-                        Text(text = "· " + loc("Šah"), color = DS.danger, style = Type.caption, fontWeight = FontWeight.SemiBold)
+                        Text(text = "· " + loc("Šah"), color = DS.danger, style = Type.footnote, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 PlayerCardStatus.Thinking -> Box(
                     modifier = Modifier
-                        .padding(vertical = 3.dp)
-                        .semantics { contentDescription = loc("Računar razmišlja...") }
+                        .padding(vertical = 6.dp)
+                        .semantics { contentDescription = loc("Računar razmišlja") }
                 ) { ThinkingDots() }
                 is PlayerCardStatus.Result -> Text(text = status.text, color = DS.ink, style = Type.body)
                 null -> Unit
             }
-            if (capturedPieces.isNotEmpty()) {
-                CapturedPiecesView(
-                    pieces = capturedPieces,
-                    pieceStyle = pieceStyle
-                )
-            }
-        }
-
-        if (evaluation != null) {
-            EvaluationChip(evaluation)
         }
 
         trailing?.invoke()
 
         if (showsChevron) {
-            Icon(
-                imageVector = Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = DS.inkMuted,
-                modifier = Modifier.size(20.dp)
-            )
+            DSIcon("dole", size = 20.dp, tint = DS.inkMuted)
         }
+    }
+}
+
+// ── Ko je na potezu ───────────────────────────────────────────────────────────
+
+/**
+ * Naslov ispod table: ko je na potezu (ili ishod, ili „Potez N od M" u pregledu) i
+ * ispod njega poslednji potez. Desno su podaci igraca na dnu table: procena u redu
+ * naslova, uzete figure u drugom redu. Drugi red zauzima mesto i dok je prazan, da se
+ * ekran ne pomera na prvom potezu.
+ *
+ * @param large panel na tabletu: veci naslov.
+ */
+@Composable
+fun DSTurnHeader(
+    title: String,
+    pieceStyle: PieceStyle,
+    modifier: Modifier = Modifier,
+    subtitle: String = "",
+    inCheck: Boolean = false,
+    isThinking: Boolean = false,
+    large: Boolean = false,
+    capturedPieces: List<ChessPiece> = emptyList(),
+    materialAdvantage: Int = 0,
+    evaluation: Evaluation? = null
+) {
+    val danger = DS.danger
+    val check = loc("Šah")
+    val text = buildAnnotatedString {
+        append(title)
+        if (inCheck) withStyle(SpanStyle(color = danger)) { append(" · $check") }
+    }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { heading() },
+        verticalArrangement = Arrangement.spacedBy(if (large) 6.dp else 2.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+            ) {
+                Text(
+                    text = text,
+                    color = DS.ink,
+                    style = if (large) Type.screen else Type.section,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                // Dekorativno: naslov vec kaze da racunar razmislja.
+                if (isThinking) ThinkingDots()
+            }
+            if (evaluation != null) {
+                Spacer(modifier = Modifier.width(DS.Space.s))
+                EvaluationChip(evaluation)
+            }
+        }
+        Row(
+            // Figure (20) su vise od reda teksta: bez ovoga bi prva uzeta pomerila ekran.
+            modifier = Modifier.heightIn(min = CapturedPieceSize),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = subtitle,
+                color = DS.inkMuted,
+                style = if (large) Type.body else Type.footnote,
+                maxLines = if (LocalDensity.current.fontScale > 1.3f) 3 else 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.width(DS.Space.s))
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                CapturedSummary(capturedPieces, pieceStyle, materialAdvantage)
+            }
+        }
+    }
+}
+
+// ── Red poteza ────────────────────────────────────────────────────────────────
+
+/**
+ * Jedan red poteza ispod naslova: strelice za pregled i poslednja tri poteza (koliko
+ * stane). Strelica zove `onSelectMove` sa brojem odigranih poluteza, dodir na poteze
+ * otvara celu listu. iOS: `MoveRibbon` u `Chessko/Views/GameComponents.swift`.
+ *
+ * @param selectedMoveIndex broj odigranih poluteza u pregledu; `null` = ziva partija.
+ */
+@Composable
+fun MoveRibbon(
+    notations: List<String>,
+    selectedMoveIndex: Int?,
+    onSelectMove: (Int) -> Unit,
+    onOpenList: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val current = selectedMoveIndex ?: notations.size
+    val listName = loc("Potezi")
+    val currentLabel = when {
+        notations.isEmpty() -> loc("Potezi će se pojaviti ovde")
+        current !in 1..notations.size -> loc("Početna pozicija")
+        else -> {
+            val ply = current - 1
+            "${ply / 2 + 1}${if (ply % 2 == 0) "." else "…"} ${notations[ply]}"
+        }
+    }
+    Column(modifier = modifier.fillMaxWidth()) {
+        DSRowDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.xs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StepButton(loc("Prethodni"), enabled = current > 0, onClick = { onSelectMove(current - 1) }) {
+                DSIcon("levo", size = 20.dp, tint = DS.inkMuted)
+            }
+            BoxWithConstraints(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .clickable(enabled = notations.isNotEmpty(), role = Role.Button, onClick = onOpenList)
+                    .clearAndSetSemantics {
+                        contentDescription = "$listName, $currentLabel"
+                        if (notations.isNotEmpty()) role = Role.Button
+                    }
+                    .padding(horizontal = DS.Space.s),
+                contentAlignment = Alignment.Center
+            ) {
+                if (notations.isEmpty()) {
+                    Text(
+                        text = currentLabel,
+                        color = DS.inkMuted,
+                        style = Type.moves,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    RibbonMoves(notations, current, maxWidth)
+                }
+            }
+            StepButton(loc("Sledeći"), enabled = current < notations.size, onClick = { onSelectMove(current + 1) }) {
+                DSIcon("desno", size = 20.dp, tint = DS.inkMuted)
+            }
+        }
+        DSRowDivider()
+    }
+}
+
+/** Najmanji razmak izmedju dva poteza u redu. */
+private val RibbonGap = 14.dp
+
+/** Najvise tri poteza do izabranog (na pocetku partije prva tri); manje ako ne staje. */
+@Composable
+private fun RibbonMoves(notations: List<String>, current: Int, available: Dp) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val ink = DS.ink
+    val muted = DS.inkMuted
+    val gold = DS.warning
+    val rowCount = (notations.size + 1) / 2
+
+    fun moveText(row: Int): AnnotatedString = buildAnnotatedString {
+        withStyle(SpanStyle(color = muted)) { append("${row + 1}") }
+        for (ply in listOf(row * 2, row * 2 + 1).filter { it < notations.size }) {
+            append(" ")
+            val isCurrent = ply == current - 1
+            withStyle(
+                SpanStyle(
+                    color = if (isCurrent) gold else ink,
+                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                )
+            ) { append(notations[ply]) }
+        }
+    }
+
+    fun rows(count: Int): List<AnnotatedString> {
+        val currentRow = maxOf(0, current - 1) / 2
+        val last = minOf(rowCount - 1, maxOf(currentRow, count - 1))
+        return (maxOf(0, last - count + 1)..last).map(::moveText)
+    }
+
+    val visible = listOf(3, 2).map(::rows).firstOrNull { texts ->
+        val width = texts.sumOf { measurer.measure(it, Type.moves, maxLines = 1).size.width }
+        with(density) { width.toDp() } + RibbonGap * (texts.size - 1) <= available
+    } ?: rows(1)
+
+    Row(
+        // Jedan ili dva poteza stoje blizu sredine, ne razvuceni do strelica.
+        modifier = Modifier.widthIn(max = 110.dp * visible.size).fillMaxWidth(),
+        horizontalArrangement = if (visible.size == 1) Arrangement.Center else Arrangement.SpaceBetween
+    ) {
+        visible.forEach { Text(text = it, style = Type.moves, maxLines = 1) }
+    }
+}
+
+/** Dugme pregleda partije: ikona stoji sama, pa opis nosi dugme. Nedostupno: 38 %. */
+@Composable
+internal fun StepButton(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.38f)
+            .semantics { contentDescription = label }
+    ) { icon() }
+}
+
+/**
+ * Cetiri radnje pregleda partije za ekran sa punom listom poteza (pejzaz, tablet):
+ * pocetak, prethodni, sledeci, kraj.
+ */
+@Composable
+fun MoveStepControls(
+    canStepBackward: Boolean,
+    canStepForward: Boolean,
+    onStart: () -> Unit,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
+    onEnd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.SpaceAround) {
+        StepButton(loc("Početna pozicija"), canStepBackward, onStart) { MoveEdgeIcon(toEnd = false) }
+        StepButton(loc("Prethodni"), canStepBackward, onBack) { DSIcon("levo", size = 20.dp, tint = DS.ink) }
+        StepButton(loc("Sledeći"), canStepForward, onForward) { DSIcon("desno", size = 20.dp, tint = DS.ink) }
+        StepButton(loc("Kraj"), canStepForward, onEnd) { MoveEdgeIcon(toEnd = true) }
+    }
+}
+
+/** „Na pocetak" / „na kraj": strelica iz seta i linija uz nju (set nema taj crtez). */
+@Composable
+internal fun MoveEdgeIcon(toEnd: Boolean) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy((-3).dp)
+    ) {
+        val bar: @Composable () -> Unit = {
+            Box(modifier = Modifier.size(width = 1.5.dp, height = 12.dp).background(DS.ink, CircleShape))
+        }
+        if (!toEnd) bar()
+        DSIcon(if (toEnd) "desno" else "levo", size = 20.dp, tint = DS.ink)
+        if (toEnd) bar()
     }
 }
 
@@ -325,9 +674,8 @@ fun InstructionBox(
 // ── Akciona traka ─────────────────────────────────────────────────────────────
 
 /**
- * Jedno dugme akcione trake: `fill`, `Radius.m`, visina 48. Na uskom ekranu
- * (< 360 dp) ikona iznad labele (`Type.label`). Nedostupno dugme ostaje na mestu
- * sa 38 % providnosti (spec § 5).
+ * Dugme sa podlogom (`fill`) i ikonom ispred teksta — ekrani igre preko interneta.
+ * Nedostupno dugme ostaje na mestu sa 38 % providnosti.
  */
 @Composable
 fun ActionBarButton(
@@ -336,53 +684,45 @@ fun ActionBarButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = DS.ink,
-    enabled: Boolean = true,
-    compact: Boolean = false
+    enabled: Boolean = true
 ) {
     Box(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.38f)
-            // Najmanja visina, ne fiksna (spec § 16: veći font / hindi ne sme da se seče).
+            // Najmanja visina, ne fiksna (veci font / hindi ne sme da se sece).
             .heightIn(min = 48.dp)
-            .clip(ButtonShape)
+            .clip(RoundedCornerShape(DS.Radius.m))
             .background(DS.fill)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        if (compact) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                // Dekorativna: labela odmah ispod nosi ime radnje.
-                Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-                Text(text = label, color = tint, style = Type.label, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-                Text(
-                    text = label,
-                    color = tint,
-                    style = Type.body,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Dekorativna: labela odmah pored nosi ime radnje.
+            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            Text(
+                text = label,
+                color = tint,
+                style = Type.body,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
-/** Stavka menija „Više". */
+/** Stavka menija „Više"; `icon` je ime iz `DSIcon`. */
 data class MoreMenuItem(
     val label: String,
-    val icon: ImageVector,
+    val icon: String,
     val enabled: Boolean = true,
     val onClick: () -> Unit
 )
 
 /**
- * Akcije ispod table (spec § 5): Vrati · Predaj · Više. „Predaj" u `danger`
- * (na fill 5,43 / 5,93). Sadrzaj menija „Više" daje ekran (Igra: Podeli, Nova
- * partija, Analiza).
+ * Akcije ispod table: Vrati · Predaj · Više, bez podloga, ikona 24 iznad natpisa.
+ * Nedostupna radnja ostaje na mestu sa 38 % providnosti. Sadrzaj menija „Više" daje
+ * ekran (Igra: Podeli, Nova partija, Analiza).
  */
 @Composable
 fun GameActionBar(
@@ -391,39 +731,14 @@ fun GameActionBar(
     onUndo: () -> Unit,
     onResign: () -> Unit,
     moreItems: List<MoreMenuItem>,
-    modifier: Modifier = Modifier,
-    compact: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-    ) {
-        ActionBarButton(
-            icon = Icons.AutoMirrored.Filled.Undo,
-            label = loc("Vrati"),
-            onClick = onUndo,
-            enabled = canUndo,
-            compact = compact,
-            modifier = Modifier.weight(1f)
-        )
-        ActionBarButton(
-            icon = Icons.Outlined.Flag,
-            label = loc("Predaj"),
-            onClick = onResign,
-            tint = DS.danger,
-            enabled = canResign,
-            compact = compact,
-            modifier = Modifier.weight(1f)
-        )
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        GameAction("vrati", loc("Vrati"), onUndo, Modifier.weight(1f), enabled = canUndo)
+        GameAction("predaj", loc("Predaj"), onResign, Modifier.weight(1f), enabled = canResign)
         Box(modifier = Modifier.weight(1f)) {
-            ActionBarButton(
-                icon = Icons.Default.MoreHoriz,
-                label = loc("Više"),
-                onClick = { menuOpen = true },
-                compact = compact,
-                modifier = Modifier.fillMaxWidth()
-            )
+            GameAction("vise", loc("Više"), { menuOpen = true }, Modifier.fillMaxWidth())
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
@@ -433,7 +748,7 @@ fun GameActionBar(
                 moreItems.forEach { item ->
                     DropdownMenuItem(
                         text = { Text(text = item.label, style = Type.body) },
-                        leadingIcon = { Icon(imageVector = item.icon, contentDescription = null) },
+                        leadingIcon = { DSIcon(item.icon) },
                         enabled = item.enabled,
                         onClick = {
                             menuOpen = false
@@ -449,6 +764,35 @@ fun GameActionBar(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GameAction(
+    icon: String,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Column(
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.38f)
+            .heightIn(min = 48.dp)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DS.Space.xs, Alignment.CenterVertically)
+    ) {
+        // Dekorativna: natpis odmah ispod nosi ime radnje.
+        DSIcon(icon, tint = DS.ink)
+        Text(
+            text = label,
+            color = DS.ink,
+            style = Type.caption,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

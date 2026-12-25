@@ -43,3 +43,18 @@ fun boardSide(
 
 /** Panel uz tablu u pejzazu na tabletu (Igra, Zadaci, koraci). */
 val TabletPanelWidth: Dp = BoardSizing.TABLET_PANEL_WIDTH.dp
+
+/** `BoardSizing.gamePortrait` u Dp: strana table i razmaci ekrana Igra u portretu. */
+fun gamePortrait(
+    width: Dp,
+    height: Dp,
+    isTablet: Boolean,
+    measuredBlocks: Dp,
+    phoneSideInset: Dp = 0.dp
+): BoardSizing.GamePortrait = BoardSizing.gamePortrait(
+    width = width.value,
+    height = height.value,
+    isTablet = isTablet,
+    measuredBlocks = measuredBlocks.value,
+    sideInset = phoneSideInset.value
+)

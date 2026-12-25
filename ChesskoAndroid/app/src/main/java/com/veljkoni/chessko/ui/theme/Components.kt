@@ -65,15 +65,21 @@ fun DSSectionHeader(text: String, modifier: Modifier = Modifier) {
 /** Oblik dijaloga (spec § 3): `Radius.l`. */
 val DialogShape: Shape @Composable get() = RoundedCornerShape(DS.Radius.l)
 
-/** Oblik dugmeta (spec § 3): `Radius.m`, nigde „stadion". */
-val ButtonShape: Shape @Composable get() = RoundedCornerShape(DS.Radius.m)
+/** Dugme je kapsula. Radijus je fiksan (48 / 2), pa dugme u dva reda ne postaje krug. */
+val ButtonShape: Shape = RoundedCornerShape(24.dp)
 
-/** Primarno dugme dijaloga: `accent` + `onAccent`. */
+/** Primarno dugme: `accent` + `onAccent`. */
 @Composable
 fun dsPrimaryButtonColors(): ButtonColors =
     ButtonDefaults.buttonColors(containerColor = DS.accent, contentColor = DS.onAccent)
 
-/** Sporedno dugme sa ispunom: `fill` + `ink` u obe teme. */
+/**
+ * Sporedno dugme: `surface` + `ink`. Na podlozi koja je i sama `surface` (dijalog,
+ * izdvojena kartica) uzima `fill`, inace se ne bi videlo.
+ */
 @Composable
-fun dsSecondaryButtonColors(): ButtonColors =
-    ButtonDefaults.buttonColors(containerColor = DS.fill, contentColor = DS.ink)
+fun dsSecondaryButtonColors(onSurface: Boolean = false): ButtonColors =
+    ButtonDefaults.buttonColors(
+        containerColor = if (onSurface) DS.fill else DS.surface,
+        contentColor = DS.ink
+    )

@@ -1,19 +1,24 @@
 package com.veljkoni.chessko.ui
 
-import com.veljkoni.chessko.ui.theme.DialogShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
@@ -21,32 +26,96 @@ import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.models.ChessPiece
 import com.veljkoni.chessko.models.PieceType
+import com.veljkoni.chessko.ui.theme.ButtonShape
 import com.veljkoni.chessko.ui.theme.DS
+import com.veljkoni.chessko.ui.theme.DialogShape
+import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 import com.veljkoni.chessko.ui.theme.Type
+import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
+import com.veljkoni.chessko.ui.theme.dsSecondaryButtonColors
 import com.veljkoni.chessko.viewmodels.GameViewModel
 
 /**
- * Podloga plocice ispod figure — FIKSNA, iz istog razloga iz kog je fiksan i
- * okvir eval trake (`EvalBar.kt`): sadrzaj na njoj (SVG figure) ne prati temu.
- *
- * Plocica je pre ovoga bila `DS.onScrim` @8% nad `DS.scrim` nad dim-om
- * `Dialog`-a, sto se slaze u **#3D3D3D (svetla) / #17181A (tamna)**. Na toj
- * plocici crna figura stila „Ravne" (`piece_black_*_flat.svg`, puna silueta
- * `#2C2C30`) meri **1,280 odnosno 1,278** — prakticno nevidljiva. To NIJE greska
- * ove grane; postojalo je i pre nje, samo je selidba kartice na `DS.surface`
- * ucinila da se mora presuditi. (Stil „Ravne" je obrisan u Task-u 12
- * dizajnerskog pregleda; merenje ostaje kao razlog za fiksnu plocicu.) Sa `DS.surface` plocicom bio bi isti problem sa
- * BELIM figurama u svetloj temi, pa nijedan tema-zavisan token ovde ne prolazi.
- *
- * `#708090` je izabran merenjem: jedini ton koji omedji i near-belu i near-crnu
- * siluetu. Izmereno (WCAG 2.1) prema stvarnim bojama iz isporucenih SVG-ova:
- *   „Ravne" bela `#FFFFFF` = 4,06    „Ravne" crna `#2C2C30` = 3,43
- *   podrazumevani set `#fff` = 4,06  podrazumevani set `#0c0c0c` = 4,83
- *   prema kartici `DS.surface`       = 4,05 (svetla) / 4,12 (tamna)
- * Set „Jednostavne tanke" nosi OBE boje (`#F4F7FA` 3,77 i `#34364C` 2,91) u obe
- * varijante figure, pa se omedjuje sam sobom.
+ * Kartica dijaloga: `surface`, `Radius.l`, najvise 400, preko zatamnjenja koje daje
+ * sistemski `Dialog`. Kad sadrzaj ne staje po visini (vrlo velik tekst, telefon u
+ * pejzazu), skroluje. Dodir van kartice i „nazad" zovu `onDismiss`.
  */
-private val PromotionTile = Color(0xFF708090)
+@Composable
+fun DSDialogCard(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxWidth()
+                .clip(DialogShape)
+                .background(DS.surface)
+                .verticalScroll(rememberScrollState())
+                .padding(DS.Space.xl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            content = content
+        )
+    }
+}
+
+/** Naslov dijaloga: serif, u sredini, prelazi u vise redova. */
+@Composable
+fun DSDialogTitle(text: String) {
+    Text(
+        text = text,
+        color = DS.ink,
+        style = Type.title,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().semantics { heading() }
+    )
+}
+
+/** Dugme dijaloga preko cele sirine; tekst prelazi u drugi red umesto da se sece. */
+@Composable
+fun DSDialogButton(text: String, primary: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = ButtonShape,
+        colors = if (primary) dsPrimaryButtonColors() else dsSecondaryButtonColors(onSurface = true)
+    ) {
+        Text(text = text, style = Type.body, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+    }
+}
+
+/** „Zatvori" kao tekst-dugme u `accent`. */
+@Composable
+fun DSDialogCloseButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, shape = ButtonShape, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Text(
+            text = loc("Zatvori"),
+            color = DS.accent,
+            style = Type.body,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/**
+ * Figura na tamnom polju izabrane table: jedina podloga na kojoj se svaki stil i obe
+ * boje sigurno vide u obe teme.
+ */
+@Composable
+fun DSPieceTile(piece: ChessPiece, modifier: Modifier = Modifier, contentDescription: String? = null) {
+    val settings = SettingsManager.getInstance(LocalContext.current)
+    val theme = BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
+    val style = PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
+    AsyncImage(
+        model = "file:///android_asset/pieces/${getAssetName(piece, style)}.svg",
+        contentDescription = contentDescription,
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(DS.Radius.m))
+            .background(theme.darkColor(LocalChesskoColors.current.isDark))
+            .padding(DS.Space.s)
+    )
+}
 
 /**
  * Modalni preklop za izbor figure pri promociji.
@@ -64,11 +133,6 @@ private val PromotionTile = Color(0xFF708090)
 @Composable
 fun PromotionOverlay(viewModel: GameViewModel) {
     if (viewModel.promotionMove == null) return
-    val context = LocalContext.current
-    val settings = remember { SettingsManager.getInstance(context) }
-    val activeStyle = remember(settings.pieceStyle) {
-        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
-    }
 
     // Boja pesaka koji se promoviše: potez jos nije primenjen (showPromotion
     // se postavlja PRE `execute()`), pa je to boja igraca na potezu.
@@ -77,64 +141,18 @@ fun PromotionOverlay(viewModel: GameViewModel) {
     // D/T/L/S -- isti redosled kao iOS `promotionOverlay`.
     val choices = listOf(PieceType.QUEEN, PieceType.ROOK, PieceType.BISHOP, PieceType.KNIGHT)
 
-    Dialog(onDismissRequest = { viewModel.cancelPromotion() }) {
-        // Zatamnjenje IZA kartice je scrim (ovde: sopstveni dim `Dialog`-a, 0,6
-        // crno — iOS to radi eksplicitno, `DS.scrim.ignoresSafeArea()`,
-        // `Chessko/Views/PromotionOverlay.swift:24`). Kartica NIJE scrim.
-        //
-        // Prethodna verzija je na oba mesta stavljala `DS.scrim` i to branila sa
-        // „isto kao iOS". To NIJE bilo tacno: na iOS-u je kartica
-        // `.ultraThinMaterial` (`:49`), a `DS.scrim` je iskljucivo celoekranska
-        // podloga. `DS.scrim` je 55% crno i PROVIDNO — polja table su se citala
-        // kroz panel, a tabela preslikavanja ovog plana salje `Color(0xFF1E293B)`
-        // na `DS.surface`, sto grana postuje na svih pet ostalih mesta
-        // (`MainActivity.kt:164,280,480`, `StepGameView.kt:222`, `SettingsView.kt:176`).
-        Column(
-            modifier = Modifier
-                .clip(DialogShape) // spec § 3: dijalog `Radius.l` (bilo 20.dp)
-                .background(DS.surface)
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Kartica je `DS.surface`, pa naslov ide na `DS.ink` — `DS.onScrim` je
-            // fiksna bela i nad `DS.surface` vise nije ispravna (u svetloj temi
-            // bela na beloj). `ink`/`surface` = 17,43 (svetla) / 14,76 (tamna).
-            Text(
-                text = loc("Izaberi figuru"),
-                color = DS.ink,
-                // IZUZETAK, isti oblik kao naslov sekcije u info dijalogu sata
-                // (`ChessClockView.kt`, `InfoCategorySection`): iOS je ovde na
-                // `.title3.weight(.semibold)` = **20**
-                // (`Chessko/Views/PromotionOverlay.swift:28`), dakle IZNAD
-                // `heading`-a. Skala nema 20, pa mesto ide na najblizu ULOGU
-                // (naslov kartice/dijaloga), ne na najblizi broj.
-                // `fontWeight` ostaje: heading je SemiBold, a ovo mesto je Bold i
-                // to se ne gubi usput.
-                fontWeight = FontWeight.Bold,
-                style = Type.heading
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.m)) {
-                for (type in choices) {
-                    val assetName = getAssetName(ChessPiece(type, color), activeStyle)
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(RoundedCornerShape(DS.Radius.m))
-                            .background(PromotionTile)
-                            .clickable {
-                                viewModel.confirmPromotion(type)
-                            }
-                            .padding(DS.Space.s),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AsyncImage(
-                            model = "file:///android_asset/pieces/$assetName.svg",
-                            contentDescription = type.srbName,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                }
+    DSDialogCard(onDismiss = { viewModel.cancelPromotion() }) {
+        DSDialogTitle(loc("Izaberi figuru"))
+        Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+            for (type in choices) {
+                DSPieceTile(
+                    piece = ChessPiece(type, color),
+                    contentDescription = type.srbName,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(DS.Radius.m))
+                        .clickable(role = Role.Button) { viewModel.confirmPromotion(type) }
+                )
             }
         }
     }

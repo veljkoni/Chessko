@@ -2,14 +2,12 @@ import SwiftUI
 
 // MARK: - Move History View
 //
-// Lista poteza (spec § 5, deli je i Analiza — § 6): kartica `surface` + `line`,
-// mreža broj · beli · crni, red 36, `Type.mono` (`.dsMono`). Izabran potez je
-// `accent` tekst na `DS.selectionTint` (accent 12 % / 16 %). Prazno stanje:
-// „Potezi će se pojaviti ovde" (`Type.body`, `inkMuted`).
+// Cela lista poteza (deli je i Analiza): tabela broj · beli · crni bez kartice,
+// redovi razdvojeni linijom `line`, izabran potez `warning` podebljan. Prazno
+// stanje: „Potezi će se pojaviti ovde".
 //
-// Visinu određuje pozivalac (`.frame(height:)` / `maxHeight`) — u Igri lista
-// rezerviše ostatak visine ispod table. Auto-skrol do poslednjeg ili izabranog
-// poteza. Android: `ui/MoveHistoryView.kt`, ista pravila.
+// Visinu određuje pozivalac (`.frame(height:)` / `maxHeight`). Auto-skrol do
+// poslednjeg ili izabranog poteza. Android: `ui/MoveHistoryView.kt`, ista pravila.
 
 struct MoveHistoryView: View {
 
@@ -24,7 +22,7 @@ struct MoveHistoryView: View {
     var moveClass: ((Int) -> MoveClass?)? = nil
     var onSelectMove: ((Int) -> Void)? = nil
 
-    static let rowHeight: CGFloat = 36
+    static let rowHeight: CGFloat = 44
 
     private struct MoveRow: Identifiable {
         let id: Int          // 0-based broj reda
@@ -61,17 +59,21 @@ struct MoveHistoryView: View {
                                 rowView(row).id(row.id)
                             }
                         }
-                        .padding(.vertical, DS.Space.xs)
                     }
+                    .overlay(alignment: .top) { DS.line.frame(height: 1) }
                     .scrollBounceBehavior(.basedOnSize)
                     .onAppear { scrollToCurrent(proxy, animated: false) }
+                    // Visina liste stigne tek kad se izmeri panel oko nje.
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in
+                        // Tek posle ovog rasporeda; u istom bi važila stara visina.
+                        Task { @MainActor in scrollToCurrent(proxy, animated: false) }
+                    }
                     .onChange(of: notations.count) { _, _ in scrollToCurrent(proxy, animated: true) }
                     .onChange(of: selectedMoveIndex) { _, _ in scrollToCurrent(proxy, animated: true) }
                 }
             }
         }
         .frame(maxWidth: .infinity)
-        .dsCard()
     }
 
     private func scrollToCurrent(_ proxy: ScrollViewProxy, animated: Bool) {
@@ -88,27 +90,23 @@ struct MoveHistoryView: View {
 
     @ViewBuilder
     private func rowView(_ row: MoveRow) -> some View {
-        HStack(spacing: DS.Space.xs) {
-            Text("\(row.number).")
-                .font(.dsMono)
+        HStack(spacing: 0) {
+            Text(verbatim: "\(row.number)")
+                .font(.dsMoves)
                 .foregroundStyle(DS.inkMuted)
-                .frame(width: 36, alignment: .leading)
+                .frame(minWidth: 34, alignment: .leading)
                 .accessibilityHidden(true)
 
             moveCell(ply: row.whitePly, number: row.number, isWhite: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
 
-            Group {
-                if let black = row.blackPly {
-                    moveCell(ply: black, number: row.number, isWhite: false)
-                } else {
-                    Color.clear.frame(height: 1)
-                }
+            if let black = row.blackPly {
+                moveCell(ply: black, number: row.number, isWhite: false)
+            } else {
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, DS.Space.m)
-        .frame(height: Self.rowHeight)
+        .frame(minHeight: Self.rowHeight)
+        .overlay(alignment: .bottom) { DS.line.frame(height: 1) }
     }
 
     @ViewBuilder
@@ -126,20 +124,71 @@ struct MoveHistoryView: View {
                     MoveClassBadge(moveClass: cls)
                 }
                 Text(notation)
-                    .font(.dsMono)
-                    .fontWeight(selected ? .semibold : .regular)
-                    .foregroundStyle(selected ? DS.accent : DS.ink)
+                    .font(.dsMoves)
+                    .fontWeight(selected ? .bold : .medium)
+                    .foregroundStyle(selected ? DS.warning : DS.ink)
                     .lineLimit(1)
             }
-            .padding(.horizontal, 6)
-            .frame(height: 28)
-            .background(selected ? DS.selectionTint : Color.clear,
-                        in: RoundedRectangle(cornerRadius: DS.Radius.s, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(DSPressableButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cls.map { "\($0.accessibilityName), \(moveLabel)" } ?? moveLabel)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+// MARK: - Lista poteza kao sheet
+
+/// Cela lista poteza na telefonu: naslov, „na početak" / „na kraj" i tabela. Dodir na
+/// potez ga otvara na tabli i zatvara listu.
+struct MoveListSheet: View {
+    let notations: [String]
+    var selectedMoveIndex: Int? = nil
+    let onSelectMove: (Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    private var current: Int { selectedMoveIndex ?? notations.count }
+
+    var body: some View {
+        VStack(spacing: DS.Space.s) {
+            HStack(spacing: DS.Space.xs) {
+                Text(Loc("Potezi"))
+                    .font(.dsTitle)
+                    .foregroundStyle(DS.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: DS.Space.s)
+                edgeButton(toEnd: false, label: Loc("Početna pozicija"), enabled: current > 0) { select(0) }
+                edgeButton(toEnd: true, label: Loc("Kraj"), enabled: current < notations.count) {
+                    select(notations.count)
+                }
+            }
+            MoveHistoryView(notations: notations, selectedMoveIndex: selectedMoveIndex,
+                            onSelectMove: select)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, DS.Space.xl)
+        .background(DS.ground.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func select(_ index: Int) {
+        onSelectMove(index)
+        dismiss()
+    }
+
+    private func edgeButton(toEnd: Bool, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            MoveEdgeIcon(toEnd: toEnd)
+                .foregroundStyle(DS.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.38)
+        .accessibilityLabel(label)
     }
 }

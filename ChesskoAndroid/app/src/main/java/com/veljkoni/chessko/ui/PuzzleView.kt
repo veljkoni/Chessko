@@ -228,7 +228,7 @@ private fun PuzzleLoadState(viewModel: PuzzleViewModel) {
         )
         Spacer(modifier = Modifier.height(DS.Space.l))
         Button(
-            shape = ButtonShape, // spec § 3: Radius.m, nigde „stadion"
+            shape = ButtonShape,
             onClick = { viewModel.loadDailyPuzzle() },
             colors = dsPrimaryButtonColors()
         ) {

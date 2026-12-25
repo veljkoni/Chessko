@@ -192,7 +192,7 @@ struct AnalysisView: View {
                 dismiss()
             }
         )
-        .frame(height: CGFloat(rows) * MoveHistoryView.rowHeight + 2 * DS.Space.xs)
+        .frame(height: CGFloat(rows) * MoveHistoryView.rowHeight)
     }
 
     /// Otvara poziciju POSLE odigranog poteza u zatecenom review modu.

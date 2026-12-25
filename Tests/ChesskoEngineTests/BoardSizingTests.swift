@@ -67,3 +67,69 @@ private func side(_ w: CGFloat, _ h: CGFloat, tablet: Bool = true, landscape: Bo
     #expect(side(4000, 4000, landscape: true) == BoardSizing.tabletMaxSide)
     #expect(side(100, 100, landscape: true) == 0)
 }
+
+// MARK: - Igra, telefon u portretu (izgled „Veče")
+//
+// Red akcija (Vrati, Predaj, Više) mora da stane na ekran bez skrolovanja. Prostor
+// ekrana = prozor − statusna traka − traka tabova (52) − indikator.
+
+private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFloat = 0) -> BoardSizing.GamePortrait {
+    BoardSizing.gamePortrait(width: w, height: h, isTablet: false,
+                             measuredBlocks: measured, sideInset: inset)
+}
+
+@Test func gameOnUsualPhoneKeepsTheFullWidthBoard() {
+    // 393 × 852: status 59, tabovi 52, indikator 34.
+    let g = game(393, 852 - 59 - 52 - 34)
+    #expect(g.side == 393)
+    #expect(g.chrome == .regular)
+}
+
+@Test func gameOnShortPhoneKeepsTheActionsOnScreen() {
+    // 375 × 667: status 20, tabovi 52, bez indikatora.
+    let space: CGFloat = 667 - 20 - 52
+    let g = game(375, space)
+    #expect(g.chrome == .tight)
+    #expect(g.side + g.chrome.contentHeight <= space)
+    // Popušta samo koliko mora: ništa visine ne ostaje neiskorišćeno.
+    #expect(g.side + g.chrome.contentHeight == space)
+    #expect(g.side > 375 * 0.85)
+}
+
+@Test func gameTightChromeAloneCanSaveTheFullWidth() {
+    // 375 × 812 (status 50): običan razmak ne staje za 1 pt, zbijen staje.
+    let g = game(375, 812 - 50 - 52 - 34)
+    #expect(g.side == 375)
+    #expect(g.chrome == .tight)
+}
+
+@Test func gameTwoLineStatusShrinksTheBoardNotTheActions() {
+    // Dvoredna poruka o kraju partije: izmereni sadržaj je viši za jedan red (27).
+    let space: CGFloat = 667 - 20 - 52
+    let measured = BoardSizing.GameChrome.blocks + 27
+    let g = game(375, space, measured: measured)
+    #expect(g.side + g.chrome.spacing + measured == space)
+}
+
+@Test func gameTallerLettersUseTightSpacingBeforeTheBoardGivesUp() {
+    // Ruski naslovi su viši (Literata): na 393 × 852 tabla ostaje puna.
+    let g = game(393, 852 - 59 - 52 - 34, measured: BoardSizing.GameChrome.blocks + 16)
+    #expect(g.side == 393)
+    #expect(g.chrome == .tight)
+}
+
+@Test func gameWithHugeTextScrollsInsteadOfATinyBoard() {
+    let g = game(375, 595, measured: 420)
+    #expect(g.side == 375)
+}
+
+@Test func gameEvalBarNarrowsTheBoardOnUsualPhone() {
+    #expect(game(393, 707, inset: 7).side == 379)
+}
+
+@Test func gameOnTabletFollowsTheTable() {
+    let g = BoardSizing.gamePortrait(width: 834, height: 1100, isTablet: true,
+                                     measuredBlocks: 0, sideInset: 7)
+    #expect(g.side == 794)
+    #expect(g.chrome == .regular)
+}

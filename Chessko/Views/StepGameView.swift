@@ -252,9 +252,10 @@ struct StepGameView: View {
     /// zadaje protivnika i nivo, pa nema šta da se bira.
     private func opponentCard(_ viewModel: GameViewModel) -> some View {
         let color = computerColor
-        return DSPlayerCard(
+        return DSPlayerRow(
             color: color,
             name: Loc("Računar"),
+            isComputer: true,
             subtitle: viewModel.difficulty.label,
             status: isActive(viewModel, color) && viewModel.isThinking ? .thinking : nil,
             isActive: isActive(viewModel, color),
@@ -272,7 +273,7 @@ struct StepGameView: View {
             guard isActive(viewModel, color) else { return nil }
             return .toMove(inCheck: isInCheck(viewModel, color))
         }()
-        return DSPlayerCard(
+        return DSPlayerRow(
             color: color,
             name: Loc("Ti"),
             status: status,
