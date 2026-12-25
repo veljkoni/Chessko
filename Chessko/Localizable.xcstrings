@@ -9647,59 +9647,6 @@
         }
       }
     },
-    "Stockfish nivo": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish nivo"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish level"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niveau de Stockfish"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish-Stufe"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Livello Stockfish"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уровень Stockfish"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish 等级"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish स्तर"
-          }
-        }
-      }
-    },
     "Veći nivo = jača igra.": {
       "extractionState": "manual",
       "localizations": {
@@ -11555,324 +11502,6 @@
         }
       }
     },
-    "Stockfish: 1300 ELO": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1300 ELO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1300 ELO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: ELO 1300"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1300 ELO"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1300 ELO"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1300 ELO"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：1300 ELO"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: 1300 ELO"
-          }
-        }
-      }
-    },
-    "Stockfish: 1600 ELO": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1600 ELO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1600 ELO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: ELO 1600"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1600 ELO"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1600 ELO"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1600 ELO"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：1600 ELO"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: 1600 ELO"
-          }
-        }
-      }
-    },
-    "Stockfish: 1900 ELO": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1900 ELO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1900 ELO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: ELO 1900"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1900 ELO"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1900 ELO"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 1900 ELO"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：1900 ELO"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: 1900 ELO"
-          }
-        }
-      }
-    },
-    "Stockfish: 2200 ELO": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2200 ELO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2200 ELO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: ELO 2200"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2200 ELO"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2200 ELO"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2200 ELO"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：2200 ELO"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: 2200 ELO"
-          }
-        }
-      }
-    },
-    "Stockfish: 2600 ELO": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2600 ELO"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2600 ELO"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: ELO 2600"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2600 ELO"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2600 ELO"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: 2600 ELO"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：2600 ELO"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: 2600 ELO"
-          }
-        }
-      }
-    },
-    "Stockfish: Maksimalno": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Maksimalno"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Maximum"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Maximum"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Maximum"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Massimo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish: Максимум"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish：最大"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "स्टॉकफ़िश: अधिकतम"
-          }
-        }
-      }
-    },
     "Zvuk": {
       "extractionState": "manual",
       "localizations": {
@@ -12134,59 +11763,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "यह ऐप ओपन-सोर्स है, GPLv3 के तहत स्टॉकफ़िश इंजन चलाता है, और मुफ़्त Lichess डेटाबेस से पहेलियाँ प्राप्त करता है।"
-          }
-        }
-      }
-    },
-    "Igraj protiv Chesska": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Igraj protiv Chesska"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play vs Chessko"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jouer contre Chessko"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gegen Chessko spielen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gioca contro Chessko"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Играть против Chessko"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "与 Chessko 对弈"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chessko के खिलाफ खेलें"
           }
         }
       }
@@ -13728,589 +13304,6 @@
         }
       }
     },
-    "Početnik (~500 ELO)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Početnik (~500 ELO)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beginner (~500 ELO)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Débutant (~500 ELO)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anfänger (~500 ELO)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Principiante (~500 ELO)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Новичок (~500 ELO)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "初学者 (~500 ELO)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "शुरुआती (~500 ELO)"
-          }
-        }
-      }
-    },
-    "Za one koji uče pravila i osnove": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Za one koji uče pravila i osnove"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "For learning rules and basics"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour apprendre les règles et les bases"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zum Lernen der Regeln und Grundlagen"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per imparare le regole e le basi"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для изучения правил и основ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "适合学习规则与基础"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नियम और बुनियादी बातें सीखने के लिए"
-          }
-        }
-      }
-    },
-    "Lako (~900 ELO)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lako (~900 ELO)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Easy (~900 ELO)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facile (~900 ELO)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leicht (~900 ELO)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facile (~900 ELO)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Легко (~900 ELO)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "简单 (~900 ELO)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आसान (~900 ELO)"
-          }
-        }
-      }
-    },
-    "Opuštena i prijatna partija": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opuštena i prijatna partija"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relaxed and casual game"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partie détendue et décontractée"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entspanntes Freizeitspiel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partita rilassata e informale"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расслабленная игра для отдыха"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻松休闲的对局"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आरामदायक और आकस्मिक खेल"
-          }
-        }
-      }
-    },
-    "Srednje (~1300 ELO)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Srednje (~1300 ELO)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medium (~1300 ELO)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moyen (~1300 ELO)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mittel (~1300 ELO)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Medio (~1300 ELO)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Средне (~1300 ELO)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "中等 (~1300 ELO)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "मध्यम (~1300 ELO)"
-          }
-        }
-      }
-    },
-    "Dobar balans za redovne igrače": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dobar balans za redovne igrače"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Good balance for regular players"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bon équilibre pour les joueurs réguliers"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gute Balance für regelmäßige Spieler"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buon equilibrio per giocatori abituali"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хороший баланс для регулярных игроков"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "适合经常下棋的均衡难度"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "नियमित खिलाड़ियों के लिए अच्छा संतुलन"
-          }
-        }
-      }
-    },
-    "Teško (~1700 ELO)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teško (~1700 ELO)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hard (~1700 ELO)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Difficile (~1700 ELO)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schwer (~1700 ELO)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Difficile (~1700 ELO)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сложно (~1700 ELO)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "困难 (~1700 ELO)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कठिन (~1700 ELO)"
-          }
-        }
-      }
-    },
-    "Snažna igra bez previda": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Snažna igra bez previda"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Strong play with few mistakes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeu solide sans erreurs"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Starkes Spiel ohne Fehler"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gioco solido senza sviste"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сильная игра без очевидных ошибок"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "几乎不出错的强劲着法"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "बिना किसी बड़ी गलती के मजबूत खेल"
-          }
-        }
-      }
-    },
-    "Stockfish Majstor (2200+ ELO)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Majstor (2200+ ELO)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Master (2200+ ELO)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Maître (2200+ ELO)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Meister (2200+ ELO)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Maestro (2200+ ELO)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish Мастер (2200+ ELO)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish 大师 (2200+ ELO)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stockfish मास्टर (2200+ ELO)"
-          }
-        }
-      }
-    },
-    "Maksimalna snaga šahovskog motora": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maksimalna snaga šahovskog motora"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximum chess engine power"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puissance maximale du moteur d'échecs"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximale Stärke der Schachengine"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Massima potenza del motore scacchistico"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Максимальная сила шахматного движка"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "国际象棋引擎的最高水平"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "शतरंज इंजन की अधिकतम ताकत"
-          }
-        }
-      }
-    },
-    "Težina protivnika (AI)": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Težina protivnika (AI)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opponent Difficulty (AI)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Difficulté de l'adversaire (IA)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gegnerstärke (KI)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Difficoltà avversario (IA)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сложность противника (ИИ)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "对手难度 (AI)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "प्रतिद्वंद्वी कठिनाई (AI)"
-          }
-        }
-      }
-    },
     "Težina protivnika": {
       "extractionState": "manual",
       "localizations": {
@@ -14629,6 +13622,483 @@
         }
       }
     },
+    "Igraš kao": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igraš kao"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You play as"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta couleur"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Farbe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo colore"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твой цвет"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执棋方"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्हारा रंग"
+          }
+        }
+      }
+    },
+    "Ti biraš jačinu": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti biraš jačinu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You set the strength"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu choisis le niveau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du wählst die Stärke"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli tu la forza"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Силу выбираешь ты"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "棋力由你选择"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ताकत तुम चुनो"
+          }
+        }
+      }
+    },
+    "Najjače": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najjače"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strongest"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau maximal"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximale Stärke"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza massima"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Максимум"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最强"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबसे मज़बूत"
+          }
+        }
+      }
+    },
+    "Jačina": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jačina"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stärke"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forza"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сила"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "棋力"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ताकत"
+          }
+        }
+      }
+    },
+    "Protivnik": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protivnik"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opponent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adversaire"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gegner"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avversario"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Соперник"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对手"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रतिद्वंद्वी"
+          }
+        }
+      }
+    },
+    "Šest likova koji igraju kao ljudi, ili Chessko": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šest likova koji igraju kao ljudi, ili Chessko"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Six characters who play like people, or Chessko"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Six personnages qui jouent comme des humains, ou Chessko"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sechs Charaktere, die wie Menschen spielen, oder Chessko"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei personaggi che giocano come persone, oppure Chessko"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шесть персонажей, играющих как люди, или Chessko"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六位像真人一样下棋的角色，或 Chessko"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "छह पात्र जो इंसानों की तरह खेलते हैं, या Chessko"
+          }
+        }
+      }
+    },
+    "Na istom uređaju": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na istom uređaju"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the same device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le même appareil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf demselben Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sullo stesso dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На одном устройстве"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在同一台设备上"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एक ही डिवाइस पर"
+          }
+        }
+      }
+    },
+    "Svako na svom uređaju": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svako na svom uređaju"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each on their own device"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chacun sur son appareil"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder auf seinem Gerät"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ognuno sul proprio dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждый на своём устройстве"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各用各的设备"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर कोई अपने डिवाइस पर"
+          }
+        }
+      }
+    },
+    "Za partiju na pravoj tabli": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za partiju na pravoj tabli"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For a game on a real board"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour une partie sur un vrai échiquier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für eine Partie am echten Brett"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per una partita su una scacchiera vera"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для партии за настоящей доской"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于真实棋盘对局"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "असली बोर्ड पर बाज़ी के लिए"
+          }
+        }
+      }
+    },
     "Izaberi protivnika": {
       "extractionState": "manual",
       "localizations": {
@@ -14678,59 +14148,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "प्रतिद्वंद्वी चुनें"
-          }
-        }
-      }
-    },
-    "Igraju kao ljudi: razmišljaju i greše u skladu sa svojim rejtingom.": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Igraju kao ljudi: razmišljaju i greše u skladu sa svojim rejtingom."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "They play like people: they think and make mistakes at the level of their rating."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ils jouent comme des humains : ils réfléchissent et se trompent selon leur classement."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sie spielen wie Menschen: Sie denken und machen Fehler, passend zu ihrer Wertung."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giocano come persone: pensano e sbagliano in base al loro punteggio."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Они играют как люди: думают и ошибаются на уровне своего рейтинга."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "他们像真人一样下棋：思考和失误都符合各自的等级分。"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ये इंसानों की तरह खेलते हैं: अपनी रेटिंग के अनुसार सोचते और गलतियाँ करते हैं।"
           }
         }
       }

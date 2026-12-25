@@ -30,26 +30,6 @@ enum GameDifficulty: String, CaseIterable, Sendable, Codable {
     case hard      = "hard"
     case stockfish = "stockfish"
 
-    var title: String {
-        switch self {
-        case .beginner:  return Loc("Početnik (~500 ELO)")
-        case .easy:      return Loc("Lako (~900 ELO)")
-        case .medium:    return Loc("Srednje (~1300 ELO)")
-        case .hard:      return Loc("Teško (~1700 ELO)")
-        case .stockfish: return Loc("Stockfish Majstor (2200+ ELO)")
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .beginner:  return Loc("Za one koji uče pravila i osnove")
-        case .easy:      return Loc("Opuštena i prijatna partija")
-        case .medium:    return Loc("Dobar balans za redovne igrače")
-        case .hard:      return Loc("Snažna igra bez previda")
-        case .stockfish: return Loc("Maksimalna snaga šahovskog motora")
-        }
-    }
-
     var label: String {
         switch self {
         case .beginner:  return Loc("Početnik")
@@ -96,17 +76,6 @@ enum StockfishLevel: String, CaseIterable, Sendable, Codable {
         }
     }
 
-    var label: String {
-        switch self {
-        case .beginner:     return Loc("Stockfish: 1300 ELO")
-        case .casual:       return Loc("Stockfish: 1600 ELO")
-        case .intermediate: return Loc("Stockfish: 1900 ELO")
-        case .advanced:     return Loc("Stockfish: 2200 ELO")
-        case .expert:       return Loc("Stockfish: 2600 ELO")
-        case .maximum:      return Loc("Stockfish: Maksimalno")
-        }
-    }
-
     /// Approximate ELO for display purposes only (not used for engine strength).
     var elo: String? {
         switch self {
@@ -118,6 +87,38 @@ enum StockfishLevel: String, CaseIterable, Sendable, Codable {
         case .maximum:      return nil
         }
     }
+}
+
+// MARK: - Jačina Chesska
+//
+// Jedan klizač umesto pet nivoa i posebnog Stockfish menija. Stockfish od oko 1320 i 1600 se
+// ne nudi: te jačine već daju slabiji nivoi. Android: `logic/ComputerStrength.kt`, isti spisak.
+
+struct ComputerStrength: Equatable, Sendable {
+    let difficulty: GameDifficulty
+    /// Samo uz `.stockfish`.
+    let level: StockfishLevel?
+    /// `nil` = najjače, bez broja.
+    let rating: Int?
+
+    static let all: [ComputerStrength] = [
+        .init(difficulty: .beginner, level: nil, rating: 500),
+        .init(difficulty: .easy, level: nil, rating: 900),
+        .init(difficulty: .medium, level: nil, rating: 1300),
+        .init(difficulty: .hard, level: nil, rating: 1700),
+        .init(difficulty: .stockfish, level: .intermediate, rating: 1900),
+        .init(difficulty: .stockfish, level: .advanced, rating: 2200),
+        .init(difficulty: .stockfish, level: .expert, rating: 2600),
+        .init(difficulty: .stockfish, level: .maximum, rating: nil),
+    ]
+
+    /// Sačuvan nivo koji se više ne nudi pada na prvi Stockfish.
+    static func index(difficulty: GameDifficulty, level: StockfishLevel) -> Int {
+        all.firstIndex { $0.difficulty == difficulty && ($0.level == nil || $0.level == level) }
+            ?? all.firstIndex { $0.difficulty == difficulty } ?? 0
+    }
+
+    @MainActor var text: String { rating.map { LocF("oko %@", String($0)) } ?? Loc("Najjače") }
 }
 
 // MARK: - Animating Piece
@@ -732,6 +733,16 @@ final class GameViewModel {
         difficulty = newDifficulty
         UserDefaults.standard.set(newDifficulty.rawValue, forKey: "selectedDifficulty")
         save()
+    }
+
+    /// Ime i jačina protivnika u jednom redu, za Podešavanja: „Vera, oko 1300".
+    var opponentSummary: String {
+        (opponent?.name ?? HumanOpponent.computerName) + ", " + opponentStrengthText
+    }
+
+    var opponentStrengthText: String {
+        opponent?.ratingText
+            ?? ComputerStrength.all[ComputerStrength.index(difficulty: difficulty, level: stockfishLevel)].text
     }
 
     func setStockfishLevel(_ level: StockfishLevel) {

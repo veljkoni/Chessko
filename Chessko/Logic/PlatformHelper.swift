@@ -1,15 +1,21 @@
 import SwiftUI
-import UIKit
 
 extension Font {
+    /// Mac verzija je Catalyst sa Mac izgledom (porodica uređaja 6), pa se zna već pri gradnji.
+    #if targetEnvironment(macCatalyst)
+    private static let isMac = true
+    #else
+    private static let isMac = false
+    #endif
+
     /// Veličina zadata brojem (serif, telo lekcije), uvećana na Mac-u u istoj meri
     /// kao sistemski stilovi ispod.
     static func appSize(_ size: CGFloat) -> CGFloat {
-        UIDevice.current.userInterfaceIdiom == .mac ? (size * 1.18).rounded() : size
+        isMac ? (size * 1.18).rounded() : size
     }
 
     static func appFont(_ style: Font.TextStyle) -> Font {
-        if UIDevice.current.userInterfaceIdiom == .mac {
+        if isMac {
             switch style {
             case .caption2:
                 return .system(size: 13)

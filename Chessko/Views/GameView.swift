@@ -28,6 +28,7 @@ struct GameView: View {
     enum PendingSelection {
         case computer
         case localFriend
+        case online
         case chessClock
         /// „Nova partija" iz menija „Više" — isti protivnik i ista boja.
         case restart
@@ -35,6 +36,9 @@ struct GameView: View {
     @State private var pendingSelection: PendingSelection? = nil
     @State private var showChessClock = false
     @State private var showOnline = false
+    @State private var showNewGame = false
+    /// Izbor iz lista „Nova igra": izvršava se tek kad se list zatvori, jer dva ne mogu zajedno.
+    @State private var chosenNewGame: PendingSelection?
 
     /// Širina panela u pejzažu.
     private static let landscapePanelWidth: CGFloat = 400
@@ -91,13 +95,21 @@ struct GameView: View {
                           onEnd: { viewModel.goToEnd() },
                           onSelectMove: { viewModel.goToMove($0) })
         }
+        .sheet(isPresented: $showNewGame, onDismiss: {
+            guard let selection = chosenNewGame else { return }
+            chosenNewGame = nil
+            handleNewGameSelection(selection)
+        }) {
+            NewGameSheet { chosenNewGame = $0 }
+        }
         .sheet(isPresented: $showOpponents) {
             OpponentPickerView(viewModel: viewModel, gameInProgress: gameInProgress) {
                 dismissGameOverOverlay = false
             }
         }
         .sheet(isPresented: $showSettings) {
-            SettingsSheet(gameViewModel: viewModel, localization: localization)
+            SettingsSheet(gameViewModel: viewModel, localization: localization,
+                          gameInProgress: gameInProgress) { dismissGameOverOverlay = false }
         }
         .fullScreenCover(isPresented: $showChessClock) {
             ChessClockView()
@@ -121,30 +133,8 @@ struct GameView: View {
     // MARK: Traka na vrhu
 
     private var newGameMenu: some View {
-        Menu {
-            Button {
-                handleNewGameSelection(.computer)
-            } label: {
-                Label(Loc("Igraj protiv Chesska"), image: "ui.racunar")
-            }
-
-            Button {
-                handleNewGameSelection(.localFriend)
-            } label: {
-                Label(Loc("Igraj sa prijateljem"), image: "ui.prijatelj")
-            }
-
-            Button {
-                handleNewGameSelection(.chessClock)
-            } label: {
-                Label(Loc("Šahovski sat"), image: "ui.sat")
-            }
-
-            Button {
-                showOnline = true
-            } label: {
-                Label(Loc("Igraj preko interneta"), image: "ui.online")
-            }
+        Button {
+            showNewGame = true
         } label: {
             DSIcon("plus")
                 .foregroundStyle(DS.ink)
@@ -408,9 +398,9 @@ struct GameView: View {
                 name: headerLabel(for: color),
                 isComputer: isComputer(color),
                 person: isComputer(color) ? viewModel.opponent : nil,
-                subtitle: isComputer(color) ? opponentSubtitle : nil,
+                subtitle: isComputer(color) ? viewModel.opponentStrengthText : nil,
                 subtitleAccessibility: isComputer(color)
-                    ? opponentSubtitle + ", " + (color == .black ? Loc("igra crnima") : Loc("igra belima"))
+                    ? viewModel.opponentStrengthText + ", " + (color == .black ? Loc("igra crnima") : Loc("igra belima"))
                     : nil,
                 isActive: isActive(color),
                 materialAdvantage: materialAdvantage(for: color),
@@ -420,24 +410,6 @@ struct GameView: View {
             )
         }
         .buttonStyle(DSPressableButtonStyle())
-    }
-
-    /// „Srednje, oko 1300". Rejting se izostavlja kad ga nema (Stockfish „Maksimalno").
-    private var opponentSubtitle: String {
-        if let person = viewModel.opponent { return person.ratingText }
-        guard let elo = opponentElo else { return viewModel.difficulty.label }
-        return viewModel.difficulty.label + ", "
-            + LocF("oko %@", elo.trimmingCharacters(in: CharacterSet(charactersIn: "~")))
-    }
-
-    private var opponentElo: String? {
-        switch viewModel.difficulty {
-        case .beginner:  return "500"
-        case .easy:      return "900"
-        case .medium:    return "1300"
-        case .hard:      return "1700"
-        case .stockfish: return viewModel.stockfishLevel.elo
-        }
     }
 
     /// Ko je na potezu; u pregledu „Potez N od M", na kraju ishod.
@@ -513,8 +485,9 @@ struct GameView: View {
     }
 
     private func handleNewGameSelection(_ selection: PendingSelection) {
-        // Izbor protivnika sam pita, tek kad se dodirne „Igraj".
-        if gameInProgress && selection != .computer {
+        // Izbor protivnika sam pita, tek kad se dodirne „Igraj"; sat i igra preko interneta
+        // ne diraju partiju u toku.
+        if gameInProgress && (selection == .localFriend || selection == .restart) {
             pendingSelection = selection
             showNewGameConfirm = true
         } else {
@@ -529,6 +502,8 @@ struct GameView: View {
             showOpponents = true
         case .localFriend:
             viewModel.newGame(gameMode: .localFriend, playerColor: .white)
+        case .online:
+            showOnline = true
         case .chessClock:
             showChessClock = true
         case .restart:

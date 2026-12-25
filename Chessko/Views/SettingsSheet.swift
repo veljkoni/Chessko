@@ -54,17 +54,21 @@ enum BoardTheme: String, CaseIterable, Identifiable, Sendable {
 // MARK: - Settings Sheet (hamburger menu)
 //
 // Presented from the game screen's top-left hamburger button.
-// Lets the player set AI difficulty, choose the app language, customize the board, and configure sound/haptics.
+// Lets the player pick the opponent, choose the app language, customize the board, and configure sound/haptics.
 //
 // Izgled „Veče": bez kartica — serif naslov grupe, redovi razdvojeni linijom `line`,
 // tema i stil kao redovi pločica. Redosled grupa je isti na Androidu
-// (`ChesskoAndroid/.../ui/SettingsView.kt`): Statistika, Težina, Tabla, Figure,
+// (`ChesskoAndroid/.../ui/SettingsView.kt`): Statistika, Protivnik, Tabla, Figure,
 // Igra i pravila, Jezik (jedan red), Izgled, Ostalo, O aplikaciji.
 
 struct SettingsSheet: View {
 
     var gameViewModel: GameViewModel
     var localization: LocalizationManager
+    var gameInProgress = false
+    /// Nova partija počinje iz izbora protivnika; Podešavanja se tada zatvaraju.
+    var onNewGame: () -> Void = {}
+    @State private var showOpponents = false
     @Environment(\.dismiss) private var dismiss
 
     @AppStorage("soundEnabled")          private var soundEnabled:          Bool   = true
@@ -97,7 +101,7 @@ struct SettingsSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         statisticsGroup
-                        difficultyGroup
+                        opponentGroup
                         boardGroup
                         piecesGroup
                         gameplayGroup
@@ -111,6 +115,12 @@ struct SettingsSheet: View {
             }
             .background(DS.ground.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showOpponents) {
+                OpponentPickerView(viewModel: gameViewModel, gameInProgress: gameInProgress) {
+                    onNewGame()
+                    dismiss()
+                }
+            }
             .alert(Loc("Potvrda"), isPresented: $showResetStatsConfirm) {
                 Button(Loc("Resetuj"), role: .destructive) {
                     StatsManager.shared.resetStats()
@@ -159,16 +169,15 @@ struct SettingsSheet: View {
         }
     }
 
-    private var difficultyGroup: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SettingsHeading(Loc("Težina protivnika (AI)"))
-            ForEach(GameDifficulty.allCases, id: \.self) { diff in
-                choiceRow(diff.title, detail: diff.subtitle,
-                          isSelected: gameViewModel.opponent == nil && gameViewModel.difficulty == diff) {
-                    gameViewModel.setDifficulty(diff)
-                }
-            }
+    /// Jedan red kao „Jezik": svi protivnici su na istom ekranu kao kod nove igre.
+    private var opponentGroup: some View {
+        Button {
+            showOpponents = true
+        } label: {
+            SettingsValueLabel(title: Loc("Protivnik"), value: gameViewModel.opponentSummary)
         }
+        .buttonStyle(DSPressableButtonStyle())
+        .padding(.top, DS.Space.xl)
     }
 
     private var boardGroup: some View {
@@ -233,18 +242,7 @@ struct SettingsSheet: View {
         NavigationLink {
             LanguageListView(localization: localization)
         } label: {
-            HStack(spacing: DS.Space.m) {
-                Text(Loc("Jezik"))
-                    .font(.appFont(.callout))
-                    .foregroundStyle(DS.ink)
-                Spacer(minLength: DS.Space.s)
-                Text(currentLanguageLabel)
-                    .font(.appFont(.callout))
-                    .foregroundStyle(DS.inkMuted)
-                DSIcon("desno", size: 18)
-                    .foregroundStyle(DS.inkMuted)
-            }
-            .settingsRow()
+            SettingsValueLabel(title: Loc("Jezik"), value: currentLanguageLabel)
         }
         .buttonStyle(DSPressableButtonStyle())
         .padding(.top, DS.Space.xl)
@@ -411,6 +409,27 @@ private struct SettingsHeading: View {
 }
 
 /// Razdelnik: 1 pt `DS.line`.
+/// Red koji vodi dalje: naziv, trenutna vrednost, strelica.
+private struct SettingsValueLabel: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack(spacing: DS.Space.s) {
+            Text(title)
+                .foregroundStyle(DS.ink)
+            Spacer(minLength: DS.Space.s)
+            Text(value)
+                .foregroundStyle(DS.inkMuted)
+                .multilineTextAlignment(.trailing)
+            DSIcon("desno", size: 18)
+                .foregroundStyle(DS.inkMuted)
+        }
+        .font(.appFont(.callout))
+        .settingsRow()
+    }
+}
+
 private struct SettingsRowDivider: View {
     var body: some View {
         DS.line

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10CA7A300000000000001131 /* BoardCoordinateStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001132 /* BoardCoordinateStyle.swift */; };
 		10CA7A300000000000001041 /* human.bin in Resources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001042 /* human.bin */; };
 		10CA7A300000000000001031 /* OpponentPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001032 /* OpponentPickerView.swift */; };
 		10CA7A300000000000001021 /* HumanOpponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CA7A300000000000001022 /* HumanOpponent.swift */; };
@@ -86,6 +87,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		10CA7A300000000000001132 /* BoardCoordinateStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardCoordinateStyle.swift; sourceTree = "<group>"; };
 		10CA7A300000000000001042 /* human.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = human.bin; sourceTree = "<group>"; };
 		10CA7A300000000000001032 /* OpponentPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpponentPickerView.swift; sourceTree = "<group>"; };
 		10CA7A300000000000001022 /* HumanOpponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HumanOpponent.swift; sourceTree = "<group>"; };
@@ -248,6 +250,7 @@
 				10CA7A1000000000000000M2 /* MoveAnalysis.swift */,
 				10CA7A300000000000000A02 /* MistakeExplainer.swift */,
 				B0A2D51000000000000000B2 /* BoardSizing.swift */,
+				10CA7A300000000000001132 /* BoardCoordinateStyle.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -334,7 +337,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 2660;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					6FED0FA1790640AE870DBE58 = {
 						CreatedOnToolsVersion = 16.0;
@@ -425,6 +428,7 @@
 				10CA7A1000000000000000M1 /* MoveAnalysis.swift in Sources */,
 				10CA7A300000000000000A01 /* MistakeExplainer.swift in Sources */,
 				B0A2D51000000000000000B1 /* BoardSizing.swift in Sources */,
+				10CA7A300000000000001131 /* BoardCoordinateStyle.swift in Sources */,
 				89FF6573C083465EA4FD092C /* StockfishBridge.swift in Sources */,
 				B6EBA374DC0C47E680B9ED8D /* ZobristTable.swift in Sources */,
 				C0DE00000000000000000B01 /* OnlineCode.swift in Sources */,
@@ -497,14 +501,36 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSET_CATALOG_COMPILER_OPTIMIZATION = space;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -521,6 +547,8 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -563,6 +591,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				ASSET_CATALOG_COMPILER_OPTIMIZATION = space;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -616,6 +645,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

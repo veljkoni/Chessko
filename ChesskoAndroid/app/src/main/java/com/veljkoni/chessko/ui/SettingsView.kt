@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.veljkoni.chessko.logic.GameDifficulty
 import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.logic.StatsManager
@@ -86,12 +85,13 @@ private fun endonymFor(code: String): String {
 
 // Izgled „Vece": bez kartica — serif naslov grupe, redovi razdvojeni linijom `line`,
 // tema i stil kao redovi plocica. Redosled grupa je isti kao na iOS-u
-// (`Chessko/Views/SettingsSheet.swift`): Statistika, Tezina, Tabla, Figure,
+// (`Chessko/Views/SettingsSheet.swift`): Statistika, Protivnik, Tabla, Figure,
 // Igra i pravila, Jezik (jedan red), Izgled, Ostalo, O aplikaciji.
 @Composable
 fun SettingsView(
     gameViewModel: GameViewModel,
     onDismiss: () -> Unit,
+    onChooseOpponent: () -> Unit,
     onLanguageChanged: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -184,15 +184,12 @@ fun SettingsView(
                     }
                 }
 
-                // 2. Tezina
-                SettingsHeading(loc("Težina protivnika (AI)"))
-                GameDifficulty.values().forEach { diff ->
-                    ChoiceRow(
-                        title = diff.title,
-                        detail = diff.subtitle,
-                        isSelected = gameViewModel.opponent == null && gameViewModel.difficulty == diff,
-                        onClick = { gameViewModel.difficulty = diff }
-                    )
+                // 2. Protivnik — jedan red kao „Jezik": svi su na istom ekranu kao kod nove igre.
+                Spacer(modifier = Modifier.height(DS.Space.xl))
+                SettingsRow(Modifier.clickable(role = Role.Button, onClick = onChooseOpponent)) {
+                    Text(text = loc("Protivnik"), color = DS.ink, style = Type.body, modifier = Modifier.weight(1f))
+                    Text(text = gameViewModel.opponentSummary, color = DS.inkMuted, style = Type.body)
+                    DSIcon("desno", size = 18.dp, tint = DS.inkMuted)
                 }
 
                 // 3. Tabla

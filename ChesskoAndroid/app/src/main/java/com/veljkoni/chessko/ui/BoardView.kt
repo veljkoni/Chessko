@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import com.veljkoni.chessko.logic.BoardCoordinateStyle
 import com.veljkoni.chessko.logic.BoardCoordinates
 import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.logic.HapticManager
@@ -36,6 +37,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -91,18 +96,6 @@ private fun applyBoardSwipe(
         }
     }
 }
-
-/**
- * Velicina koordinatne oznake na tabli (a-h, 1-8) — **namerno van tipografske
- * skale**, isto kao iOS: `Chessko/Views/SquareView.swift:212` i `:224` crtaju
- * `.font(.system(size: 9, weight: .semibold))`, dakle isti broj i ista tezina.
- *
- * Razlog je isti kao za boje table: koordinata nije tekst interfejsa nego deo
- * table, jedinog elementa koji namerno ostaje netokenizovan. `Type.label` (11)
- * bi oznaku prelio preko polja na malim ekranima, a i razisao bi je sa iOS-om.
- * Vrednost stoji ovde, na jednom mestu, umesto dvaput doslovno u kodu.
- */
-private val BoardCoordinateSize = 9.sp
 
 /**
  * Razmak oko figure na polju, kao udeo strane polja, sa svake strane — figura zauzima
@@ -757,7 +750,19 @@ fun SquareView(
 
         // Coordinates
         if (showCoordinates) {
-            val labelColor = if (isLight) boardTheme.darkColor(isDark) else boardTheme.lightColor(isDark)
+            // Zlatno polje poslednjeg poteza je svetlije od tamnog polja ispod njega.
+            val square = if (isLight) boardTheme.lightColor(isDark) else boardTheme.darkColor(isDark)
+            val highlighted = isLastMove && showLastMoveHighlight && !isInCheck
+            val labelColor = if (!highlighted && BoardCoordinateStyle.prefersWhite(square.luminance())) Color.White
+                else Color(BoardCoordinateStyle.DARK_INK)
+            // Prati polje, ne velicinu teksta u sistemu: oznaka je deo table.
+            val labelSize = with(LocalDensity.current) { BoardCoordinateStyle.fontSize(squareSize.value).dp.toSp() }
+            val labelInset = maxOf(1.5.dp, squareSize * 0.03f)
+            // Obrub u boji polja: slovo se cita i uz postolje tamne figure.
+            val labelStyle = TextStyle(
+                shadow = Shadow(if (highlighted) Color.Transparent else square, blurRadius = with(LocalDensity.current) { 2.dp.toPx() }),
+                platformStyle = PlatformTextStyle(includeFontPadding = false)
+            )
             
             // File letter (a-h)
             if (isBottomEdge) {
@@ -765,11 +770,13 @@ fun SquareView(
                 Text(
                     text = fileChar.toString(),
                     color = labelColor,
-                    fontSize = BoardCoordinateSize,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = labelSize,
+                    lineHeight = labelSize,
+                    fontWeight = FontWeight.Bold,
+                    style = labelStyle,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(2.dp)
+                        .padding(horizontal = labelInset)
                 )
             }
 
@@ -779,11 +786,13 @@ fun SquareView(
                 Text(
                     text = rankNum.toString(),
                     color = labelColor,
-                    fontSize = BoardCoordinateSize,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = labelSize,
+                    lineHeight = labelSize,
+                    fontWeight = FontWeight.Bold,
+                    style = labelStyle,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(2.dp)
+                        .padding(horizontal = labelInset, vertical = 2.dp)
                 )
             }
         }

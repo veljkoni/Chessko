@@ -415,7 +415,7 @@ struct ChessAI {
             break
         }
 
-        var ai = ChessAI()
+        let ai = ChessAI()
         let zt = ZobristTable.shared
         let hash = zt.hash(for: state)
         let ctx = SearchContext(timeLimit: 0.05)

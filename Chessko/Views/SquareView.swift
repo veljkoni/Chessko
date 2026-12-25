@@ -129,7 +129,7 @@ struct SquareView: View {
                                 }
                             }
                         }
-                        .onChange(of: isSelected) { selected in
+                        .onChange(of: isSelected) { _, selected in
                             if selected {
                                 withAnimation(.easeInOut(duration: 0.70).repeatForever(autoreverses: true)) {
                                     selectPulse = true
@@ -196,31 +196,61 @@ struct SquareView: View {
 
     // MARK: - Coordinates
 
-    @ViewBuilder
     private var coordinateLabels: some View {
         let theme = BoardTheme(rawValue: boardTheme) ?? .classic
-        let labelColor = isLight ? theme.darkSquareColor : theme.lightSquareColor
-
-        // File letter (a–h) on the bottom display row
-        if isBottomEdge {
-            coordinate(String("abcdefgh"["abcdefgh".index("abcdefgh".startIndex, offsetBy: position.col)]),
-                       isFileLetter: true, color: labelColor)
-        }
-
-        // Rank number (1–8) on the left display column
-        if isLeftEdge {
-            coordinate("\(8 - position.row)", isFileLetter: false, color: labelColor)
+        let square = isLight ? theme.lightSquareColor : theme.darkSquareColor
+        // Zlatno polje poslednjeg poteza je svetlije od tamnog polja ispod njega.
+        let highlighted = isLastMove && showLastMoveHighlight && !isInCheck
+        return ZStack {
+            // File letter (a–h) on the bottom display row
+            if isBottomEdge {
+                BoardCoordinateLabel(text: String(Array("abcdefgh")[position.col]), isFileLetter: true,
+                                     square: square, isHighlighted: highlighted, isFlipped: isFlipped)
+            }
+            // Rank number (1–8) on the left display column
+            if isLeftEdge {
+                BoardCoordinateLabel(text: "\(8 - position.row)", isFileLetter: false,
+                                     square: square, isHighlighted: highlighted, isFlipped: isFlipped)
+            }
         }
     }
+}
 
-    private func coordinate(_ text: String, isFileLetter: Bool, color: Color) -> some View {
+/// Zaseban pogled da okruženje (tema) čitaju samo ivična polja, ne svih 64.
+private struct BoardCoordinateLabel: View {
+    let text: String
+    let isFileLetter: Bool
+    let square: Color
+    let isHighlighted: Bool
+    let isFlipped: Bool
+    @Environment(\.self) private var environment
+
+    private var ink: Color {
+        let c = square.resolve(in: environment)
+        let luminance = BoardCoordinateStyle.luminance(
+            linearRed: Double(c.linearRed), green: Double(c.linearGreen), blue: Double(c.linearBlue))
+        return !isHighlighted && BoardCoordinateStyle.prefersWhite(luminance: luminance)
+            ? .white : Color(hex: BoardCoordinateStyle.darkInk)
+    }
+
+    var body: some View {
         let corner = coordinateCorner(isFileLetter: isFileLetter, isFlipped: isFlipped)
-        return Text(text)
-            .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(color)
-            .rotationEffect(.degrees(isFlipped ? -180 : 0))
-            .padding(2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity,
-                   alignment: corner == .topLeading ? .topLeading : .bottomTrailing)
+        GeometryReader { geo in
+            let size = BoardCoordinateStyle.fontSize(squareSide: geo.size.width)
+            // Obrub u boji polja i spušten red: slovo se čita i uz postolje tamne figure.
+            let halo = isHighlighted ? Color.clear : square
+            Text(text)
+                .font(.system(size: size, weight: .bold))
+                .foregroundStyle(ink)
+                .shadow(color: halo, radius: 0.8)
+                .shadow(color: halo, radius: 0.8)
+                .shadow(color: halo, radius: 0.8)
+                .offset(y: isFileLetter ? size * 0.16 : 0)
+                .rotationEffect(.degrees(isFlipped ? -180 : 0))
+                .padding(.horizontal, max(1.5, geo.size.width * 0.03))
+                .padding(.top, 1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity,
+                       alignment: corner == .topLeading ? .topLeading : .bottomTrailing)
+        }
     }
 }

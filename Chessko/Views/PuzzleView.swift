@@ -563,7 +563,7 @@ private struct DSBounce: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { view, scale in
+        content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { [reduceMotion] view, scale in
             view.scaleEffect(reduceMotion ? 1 : scale)
         } keyframes: { _ in
             SpringKeyframe(CGFloat(1.35), duration: 0.18)

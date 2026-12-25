@@ -23,6 +23,7 @@ let package = Package(
                 "Models/MoveAnalysis.swift",
                 "Models/MistakeExplainer.swift",
                 "Models/BoardSizing.swift",
+                "Models/BoardCoordinateStyle.swift",
                 "Models/OnlineCode.swift",
                 "Models/OnlineProtocol.swift",
                 "Models/OnlineMachine.swift",

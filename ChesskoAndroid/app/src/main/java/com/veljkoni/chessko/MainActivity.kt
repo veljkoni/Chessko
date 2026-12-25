@@ -2,6 +2,7 @@ package com.veljkoni.chessko
 
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.DSRowDivider
+import com.veljkoni.chessko.logic.ComputerStrength
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.logic.locF
@@ -217,53 +218,26 @@ class MainActivity : ComponentActivity() {
                         SettingsView(
                             gameViewModel = gameViewModel,
                             onDismiss = { showSettings = false },
+                            onChooseOpponent = { showOpponents = true },
                             onLanguageChanged = { languageKey = it }
                         )
                     }
                 }
 
                 if (showNewGameMenu) {
-                    DSDialogCard(onDismiss = { showNewGameMenu = false }) {
-                        DSDialogTitle(loc("Nova igra"))
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            NewGameOptionRow(
-                                icon = "racunar",
-                                title = loc("Igraj protiv Chesska"),
-                                description = loc("Igraj protiv veštačke inteligencije sa izborom boje")
-                            ) {
-                                showNewGameMenu = false
-                                showOpponents = true
+                    NewGameSheet(
+                        onSelect = { option ->
+                            showNewGameMenu = false
+                            when (option) {
+                                NewGameOption.OPPONENT -> showOpponents = true
+                                NewGameOption.FRIEND ->
+                                    requestNewGame { gameViewModel.newGame(GameMode.LOCAL_FRIEND, PieceColor.WHITE) }
+                                NewGameOption.ONLINE -> showOnline = true
+                                NewGameOption.CLOCK -> showChessClock = true
                             }
-                            DSRowDivider()
-                            NewGameOptionRow(
-                                icon = "prijatelj",
-                                title = loc("Igraj sa prijateljem"),
-                                description = loc("Lokalna igra na istom telefonu sa rotiranjem table")
-                            ) {
-                                showNewGameMenu = false
-                                requestNewGame { gameViewModel.newGame(GameMode.LOCAL_FRIEND, PieceColor.WHITE) }
-                            }
-                            DSRowDivider()
-                            NewGameOptionRow(
-                                icon = "online",
-                                title = loc("Igraj preko interneta"),
-                                description = null
-                            ) {
-                                showNewGameMenu = false
-                                showOnline = true
-                            }
-                            DSRowDivider()
-                            NewGameOptionRow(
-                                icon = "sat",
-                                title = loc("Šahovski sat"),
-                                description = loc("Šahovski sat sa vremenskim kontrolama")
-                            ) {
-                                showNewGameMenu = false
-                                showChessClock = true
-                            }
-                        }
-                        DSDialogCloseButton(onClick = { showNewGameMenu = false })
-                    }
+                        },
+                        onDismiss = { showNewGameMenu = false }
+                    )
                 }
 
                 if (showOpponents) {
@@ -273,9 +247,11 @@ class MainActivity : ComponentActivity() {
                             onStart = { choice ->
                                 requestNewGame {
                                     showOpponents = false
+                                    showSettings = false
                                     if (choice.person == null) {
-                                        gameViewModel.difficulty = choice.difficulty
-                                        gameViewModel.stockfishLevel = choice.level
+                                        val strength = ComputerStrength.all[choice.strength]
+                                        gameViewModel.difficulty = strength.difficulty
+                                        strength.level?.let { gameViewModel.stockfishLevel = it }
                                     }
                                     gameViewModel.opponent = choice.person
                                     gameViewModel.newGame(
@@ -719,67 +695,20 @@ class MainActivity : ComponentActivity() {
 private val GameEvalBarWidth = 6.dp
 private val GameEvalBarSpacing = 6.dp
 
-@Composable
-private fun NewGameOptionRow(
-    icon: String,
-    title: String,
-    description: String?,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = DS.Space.m),
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.m),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        DSIcon(icon, tint = DS.accent)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = DS.ink, style = Type.body, fontWeight = FontWeight.SemiBold)
-            if (description != null) Text(text = description, color = DS.inkMuted, style = Type.caption)
-        }
-    }
-}
-
 private fun isComputerSide(viewModel: GameViewModel, color: PieceColor): Boolean =
     viewModel.gameMode == GameMode.VS_COMPUTER && color != viewModel.playerColor
 
 private fun isActiveSide(viewModel: GameViewModel, color: PieceColor): Boolean =
     viewModel.gameState.currentTurn == color && !viewModel.isGameOver && !viewModel.isReviewing
 
-/** Priblizan Elo za drugi red protivnika (isti brojevi kao iOS). `null` = ne prikazuje se. */
-private fun opponentElo(difficulty: GameDifficulty, level: StockfishLevel): String? = when (difficulty) {
-    GameDifficulty.BEGINNER -> "500"
-    GameDifficulty.EASY -> "900"
-    GameDifficulty.MEDIUM -> "1300"
-    GameDifficulty.HARD -> "1700"
-    GameDifficulty.STOCKFISH -> when (level) {
-        StockfishLevel.BEGINNER -> "1320"
-        StockfishLevel.CASUAL -> "1600"
-        StockfishLevel.INTERMEDIATE -> "1900"
-        StockfishLevel.ADVANCED -> "2200"
-        StockfishLevel.EXPERT -> "2600"
-        StockfishLevel.MAXIMUM -> null
-    }
-}
-
-/** „Srednje, oko 1300". Rejting se izostavlja kad ga nema (Stockfish „Maksimalno"). */
-private fun opponentSubtitle(viewModel: GameViewModel): String {
-    viewModel.opponent?.let { return it.ratingText }
-    val label = viewModel.difficulty.label
-    val elo = opponentElo(viewModel.difficulty, viewModel.stockfishLevel) ?: return label
-    return label + ", " + loc("oko %@").replace("%@", elo)
-}
-
 /**
- * Protivnik (gore): ime, drugi red „Srednje, oko 1300" i strelica; tap otvara izbor
+ * Protivnik (gore): ime, drugi red „oko 1300" i strelica; tap otvara izbor
  * protivnika. Ko je na potezu pise u `GameTurnHeader`-u.
  */
 @Composable
 private fun GameOpponentRow(viewModel: GameViewModel, color: PieceColor, pieceStyle: PieceStyle, onClick: () -> Unit) {
     val computer = isComputerSide(viewModel, color)
-    val subtitle = if (computer) opponentSubtitle(viewModel) else null
+    val subtitle = if (computer) viewModel.opponentStrengthText else null
     val side = if (color == PieceColor.BLACK) loc("igra crnima") else loc("igra belima")
     DSPlayerRow(
         color = color,

@@ -47,7 +47,7 @@ swift test              # ceo skup
 swift test --filter Perft
 ```
 
-Pokriveno (**249 testova** posle 2.8 na grani `v2/analiza-koja-objasnjava`, 2026-12-25; Android JVM **292**, instrumentisani **80**; ispod je
+Pokriveno (**251 test** posle 2.8 na grani `v2/analiza-koja-objasnjava`, 2026-12-25; Android JVM **296**, instrumentisani **80**; ispod je
 ranije stanje: **199 testova**, stanje posle talasa ispravki partije na vreme 2026-11-21 — `OnlineProtocolTests` 11 → **17**, `OnlineMachineTests` 41 → 68 → **71**; **196** pre talasa ispravki; **163** posle igre preko interneta 2026-11-15; bilo 111 posle dizajnerskog pregleda 2026-10): 7 perft testova za svih 6
 standardnih pozicija (uključujući početnu do dubine 5, 4.865.609 čvorova, ~75–85s), 4 testa prava
 rokade (uzimanje topa na sva 4 ugla, i partija bez topa koja i dalje nosi zastarelo pravo),
@@ -732,9 +732,19 @@ Spec: `docs/superpowers/specs/2026-12-25-analiza-i-moje-greske-design.md`. iOS �
   Nina–Luka 10/16, Viktor–Nina 30,5/40 (mereno pre izmene otvaranja). Rejting u tekstu je „oko".
 - **Protivnik bez lika zove se „Chessko"**, ne „Računar" (odluka vlasnika, 2026-12-25): `HumanOpponent.computerName` /
   `COMPUTER_NAME`, ne prevodi se. U srpskom se menja („protiv Chesska"). „Računar" se u tekstu aplikacije više ne pojavljuje.
-- Izbor protivnika je jedan ekran (`OpponentPickerView`): likovi, Chessko po nivoima, strana (i nasumično), „Igraj". Stari
-  meni na kartici protivnika i dijalog „Izaberi stranu" su obrisani. Izbor nivoa u Podešavanjima prebacuje na računar.
-  Korak Puta uvek igra računar. Ključ: iOS `chessko.opponent`, Android `opponent` u podešavanjima.
+- **Izbor protivnika je jedan ekran sa karticama** (`OpponentPickerView`, pravac B, izbor vlasnika): šest likova, Chessko sa
+  klizačem jačine, strana sa natpisima, „Igraj". Otvaraju ga kartica protivnika, „Nova igra" i red „Protivnik" u
+  Podešavanjima (tamo više nema spiska težina). Korak Puta uvek igra Chessko.
+- `ComputerStrength` (iOS u `GameViewModel.swift`, Android `logic/ComputerStrength.kt`) je jedini spisak jačina: 500, 900,
+  1300, 1700 (naš motor), 1900, 2200, 2600, najjače (Stockfish). Stockfish 1320 i 1600 se ne nude; sačuvani padaju na 1900.
+- „+" otvara `NewGameSheet` (kartice), ne sistemski meni. Izbor se izvršava tek kad se list zatvori.
+- Figura na kartici je bela u tamnoj, crna u svetloj temi (`CardPiece`); krug `OpponentAvatar` ima stalnu boju `#5A6C9A`.
+- Ključ: iOS `chessko.opponent`, Android `opponent` u podešavanjima.
+
+## Koordinate na tabli (od 2.8)
+
+`BoardCoordinateStyle` na obe platforme: veličina je 23 % polja (11–18), a boja tamna ili bela, šta ima veći kontrast (na svim
+temama ≥ 4,5 : 1, čuva `BoardCoordinateStyleTest`). Slovo ima obrub u boji polja jer dodiruje postolje figure. Ranije 9 pt.
 
 ## Mat na tabli (od 2.8)
 
@@ -3998,4 +4008,9 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   računara čuvao prethodni `lastMove` (posle nastavka partije pogrešan potez u arhivi), Android je pri učitavanju gubio
   poteze istorije, „Vrati" posle kraja partije je na Androidu bilo dozvoljeno, a `Loc.kt` je prešao granicu od 64 KB po metodi pa je rečnik podeljen na četiri dela. Provereno pravim
   dodirima na simulatoru (iPhone, iPad za analizu) i emulatoru (i 360×640 sa uvećanim tekstom). Nije provereno: pravi
-  telefoni, Android tablet, čitači ekrana. Greške iz partija starijih od poslednjih 200 ne mogu pojedinačno da se obrišu. Snimci za prodavnicu 2.7 više ne odgovaraju aplikaciji.
+  telefoni, čitači ekrana. Greške iz partija starijih od poslednjih 200 ne mogu pojedinačno da se obrišu. Snimci za prodavnicu 2.7 više ne odgovaraju aplikaciji.
+
+- **2026-12-25** — Grana `v2/ux-protivnici` (posle 2.8, nije spojena): novi izbor protivnika, „Nova igra", protivnik u
+  Podešavanjima i čitljive koordinate (primedbe vlasnika sa njegovih uređaja). Uklonjena sva upozorenja pri gradnji u Xcode-u
+  27.3; podešavanja projekta dopunjena vrednostima iz Xcode-ovog šablona (`LastUpgradeCheck` 2730). Da li Xcode još nudi
+  „Update to recommended settings" nije provereno (vidi se samo u njegovom prozoru).

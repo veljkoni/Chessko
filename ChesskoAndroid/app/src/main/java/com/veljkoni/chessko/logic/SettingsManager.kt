@@ -194,31 +194,13 @@ enum class GameDifficulty {
             HARD -> loc("Teško")
             STOCKFISH -> "Stockfish"
         }
-
-    val title: String
-        get() = when (this) {
-            BEGINNER -> loc("Početnik (~500 ELO)")
-            EASY -> loc("Lako (~900 ELO)")
-            MEDIUM -> loc("Srednje (~1300 ELO)")
-            HARD -> loc("Teško (~1700 ELO)")
-            STOCKFISH -> loc("Stockfish Majstor (2200+ ELO)")
-        }
-
-    val subtitle: String
-        get() = when (this) {
-            BEGINNER -> loc("Za one koji uče pravila i osnove")
-            EASY -> loc("Opuštena i prijatna partija")
-            MEDIUM -> loc("Dobar balans za redovne igrače")
-            HARD -> loc("Snažna igra bez previda")
-            STOCKFISH -> loc("Maksimalna snaga šahovskog motora")
-        }
 }
 
-enum class StockfishLevel(val depth: Int, val label: String) {
-    BEGINNER(1, "Stockfish: 1300 ELO"),
-    CASUAL(3, "Stockfish: 1600 ELO"),
-    INTERMEDIATE(6, "Stockfish: 1900 ELO"),
-    ADVANCED(10, "Stockfish: 2200 ELO"),
-    EXPERT(14, "Stockfish: 2600 ELO"),
-    MAXIMUM(20, "Stockfish: Maksimalno");
+enum class StockfishLevel(val depth: Int) {
+    BEGINNER(1),
+    CASUAL(3),
+    INTERMEDIATE(6),
+    ADVANCED(10),
+    EXPERT(14),
+    MAXIMUM(20);
 }
