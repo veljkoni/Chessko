@@ -3989,7 +3989,8 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   `VIBRATE` + `INTERNET`. Bundle nepotpisan (`app/build/outputs/bundle/release/`), potpis radi vlasnik. Release APK nije
   pokretan na emulatoru, samo debug istog koda. iOS verzija u projektu je i dalje 1.2 (2); podešava je vlasnik pri arhiviranju.
 
-- **2026-12-25** — Grana `v2/analiza-koja-objasnjava` (2.8, **nije spojena ni poslata**; vlasnik ne objavljuje 2.7): notacija
+- **2026-12-25** — Grana `v2/analiza-koja-objasnjava` (2.8, po odobrenju vlasnika istog dana spojena u `main` i poslata na
+  GitHub; **nije objavljena u prodavnicama**, brojevi verzija nisu podignuti, a ni 2.7 se ne objavljuje): notacija
   na jeziku aplikacije, analiza sa razlogom i strelicama, „Moje greške", arhiva partija, Notacija i Taktika na 8 jezika,
   protivnici nalik ljudima — vidi tri nova odeljka iznad „Igra preko interneta". Usput ispravljeno: iOS je posle poteza
   računara čuvao prethodni `lastMove` (posle nastavka partije pogrešan potez u arhivi), Android je pri učitavanju gubio
