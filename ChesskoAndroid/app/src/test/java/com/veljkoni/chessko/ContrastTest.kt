@@ -2,6 +2,7 @@ package com.veljkoni.chessko
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.veljkoni.chessko.ui.PathSceneColors
 import com.veljkoni.chessko.ui.ClockBarAccent
 import com.veljkoni.chessko.ui.ClockBarBackground
 import com.veljkoni.chessko.ui.ClockBarWell
@@ -590,6 +591,23 @@ class ContrastTest {
             // Task 8 (spec § 3/§ 9): plocica naslovne ikone je `fill` + `ink`.
             checkPair("$label naslov lekcije: ink ikona na fill plocici",
                 p.ink, p.fill, 3.0)
+        }
+    }
+
+    /** Scena na Putu je tamna u obe teme: tekst na njoj se meri na svakoj boji zida. */
+    @Test
+    fun pathSceneTextMeetsAA() {
+        val walls = listOf(
+            "sredina" to PathSceneColors.wallInner,
+            "prelaz" to PathSceneColors.wallMiddle,
+            "ivica" to PathSceneColors.wallOuter
+        )
+        for ((label, wall) in walls) {
+            checkPair("scena, $label: naslov", PathSceneColors.ink, wall, 4.5)
+            checkPair("scena, $label: podnaslov i dnevni cilj", PathSceneColors.inkSoft, wall, 4.5)
+            checkPair("scena, $label: kvacica ispunjenog cilja", PathSceneColors.success, wall, 3.0)
+            // Statusna traka nad scenom ima bele ikone.
+            checkPair("scena, $label: statusna traka", Color.White, wall, 4.5)
         }
     }
 }

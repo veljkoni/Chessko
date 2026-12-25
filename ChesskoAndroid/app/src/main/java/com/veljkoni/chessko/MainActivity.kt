@@ -419,16 +419,21 @@ class MainActivity : ComponentActivity() {
                             onSelect = { activeTab = it.ordinal }
                         )
                     }
+                    // Scena na Putu ide ispod statusne trake, pa taj tab sam ostavlja vrh.
+                    // Uz rail ne ide: sat bi stajao pola nad scenom, pola nad railom.
+                    val sceneInset =
+                        if (activeTab == ChesskoTab.PATH.ordinal && !useRail) innerPadding.calculateTopPadding() else 0.dp
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
                             .padding(
-                                if (useRail) PaddingValues(
-                                    top = innerPadding.calculateTopPadding(),
+                                PaddingValues(
+                                    start = if (useRail) 0.dp else innerPadding.calculateStartPadding(layoutDirection),
+                                    top = innerPadding.calculateTopPadding() - sceneInset,
                                     bottom = innerPadding.calculateBottomPadding(),
                                     end = innerPadding.calculateEndPadding(layoutDirection)
-                                ) else innerPadding
+                                )
                             )
                     ) {
                         when (activeTab) {
@@ -700,7 +705,7 @@ class MainActivity : ComponentActivity() {
                                 PuzzleView(viewModel = puzzleViewModel)
                             }
                             2 -> {
-                                PathView()
+                                PathView(topInset = sceneInset)
                             }
                         }
                     }

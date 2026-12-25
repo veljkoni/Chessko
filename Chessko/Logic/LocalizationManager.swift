@@ -138,8 +138,7 @@ func LocF(_ key: String, _ args: CVarArg...) -> String {
 
 /// Množina po jeziku aplikacije (spec § 3): bira CLDR kategoriju za `n`
 /// (`PluralRules`, `Logic/LocalFormat.swift`) i čita ključ `<base>#<kategorija>`
-/// iz kataloga. Tekst može, ali ne mora, da sadrži `%lld` (oznaka uz zaseban
-/// veliki broj, npr. „dana zaredom", ga nema). Pad: `#other`, pa sama osnova.
+/// iz kataloga. Tekst ne mora da sadrži `%lld`. Pad: `#other`, pa sama osnova.
 /// `args` (opciono): argumenti formata kad tekst nosi više brojeva
 /// („Danas: %lld / %lld korak" — kategorija po `n`, cilju); bez njih se formatira `n`.
 @MainActor

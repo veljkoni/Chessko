@@ -48,7 +48,7 @@ import Testing
     // kao Android `everyLocPluralCallInTheSourceHasAnEntry` — nov poziv bez ključa
     // u katalogu obara test, bez ručnog spiska koji može da zastari.
     let bases = try pluralBasesInSource()
-    #expect(bases.contains("dana zaredom"))
+    #expect(bases.contains("%lld dana zaredom"))
     #expect(bases.contains("%lld mogućih poteza"))
     for base in bases {
         for c in PluralCategory.allCases {

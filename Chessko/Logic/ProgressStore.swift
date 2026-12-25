@@ -7,6 +7,11 @@ enum StepState: String, Codable, Equatable {
     case locked, available, completed
 }
 
+/// Stanje figure jednog poglavlja u sceni Puta.
+enum FigureState: Equatable {
+    case earned, current, locked
+}
+
 // MARK: - Cista logika Puta
 //
 // Sve sto se moze pogresiti oko otkljucavanja, dnevnog cilja i streak-a stoji
@@ -31,6 +36,35 @@ enum PathProgress {
             }
         }
         return result
+    }
+
+    /// Stanje figure po poglavlju: zavrseno = `earned`, prvo nezavrseno = `current`,
+    /// ostala `locked`. Poglavlje bez koraka ne moze da se osvoji ni da bude trenutno.
+    /// Kraci `chapterDone` znaci nula uradjenih koraka za ostatak.
+    static func figures(chapterDone: [Int], chapterTotal: [Int]) -> [FigureState] {
+        var foundCurrent = false
+        return chapterTotal.enumerated().map { index, total in
+            let done = index < chapterDone.count ? chapterDone[index] : 0
+            guard total > 0 else { return .locked }
+            if done >= total { return .earned }
+            if foundCurrent { return .locked }
+            foundCurrent = true
+            return .current
+        }
+    }
+
+    /// Figura poglavlja, vezana za `id`, ne za redosled: novo ili preimenovano
+    /// poglavlje nema figuru (`nil`) i u sceni se izostavlja, umesto da dobije tudju.
+    static func figure(forChapter id: String) -> PieceType? {
+        switch id {
+        case "basics":     return .pawn
+        case "notation":   return .knight
+        case "opening":    return .bishop
+        case "tactics":    return .rook
+        case "middlegame": return .queen
+        case "endgame":    return .king
+        default:           return nil
+        }
     }
 
     /// Dnevni cilj: jedan zavrsen korak Puta ILI tri resena zadatka.

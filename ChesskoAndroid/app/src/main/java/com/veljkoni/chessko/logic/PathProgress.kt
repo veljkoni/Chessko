@@ -1,10 +1,14 @@
 package com.veljkoni.chessko.logic
 
+import com.veljkoni.chessko.models.PieceType
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 /** Stanje koraka na Putu. */
 enum class StepState { LOCKED, AVAILABLE, COMPLETED }
+
+/** Stanje figure jednog poglavlja u sceni Puta. */
+enum class FigureState { EARNED, CURRENT, LOCKED }
 
 // MARK: - Cista logika Puta
 //
@@ -32,6 +36,38 @@ object PathProgress {
             }
         }
         return result
+    }
+
+    /**
+     * Stanje figure po poglavlju: zavrseno = EARNED, prvo nezavrseno = CURRENT, ostala
+     * LOCKED. Poglavlje bez koraka ne moze da se osvoji ni da bude trenutno. Kraci
+     * `chapterDone` znaci nula uradjenih koraka za ostatak.
+     */
+    fun figures(chapterDone: List<Int>, chapterTotal: List<Int>): List<FigureState> {
+        var foundCurrent = false
+        return chapterTotal.mapIndexed { index, total ->
+            val done = chapterDone.getOrElse(index) { 0 }
+            when {
+                total <= 0 -> FigureState.LOCKED
+                done >= total -> FigureState.EARNED
+                foundCurrent -> FigureState.LOCKED
+                else -> { foundCurrent = true; FigureState.CURRENT }
+            }
+        }
+    }
+
+    /**
+     * Figura poglavlja, vezana za `id`, ne za redosled: novo ili preimenovano poglavlje
+     * nema figuru (`null`) i u sceni se izostavlja, umesto da dobije tudju.
+     */
+    fun figureFor(chapterId: String): PieceType? = when (chapterId) {
+        "basics" -> PieceType.PAWN
+        "notation" -> PieceType.KNIGHT
+        "opening" -> PieceType.BISHOP
+        "tactics" -> PieceType.ROOK
+        "middlegame" -> PieceType.QUEEN
+        "endgame" -> PieceType.KING
+        else -> null
     }
 
     /** Dnevni cilj: jedan zavrsen korak Puta ILI tri resena zadatka (spec 5.4). */

@@ -85,12 +85,15 @@ private val dsIcons: Map<String, Int> = mapOf(
     "analiza" to R.drawable.ic_ui_analiza,
     "desno" to R.drawable.ic_ui_desno,
     "dole" to R.drawable.ic_ui_dole,
+    "igra" to R.drawable.ic_ui_igra,
     "igra_fill" to R.drawable.ic_ui_igra_fill,
     "zatvori" to R.drawable.ic_ui_zatvori,
     "oko" to R.drawable.ic_ui_oko,
     "kalendar" to R.drawable.ic_ui_kalendar,
     "info" to R.drawable.ic_ui_info,
+    "katanac" to R.drawable.ic_ui_katanac,
     "kvacica" to R.drawable.ic_ui_kvacica,
+    "lekcija" to R.drawable.ic_ui_lekcija,
     "levo" to R.drawable.ic_ui_levo,
     "nasumicno" to R.drawable.ic_ui_nasumicno,
     "online" to R.drawable.ic_ui_online,
@@ -102,6 +105,7 @@ private val dsIcons: Map<String, Int> = mapOf(
     "prijatelj" to R.drawable.ic_ui_prijatelj,
     "racunar" to R.drawable.ic_ui_racunar,
     "sat" to R.drawable.ic_ui_sat,
+    "vezba" to R.drawable.ic_ui_vezba,
     "vise" to R.drawable.ic_ui_vise,
     "vrati" to R.drawable.ic_ui_vrati
 )

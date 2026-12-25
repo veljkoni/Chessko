@@ -1,7 +1,5 @@
 package com.veljkoni.chessko.logic
 
-import java.text.NumberFormat
-
 object Loc {
     private var currentLanguage: String = "sr"
 
@@ -70,9 +68,8 @@ object Loc {
      * Mnozina (dizajnerski pregled, spec § 3): kategoriju bira `PluralRules`
      * (`LocalFormat.kt`) po jeziku aplikacije, tekst je ovde. Kategorija koje
      * jezik nema pada na njegovu `OTHER` formu; jezik kog nema u unosu pada na
-     * engleski, pa na srpski (isti red kao `get`). Tekst moze, ali ne
-     * mora, da sadrzi `%d` (oznaka uz zaseban veliki broj, npr. „dana zaredom",
-     * ga nema). Isti kljucevi i iste forme kao iOS katalog
+     * engleski, pa na srpski (isti red kao `get`). Tekst ne mora
+     * da sadrzi `%d`. Isti kljucevi i iste forme kao iOS katalog
      * (`<osnova>#one|few|many|other`).
      */
     fun plural(key: String, n: Int, vararg args: Any): String {
@@ -142,15 +139,35 @@ object Loc {
             "zh-Hans" to mapOf(PluralCategory.OTHER to "%d 步"),
             "hi" to mapOf(PluralCategory.ONE to "%d चरण", PluralCategory.OTHER to "%d चरण")
         ),
-        "dana zaredom" to mapOf(
-            "sr" to mapOf(PluralCategory.ONE to "dan zaredom", PluralCategory.FEW to "dana zaredom", PluralCategory.OTHER to "dana zaredom"),
-            "en" to mapOf(PluralCategory.ONE to "day in a row", PluralCategory.OTHER to "days in a row"),
-            "fr" to mapOf(PluralCategory.ONE to "jour d'affilée", PluralCategory.OTHER to "jours d'affilée"),
-            "de" to mapOf(PluralCategory.ONE to "Tag in Folge", PluralCategory.OTHER to "Tage in Folge"),
-            "it" to mapOf(PluralCategory.ONE to "giorno di fila", PluralCategory.OTHER to "giorni di fila"),
-            "ru" to mapOf(PluralCategory.ONE to "день подряд", PluralCategory.FEW to "дня подряд", PluralCategory.MANY to "дней подряд", PluralCategory.OTHER to "дня подряд"),
-            "zh-Hans" to mapOf(PluralCategory.OTHER to "连续天数"),
-            "hi" to mapOf(PluralCategory.ONE to "लगातार दिन", PluralCategory.OTHER to "लगातार दिन")
+        "%d od %d figura" to mapOf(
+            "sr" to mapOf(PluralCategory.ONE to "%d od %d figure", PluralCategory.FEW to "%d od %d figure", PluralCategory.OTHER to "%d od %d figura"),
+            "en" to mapOf(PluralCategory.ONE to "%d of %d piece", PluralCategory.OTHER to "%d of %d pieces"),
+            "fr" to mapOf(PluralCategory.ONE to "%d sur %d pièce", PluralCategory.OTHER to "%d sur %d pièces"),
+            "de" to mapOf(PluralCategory.ONE to "%d von %d Figur", PluralCategory.OTHER to "%d von %d Figuren"),
+            "it" to mapOf(PluralCategory.ONE to "%d su %d pezzo", PluralCategory.OTHER to "%d su %d pezzi"),
+            "ru" to mapOf(PluralCategory.ONE to "%d из %d фигуры", PluralCategory.FEW to "%d из %d фигур", PluralCategory.MANY to "%d из %d фигур", PluralCategory.OTHER to "%d из %d фигуры"),
+            "zh-Hans" to mapOf(PluralCategory.OTHER to "%d / %d 枚棋子"),
+            "hi" to mapOf(PluralCategory.ONE to "%d / %d मोहरा", PluralCategory.OTHER to "%d / %d मोहरे")
+        ),
+        "%d dana zaredom" to mapOf(
+            "sr" to mapOf(PluralCategory.ONE to "%d dan zaredom", PluralCategory.FEW to "%d dana zaredom", PluralCategory.OTHER to "%d dana zaredom"),
+            "en" to mapOf(PluralCategory.ONE to "%d day in a row", PluralCategory.OTHER to "%d days in a row"),
+            "fr" to mapOf(PluralCategory.ONE to "%d jour d'affilée", PluralCategory.OTHER to "%d jours d'affilée"),
+            "de" to mapOf(PluralCategory.ONE to "%d Tag in Folge", PluralCategory.OTHER to "%d Tage in Folge"),
+            "it" to mapOf(PluralCategory.ONE to "%d giorno di fila", PluralCategory.OTHER to "%d giorni di fila"),
+            "ru" to mapOf(PluralCategory.ONE to "%d день подряд", PluralCategory.FEW to "%d дня подряд", PluralCategory.MANY to "%d дней подряд", PluralCategory.OTHER to "%d дня подряд"),
+            "zh-Hans" to mapOf(PluralCategory.OTHER to "连续 %d 天"),
+            "hi" to mapOf(PluralCategory.ONE to "लगातार %d दिन", PluralCategory.OTHER to "लगातार %d दिन")
+        ),
+        "%d zadataka" to mapOf(
+            "sr" to mapOf(PluralCategory.ONE to "%d zadatak", PluralCategory.FEW to "%d zadatka", PluralCategory.OTHER to "%d zadataka"),
+            "en" to mapOf(PluralCategory.ONE to "%d puzzle", PluralCategory.OTHER to "%d puzzles"),
+            "fr" to mapOf(PluralCategory.ONE to "%d problème", PluralCategory.OTHER to "%d problèmes"),
+            "de" to mapOf(PluralCategory.ONE to "%d Aufgabe", PluralCategory.OTHER to "%d Aufgaben"),
+            "it" to mapOf(PluralCategory.ONE to "%d problema", PluralCategory.OTHER to "%d problemi"),
+            "ru" to mapOf(PluralCategory.ONE to "%d задача", PluralCategory.FEW to "%d задачи", PluralCategory.MANY to "%d задач", PluralCategory.OTHER to "%d задачи"),
+            "zh-Hans" to mapOf(PluralCategory.OTHER to "%d 题"),
+            "hi" to mapOf(PluralCategory.ONE to "%d पहेली", PluralCategory.OTHER to "%d पहेलियाँ")
         ),
         "%d mogućih poteza" to mapOf(
             "sr" to mapOf(PluralCategory.ONE to "%d mogući potez", PluralCategory.FEW to "%d moguća poteza", PluralCategory.OTHER to "%d mogućih poteza"),
@@ -682,8 +699,12 @@ object Loc {
 
         // Faza 6c, Task 5: treci tab je Put (PathView.kt) umesto Ucenja.
         "Put" to mapOf("sr" to "Put", "en" to "Path", "fr" to "Parcours", "de" to "Pfad", "it" to "Percorso", "ru" to "Путь", "zh-Hans" to "路径", "hi" to "पथ"),
+        "Prikaži korake" to mapOf("sr" to "Prikaži korake", "en" to "Show steps", "fr" to "Afficher les étapes", "de" to "Schritte anzeigen", "it" to "Mostra i passi", "ru" to "Показать шаги", "zh-Hans" to "显示步骤", "hi" to "चरण दिखाओ"),
+        "Sakrij korake" to mapOf("sr" to "Sakrij korake", "en" to "Hide steps", "fr" to "Masquer les étapes", "de" to "Schritte ausblenden", "it" to "Nascondi i passi", "ru" to "Скрыть шаги", "zh-Hans" to "隐藏步骤", "hi" to "चरण छिपाओ"),
+        "Tvoj put" to mapOf("sr" to "Tvoj put", "en" to "Your path", "fr" to "Ton parcours", "de" to "Dein Pfad", "it" to "Il tuo percorso", "ru" to "Твой путь", "zh-Hans" to "你的路径", "hi" to "तुम्हारा पथ"),
+        "Protiv računara" to mapOf("sr" to "Protiv računara", "en" to "Against the computer", "fr" to "Contre l'ordinateur", "de" to "Gegen den Computer", "it" to "Contro il computer", "ru" to "Против компьютера", "zh-Hans" to "对阵电脑", "hi" to "कंप्यूटर के विरुद्ध"),
+        "%d od %d" to mapOf("sr" to "%d od %d", "en" to "%d of %d", "fr" to "%d sur %d", "de" to "%d von %d", "it" to "%d di %d", "ru" to "%d из %d", "zh-Hans" to "%d / %d", "hi" to "%d / %d"),
         // Task 7 (dizajn § 8): dugme „Nastavi: Vežba · 5".
-        "Nastavi: %s" to mapOf("sr" to "Nastavi: %s", "en" to "Continue: %s", "fr" to "Continuer : %s", "de" to "Weiter: %s", "it" to "Continua: %s", "ru" to "Продолжить: %s", "zh-Hans" to "继续：%s", "hi" to "जारी रखें: %s"),
         // Task 7 (dizajn § 8): prevodi preuzeti iz iOS kataloga.
         "Nastavi, korak %d, %s" to mapOf("sr" to "Nastavi, korak %d, %s", "en" to "Continue, step %d, %s", "fr" to "Continuer, étape %d, %s", "de" to "Weiter, Schritt %d, %s", "it" to "Continua, passo %d, %s", "ru" to "Продолжить, шаг %d, %s", "zh-Hans" to "继续，第 %d 步，%s", "hi" to "जारी रखें, चरण %d, %s"),
         "Ceo put je pređen!" to mapOf("sr" to "Ceo put je pređen!", "en" to "The whole path is complete!", "fr" to "Tout le parcours est terminé !", "de" to "Der ganze Pfad ist geschafft!", "it" to "Tutto il percorso è completato!", "ru" to "Весь путь пройден!", "zh-Hans" to "整条路径已完成！", "hi" to "पूरा पथ पूरा हुआ!"),
@@ -696,7 +717,6 @@ object Loc {
         "Korak %d" to mapOf("sr" to "Korak %d", "en" to "Step %d", "fr" to "Étape %d", "de" to "Schritt %d", "it" to "Passo %d", "ru" to "Шаг %d", "zh-Hans" to "第 %d 步", "hi" to "चरण %d"),
         "Zaključano" to mapOf("sr" to "Zaključano", "en" to "Locked", "fr" to "Verrouillé", "de" to "Gesperrt", "it" to "Bloccato", "ru" to "Заблокировано", "zh-Hans" to "已锁定", "hi" to "बंद"),
         "Završeno" to mapOf("sr" to "Završeno", "en" to "Completed", "fr" to "Terminé", "de" to "Abgeschlossen", "it" to "Completato", "ru" to "Завершено", "zh-Hans" to "已完成", "hi" to "पूर्ण"),
-        "Dostupno" to mapOf("sr" to "Dostupno", "en" to "Available", "fr" to "Disponible", "de" to "Verfügbar", "it" to "Disponibile", "ru" to "Доступно", "zh-Hans" to "可用", "hi" to "उपलब्ध"),
         // Faza 7, Task 1: zamenio "Niz: %d dana" (mnozina se lomila na sr/en/ru
         // za streak 1). Broj i oznaka su sada dva odvojena Text-a u
         // PathHeader() -- prevodi prepisani doslovno iz Chessko/Localizable.xcstrings.
@@ -784,7 +804,6 @@ object Loc {
 fun loc(key: String): String = Loc.get(key)
 fun locF(key: String, vararg args: Any): String = Loc.format(key, *args)
 fun locPlural(key: String, n: Int, vararg args: Any): String = Loc.plural(key, n, *args)
-fun locInteger(n: Int): String = NumberFormat.getIntegerInstance(LocalNumber.locale(Loc.fileLanguageCode())).format(n)
 fun locDecimal(value: Double, fractionDigits: Int = 1, signed: Boolean = false): String =
     LocalNumber.decimal(value, fractionDigits, signed, Loc.fileLanguageCode())
 fun locPercent(value0to100: Double, fractionDigits: Int = 1): String =

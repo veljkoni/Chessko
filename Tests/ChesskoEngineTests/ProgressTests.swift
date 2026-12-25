@@ -59,6 +59,41 @@ import Foundation
     #expect(PathProgress.dailyGoal(steps: 2, puzzles: 5) == .init(countsPuzzles: false, done: 1, goal: 1))
 }
 
+// MARK: - Figure u sceni Puta
+
+@Test func figuresFollowChapterProgress() {
+    let total = [3, 2, 3, 3, 3, 3]
+    #expect(PathProgress.figures(chapterDone: [3, 2, 0, 0, 0, 0], chapterTotal: total)
+            == [.earned, .earned, .current, .locked, .locked, .locked])
+    #expect(PathProgress.figures(chapterDone: [3, 2, 1, 0, 0, 0], chapterTotal: total)
+            == [.earned, .earned, .current, .locked, .locked, .locked])
+    #expect(PathProgress.figures(chapterDone: [0, 0, 0, 0, 0, 0], chapterTotal: total)
+            == [.current, .locked, .locked, .locked, .locked, .locked])
+    #expect(PathProgress.figures(chapterDone: total, chapterTotal: total)
+            == Array(repeating: .earned, count: 6))
+}
+
+/// Podaci na disku mogu da kažu bilo šta: završeno poglavlje ostaje osvetljeno i iza
+/// rupe, a trenutno je samo prvo nezavršeno.
+@Test func figuresKeepAFinishedChapterAfterAGap() {
+    #expect(PathProgress.figures(chapterDone: [0, 2, 0], chapterTotal: [3, 2, 3])
+            == [.current, .earned, .locked])
+}
+
+@Test func figuresSurviveAnUnexpectedCurriculum() {
+    #expect(PathProgress.figures(chapterDone: [], chapterTotal: []) == [])
+    // Kraći spisak urađenog = nula urađenih; prazno poglavlje se ne može osvojiti.
+    #expect(PathProgress.figures(chapterDone: [3], chapterTotal: [3, 2]) == [.earned, .current])
+    #expect(PathProgress.figures(chapterDone: [0, 0], chapterTotal: [0, 2]) == [.locked, .current])
+}
+
+/// Svako poglavlje isporučenog kurikuluma ima svoju figuru, redom iz spec-a.
+@Test func everyShippedChapterHasItsOwnFigure() {
+    let ids = ["basics", "notation", "opening", "tactics", "middlegame", "endgame"]
+    #expect(ids.map(PathProgress.figure(forChapter:)) == [.pawn, .knight, .bishop, .rook, .queen, .king])
+    #expect(PathProgress.figure(forChapter: "novo-poglavlje") == nil)
+}
+
 // MARK: - Streak
 
 @Test func streakCountsConsecutiveDaysEndingToday() {

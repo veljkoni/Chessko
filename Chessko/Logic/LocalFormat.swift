@@ -62,7 +62,7 @@ enum PluralRules {
         }
     }
 
-    /// Ključ u katalogu za datu osnovu i kategoriju: `"dana zaredom#few"`.
+    /// Ključ u katalogu za datu osnovu i kategoriju: `"%lld dana zaredom#few"`.
     static func key(_ base: String, _ category: PluralCategory) -> String {
         "\(base)#\(category.rawValue)"
     }

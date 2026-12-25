@@ -209,6 +209,19 @@ private fun SystemBarAppearance(lightBackground: Boolean) {
     }
 }
 
+/** Samo ikone statusne trake, dok je u kompoziciji; posle vraca zatecene. Za ekran cija podloga ide ispod nje. */
+@Composable
+internal fun StatusBarAppearance(lightBackground: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    DisposableEffect(view, lightBackground) {
+        val controller = view.context.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
+        val previous = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = lightBackground
+        onDispose { if (previous != null) controller.isAppearanceLightStatusBars = previous }
+    }
+}
+
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()

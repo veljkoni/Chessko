@@ -1,7 +1,12 @@
 package com.veljkoni.chessko
 
+import com.veljkoni.chessko.logic.FigureState
+import com.veljkoni.chessko.logic.FigureState.CURRENT
+import com.veljkoni.chessko.logic.FigureState.EARNED
+import com.veljkoni.chessko.logic.FigureState.LOCKED
 import com.veljkoni.chessko.logic.PathProgress
 import com.veljkoni.chessko.logic.StepState
+import com.veljkoni.chessko.models.PieceType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -95,5 +100,42 @@ class PathProgressTest {
     @Test
     fun malformedTodayYieldsZeroInsteadOfCrashing() {
         assertEquals(0, PathProgress.currentStreak(setOf("2026-09-13"), today = "juce"))
+    }
+
+    // Figure u sceni Puta — isto kao iOS `figuresFollowChapterProgress` i ostali.
+
+    @Test
+    fun figuresFollowChapterProgress() {
+        val total = listOf(3, 2, 3, 3, 3, 3)
+        val twoDone = listOf(EARNED, EARNED, CURRENT, LOCKED, LOCKED, LOCKED)
+        assertEquals(twoDone, PathProgress.figures(listOf(3, 2, 0, 0, 0, 0), total))
+        assertEquals(twoDone, PathProgress.figures(listOf(3, 2, 1, 0, 0, 0), total))
+        assertEquals(listOf(CURRENT) + List(5) { LOCKED }, PathProgress.figures(List(6) { 0 }, total))
+        assertEquals(List(6) { EARNED }, PathProgress.figures(total, total))
+    }
+
+    /** Zavrseno poglavlje ostaje osvetljeno i iza rupe; trenutno je samo prvo nezavrseno. */
+    @Test
+    fun figuresKeepAFinishedChapterAfterAGap() {
+        assertEquals(listOf(CURRENT, EARNED, LOCKED), PathProgress.figures(listOf(0, 2, 0), listOf(3, 2, 3)))
+    }
+
+    @Test
+    fun figuresSurviveAnUnexpectedCurriculum() {
+        assertEquals(emptyList<FigureState>(), PathProgress.figures(emptyList(), emptyList()))
+        // Kraci spisak uradjenog = nula uradjenih; prazno poglavlje se ne moze osvojiti.
+        assertEquals(listOf(EARNED, CURRENT), PathProgress.figures(listOf(3), listOf(3, 2)))
+        assertEquals(listOf(LOCKED, CURRENT), PathProgress.figures(listOf(0, 0), listOf(0, 2)))
+    }
+
+    /** Svako poglavlje isporucenog kurikuluma ima svoju figuru, redom iz spec-a. */
+    @Test
+    fun everyShippedChapterHasItsOwnFigure() {
+        val ids = listOf("basics", "notation", "opening", "tactics", "middlegame", "endgame")
+        assertEquals(
+            listOf(PieceType.PAWN, PieceType.KNIGHT, PieceType.BISHOP, PieceType.ROOK, PieceType.QUEEN, PieceType.KING),
+            ids.map { PathProgress.figureFor(it) }
+        )
+        assertEquals(null, PathProgress.figureFor("novo-poglavlje"))
     }
 }
