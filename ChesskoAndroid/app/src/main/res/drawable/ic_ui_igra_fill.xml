@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generisano: design/vece/build_assets.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.186" android:scaleY="0.186" android:translateX="1.5" android:translateY="0.7">
+    <path android:pathData="M29 99 C28 83 36 74 46 65 C52 59 55 54 53 48 C47 54 40 55 34 59 C30 62 28 67 22 66 C15 65 11 59 13 53 C15 47 20 43 23 36 C26 28 31 23 38 19 C38.500 15 39.500 11.500 42.500 8 C45.500 10.500 47.500 13.500 49.500 16.500 C72 21 87 41 86 67 C85.500 81 80 90 78 99 Z" android:fillColor="#FF000000"/>
+    <path android:pathData="M27 101 H80 C83 101 83 107 80 107 H27 C24 107 24 101 27 101 Z" android:fillColor="#FF000000"/>
+    <path android:pathData="M20 118 C20 111 25 109 30 109 H77 C82 109 87 111 87 118 Z" android:fillColor="#FF000000"/>
+    </group>
+</vector>

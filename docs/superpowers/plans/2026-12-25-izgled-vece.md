@@ -21,7 +21,7 @@
 - 6 tema i 5 stilova ostaju. `BoardView` gestovi, animacije i `allowsStyleSwipe` se ne diraju.
 - Dinamička veličina teksta: visine su najmanje, ne fiksne.
 - Ne dirati `chessko-dizajn-snimci/` niti ga stage-ovati. Bez push-a. Emulator samo u Tasku 10, `-gpu host`, odmah ugašen.
-- Provere pre commit-a svakog taska: `swift test`; `xcodebuild -project Chessko.xcodeproj -scheme Chessko -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build`; `cd ChesskoAndroid && ./gradlew testDebugUnitTest assembleDebug` (obrisati stare XML rezultate, broj čitati iz XML-a).
+- Provere pre commit-a svakog taska: sve, svaki put, ali **istovremeno u jednom koraku** kao nezavisni delovi (`nice -n 10`): (a) `swift build --build-tests`, pa paralelno `swift test --skip-build --filter Perft` i `swift test --skip-build --skip Perft`; (b) `xcodebuild -project Chessko.xcodeproj -scheme Chessko -destination 'generic/platform=iOS Simulator' build`; (c) `cd ChesskoAndroid && rm -rf app/build/test-results/testDebugUnitTest && ./gradlew testDebugUnitTest assembleDebug` (broj testova iz XML-a). Tokom rada pokretati samo ciljani test.
 - Commit poruke se završavaju linijama `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>` i `Claude-Session: https://claude.ai/code/session_011rmJnGnJuVpzdjsr2gnBKi`.
 
 ## Review Focus
@@ -38,7 +38,7 @@
 
 **Files:** Create `design/vece/` (izvori + `build_assets.py`), `Chessko/Content/fonts/*.ttf` + `OFL.txt`, `ChesskoAndroid/app/src/main/res/font/*.ttf`, `Chessko/Assets.xcassets/ui.*.imageset`, `ChesskoAndroid/app/src/main/res/drawable/ic_ui_*.xml`, ikona aplikacije na obe platforme.
 
-**Produces:** fontovi `Fraunces-Vece.ttf` (PostScript ime `Fraunces-Vece`), `Literata-Vece.ttf` (`Literata-Vece`); Android `R.font.fraunces_vece`, `R.font.literata_vece`. Ikonice: iOS `Image("ui.<ime>")` (template), Android `R.drawable.ic_ui_<ime>`; imena: `igra igra_fill zadaci put vrati predaj vise plus podesavanja levo desno dole zatvori oko kalendar lekcija vezba kopiraj podeli info ponovo analiza sat online kvacica katanac racunar prijatelj savet`.
+**Produces:** fontovi `Fraunces-Vece.ttf` (PostScript ime `Fraunces-Vece`), `Literata-Vece.ttf` (`Literata-Vece`); Android `R.font.fraunces_vece`, `R.font.literata_vece`. Fraunces nema `tnum`, pa za **svaki sat koji otkucava** postoji `Fraunces-VeceCifre` / `R.font.fraunces_vece_cifre` (samo `0-9 : . , + -`, jednaka širina cifara), na svim jezicima. Ikonice: iOS `Image("ui.<ime>")` (template), Android `R.drawable.ic_ui_<ime>`; imena: `igra igra_fill zadaci put vrati predaj vise plus podesavanja levo desno dole zatvori oko kalendar lekcija vezba kopiraj podeli info ponovo analiza sat online kvacica katanac racunar prijatelj savet`.
 
 ### Task 1: Fontovi i skala
 
@@ -46,7 +46,7 @@
 
 **Interfaces — Produces:**
 - `enum TitleFace { case fraunces, literata, systemSerif }`, `func titleFace(languageCode: String) -> TitleFace` (`LocalFormat.swift` / `ui/theme/Type.kt`).
-- iOS `Font.dsScreen` (33), `dsTitle` (22→24 serif), `dsSection` (22 serif), `dsNumber` (26 serif), `static func dsSerif(_ size: CGFloat, relativeTo: Font.TextStyle) -> Font`; `dsBody/dsCaption/dsLabel` ostaju sistemski; `dsReading` 16,5. `FontRegistry.registerAll()` (CTFontManager nad `Content/fonts`) iz `ChesskoApp.init`.
+- iOS `Font.dsScreen` (33), `dsTitle` (22→24 serif), `dsSection` (22 serif), `dsNumber` (26 serif), `static func dsSerif(_ size: CGFloat, relativeTo: Font.TextStyle) -> Font`; `dsBody/dsCaption/dsLabel` ostaju sistemski; `dsReading` 16,5. `Font.dsClock(_ size:)` / `Type.clock(size)` = `Fraunces-VeceCifre`. `FontRegistry.registerAll()` (CTFontManager nad `Content/fonts`) iz `ChesskoApp.init`.
 - Android `Type.screen/title/section/number/reading` + `Type.serif(size: TextUnit)`; stilovi čitaju jezik aplikacije kroz `CompositionLocal` u `ChesskoTheme`.
 
 - [ ] Test (obe): `titleFace` za `sr en fr de it` = fraunces, `ru` = literata, `zh-Hans zh hi` = systemSerif, nepoznato = systemSerif. Pokreni, pada.
@@ -133,12 +133,12 @@
 
 **Files:** `OnlineLobbyView.*`, `OnlineGameView.*`, `ChessClockView.*`.
 
-- [ ] Lobi po slici 2: kod 60 serif (jedan red, smanjuje se), Kopiraj/Podeli kod, Novi kod, „Pozovi prijatelja", polje, Vreme, Pozovi. Poruke, čekanje, dijalozi i svi tokovi isti; `OnlineMachine` se ne dira. Partija: raspored iz Taska 4, sat u redu igrača (`dsNumber`, tabularno), „Odigraj prvi potez" ostaje.
-- [ ] Sat: cifre 112 serif tabularno (smanjuju se za `H:MM:SS`), boje polovina i trake iste; ikonice iz seta.
+- [ ] Lobi po slici 2: kod 60 serif (jedan red, smanjuje se), Kopiraj/Podeli kod, Novi kod, „Pozovi prijatelja", polje, Vreme, Pozovi. Poruke, čekanje, dijalozi i svi tokovi isti; `OnlineMachine` se ne dira. Partija: raspored iz Taska 4, sat u redu igrača (`dsClock(26)`), „Odigraj prvi potez" ostaje.
+- [ ] Sat: cifre `dsClock(112)` (smanjuju se za `H:MM:SS`), boje polovina i trake iste; ikonice iz seta.
 - [ ] Provere (`cd server/play` se ne dira); commit.
 
 ### Task 10: Završna provera (radi kontroler)
 
 - [ ] Grep: nijedan `Image(systemName:` / `Icons.` na ekranima iz spec-a osim sistemskih menija i sadržaja lekcija; nijedna stara vrednost tokena.
-- [ ] iOS simulator (iPhone 17 Pro, iPad Pro 11") i emulator, jedan prolaz: svi ekrani, obe teme, sr; Igra, Put, Zadaci, Podešavanja još na de, ru, hi, zh; najveći sistemski tekst na Igri i Putu; mali telefon 375×667. Snimci pored slika iz `izabran-A`.
+- [ ] iOS simulator (iPhone 18 Pro, iPad Pro 11") i emulator, jedan prolaz: svi ekrani, obe teme, sr; Igra, Put, Zadaci, Podešavanja još na de, ru, hi, zh; najveći sistemski tekst na Igri i Putu; mali telefon 375×667. Snimci pored slika iz `izabran-A`.
 - [ ] Instrumentisani testovi, broj iz XML-a. Završni pregled cele grane. `CLAUDE.md`: Dizajn sistem, Changelog.
