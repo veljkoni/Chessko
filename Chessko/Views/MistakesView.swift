@@ -254,7 +254,7 @@ private extension ArchivedOpponent {
 
     @MainActor var text: String {
         switch self {
-        case .computer: return Loc("Računar")
+        case .computer: return HumanOpponent.computerName
         case .friend: return Loc("Igra u dvoje")
         case .online: return Loc("Prijatelj")
         }

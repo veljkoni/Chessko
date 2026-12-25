@@ -46,7 +46,7 @@ struct OpponentPickerView: View {
                         } action: { opponent = person }
                     }
 
-                    Text(Loc("Računar"))
+                    Text(verbatim: HumanOpponent.computerName)
                         .font(.dsSection)
                         .foregroundStyle(DS.ink)
                         .accessibilityAddTraits(.isHeader)

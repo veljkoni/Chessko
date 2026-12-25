@@ -1326,59 +1326,6 @@
         }
       }
     },
-    "Računar": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Računar"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordinateur"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Компьютер"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电脑"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कंप्यूटर"
-          }
-        }
-      }
-    },
     "Ti": {
       "extractionState": "manual",
       "localizations": {
@@ -12191,55 +12138,55 @@
         }
       }
     },
-    "Igraj protiv računara": {
+    "Igraj protiv Chesska": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Igraj protiv računara"
+            "value": "Igraj protiv Chesska"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play vs Computer"
+            "value": "Play vs Chessko"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jouer contre l'ordinateur"
+            "value": "Jouer contre Chessko"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gegen den Computer spielen"
+            "value": "Gegen Chessko spielen"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gioca contro il computer"
+            "value": "Gioca contro Chessko"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Играть против компьютера"
+            "value": "Играть против Chessko"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "人机对弈"
+            "value": "与 Chessko 对弈"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर के खिलाफ खेलें"
+            "value": "Chessko के खिलाफ खेलें"
           }
         }
       }
@@ -16590,59 +16537,6 @@
         }
       }
     },
-    "Računar razmišlja": {
-      "extractionState": "manual",
-      "localizations": {
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Računar razmišlja"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer is thinking"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’ordinateur réfléchit"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer denkt nach"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il computer sta pensando"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Компьютер думает"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "电脑思考中"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कंप्यूटर सोच रहा है"
-          }
-        }
-      }
-    },
     "Beli je na potezu": {
       "extractionState": "manual",
       "localizations": {
@@ -20830,55 +20724,55 @@
         }
       }
     },
-    "Protiv računara": {
+    "Protiv Chesska": {
       "extractionState": "manual",
       "localizations": {
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Protiv računara"
+            "value": "Protiv Chesska"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Against the computer"
+            "value": "Against Chessko"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contre l'ordinateur"
+            "value": "Contre Chessko"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gegen den Computer"
+            "value": "Gegen Chessko"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contro il computer"
+            "value": "Contro Chessko"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Против компьютера"
+            "value": "Против Chessko"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "对阵电脑"
+            "value": "对阵 Chessko"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कंप्यूटर के विरुद्ध"
+            "value": "Chessko के विरुद्ध"
           }
         }
       }

@@ -30,6 +30,7 @@ import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.GameDifficulty
 import com.veljkoni.chessko.logic.ProgressStore
@@ -290,14 +291,14 @@ private fun stepActive(viewModel: GameViewModel, color: PieceColor): Boolean =
 private fun stepCaptured(viewModel: GameViewModel, color: PieceColor) =
     if (color == PieceColor.WHITE) viewModel.gameState.capturedByWhite else viewModel.gameState.capturedByBlack
 
-/** Red protivnika „Računar · Početnik" — bez strelice: nivo zadaje korak. */
+/** Red protivnika „Chessko · Početnik" — bez strelice: nivo zadaje korak. */
 @Composable
 private fun StepOpponentCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     val color = if (viewModel.playerColor == PieceColor.WHITE) PieceColor.BLACK else PieceColor.WHITE
     val active = stepActive(viewModel, color)
     DSPlayerRow(
         color = color,
-        name = loc("Računar"),
+        name = HumanOpponent.COMPUTER_NAME,
         isComputer = true,
         pieceStyle = pieceStyle,
         subtitle = viewModel.difficulty.label,

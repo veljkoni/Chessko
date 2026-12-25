@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.AnalysisInput
 import com.veljkoni.chessko.logic.ArchivedGame
 import com.veljkoni.chessko.logic.ArchivedOpponent
@@ -318,7 +319,7 @@ private val MistakeTheme.practiceStep: CurriculumStep
 
 private val ArchivedOpponent.text: String
     get() = when (this) {
-        ArchivedOpponent.COMPUTER -> loc("Računar")
+        ArchivedOpponent.COMPUTER -> HumanOpponent.COMPUTER_NAME
         ArchivedOpponent.FRIEND -> loc("Igra u dvoje")
         ArchivedOpponent.ONLINE -> loc("Prijatelj")
     }

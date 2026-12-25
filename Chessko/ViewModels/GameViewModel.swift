@@ -470,7 +470,7 @@ final class GameViewModel {
             } else {
                 return gameState.currentTurn == playerColor
                     ? Loc("Tvoj potez")
-                    : opponent.map { LocF("%@ razmišlja", $0.name) } ?? Loc("Računar razmišlja")
+                    : LocF("%@ razmišlja", opponent?.name ?? HumanOpponent.computerName)
             }
         case .check(let c):
             if gameMode == .localFriend {
@@ -1174,8 +1174,8 @@ final class GameViewModel {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         pgn += "[Date \"\(formatter.string(from: Date()))\"]\n"
-        pgn += "[White \"\(gameMode == .localFriend ? "Player 1" : (playerColor == .white ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? "Chessko AI")))\"]\n"
-        pgn += "[Black \"\(gameMode == .localFriend ? "Player 2" : (playerColor == .black ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? "Chessko AI")))\"]\n"
+        pgn += "[White \"\(gameMode == .localFriend ? "Player 1" : (playerColor == .white ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? HumanOpponent.computerName)))\"]\n"
+        pgn += "[Black \"\(gameMode == .localFriend ? "Player 2" : (playerColor == .black ? "Player" : (gameMode == .online ? "Friend" : opponent?.rawValue.capitalized ?? HumanOpponent.computerName)))\"]\n"
 
         let result: String
         switch gameState.status {

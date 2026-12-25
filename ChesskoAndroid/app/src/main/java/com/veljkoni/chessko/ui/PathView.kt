@@ -617,7 +617,7 @@ private fun stepSubtitle(step: CurriculumStep): String = when (val k = step.kind
     is StepKind.Lesson -> loc("Lekcija")
     is StepKind.Practice -> locPlural("%d zadataka", k.count)
     is StepKind.Test -> locPlural("%d zadataka", k.count)
-    is StepKind.Game -> loc("Protiv računara")
+    is StepKind.Game -> loc("Protiv Chesska")
 }
 
 private fun stepIcon(step: CurriculumStep): String = when (step.kind) {

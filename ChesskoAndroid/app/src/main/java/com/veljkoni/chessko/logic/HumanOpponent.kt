@@ -76,6 +76,9 @@ enum class HumanOpponent(
          */
         const val OPENING_PLIES = 10
 
+        /** Protivnik bez lika, na bilo kom nivou, zove se kao aplikacija. Ime se ne prevodi. */
+        const val COMPUTER_NAME = "Chessko"
+
         fun from(raw: String?): HumanOpponent? = entries.firstOrNull { it.rawValue == raw }
     }
 }

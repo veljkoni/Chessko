@@ -1,5 +1,6 @@
 package com.veljkoni.chessko.ui
 
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.loc
 
 import androidx.compose.animation.core.*
@@ -54,7 +55,7 @@ fun getPlayerName(viewModel: GameViewModel, color: PieceColor): String {
     return if (viewModel.gameMode == GameMode.LOCAL_FRIEND) {
         if (color == PieceColor.WHITE) loc("Beli") else loc("Crni")
     } else {
-        if (color == viewModel.playerColor) loc("Ti") else viewModel.opponent?.displayName ?: loc("Računar")
+        if (color == viewModel.playerColor) loc("Ti") else viewModel.opponent?.displayName ?: HumanOpponent.COMPUTER_NAME
     }
 }
 

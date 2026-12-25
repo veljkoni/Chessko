@@ -353,7 +353,7 @@ struct DSPlayerRow: View {
         case .thinking:
             ThinkingIndicator(isActive: true)
                 .padding(.vertical, 6)
-                .accessibilityLabel(Loc("Računar razmišlja"))
+                .accessibilityLabel(LocF("%@ razmišlja", name))
         case .result(let text):
             Text(text)
                 .font(.dsBody)

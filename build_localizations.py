@@ -81,7 +81,6 @@ add("Partija je u toku. Sigurno želiš da počneš iznova?",
 add("Izaberi stranu", "Choose a side", "Choisir un camp", "Wähle eine Seite", "Scegli il colore", "Выберите сторону", "选择执棋方", "अपना पक्ष चुनें")
 add("Izaberi figuru", "Choose a piece", "Choisir une pièce", "Wähle eine Figur", "Scegli un pezzo", "Выберите фигуру", "选择棋子", "मोहरा चुनें")
 add("Stockfish zahteva NNUE fajlove", "Stockfish requires NNUE files", "Stockfish nécessite des fichiers NNUE", "Stockfish benötigt NNUE-Dateien", "Stockfish richiede file NNUE", "Stockfish требует файлы NNUE", "Stockfish 需要 NNUE 文件", "Stockfish के लिए NNUE फ़ाइलें आवश्यक हैं")
-add("Računar", "Computer", "Ordinateur", "Computer", "Computer", "Компьютер", "电脑", "कंप्यूटर")
 add("Ti", "You", "Vous", "Du", "Tu", "Вы", "你", "आप")
 
 # ── Stringovi koji su ranije ostali bez kljuca (Faza 3.1) ────────────────────
@@ -403,7 +402,7 @@ add("Ostalo", "Other", "Autre", "Sonstiges", "Altro", "Другое", "其他", 
 add("O aplikaciji", "About", "À propos", "Über die App", "Informazioni", "О приложении", "关于应用", "ऐप के बारे में")
 add("Verzija %@", "Version %@", "Version %@", "Version %@", "Versione %@", "Версия %@", "版本 %@", "संस्करण %@")
 add("Ova aplikacija je otvorenog koda, koristi Stockfish šahovski pokretač pod GPLv3 licencom i preuzima šahovske zadatke iz slobodne Lichess baze.", "This app is open-source, runs the Stockfish engine under GPLv3, and fetches puzzles from the free Lichess database.", "Cette application est open-source, utilise le moteur Stockfish sous GPLv3 et récupère les problèmes de la base libre Lichess.", "Diese App ist Open-Source, nutzt die Stockfish-Engine unter GPLv3 und lädt Aufgaben aus der freien Lichess-Datenbank.", "Questa app è open-source, utilizza il motore Stockfish sotto licenza GPLv3 e scarica i problemi dal database gratuito di Lichess.", "Это приложение с открытым исходным кодом, использует шахматный движок Stockfish под лицензией GPLv3 и загружает задачи из свободной базы Lichess.", "本应用为开源软件，在 GPLv3 许可下运行 Stockfish 引擎，并从免费的 Lichess 数据库获取谜题。", "यह ऐप ओपन-सोर्स है, GPLv3 के तहत स्टॉकफ़िश इंजन चलाता है, और मुफ़्त Lichess डेटाबेस से पहेलियाँ प्राप्त करता है।")
-add("Igraj protiv računara", "Play vs Computer", "Jouer contre l'ordinateur", "Gegen den Computer spielen", "Gioca contro il computer", "Играть против компьютера", "人机对弈", "कंप्यूटर के खिलाफ खेलें")
+add("Igraj protiv Chesska", "Play vs Chessko", "Jouer contre Chessko", "Gegen Chessko spielen", "Gioca contro Chessko", "Играть против Chessko", "与 Chessko 对弈", "Chessko के खिलाफ खेलें")
 add("Igraj sa prijateljem", "Play vs Friend", "Jouer contre un ami", "Gegen einen Freund spielen", "Gioca contro un amico", "Играть с другом", "双人对弈", "दोस्त के खिलाफ खेलें")
 add("Šahovski sat", "Chess Clock", "Pendule d'échecs", "Schach-Uhr", "Orologio da scacchi", "Шахматные часы", "棋钟", "शतरंज की घड़ी")
 add("Potezi", "Moves", "Coups", "Züge", "Mosse", "Ходы", "步数", "चालें")
@@ -493,7 +492,6 @@ add("Početna pozicija", "Initial position", "Position initiale", "Ausgangsposit
 add("Potez %d od %d", "Move %d of %d", "Coup %d sur %d", "Zug %d von %d", "Mossa %d di %d", "Ход %d из %d", "第 %d 步（共 %d 步）", "चाल %d / %d")
 # Izgled „Veče", ekran Igra: naslov ko je na potezu, poslednji potez, pregled partije.
 add("Ti si na potezu", "Your turn", "À toi de jouer", "Du bist am Zug", "Tocca a te", "Твой ход", "轮到你了", "तुम्हारी चाल")
-add("Računar razmišlja", "Computer is thinking", "L’ordinateur réfléchit", "Computer denkt nach", "Il computer sta pensando", "Компьютер думает", "电脑思考中", "कंप्यूटर सोच रहा है")
 add("Beli je na potezu", "White to move", "Aux Blancs de jouer", "Weiß am Zug", "Muove il Bianco", "Ход белых", "白方走棋", "सफ़ेद की चाल")
 add("Crni je na potezu", "Black to move", "Aux Noirs de jouer", "Schwarz am Zug", "Muove il Nero", "Ход чёрных", "黑方走棋", "काले की चाल")
 add("Poslednji potez: %@", "Last move: %@", "Dernier coup : %@", "Letzter Zug: %@", "Ultima mossa: %@", "Последний ход: %@", "上一步：%@", "पिछली चाल: %@")
@@ -580,7 +578,7 @@ add_plural("Danas: %lld / %lld zadatak", {"sr": {"one": "Danas: %lld / %lld zada
 add_plural("%lld koraka", {"sr": {"one": "%lld korak", "few": "%lld koraka", "other": "%lld koraka"}, "en": {"one": "%lld step", "other": "%lld steps"}, "fr": {"one": "%lld étape", "other": "%lld étapes"}, "de": {"one": "%lld Schritt", "other": "%lld Schritte"}, "it": {"one": "%lld passo", "other": "%lld passi"}, "ru": {"one": "%lld шаг", "few": "%lld шага", "many": "%lld шагов", "other": "%lld шага"}, "zh-Hans": {"other": "%lld 步"}, "hi": {"one": "%lld चरण", "other": "%lld चरण"}})
 # ── Put, izgled „Veče": scena sa figurama i lista poglavlja ──
 add("Tvoj put", "Your path", "Ton parcours", "Dein Pfad", "Il tuo percorso", "Твой путь", "你的路径", "तुम्हारा पथ")
-add("Protiv računara", "Against the computer", "Contre l'ordinateur", "Gegen den Computer", "Contro il computer", "Против компьютера", "对阵电脑", "कंप्यूटर के विरुद्ध")
+add("Protiv Chesska", "Against Chessko", "Contre Chessko", "Gegen Chessko", "Contro Chessko", "Против Chessko", "对阵 Chessko", "Chessko के विरुद्ध")
 add("%lld od %lld", "%lld of %lld", "%lld sur %lld", "%lld von %lld", "%lld di %lld", "%lld из %lld", "%lld / %lld", "%lld / %lld")
 add("Lekcija", "Lesson", "Leçon", "Lektion", "Lezione", "Урок", "课程", "पाठ")
 add("Prikaži korake", "Show steps", "Afficher les étapes", "Schritte anzeigen", "Mostra i passi", "Показать шаги", "显示步骤", "चरण दिखाओ")

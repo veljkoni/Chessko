@@ -730,7 +730,9 @@ Spec: `docs/superpowers/specs/2026-12-25-analiza-i-moje-greske-design.md`. iOS �
   uticaj naravi).
 - **Jačina je proverena međusobnim partijama, ne protiv ljudi:** Stojan–Mila 13,5/16, Vera–Stojan 11,5/16, Luka–Vera 9,5/16,
   Nina–Luka 10/16, Viktor–Nina 30,5/40 (mereno pre izmene otvaranja). Rejting u tekstu je „oko".
-- Izbor protivnika je jedan ekran (`OpponentPickerView`): likovi, računar po nivoima, strana (i nasumično), „Igraj". Stari
+- **Protivnik bez lika zove se „Chessko"**, ne „Računar" (odluka vlasnika, 2026-12-25): `HumanOpponent.computerName` /
+  `COMPUTER_NAME`, ne prevodi se. U srpskom se menja („protiv Chesska"). „Računar" se u tekstu aplikacije više ne pojavljuje.
+- Izbor protivnika je jedan ekran (`OpponentPickerView`): likovi, Chessko po nivoima, strana (i nasumično), „Igraj". Stari
   meni na kartici protivnika i dijalog „Izaberi stranu" su obrisani. Izbor nivoa u Podešavanjima prebacuje na računar.
   Korak Puta uvek igra računar. Ključ: iOS `chessko.opponent`, Android `opponent` u podešavanjima.
 

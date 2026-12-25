@@ -228,7 +228,7 @@ class MainActivity : ComponentActivity() {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             NewGameOptionRow(
                                 icon = "racunar",
-                                title = loc("Igraj protiv računara"),
+                                title = loc("Igraj protiv Chesska"),
                                 description = loc("Igraj protiv veštačke inteligencije sa izborom boje")
                             ) {
                                 showNewGameMenu = false

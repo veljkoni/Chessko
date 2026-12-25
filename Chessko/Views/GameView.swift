@@ -125,7 +125,7 @@ struct GameView: View {
             Button {
                 handleNewGameSelection(.computer)
             } label: {
-                Label(Loc("Igraj protiv računara"), image: "ui.racunar")
+                Label(Loc("Igraj protiv Chesska"), image: "ui.racunar")
             }
 
             Button {
@@ -452,7 +452,7 @@ struct GameView: View {
             return viewModel.gameState.currentTurn == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
         }
         return viewModel.gameState.currentTurn == viewModel.playerColor ? Loc("Ti si na potezu")
-            : viewModel.opponent.map { LocF("%@ razmišlja", $0.name) } ?? Loc("Računar razmišlja")
+            : LocF("%@ razmišlja", viewModel.opponent?.name ?? HumanOpponent.computerName)
     }
 
     /// „Poslednji potez: La7" — za poziciju koja je na tabli; prazno na početnoj.
@@ -497,7 +497,7 @@ struct GameView: View {
             // i ispravljena 2026-06-26.)
             return color.srbAdjective.capitalized
         } else {
-            return color == viewModel.playerColor ? Loc("Ti") : viewModel.opponent?.name ?? Loc("Računar")
+            return color == viewModel.playerColor ? Loc("Ti") : viewModel.opponent?.name ?? HumanOpponent.computerName
         }
     }
 

@@ -345,7 +345,7 @@ fun DSPlayerRow(
                 PlayerCardStatus.Thinking -> Box(
                     modifier = Modifier
                         .padding(vertical = 6.dp)
-                        .semantics { contentDescription = loc("Računar razmišlja") }
+                        .semantics { contentDescription = loc("%@ razmišlja").replace("%@", name) }
                 ) { ThinkingDots() }
                 is PlayerCardStatus.Result -> Text(text = status.text, color = DS.ink, style = Type.body)
                 null -> Unit

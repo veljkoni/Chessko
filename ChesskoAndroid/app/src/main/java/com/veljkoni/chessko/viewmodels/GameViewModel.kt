@@ -219,7 +219,7 @@ class GameViewModel(
         }
 
     private val opponentPgnName: String
-        get() = opponent?.rawValue?.replaceFirstChar { it.uppercase() } ?: "Chessko AI"
+        get() = opponent?.rawValue?.replaceFirstChar { it.uppercase() } ?: HumanOpponent.COMPUTER_NAME
 
     /** Potezi od pocetne pozicije; staje ako sacuvan zapis negde nema potez. */
     private val playedMoves: List<ChessMove>

@@ -90,7 +90,7 @@ struct PathView: View {
         case .lesson:                    return Loc("Lekcija")
         case .practice(_, let count, _): return LocPlural("%lld zadataka", count)
         case .test(_, let count, _):     return LocPlural("%lld zadataka", count)
-        case .game:                      return Loc("Protiv računara")
+        case .game:                      return Loc("Protiv Chesska")
         }
     }
 

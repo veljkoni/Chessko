@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.*
 import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.ui.theme.*
@@ -80,7 +81,7 @@ fun OpponentPickerView(viewModel: GameViewModel, onStart: (OpponentChoice) -> Un
                     }
                 }
                 Text(
-                    text = loc("Računar"),
+                    text = HumanOpponent.COMPUTER_NAME,
                     color = DS.ink,
                     style = Type.section,
                     modifier = Modifier.padding(top = DS.Space.xl, bottom = DS.Space.xs).semantics { heading() }
@@ -217,6 +218,6 @@ val HumanOpponent.about: String
         HumanOpponent.VIKTOR -> loc("Napada i kažnjava greške")
     }
 
-/** „Stojan razmišlja" ili „Računar razmišlja". */
+/** „Stojan razmišlja" ili „Chessko razmišlja". */
 fun thinkingText(person: HumanOpponent?): String =
-    person?.let { loc("%@ razmišlja").replace("%@", it.displayName) } ?: loc("Računar razmišlja")
+    loc("%@ razmišlja").replace("%@", person?.displayName ?: HumanOpponent.COMPUTER_NAME)

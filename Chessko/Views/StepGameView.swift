@@ -268,13 +268,13 @@ struct StepGameView: View {
         return max(0, color == .white ? w - b : b - w)
     }
 
-    /// Kartica protivnika „Računar · Početnik" — bez strelice: korak sam
+    /// Kartica protivnika „Chessko · Početnik" — bez strelice: korak sam
     /// zadaje protivnika i nivo, pa nema šta da se bira.
     private func opponentCard(_ viewModel: GameViewModel) -> some View {
         let color = computerColor
         return DSPlayerRow(
             color: color,
-            name: Loc("Računar"),
+            name: HumanOpponent.computerName,
             isComputer: true,
             subtitle: viewModel.difficulty.label,
             status: isActive(viewModel, color) && viewModel.isThinking ? .thinking : nil,

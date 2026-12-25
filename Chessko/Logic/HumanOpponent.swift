@@ -11,6 +11,9 @@ enum HumanOpponent: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Protivnik bez lika, na bilo kom nivou, zove se kao aplikacija. Ime se ne prevodi.
+    static let computerName = "Chessko"
+
     enum Temper: String, Sendable { case attack, solid, open }
 
     /// Lichess rejting koji mreža oponaša.
