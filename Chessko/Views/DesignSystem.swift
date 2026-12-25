@@ -131,22 +131,26 @@ extension Font {
         switch titleFace(languageCode: LocalizationManager.shared.effectiveCode) {
         case .fraunces: name = FontRegistry.fraunces
         case .literata: name = FontRegistry.literata
-        case .systemSerif: return systemSerif(size, relativeTo: style)
+        case .systemSerif: return systemSerif(size)
         }
-        guard FontRegistry.isAvailable(name) else { return systemSerif(size, relativeTo: style) }
+        guard FontRegistry.isAvailable(name) else { return systemSerif(size) }
         return .custom(name, size: Font.appSize(size), relativeTo: style)
     }
 
     /// Cifre sata koji otkucava: isto pismo na svim jezicima, jednake širine.
     static func dsClock(_ size: CGFloat) -> Font {
         guard FontRegistry.isAvailable(FontRegistry.frauncesDigits) else {
-            return systemSerif(size, relativeTo: .largeTitle).monospacedDigit()
+            return .system(size: scaledSize(size, relativeTo: .largeTitle), design: .serif).monospacedDigit()
         }
         return .custom(FontRegistry.frauncesDigits, size: Font.appSize(size), relativeTo: .largeTitle)
     }
 
-    private static func systemSerif(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .system(size: scaledSize(size, relativeTo: style), design: .serif)
+    /// Naslovi za pisma bez ugrađenog serifa (zh, hi). Stil teksta, ne veličina:
+    /// samo tako naslov sam prati promenu veličine teksta iz sistema. Uzima se
+    /// stil najbliži traženoj veličini (33 → 34, 26 → 28, 24 i 22 → 22).
+    private static func systemSerif(_ size: CGFloat) -> Font {
+        let style: Font.TextStyle = size >= 30 ? .largeTitle : size >= 25 ? .title : size >= 21 ? .title2 : .title3
+        return .system(style, design: .serif)
     }
 
     /// Sistemski font proizvoljne veličine ne prati sam veličinu teksta iz sistema,

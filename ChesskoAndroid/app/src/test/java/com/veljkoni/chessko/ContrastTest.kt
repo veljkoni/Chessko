@@ -462,8 +462,8 @@ class ContrastTest {
      */
     @Test
     fun settingsCardsSeparateFromGround() {
-        check("svetla surface/ground", LightColors, { it.surface }, { it.ground }, 1.1088367563082842)
-        check("tamna surface/ground", DarkColors, { it.surface }, { it.ground }, 1.0942153907723773)
+        check("svetla surface/ground", LightColors, { it.surface }, { it.ground }, 1.14157084240998)
+        check("tamna surface/ground", DarkColors, { it.surface }, { it.ground }, 1.1224798715262767)
     }
 
     /**

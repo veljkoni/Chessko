@@ -609,9 +609,7 @@ class MainActivity : ComponentActivity() {
                                 Text(
                                     text = getStatusMessage(gameViewModel),
                                     color = DS.ink,
-                                    // Naslov ishoda partije -> `title`, i to je paritet:
-                                    // iOS crta `.title2.weight(.semibold)` = 22
-                                    // (`Chessko/Views/GameView.swift:574`).
+                                    // Naslov ishoda partije -> `title` (serif 24).
                                     style = Type.title,
                                     textAlign = TextAlign.Center
                                 )

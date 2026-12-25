@@ -253,7 +253,7 @@ private fun LessonContent(
         Text(text = loc("Lekcija nije dostupna."), color = DS.inkMuted, style = Type.body)
         return
     }
-    // Zaglavlje lekcije (spec § 9): naslov `Type.title` 22 bold `ink`, podnaslov
+    // Zaglavlje lekcije (spec § 9): naslov `Type.title` (serif 24) `ink`, podnaslov
     // meta `inkMuted`. Plocica ikone `fill` + `ink` (bila `accent` tinta — accent
     // je samo za ono sto se tapa, spec § 3). Redni broj „Lekcija N" je vec
     // naslov app bara, pa iznad naslova vise ne stoji (iOS ga tu nikad nije imao).

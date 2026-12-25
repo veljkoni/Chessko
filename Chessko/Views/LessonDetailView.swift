@@ -217,7 +217,7 @@ struct LessonDetailView: View {
 
     // MARK: - Lesson Header
 
-    /// Spec § 9: naslov lekcije `title` 22 bold `ink`; podnaslov `inkMuted`.
+    /// Spec § 9: naslov lekcije `dsTitle` (serif 24) `ink`; podnaslov `inkMuted`.
     /// Pločica ikone `fill` + `ink` (bila `accent` tinta — accent je samo za ono
     /// što se tapa, spec § 3).
     private func lessonHeader(_ document: LessonDocument) -> some View {
