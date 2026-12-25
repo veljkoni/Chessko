@@ -11,6 +11,9 @@ import SwiftUI
 struct AnalysisView: View {
 
     let viewModel: GameViewModel
+    /// Samo ekran Igra ume da pokaže poziciju iz pregleda. Korak Puta i partija preko
+    /// interneta crtaju kraj partije, pa tu potezi i „Pogledaj na tabli" nisu dugmad.
+    var opensBoard = true
     @State private var analysis = AnalysisViewModel()
     @Environment(\.dismiss) private var dismiss
 
@@ -158,6 +161,7 @@ struct AnalysisView: View {
         let loss = EvaluationLabel.loss(cpLoss: move.cpLoss,
                                         languageCode: LocalizationManager.shared.effectiveCode)
         let sentence = explanation(for: move)
+        let link = opensBoard ? " \(Loc("Pogledaj na tabli"))" : ""
         return Button {
             open(move)
         } label: {
@@ -176,13 +180,15 @@ struct AnalysisView: View {
                         .font(.appFont(.callout))
                         .foregroundStyle(DS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: DS.Space.xs) {
-                        Text(Loc("Pogledaj na tabli"))
-                            .font(.dsBody.weight(.semibold))
-                        DSIcon("desno", size: 18)
+                    if opensBoard {
+                        HStack(spacing: DS.Space.xs) {
+                            Text(Loc("Pogledaj na tabli"))
+                                .font(.dsBody.weight(.semibold))
+                            DSIcon("desno", size: 18)
+                        }
+                        .foregroundStyle(DS.accent)
+                        .padding(.top, DS.Space.s)
                     }
-                    .foregroundStyle(DS.accent)
-                    .padding(.top, DS.Space.s)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -192,10 +198,12 @@ struct AnalysisView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(DSPressableButtonStyle())
+        .allowsHitTesting(opensBoard)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim:
-            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(move.displayNotation), \(loss). \(sentence) \(Loc("Pogledaj na tabli"))"))
-        .accessibilityAddTraits(.isButton)
+            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(move.displayNotation), \(loss). \(sentence)\(link)"))
+        .accessibilityAddTraits(opensBoard ? .isButton : [])
+        .accessibilityRemoveTraits(opensBoard ? [] : .isButton)
     }
 
     /// Recenica za pocetnika. Strana je ona koja je odigrala potez.
@@ -223,10 +231,10 @@ struct AnalysisView: View {
             highlightsLastMoveWhenLive: false,
             moveClass: { classes[$0] },
             emphasizedPly: result.turningPoint?.ply,
-            onSelectMove: { index in   // broj odigranih poluteza (ply + 1)
+            onSelectMove: opensBoard ? { index in   // broj odigranih poluteza (ply + 1)
                 viewModel.goToMove(index)
                 dismiss()
-            }
+            } : nil
         )
     }
 

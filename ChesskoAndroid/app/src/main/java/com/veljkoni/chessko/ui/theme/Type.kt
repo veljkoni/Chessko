@@ -171,7 +171,7 @@ private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
  * provera mora da obidje SVAKI ekran, ne uzorak.
  *
  * Velicina van ove skale sme da ostane samo za sadrzaj i hrom koji nije
- * tekst interfejsa — koordinate table 9 (`BoardCoordinateSize`), strelica u redu koraka Puta 20 (`StepChevronSize`) i figura u lekciji
+ * tekst interfejsa — koordinate table 9 (`BoardCoordinateSize`) i figura u lekciji
  * 22 (`LessonPieceGlyphSize`) —
  * i tada nosi komentar zasto — isti obrazac kojim iOS obelezava svoja
  * „van skale" mesta.

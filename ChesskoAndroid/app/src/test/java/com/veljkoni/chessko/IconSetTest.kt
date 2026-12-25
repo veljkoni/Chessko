@@ -27,7 +27,7 @@ class IconSetTest {
     @Test
     fun everyIconNameInTheSourceIsListed() {
         val names = listed.map { it.first }.toSet()
-        val used = Regex("(?:DSIcon\\(|\\bicon = )\"(\\w+)\"")
+        val used = Regex("(?:\\b(?:DSIcon|DSAction|BarButton|DSBarButton|DateArrow)\\(\\s*|\\bicon = )\"(\\w+)\"")
         val missing = ui.walk().filter { it.extension == "kt" }.flatMap { file ->
             used.findAll(file.readText()).map { it.groupValues[1] }
                 .filter { it !in names }.map { "${file.name}: $it" }

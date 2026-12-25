@@ -74,7 +74,13 @@ import kotlin.math.max
 // napomenu. iOS: `Chessko/Views/AnalysisView.swift`, ista pravila.
 
 @Composable
-fun AnalysisView(viewModel: GameViewModel, onClose: () -> Unit) {
+fun AnalysisView(
+    viewModel: GameViewModel,
+    onClose: () -> Unit,
+    // Samo ekran Igra ume da pokaze poziciju iz pregleda. Korak Puta i partija preko
+    // interneta crtaju kraj partije, pa tu potezi i „Pogledaj na tabli" nisu dugmad.
+    opensBoard: Boolean = true
+) {
     val analysisViewModel = remember { AnalysisViewModel() }
 
     // Analiza od desetina pozicija ne sme da nastavi da melje kad ekran
@@ -142,16 +148,19 @@ fun AnalysisView(viewModel: GameViewModel, onClose: () -> Unit) {
                 analysis != null -> {
                     ReadableColumn { AccuracySection(analysis) }
                     analysis.turningPoint?.let { tp ->
-                        TurningPointBand(move = tp) { open(viewModel, tp, onClose) }
+                        TurningPointBand(
+                            move = tp,
+                            onOpen = if (opensBoard) ({ open(viewModel, tp, onClose) }) else null
+                        )
                     }
                     ReadableColumn {
                         AnalysisMoveList(
                             analysis = analysis,
                             selectedMoveIndex = viewModel.viewingMoveIndex,
-                            onSelectMove = { index -> // broj odigranih poluteza (ply + 1)
+                            onSelectMove = if (opensBoard) ({ index -> // broj odigranih poluteza (ply + 1)
                                 viewModel.goToMove(index)
                                 onClose()
-                            }
+                            }) else null
                         )
                     }
                 }
@@ -312,20 +321,22 @@ private fun explanation(move: AnalyzedMove): String = when (val e = move.beginne
  * pocetnika i „Pogledaj na tabli". Gubitak u pionima cuje samo citac ekrana.
  */
 @Composable
-private fun TurningPointBand(move: AnalyzedMove, onOpen: () -> Unit) {
+private fun TurningPointBand(move: AnalyzedMove, onOpen: (() -> Unit)?) {
     val loss = EvaluationLabel.loss(move.cpLoss)
     val sentence = explanation(move)
     val description = "${loc("Prelomni potez")}, ${move.moveClass.accessibilityName}, " +
-        "${move.displayNotation}, $loss. $sentence ${loc("Pogledaj na tabli")}"
+        "${move.displayNotation}, $loss. $sentence" + if (onOpen != null) " ${loc("Pogledaj na tabli")}" else ""
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(DS.surface)
-            .clickable(onClick = onOpen)
+            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = description
-                role = Role.Button
-                onClick { onOpen(); true }
+                if (onOpen != null) {
+                    role = Role.Button
+                    onClick { onOpen(); true }
+                }
             },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -343,7 +354,7 @@ private fun TurningPointBand(move: AnalyzedMove, onOpen: () -> Unit) {
                     MoveClassBadge(move.moveClass, style = Type.heading)
                 }
                 Text(text = sentence, color = DS.ink, style = Type.body)
-                Row(
+                if (onOpen != null) Row(
                     modifier = Modifier.padding(top = DS.Space.s),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
@@ -372,7 +383,7 @@ private fun TurningPointBand(move: AnalyzedMove, onOpen: () -> Unit) {
 private fun AnalysisMoveList(
     analysis: GameAnalysis,
     selectedMoveIndex: Int?,
-    onSelectMove: (Int) -> Unit
+    onSelectMove: ((Int) -> Unit)?
 ) {
     val classes = remember(analysis) { analysis.moves.associate { it.ply to it.moveClass } }
     val notations = remember(analysis) { analysis.moves.map { it.notation } }

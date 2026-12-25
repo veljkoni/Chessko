@@ -283,6 +283,11 @@ struct SettingsSheet: View {
                     .foregroundStyle(DS.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s)
+                // Imena i licenca se ne prevode.
+                Text(verbatim: "Fraunces, Literata: SIL Open Font License 1.1")
+                    .font(.dsFootnote)
+                    .foregroundStyle(DS.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, DS.Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)

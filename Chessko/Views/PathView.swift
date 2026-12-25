@@ -25,6 +25,7 @@ struct PathView: View {
 
     /// Zavrsena poglavlja koja su otvorena dodirom (za ponavljanje koraka).
     @State private var openedChapters: Set<String> = []
+    @State private var path = NavigationPath()
     /// Scena je odskrolovana iznad statusne trake: traka opet prati temu.
     @State private var sceneScrolledAway = false
 
@@ -33,6 +34,8 @@ struct PathView: View {
     /// `ContentView`-u da se ne pravi tokom animacije prelaska taba, pa ovde
     /// samo prolazi kroz okruzenje.
     var viewModel: LearnViewModel
+    /// Raste kad se dodirne već izabran tab: ekran koraka se zatvara i vraća se lista.
+    var reselected = 0
 
     private var curriculum: Curriculum? { CurriculumRepository.shared.curriculum }
     private var store: ProgressStore { ProgressStore.shared }
@@ -185,7 +188,7 @@ struct PathView: View {
     private static let sidePadding: CGFloat = 20
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             GeometryReader { geo in
                 let topInset = geo.safeAreaInsets.top
                 ScrollView {
@@ -232,6 +235,7 @@ struct PathView: View {
                 destination(for: route)
             }
         }
+        .onChange(of: reselected) { path = NavigationPath() }
         .environment(viewModel)
     }
 

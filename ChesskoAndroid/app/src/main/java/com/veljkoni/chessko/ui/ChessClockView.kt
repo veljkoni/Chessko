@@ -511,15 +511,14 @@ fun PresetChooserDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(DS.Space.l),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.l)
             ) {
                 Text(
                     text = loc("Vremenska kontrola"),
                     color = DS.ink,
-                    // Naslov dijaloga -> `heading`.
-                    style = Type.heading,
-                    fontWeight = FontWeight.Bold,
+                    style = Type.section,
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                     textAlign = TextAlign.Center
                 )
@@ -547,6 +546,7 @@ fun PresetChooserDialog(
                                     role = Role.Tab,
                                     onClick = { selectedCategory = category }
                                 )
+                                .heightIn(min = 48.dp)
                                 .padding(vertical = DS.Space.s, horizontal = DS.Space.xs),
                             contentAlignment = Alignment.Center
                         ) {
@@ -660,9 +660,7 @@ fun InfoDialog(onDismiss: () -> Unit) {
                 Text(
                     text = loc("Objašnjenje vremenskih kontrola"),
                     color = DS.ink,
-                    // Naslov dijaloga -> `heading`.
-                    style = Type.heading,
-                    fontWeight = FontWeight.Bold,
+                    style = Type.section,
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                     textAlign = TextAlign.Center
                 )

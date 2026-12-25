@@ -25,7 +25,9 @@ struct ContentView: View {
     }
 
     @State private var selectedTab: AppTab = .game
-    @State private var openDialogs: Set<UUID> = []
+    @State private var openDialogs: [UUID: AppTab] = [:]
+    /// Ponovljen dodir na „Put" vraća na početak taba, kao na sistemskoj traci.
+    @State private var pathReselected = 0
 
     // Neizabran tab sistemske trake (`inkMuted`) se podesava jednom, u `ChesskoApp.init`.
 
@@ -42,22 +44,25 @@ struct ContentView: View {
                 GameView(viewModel: gameViewModel, localization: localization)
                     .toolbar(barVisibility, for: .tabBar)
                     .tabItem { tabItemLabel(.game) }
+                    .environment(\.appTab, .game)
                     .tag(AppTab.game)
 
                 PuzzleView(viewModel: puzzleViewModel)
                     .toolbar(barVisibility, for: .tabBar)
                     .tabItem { tabItemLabel(.puzzles) }
+                    .environment(\.appTab, .puzzles)
                     .tag(AppTab.puzzles)
 
-                PathView(viewModel: learnViewModel)
+                PathView(viewModel: learnViewModel, reselected: pathReselected)
                     .toolbar(barVisibility, for: .tabBar)
                     .tabItem { tabItemLabel(.path) }
+                    .environment(\.appTab, .path)
                     .tag(AppTab.path)
             }
 
             if compact {
-                let dimmed = !openDialogs.isEmpty
-                ChesskoTabBar(selection: $selectedTab)
+                let dimmed = openDialogs.values.contains(selectedTab)
+                ChesskoTabBar(selection: $selectedTab, onReselect: { if $0 == .path { pathReselected += 1 } })
                     .accessibilityHidden(dimmed)
                     // Zatamnjenje i prima dodire: ispod otvorenog dijaloga tab se ne menja.
                     .overlay {
@@ -129,13 +134,14 @@ enum AppTab: Hashable, CaseIterable {
 /// `accent`, ostali `inkMuted`. Stoji ISPOD sadržaja, ne preko njega.
 struct ChesskoTabBar: View {
     @Binding var selection: AppTab
+    let onReselect: (AppTab) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 let selected = tab == selection
                 Button {
-                    selection = tab
+                    if selected { onReselect(tab) } else { selection = tab }
                 } label: {
                     VStack(spacing: DS.Space.xs) {
                         Image(tab.icon(selected: selected))

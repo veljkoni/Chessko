@@ -150,7 +150,7 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
 
         if (showAnalysis) {
             FullScreenDestination(onDismiss = { showAnalysis = false }) {
-                AnalysisView(viewModel = game, onClose = { showAnalysis = false })
+                AnalysisView(viewModel = game, onClose = { showAnalysis = false }, opensBoard = false)
             }
         }
     }

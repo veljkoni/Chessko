@@ -19,6 +19,7 @@ struct DSDialogCard<Content: View>: View {
     var onDismiss: (() -> Void)? = nil
     @ViewBuilder let content: () -> Content
     @Environment(\.openDialogs) private var openDialogs
+    @Environment(\.appTab) private var appTab
     @State private var dialogID = UUID()
 
     var body: some View {
@@ -37,8 +38,8 @@ struct DSDialogCard<Content: View>: View {
             .padding(DS.Space.xl)
         }
         .accessibilityAddTraits(.isModal)
-        .onAppear { openDialogs.wrappedValue.insert(dialogID) }
-        .onDisappear { openDialogs.wrappedValue.remove(dialogID) }
+        .onAppear { openDialogs.wrappedValue[dialogID] = appTab }
+        .onDisappear { openDialogs.wrappedValue[dialogID] = nil }
     }
 
     private var card: some View {
@@ -50,9 +51,11 @@ struct DSDialogCard<Content: View>: View {
 
 extension EnvironmentValues {
     /// Otvoreni dijalozi u tabu. Traka tabova stoji ispod sadržaja, van domašaja scrim-a,
-    /// pa se po ovome i sama zatamni i prestaje da prima dodire (`ContentView`). Skup, a
-    /// ne brojač: ponovljen `onAppear` ne ostavlja traku trajno zaključanu.
-    @Entry var openDialogs: Binding<Set<UUID>> = .constant([])
+    /// pa se po ovome i sama zatamni i prestaje da prima dodire (`ContentView`). Po
+    /// oznaci, a ne brojač: ponovljen `onAppear` ne ostavlja traku trajno zaključanu. Uz
+    /// tab: dijalog iz drugog taba (mat dok gledaš Zadatke) ne sme da zaključa ovaj.
+    @Entry var openDialogs: Binding<[UUID: AppTab]> = .constant([:])
+    @Entry var appTab: AppTab = .game
 }
 
 /// Naslov dijaloga: serif, u sredini, prelazi u više redova.

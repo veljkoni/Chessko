@@ -191,6 +191,18 @@ class MainActivity : ComponentActivity() {
 
                 var activeTab by remember { mutableStateOf(0) }
 
+                // „Nova partija" / promena protivnika: uz potvrdu ako je partija u toku
+                // (isti uslov kao iOS `handleNewGameSelection`).
+                val requestNewGame: (() -> Unit) -> Unit = { action ->
+                    val inProgress = !gameViewModel.isGameOver && gameViewModel.gameState.moveNotations.isNotEmpty()
+                    if (inProgress) {
+                        pendingNewGame = action
+                        showResetConfirm = true
+                    } else {
+                        action()
+                    }
+                }
+
                 if (showSettings) {
                     FullScreenDestination(onDismiss = { showSettings = false }) {
                         SettingsView(
@@ -211,7 +223,7 @@ class MainActivity : ComponentActivity() {
                                 description = loc("Igraj protiv veštačke inteligencije sa izborom boje")
                             ) {
                                 showNewGameMenu = false
-                                showColorPicker = true
+                                requestNewGame { showColorPicker = true }
                             }
                             DSRowDivider()
                             NewGameOptionRow(
@@ -220,7 +232,7 @@ class MainActivity : ComponentActivity() {
                                 description = loc("Lokalna igra na istom telefonu sa rotiranjem table")
                             ) {
                                 showNewGameMenu = false
-                                gameViewModel.newGame(GameMode.LOCAL_FRIEND, PieceColor.WHITE)
+                                requestNewGame { gameViewModel.newGame(GameMode.LOCAL_FRIEND, PieceColor.WHITE) }
                             }
                             DSRowDivider()
                             NewGameOptionRow(
@@ -454,18 +466,6 @@ class MainActivity : ComponentActivity() {
 
                                 val topColor = if (gameViewModel.isFlipped) PieceColor.WHITE else PieceColor.BLACK
                                 val bottomColor = if (gameViewModel.isFlipped) PieceColor.BLACK else PieceColor.WHITE
-
-                                // „Nova partija" / promena protivnika: uz potvrdu ako je partija u toku
-                                // (isti uslov kao iOS `handleNewGameSelection`).
-                                val requestNewGame: (() -> Unit) -> Unit = { action ->
-                                    val inProgress = !gameViewModel.isGameOver && gameViewModel.gameState.moveNotations.isNotEmpty()
-                                    if (inProgress) {
-                                        pendingNewGame = action
-                                        showResetConfirm = true
-                                    } else {
-                                        action()
-                                    }
-                                }
 
                                 val opponentRow: @Composable () -> Unit = {
                                     GameOpponentRow(

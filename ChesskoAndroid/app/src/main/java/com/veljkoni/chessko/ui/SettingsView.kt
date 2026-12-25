@@ -306,6 +306,12 @@ fun SettingsView(
                         style = Type.footnote,
                         modifier = Modifier.padding(top = DS.Space.s)
                     )
+                    // Imena i licenca se ne prevode.
+                    Text(
+                        text = "Fraunces, Literata: SIL Open Font License 1.1",
+                        color = DS.inkMuted,
+                        style = Type.footnote
+                    )
                 }
                 LinkRow(label = loc("Stockfish"), url = "https://stockfishchess.org")
                 LinkRow(label = loc("Lichess"), url = "https://lichess.org")

@@ -524,10 +524,11 @@ private enum PuzzleBlock: Hashable {
 /// Skok ikone u nizu koji posle rešenog dnevnog zadatka vodi ka datumu.
 private struct DSBounce: ViewModifier {
     let trigger: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { view, scale in
-            view.scaleEffect(scale)
+            view.scaleEffect(reduceMotion ? 1 : scale)
         } keyframes: { _ in
             SpringKeyframe(CGFloat(1.35), duration: 0.18)
             SpringKeyframe(CGFloat(1), duration: 0.24)
