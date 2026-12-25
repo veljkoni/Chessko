@@ -124,6 +124,7 @@ add("Kopiraj", "Copy", "Copier", "Kopieren", "Copia", "Копировать", "�
 add("Podeli kod", "Share code", "Partager le code", "Code teilen", "Condividi il codice", "Поделиться кодом", "分享代码", "कोड साझा करें")
 add("Novi kod", "New code", "Nouveau code", "Neuer Code", "Nuovo codice", "Новый код", "新代码", "नया कोड")
 add("Kod prijatelja", "Friend’s code", "Code de ton ami", "Code deines Freundes", "Codice del tuo amico", "Код друга", "朋友的代码", "दोस्त का कोड")
+add("Pozovi prijatelja", "Invite a friend", "Inviter un ami", "Freund einladen", "Invita un amico", "Пригласить друга", "邀请朋友", "दोस्त को बुलाओ")
 add("Pozovi", "Invite", "Inviter", "Einladen", "Invita", "Пригласить", "邀请", "बुलाओ")
 add("Čekam da prijatelj prihvati…", "Waiting for your friend to accept…", "J’attends que ton ami accepte…", "Warte, bis dein Freund annimmt…", "Aspetto che il tuo amico accetti…", "Жду, пока друг примет приглашение…", "等待朋友接受…", "दोस्त के स्वीकार करने का इंतज़ार है…")
 add("Kod %@ te poziva na partiju", "Code %@ invites you to a game", "Le code %@ t’invite à une partie", "Code %@ lädt dich zu einer Partie ein", "Il codice %@ ti invita a una partita", "Код %@ приглашает тебя на партию", "代码 %@ 邀请你对弈", "कोड %@ तुम्हें बाज़ी के लिए बुला रहा है")

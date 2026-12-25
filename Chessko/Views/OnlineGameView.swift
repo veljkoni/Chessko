@@ -41,6 +41,17 @@ struct OnlineGameView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Izmerene visine reda protivnika i akcija (veći tekst).
+    @State private var opponentHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
+    /// Red igrača ima stalnu najmanju visinu: „Na potezu" dolazi i odlazi, tabla stoji.
+    @ScaledMetric(relativeTo: .title3) private var rowHeight = BoardSizing.OnlineChrome.rowHeight
+    /// Traka stanja: poruke o vezi i ponuda remija ne pomeraju ništa ispod.
+    @ScaledMetric(relativeTo: .subheadline) private var statusHeight = BoardSizing.OnlineChrome.statusHeight
+    /// Visina gornjeg dela panela u pejzažu.
+    @State private var panelTopHeight: CGFloat = 0
 
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
     private var hasNetwork: Bool { reachability?.isOnline ?? true }
@@ -65,53 +76,44 @@ struct OnlineGameView: View {
     // MARK: Telo
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AppBackgroundView()
-                if showsBoard {
-                    gameContent
-                } else {
+        ZStack {
+            AppBackgroundView()
+            if showsBoard {
+                gameContent
+            } else {
+                VStack(spacing: 0) {
+                    titleBar()
                     OnlineLobbyView(vm: vm, hasNetwork: hasNetwork)
                 }
             }
-            .navigationTitle(Loc("Igraj preko interneta"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(DS.ground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(Loc("Zatvori")) { requestClose() }
-                        .foregroundStyle(DS.accent)
+        }
+        .overlay(promotionOverlay)
+        // Zatvaranje usred partije: ista potvrda kao „Predaj" (spec § 5).
+        // Predaja se nudi samo dok je veza živa; inače bi `resign` bio tihi
+        // no-op a ekran bi se zatvorio. Bez veze partija čeka (sačuvana je i
+        // otvara se pri sledećem pokretanju; prijatelj vidi „izgubio vezu").
+        // Varijanta je zamrznuta pri otvaranju: veza koja se vrati dok je
+        // dijalog otvoren ne sme pretvoriti „Zatvori" u „Predaj" pod prstom.
+        // U partiji na vreme „Partija će te čekati." nije tačno: sat i dalje teče.
+        .alert(closeConfirmTitle,
+               isPresented: $showCloseConfirm) {
+            if closeConfirm == .resign {
+                Button(Loc("Predaj"), role: .destructive) {
+                    // Veza je u međuvremenu pala: bez predaje, partija čeka.
+                    if closeConfirm.resignsOnConfirm(canActNow: game.onlineCanMove) { vm.resign() }
+                    closeNow()
                 }
+            } else {
+                Button(Loc("Zatvori")) { closeNow() }
             }
-            .overlay(promotionOverlay)
-            // Zatvaranje usred partije: ista potvrda kao „Predaj" (spec § 5).
-            // Predaja se nudi samo dok je veza živa; inače bi `resign` bio tihi
-            // no-op a ekran bi se zatvorio. Bez veze partija čeka (sačuvana je i
-            // otvara se pri sledećem pokretanju; prijatelj vidi „izgubio vezu").
-            // Varijanta je zamrznuta pri otvaranju: veza koja se vrati dok je
-            // dijalog otvoren ne sme pretvoriti „Zatvori" u „Predaj" pod prstom.
-            // U partiji na vreme „Partija će te čekati." nije tačno: sat i dalje teče.
-            .alert(closeConfirmTitle,
-                   isPresented: $showCloseConfirm) {
-                if closeConfirm == .resign {
-                    Button(Loc("Predaj"), role: .destructive) {
-                        // Veza je u međuvremenu pala: bez predaje, partija čeka.
-                        if closeConfirm.resignsOnConfirm(canActNow: game.onlineCanMove) { vm.resign() }
-                        closeNow()
-                    }
-                } else {
-                    Button(Loc("Zatvori")) { closeNow() }
-                }
-                Button(Loc("Nastavi"), role: .cancel) {}
-            }
-            .alert(Loc("Predati partiju?"), isPresented: $showResignConfirm) {
-                Button(Loc("Predaj"), role: .destructive) { vm.resign() }
-                Button(Loc("Nastavi"), role: .cancel) {}
-            }
-            .sheet(isPresented: $showAnalysis) {
-                AnalysisView(viewModel: game)
-            }
+            Button(Loc("Nastavi"), role: .cancel) {}
+        }
+        .alert(Loc("Predati partiju?"), isPresented: $showResignConfirm) {
+            Button(Loc("Predaj"), role: .destructive) { vm.resign() }
+            Button(Loc("Nastavi"), role: .cancel) {}
+        }
+        .sheet(isPresented: $showAnalysis) {
+            AnalysisView(viewModel: game)
         }
         .onAppear {
             if reachability == nil { reachability = NetworkReachability() }
@@ -149,56 +151,146 @@ struct OnlineGameView: View {
 
     // MARK: Partija
 
+    private func titleBar(height: CGFloat = 48, topPadding: CGFloat = DS.Space.s) -> some View {
+        DSTitleBar(title: Loc("Igraj preko interneta"), onClose: { requestClose() },
+                   height: height, topPadding: topPadding)
+    }
+
     private var gameContent: some View {
         GeometryReader { geo in
-            let isLandscape = geo.size.width > geo.size.height
-            let side = BoardSizing.boardSide(
-                width: geo.size.width, height: geo.size.height,
-                isTablet: isTablet, isLandscape: isLandscape,
-                phoneHeightReserve: BoardSizing.stepPhoneHeightReserve)
-            if isTablet && isLandscape {
-                HStack(alignment: .top, spacing: DS.Space.xl) {
-                    board(side: side)
-                        .padding(.vertical, DS.Space.xl)
-                    ScrollView {
-                        VStack(spacing: DS.Space.m) {
-                            opponentCard
-                            playerCard
-                            statusArea
-                            actions
-                        }
-                        .padding(.vertical, DS.Space.xl)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .frame(width: BoardSizing.tabletPanelWidth)
-                }
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            if geo.size.width > geo.size.height {
+                landscapeLayout(size: geo.size)
             } else {
-                // Telefon u portretu: tabla ide do ivica, ostalo ima umetak.
-                // Tablet i pejzaž: kolona široka kao tabla (spec § 13).
-                let bleed = !isTablet && !isLandscape
-                ScrollView {
-                    VStack(spacing: DS.Space.m) {
-                        opponentCard
-                            .padding(.horizontal, bleed ? DS.Space.l : 0)
-                        board(side: side)
-                            .environment(\.boardIsFullBleed, side >= geo.size.width)
-                        Group {
-                            playerCard
-                            statusArea
-                            actions
-                        }
-                        .padding(.horizontal, bleed ? DS.Space.l : 0)
-                    }
-                    .frame(maxWidth: bleed ? BoardSizing.phoneMaxSide : side)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, bleed ? 0 : DS.Space.l)
-                    .padding(.vertical, DS.Space.l)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(width: geo.size.width, height: geo.size.height)
+                portraitLayout(size: geo.size)
             }
         }
+    }
+
+    /// Isti raspored kao Igra: traka, protivnik, tabla, ti, stanje, potezi, akcije.
+    private func portraitLayout(size: CGSize) -> some View {
+        let measured = 2 * max(rowHeight, opponentHeight) + statusHeight
+            + BoardSizing.OnlineChrome.ribbonHeight + actionsHeight
+        let layout = BoardSizing.portrait(
+            width: size.width, height: size.height, isTablet: isTablet,
+            regular: BoardSizing.OnlineChrome.regular, tight: .tight,
+            measuredBlocks: measured, enlargedText: typeSize > .large)
+        let chrome = layout.chrome
+        let columnWidth = isTablet ? layout.side : size.width
+        let margin: CGFloat = isTablet ? 0 : 20
+
+        return VStack(spacing: 0) {
+            titleBar(height: chrome.bar - 4, topPadding: 4)
+                .frame(maxWidth: isTablet ? max(columnWidth, 480) : .infinity)
+
+            ScrollView {
+                VStack(spacing: 0) {
+                    opponentRow
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { opponentHeight = $0 }
+                        .padding(.top, chrome.opponentTop)
+                        .padding(.bottom, chrome.opponentBottom)
+                        .padding(.horizontal, margin)
+
+                    board(side: layout.side)
+                        .environment(\.boardIsFullBleed, true)
+
+                    playerRow
+                        .padding(.top, chrome.playerTop)
+                        .padding(.bottom, chrome.playerBottom)
+                        .padding(.horizontal, margin)
+
+                    if case .ended = vm.state {
+                        ribbon
+                        endedArea
+                            .padding(.top, DS.Space.s)
+                            .padding(.horizontal, isTablet ? 0 : DS.Space.l)
+                    } else {
+                        // Traka stanja i red poteza su jedan prostor stalne visine; ponuda
+                        // remija ga zauzme ceo, pa ni tabla ni akcije ne skaču.
+                        if showsDrawOffer {
+                            statusArea
+                                .frame(maxWidth: .infinity, minHeight: statusHeight + BoardSizing.OnlineChrome.ribbonHeight)
+                                .padding(.horizontal, margin)
+                        } else {
+                            statusArea
+                                .frame(maxWidth: .infinity, minHeight: statusHeight)
+                                .padding(.horizontal, margin)
+                            ribbon
+                        }
+                        actions
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
+                            .padding(.top, chrome.actionsTop)
+                            .padding(.bottom, chrome.actionsBottom)
+                            .padding(.horizontal, isTablet ? 0 : DS.Space.l)
+                    }
+                }
+                .frame(maxWidth: columnWidth)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
+    /// Tabla levo, panel desno sa celom listom poteza (spec, ekran 10).
+    private func landscapeLayout(size: CGSize) -> some View {
+        let side = BoardSizing.boardSide(width: size.width, height: size.height,
+                                         isTablet: isTablet, isLandscape: true,
+                                         phoneHeightReserve: DS.Space.s * 2)
+        let gap = isTablet ? 28 : DS.Space.l
+        let panelWidth = max(0, min(BoardSizing.tabletPanelWidth, size.width - side - gap * 3))
+        let ended: Bool = { if case .ended = vm.state { return true } else { return false } }()
+
+        return HStack(alignment: .top, spacing: gap) {
+            board(side: side)
+                .environment(\.boardIsFullBleed, true)
+
+            VStack(spacing: 0) {
+                DSTitleBar(title: Loc("Igraj preko interneta"), onClose: { requestClose() },
+                           height: 44, topPadding: 0)
+                    .padding(.horizontal, -18)
+
+                GeometryReader { area in
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            VStack(spacing: DS.Space.s) {
+                                opponentRow
+                                playerRow
+                                if ended {
+                                    endedArea
+                                } else {
+                                    statusArea
+                                        .frame(maxWidth: .infinity, minHeight: statusHeight)
+                                }
+                            }
+                            .padding(.bottom, DS.Space.s)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { panelTopHeight = $0 }
+
+                            MoveHistoryView(notations: game.gameState.moveNotations)
+                            .frame(height: max(MoveHistoryView.rowHeight * 2, area.size.height - panelTopHeight))
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+
+                if !ended {
+                    actions
+                        .padding(.top, DS.Space.s)
+                }
+            }
+            .frame(width: panelWidth, height: side)
+        }
+        .padding(.vertical, isTablet ? DS.Space.xl : DS.Space.s)
+        .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
+    /// Ponuda remija je na ekranu (veza živa i protivnik tu — inače prednost ima poruka o vezi).
+    private var showsDrawOffer: Bool {
+        guard case .playing(_, let link, let away, let drawByOpp, _, _) = vm.state else { return false }
+        return drawByOpp && !vm.updateRequired && connectionText(link: link, away: away) == nil
+    }
+
+    private var ribbon: some View {
+        MoveRibbon(notations: game.gameState.moveNotations)
     }
 
     private var interactive: Bool {
@@ -255,7 +347,7 @@ struct OnlineGameView: View {
         return (OnlineViewModel.clockText(ms: ms), ms < 10_000)
     }
 
-    private func card(color: PieceColor, name: String, status: PlayerCardStatus?) -> some View {
+    private func row(color: PieceColor, name: String, status: PlayerCardStatus?) -> some View {
         TimelineView(.periodic(from: .now, by: vm.isTimedGame ? 0.1 : 3600)) { _ in
             DSPlayerRow(
                 color: color,
@@ -268,22 +360,23 @@ struct OnlineGameView: View {
                 clock: clockInfo(color)
             )
         }
+        .frame(minHeight: rowHeight)
     }
 
-    private var opponentCard: some View {
+    private var opponentRow: some View {
         let color = friendColor
-        return card(color: color, name: Loc("Prijatelj"),
-                    status: isActive(color) ? .toMove(inCheck: isInCheck(color)) : nil)
+        return row(color: color, name: Loc("Prijatelj"),
+                   status: isActive(color) ? .toMove(inCheck: isInCheck(color)) : nil)
     }
 
-    private var playerCard: some View {
+    private var playerRow: some View {
         let color = game.playerColor
         let status: PlayerCardStatus? = {
             if let text = resultText { return .result(text) }
             guard isActive(color) else { return nil }
             return .toMove(inCheck: isInCheck(color))
         }()
-        return card(color: color, name: Loc("Ti"), status: status)
+        return row(color: color, name: Loc("Ti"), status: status)
     }
 
     /// Rezultat posle kraja; do tada `nil`.
@@ -305,11 +398,11 @@ struct OnlineGameView: View {
     private var statusArea: some View {
         switch vm.state {
         case .ended:
-            endedArea
+            EmptyView() // kraj partije crta `endedArea`
         case .playing where vm.updateRequired:
             statusLine(Loc("Za igru preko interneta potrebna je novija verzija aplikacije."), showsProgress: false)
         case .playing(_, let link, let away, let drawByOpp, _, _):
-            VStack(spacing: DS.Space.s) {
+            VStack(spacing: 6) {
                 firstMoveLine
                 if let text = connectionText(link: link, away: away) {
                     statusLine(text, showsProgress: true)
@@ -318,7 +411,12 @@ struct OnlineGameView: View {
                 } else if let notice = vm.notice {
                     statusLine(OnlineNoticeText.text(for: notice), showsProgress: false)
                 } else {
-                    statusLine(game.statusMessage, showsProgress: false)
+                    Text(game.statusMessage)
+                        .font(.dsSection)
+                        .foregroundStyle(DS.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
         default:
@@ -369,7 +467,7 @@ struct OnlineGameView: View {
     }
 
     private var drawOfferBox: some View {
-        VStack(spacing: DS.Space.s) {
+        VStack(spacing: 6) {
             Text(Loc("Prijatelj nudi remi."))
                 .font(.dsBody.weight(.semibold))
                 .foregroundStyle(DS.ink)
@@ -377,26 +475,27 @@ struct OnlineGameView: View {
                 Button(Loc("Prihvati")) { vm.answerDraw(true) }
                     .buttonStyle(DSPrimaryButtonStyle())
                 Button(Loc("Odbij")) { vm.answerDraw(false) }
-                    .buttonStyle(DSSecondaryButtonStyle(onSurface: true))
+                    .buttonStyle(DSSecondaryButtonStyle())
             }
         }
-        .padding(DS.Space.m)
-        .frame(maxWidth: .infinity)
-        .dsCard()
+        .frame(maxWidth: 480)
     }
 
     private var endedArea: some View {
         VStack(spacing: DS.Space.s) {
             Button(Loc("Nova partija")) { vm.backToLobby() }
                 .buttonStyle(DSPrimaryButtonStyle())
-            if !game.gameState.moveNotations.isEmpty {
-                Button(Loc("Analiziraj partiju")) { showAnalysis = true }
+            HStack(spacing: DS.Space.s) {
+                if !game.gameState.moveNotations.isEmpty {
+                    Button(Loc("Analiziraj partiju")) { showAnalysis = true }
+                        .buttonStyle(DSSecondaryButtonStyle())
+                }
+                Button(Loc("Zatvori")) { closeNow() }
                     .buttonStyle(DSSecondaryButtonStyle())
             }
-            Button(Loc("Zatvori")) { closeNow() }
-                .buttonStyle(DSTextButtonStyle())
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, DS.Space.s)
+        .frame(maxWidth: 480)
     }
 
     // MARK: Akcije
@@ -405,17 +504,17 @@ struct OnlineGameView: View {
     private var actions: some View {
         if case .playing(_, _, _, let drawByOpp, let drawByMe, _) = vm.state {
             let canAct = game.onlineCanMove
-            HStack(spacing: DS.Space.s) {
+            let drawEnabled = canAct && !drawByMe && !drawByOpp
+            HStack(alignment: .top, spacing: 0) {
                 Button { showResignConfirm = true } label: {
-                    DSActionButtonLabel(systemImage: "flag", title: Loc("Predaj"), tint: DS.danger)
+                    DSActionLabel(icon: "predaj", title: Loc("Predaj"))
                 }
                 .buttonStyle(DSPressableButtonStyle())
                 .disabled(!canAct)
                 .opacity(canAct ? 1 : 0.38)
 
-                let drawEnabled = canAct && !drawByMe && !drawByOpp
                 Button { vm.offerDraw() } label: {
-                    DSActionButtonLabel(systemImage: "equal.circle", title: Loc("Ponudi remi"))
+                    DSActionLabel(icon: "remi", title: Loc("Ponudi remi"))
                 }
                 .buttonStyle(DSPressableButtonStyle())
                 .disabled(!drawEnabled)

@@ -8,12 +8,12 @@ import SwiftUI
 //
 //  - `DSIcon`             nacrtana ikona iz kataloga (`ui.<ime>`)
 //  - `DSScreenBar`        traka na vrhu ekrana (umesto sistemske)
-//  - `DSTitleBar`         naslov sa „zatvori" / „nazad" (Analiza, Podešavanja)
+//  - `DSTitleBar`         naslov sa „zatvori" (Analiza, Podešavanja, igra preko interneta)
 //  - `DSPlayerRow`        red igrača / protivnika
 //  - `DSTurnHeader`       ko je na potezu, poslednji potez, uzete figure i procena
 //  - `MoveRibbon`         jedan red poteza sa strelicama za pregled
 //  - `DSPuzzleHeading` / `DSPuzzleStats`  naslov, red ishoda, težina i rejting (Zadaci i koraci)
-//  - `GameActionBar`      Vrati · Predaj · Više
+//  - `GameActionBar`      Vrati · Predaj · Više (`DSActionLabel` deli i igra preko interneta)
 //  - `MoveClassBadge`     oznaka klase poteza (★ ! ✓ ?! ? ??)
 //  - `DSPrimaryButtonStyle` / `DSSecondaryButtonStyle` / `DSTextButtonStyle`
 //  - `DS.selectionTint`   accent 12 % (svetla) / 16 % (tamna) — izabran dan, tekuća vežba
@@ -160,13 +160,17 @@ struct DSScreenBar<Leading: View, Title: View, Trailing: View>: View {
 struct DSTitleBar: View {
     let title: String
     var onClose: (() -> Void)? = nil
+    var height: CGFloat = 48
+    var topPadding: CGFloat = DS.Space.s
 
     var body: some View {
-        DSScreenBar {
+        DSScreenBar(height: height) {
             Color.clear.frame(width: 44, height: 44)
         } title: {
             Text(title)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
+                // Kao sistemska traka: naslov ne raste preko ovoga, da ostane ceo.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
         } trailing: {
             if let onClose {
@@ -175,7 +179,7 @@ struct DSTitleBar: View {
                 Color.clear.frame(width: 44, height: 44)
             }
         }
-        .padding(.top, DS.Space.s)
+        .padding(.top, topPadding)
     }
 
     private func button(_ icon: String, label: String, action: @escaping () -> Void,
@@ -425,50 +429,66 @@ struct MoveRibbon: View {
     /// Broj odigranih poluteza u pregledu; `nil` = živa partija.
     var selectedMoveIndex: Int? = nil
     /// Strelice prate istoriju partije, ne spisak notacija.
-    let canStepBackward: Bool
-    let canStepForward: Bool
-    let onBack: () -> Void
-    let onForward: () -> Void
-    let onOpenList: () -> Void
+    var canStepBackward = false
+    var canStepForward = false
+    var onBack: () -> Void = {}
+    var onForward: () -> Void = {}
+    /// `nil`: red samo pokazuje poteze (igra preko interneta — nema pregleda ni liste),
+    /// pa nema ni strelica.
+    var onOpenList: (() -> Void)? = nil
 
     private var current: Int { selectedMoveIndex ?? notations.count }
 
     var body: some View {
         HStack(spacing: 0) {
-            arrow("levo", label: Loc("Prethodni"), enabled: canStepBackward, action: onBack)
+            if let onOpenList {
+                arrow("levo", label: Loc("Prethodni"), enabled: canStepBackward, action: onBack)
 
-            Button(action: onOpenList) {
-                Group {
-                    if notations.isEmpty {
-                        Text(Loc("Potezi će se pojaviti ovde"))
-                            .foregroundStyle(DS.inkMuted)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    } else {
-                        ViewThatFits(in: .horizontal) {
-                            moves(3)
-                            moves(2)
-                            moves(1)
-                        }
-                    }
-                }
-                .font(.dsMoves)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+                Button(action: onOpenList) { strip }
+                    .buttonStyle(DSPressableButtonStyle())
+                    .disabled(notations.isEmpty)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Loc("Potezi"))
+                    .accessibilityValue(currentLabel)
+                    .accessibilityAddTraits(.isButton)
+
+                arrow("desno", label: Loc("Sledeći"), enabled: canStepForward, action: onForward)
+            } else {
+                strip
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Loc("Potezi"))
+                    .accessibilityValue(currentLabel)
             }
-            .buttonStyle(DSPressableButtonStyle())
-            .disabled(notations.isEmpty)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Loc("Potezi"))
-            .accessibilityValue(currentLabel)
-            .accessibilityAddTraits(.isButton)
-
-            arrow("desno", label: Loc("Sledeći"), enabled: canStepForward, action: onForward)
         }
         .padding(.horizontal, DS.Space.xs)
         .overlay(alignment: .top) { DS.line.frame(height: 1) }
         .overlay(alignment: .bottom) { DS.line.frame(height: 1) }
         .padding(.vertical, 1)
+    }
+
+    private var strip: some View {
+        Group {
+            if notations.isEmpty {
+                Text(Loc("Potezi će se pojaviti ovde"))
+                    .foregroundStyle(DS.inkMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    moves(3)
+                    moves(2)
+                    moves(1)
+                }
+                // Jedan ili dva poteza stoje blizu sredine, ne razvučeni do strelica.
+                // Granica je VAN `ViewThatFits`-a: na kandidatu bi mu sakrila stvarnu širinu.
+                .frame(maxWidth: CGFloat(min(3, (notations.count + 1) / 2)) * 110)
+            }
+        }
+        .font(.dsMoves)
+        // Jedan red: preko ovoga ni jedan potez ne bi stao u širinu.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     private var currentLabel: String {
@@ -497,8 +517,6 @@ struct MoveRibbon: View {
                 .fixedSize()
             }
         }
-        // Jedan ili dva poteza stoje blizu sredine, ne razvučeni do strelica.
-        .frame(maxWidth: CGFloat(last - first + 1) * 110)
         .padding(.horizontal, DS.Space.s)
     }
 
@@ -754,27 +772,22 @@ struct DSButtonLabel: View {
 
 // MARK: - Akciona traka
 
-/// Dugme sa podlogom (`fill`) i ikonom ispred teksta — ekrani igre preko interneta.
-/// Visina je najmanja, ne fiksna.
-struct DSActionButtonLabel: View {
-    let systemImage: String
+/// Radnja ispod table: ikona 24 iznad natpisa, bez podloge.
+struct DSActionLabel: View {
+    let icon: String
     let title: String
-    var tint: Color = DS.ink
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.dsBody.weight(.semibold))
+        VStack(spacing: DS.Space.xs) {
+            DSIcon(icon)
             Text(title)
-                .font(.dsBody.weight(.semibold))
+                .font(.dsCaption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(tint)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 48)
-        .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+        .foregroundStyle(DS.ink)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
@@ -790,12 +803,12 @@ struct GameActionBar<MoreMenu: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Button(action: onUndo) { label("vrati", Loc("Vrati")) }
+            Button(action: onUndo) { DSActionLabel(icon: "vrati", title: Loc("Vrati")) }
                 .buttonStyle(DSPressableButtonStyle())
                 .disabled(!canUndo)
                 .opacity(canUndo ? 1 : 0.38)
 
-            Button(action: onResign) { label("predaj", Loc("Predaj")) }
+            Button(action: onResign) { DSActionLabel(icon: "predaj", title: Loc("Predaj")) }
                 .buttonStyle(DSPressableButtonStyle())
                 .disabled(!canResign)
                 .opacity(canResign ? 1 : 0.38)
@@ -803,23 +816,10 @@ struct GameActionBar<MoreMenu: View>: View {
             Menu {
                 moreMenu()
             } label: {
-                label("vise", Loc("Više"))
+                DSActionLabel(icon: "vise", title: Loc("Više"))
             }
             .buttonStyle(DSPressableButtonStyle())
         }
-    }
-
-    private func label(_ icon: String, _ title: String) -> some View {
-        VStack(spacing: DS.Space.xs) {
-            DSIcon(icon)
-            Text(title)
-                .font(.dsCaption.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .foregroundStyle(DS.ink)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
     }
 }
 

@@ -137,6 +137,13 @@ extension Font {
         return .custom(name, size: Font.appSize(size), relativeTo: style)
     }
 
+    /// Serif za tekst koji je uvek latinica i cifre (kod uređaja, „3+2"): Fraunces na
+    /// svim jezicima, pa na hindiju i kineskom ne pada na manji sistemski stil.
+    static func dsLatinSerif(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        guard FontRegistry.isAvailable(FontRegistry.fraunces) else { return systemSerif(size) }
+        return .custom(FontRegistry.fraunces, size: Font.appSize(size), relativeTo: style)
+    }
+
     /// Cifre sata koji otkucava: isto pismo na svim jezicima, jednake širine.
     static func dsClock(_ size: CGFloat) -> Font {
         guard FontRegistry.isAvailable(FontRegistry.frauncesDigits) else {

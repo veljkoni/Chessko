@@ -245,6 +245,36 @@ object BoardSizing {
         }
     }
 
+    /**
+     * Partija preko interneta: traka, protivnik, tabla, ti, traka stanja, red poteza,
+     * akcije. Blokovi su stalne visine, pa poruke o vezi i remiju ne pomeraju tablu.
+     * iOS: `BoardSizing.OnlineChrome`.
+     */
+    data class OnlineChrome(
+        val bar: Float,
+        val opponentTop: Float,
+        val opponentBottom: Float,
+        val playerTop: Float,
+        val playerBottom: Float,
+        val actionsTop: Float,
+        val actionsBottom: Float
+    ) : BoardChrome {
+        override val blocks: Float get() = 2 * ROW_HEIGHT + STATUS_HEIGHT + RIBBON_HEIGHT + 48f
+        override val spacing: Float
+            get() = bar + opponentTop + opponentBottom + playerTop + playerBottom + actionsTop + actionsBottom
+
+        companion object {
+            /** Red igraca (ime i „Na potezu"). */
+            const val ROW_HEIGHT = 52f
+            /** Stanje partije, uz rok za prvi potez u dva reda. */
+            const val STATUS_HEIGHT = 48f
+            /** Red poteza. Ponuda remija (tekst i dva dugmeta) zauzme i stanje i ovaj red. */
+            const val RIBBON_HEIGHT = 50f
+            val REGULAR = OnlineChrome(52f, 2f, 10f, 10f, 4f, 8f, 4f)
+            val TIGHT = OnlineChrome(48f, 0f, 4f, 4f, 2f, 2f, 2f)
+        }
+    }
+
     /** Partija u koraku: zaglavlje, protivnik, tabla, ti, podnozje (poruka i dugme). */
     data class StepGameChrome(val gap: Float) : BoardChrome {
         override val blocks: Float get() = 48f + 48f + FOOTER_HEIGHT

@@ -1,6 +1,15 @@
 package com.veljkoni.chessko.ui
 
 import android.app.Application
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,9 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,7 +33,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -59,7 +64,6 @@ import com.veljkoni.chessko.ui.theme.ButtonShape
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.Type
-import com.veljkoni.chessko.ui.theme.dsCard
 import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
 import com.veljkoni.chessko.ui.theme.dsSecondaryButtonColors
 import com.veljkoni.chessko.viewmodels.GameViewModel
@@ -126,20 +130,19 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
     }
 
     FullScreenDestination(onDismiss = requestClose) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) {
-                StepHeader(title = loc("Igraj preko interneta"), onClose = requestClose)
-            }
-            if (showsBoard) {
-                OnlineGameContent(
-                    vm = vm,
-                    game = game,
-                    onResign = { showResignConfirm = true },
-                    onAnalyze = { showAnalysis = true },
-                    onClose = closeNow
-                )
-            } else {
-                OnlineLobbyView(vm = vm, modifier = Modifier.weight(1f).padding(horizontal = DS.Space.l))
+        if (showsBoard) {
+            OnlineGameContent(
+                vm = vm,
+                game = game,
+                onResign = { showResignConfirm = true },
+                onAnalyze = { showAnalysis = true },
+                onClose = closeNow,
+                onRequestClose = requestClose
+            )
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                OnlineTitleBar(onClose = requestClose, height = 52.dp)
+                OnlineLobbyView(vm = vm, modifier = Modifier.weight(1f))
             }
         }
         if (game.showPromotion && showsBoard) PromotionOverlay(game)
@@ -216,13 +219,45 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
     }
 }
 
+/** Traka: naslov (zaglavlje za citac ekrana) i „zatvori" desno. */
+@Composable
+private fun OnlineTitleBar(
+    onClose: () -> Unit,
+    height: Dp,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 18.dp
+) {
+    DSScreenBar(
+        modifier = modifier,
+        height = height,
+        horizontalPadding = horizontalPadding,
+        leading = {},
+        title = {
+            Text(
+                text = loc("Igraj preko interneta"),
+                color = DS.ink,
+                style = Type.heading,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                modifier = Modifier.semantics { heading() }
+            )
+        },
+        trailing = { DSBarButton("zatvori", loc("Zatvori"), onClose) }
+    )
+}
+
+/**
+ * Isti raspored kao Igra: traka, protivnik, tabla, ti, stanje, potezi, akcije. U
+ * pejzazu tabla levo, a desno panel sa celom listom poteza (spec, ekran 10).
+ */
 @Composable
 private fun OnlineGameContent(
     vm: OnlineViewModel,
     game: GameViewModel,
     onResign: () -> Unit,
     onAnalyze: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onRequestClose: () -> Unit
 ) {
     val context = LocalContext.current
     val settings = remember { SettingsManager.getInstance(context) }
@@ -233,83 +268,156 @@ private fun OnlineGameContent(
         PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     }
     val isTablet = isTabletWindow()
+    val density = LocalDensity.current
     val interactive = game.onlineCanMove && game.onlineResult == null && !game.isGameOver
+    val ended = vm.state is OnlineState.Ended
+    // Red igraca ima stalnu najmanju visinu („Na potezu" dolazi i odlazi), a traka stanja
+    // je stalna, pa poruke ne pomeraju tablu. Obe rastu sa velicinom teksta.
+    val rowHeight = maxOf(BoardSizing.OnlineChrome.ROW_HEIGHT.dp, with(density) { BoardSizing.OnlineChrome.ROW_HEIGHT.sp.toDp() })
+    val statusHeight = maxOf(BoardSizing.OnlineChrome.STATUS_HEIGHT.dp, with(density) { BoardSizing.OnlineChrome.STATUS_HEIGHT.sp.toDp() })
+    val ribbonHeight = BoardSizing.OnlineChrome.RIBBON_HEIGHT.dp
+    var opponentHeight by remember { mutableStateOf(0.dp) }
+    var actionsHeight by remember { mutableStateOf(0.dp) }
+    var panelTopHeight by remember { mutableStateOf(0.dp) }
+
+    val board: @Composable (Dp, Boolean) -> Unit = { side, fullBleed ->
+        BoardView(
+            board = game.gameState.board,
+            isFlipped = game.isFlipped,
+            selectedPosition = game.selectedPosition,
+            legalMoves = game.legalMovesForSelected,
+            lastMove = game.lastMove,
+            gameStatus = game.gameState.status,
+            boardTheme = activeTheme,
+            pieceStyle = activeStyle,
+            showCoordinates = settings.showCoordinates,
+            showLastMoveHighlight = settings.showLastMoveHighlight,
+            showLegalMoves = settings.showLegalMoves,
+            fullBleed = fullBleed,
+            onTap = { pos -> if (interactive) game.tap(pos) },
+            modifier = Modifier
+                .size(side)
+                .alpha(if (interactive || game.isGameOver) 1f else 0.6f)
+                .testTag("online.board")
+        )
+    }
+    val friend: @Composable () -> Unit = { FriendCard(vm, game, activeStyle, Modifier.heightIn(min = rowHeight)) }
+    val me: @Composable () -> Unit = { MyCard(vm, game, activeStyle, Modifier.heightIn(min = rowHeight)) }
+    // Ponuda remija zauzme i traku stanja i red poteza, pa akcije ostaju na mestu.
+    val playing = vm.state as? OnlineState.Playing
+    val showsDrawOffer = playing != null && playing.drawOfferedByOpponent && !vm.updateRequired &&
+        connectionText(playing) == null
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isLandscape = maxWidth > maxHeight
-        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
-        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
-        val bleed = !isTablet && !isLandscape
-        val inset = if (bleed) 0.dp else DS.Space.l
-        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
-        val side = stepBoardSide(maxWidth - inset * 2, maxHeight, isTablet, isLandscape)
-        val fullBleed = side >= maxWidth - 0.5.dp
-        val board: @Composable () -> Unit = {
-            BoardView(
-                board = game.gameState.board,
-                isFlipped = game.isFlipped,
-                selectedPosition = game.selectedPosition,
-                legalMoves = game.legalMovesForSelected,
-                lastMove = game.lastMove,
-                gameStatus = game.gameState.status,
-                boardTheme = activeTheme,
-                pieceStyle = activeStyle,
-                showCoordinates = settings.showCoordinates,
-                showLastMoveHighlight = settings.showLastMoveHighlight,
-                showLegalMoves = settings.showLegalMoves,
-                fullBleed = fullBleed,
-                onTap = { pos -> if (interactive) game.tap(pos) },
-                modifier = Modifier
-                    .size(side)
-                    .alpha(if (interactive || game.isGameOver) 1f else 0.6f)
-                    .testTag("online.board")
-            )
-        }
-        val footer: @Composable () -> Unit = {
-            Column(verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
-                OnlineStatusArea(vm, game, onAnalyze, onClose)
-                OnlineActions(vm, game, onResign)
-            }
-        }
-        if (isTablet && isLandscape) {
+        if (maxWidth > maxHeight) {
+            val side = boardSide(maxWidth, maxHeight, isTablet, isLandscape = true, phoneHeightReserve = DS.Space.s * 2)
+            val gap = if (isTablet) 28.dp else DS.Space.l
+            val panelWidth = minOf(TabletPanelWidth, maxWidth - side - gap * 3).coerceAtLeast(0.dp)
+            val fullBleed = side >= maxWidth - 0.5.dp
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = inset),
-                horizontalArrangement = Arrangement.spacedBy(DS.Space.xl, Alignment.CenterHorizontally),
+                modifier = Modifier.fillMaxSize().padding(vertical = if (isTablet) DS.Space.xl else DS.Space.s),
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top
             ) {
-                Column(modifier = Modifier.padding(vertical = DS.Space.xl)) { board() }
-                Column(
-                    modifier = Modifier
-                        .width(TabletPanelWidth)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(vertical = DS.Space.xl),
-                    verticalArrangement = Arrangement.spacedBy(DS.Space.m)
-                ) {
-                    FriendCard(vm, game, activeStyle)
-                    MyCard(vm, game, activeStyle)
-                    footer()
+                board(side, fullBleed)
+                Column(modifier = Modifier.width(panelWidth).height(side)) {
+                    OnlineTitleBar(onClose = onRequestClose, height = 48.dp, horizontalPadding = 0.dp)
+                    BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        val area = maxHeight
+                        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            Column(
+                                modifier = Modifier.onSizeChanged { panelTopHeight = with(density) { it.height.toDp() } },
+                                verticalArrangement = Arrangement.spacedBy(DS.Space.s)
+                            ) {
+                                friend()
+                                me()
+                                if (ended) {
+                                    EndedArea(vm, game, onAnalyze, onClose)
+                                } else {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = statusHeight),
+                                        contentAlignment = Alignment.Center
+                                    ) { OnlineStatusArea(vm, game) }
+                                }
+                                Spacer(modifier = Modifier.height(DS.Space.xs))
+                            }
+                            MoveHistoryView(
+                                notations = game.gameState.moveNotations,
+                                modifier = Modifier.height(maxOf(MoveRowHeight * 2, area - panelTopHeight))
+                            )
+                        }
+                    }
+                    if (!ended) OnlineActions(vm, game, onResign)
                 }
             }
         } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = inset, vertical = DS.Space.l),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Column(
+            val measured = maxOf(rowHeight, opponentHeight) * 2 + statusHeight + ribbonHeight +
+                maxOf(48.dp, actionsHeight)
+            val layout = BoardSizing.portrait(
+                maxWidth.value, maxHeight.value, isTablet,
+                BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT,
+                measured.value, enlargedText = density.fontScale > 1f
+            )
+            val chrome = layout.chrome
+            val side = layout.side.dp
+            val fullBleed = side >= maxWidth - 0.5.dp
+            val columnWidth = if (isTablet) side else maxWidth
+            val margin = if (isTablet) 0.dp else 20.dp
+            val actionsMargin = if (isTablet) 0.dp else DS.Space.l
+
+            Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                OnlineTitleBar(
+                    onClose = onRequestClose,
+                    height = (chrome.bar - 4f).dp,
                     modifier = Modifier
-                        .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DS.Space.m),
+                        .padding(top = DS.Space.xs)
+                        .then(if (isTablet) Modifier.widthIn(max = maxOf(columnWidth, 480.dp)) else Modifier)
+                )
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(modifier = childPad) { FriendCard(vm, game, activeStyle) }
-                    board()
-                    Box(modifier = childPad) { MyCard(vm, game, activeStyle) }
-                    Box(modifier = childPad) { footer() }
+                    Column(
+                        modifier = Modifier.width(columnWidth),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .onSizeChanged { opponentHeight = with(density) { it.height.toDp() } }
+                                .padding(top = chrome.opponentTop.dp, bottom = chrome.opponentBottom.dp)
+                                .padding(horizontal = margin)
+                        ) { friend() }
+                        board(side, fullBleed)
+                        Box(
+                            modifier = Modifier
+                                .padding(top = chrome.playerTop.dp, bottom = chrome.playerBottom.dp)
+                                .padding(horizontal = margin)
+                        ) { me() }
+                        val ribbon: @Composable () -> Unit = {
+                            MoveRibbon(notations = game.gameState.moveNotations, selectedMoveIndex = null)
+                        }
+                        if (ended) {
+                            ribbon()
+                            Box(modifier = Modifier.padding(horizontal = actionsMargin)) {
+                                EndedArea(vm, game, onAnalyze, onClose)
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = if (showsDrawOffer) statusHeight + ribbonHeight else statusHeight)
+                                    .padding(horizontal = margin),
+                                contentAlignment = Alignment.Center
+                            ) { OnlineStatusArea(vm, game) }
+                            if (!showsDrawOffer) ribbon()
+                            Box(
+                                modifier = Modifier
+                                    .onSizeChanged { actionsHeight = with(density) { it.height.toDp() } }
+                                    .padding(top = chrome.actionsTop.dp, bottom = chrome.actionsBottom.dp)
+                                    .padding(horizontal = actionsMargin)
+                            ) { OnlineActions(vm, game, onResign) }
+                        }
+                    }
                 }
             }
         }
@@ -328,13 +436,14 @@ private fun captured(game: GameViewModel, color: PieceColor) =
     if (color == PieceColor.WHITE) game.gameState.capturedByWhite else game.gameState.capturedByBlack
 
 @Composable
-private fun FriendCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceStyle) {
+private fun FriendCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceStyle, modifier: Modifier) {
     val color = if (game.playerColor == PieceColor.WHITE) PieceColor.BLACK else PieceColor.WHITE
     val active = isActive(game, color)
     DSPlayerRow(
         color = color,
         name = loc("Prijatelj"),
         pieceStyle = pieceStyle,
+        modifier = modifier,
         status = if (active) PlayerCardStatus.ToMove(inCheck = isInCheck(game, color)) else null,
         isActive = active,
         materialAdvantage = getMaterialAdvantage(game.gameState, color),
@@ -344,7 +453,7 @@ private fun FriendCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: Pie
 }
 
 @Composable
-private fun MyCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceStyle) {
+private fun MyCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceStyle, modifier: Modifier) {
     val color = game.playerColor
     val active = isActive(game, color)
     val result = (vm.state as? OnlineState.Ended)?.result
@@ -366,6 +475,7 @@ private fun MyCard(vm: OnlineViewModel, game: GameViewModel, pieceStyle: PieceSt
         color = color,
         name = loc("Ti"),
         pieceStyle = pieceStyle,
+        modifier = modifier,
         status = status,
         isActive = active,
         materialAdvantage = getMaterialAdvantage(game.gameState, color),
@@ -443,8 +553,15 @@ private fun StatusLine(text: String, showsProgress: Boolean) {
     }
 }
 
+private fun connectionText(state: OnlineState.Playing): String? = when {
+    state.link == OnlineLink.RECONNECTING -> loc("Ponovo se povezujem…")
+    state.opponentAway -> loc("Prijatelj je izgubio vezu, čekam…")
+    else -> null
+}
+
+/** Stanje partije koja traje (ili se nastavlja). Kraj crta [EndedArea]. */
 @Composable
-private fun OnlineStatusArea(vm: OnlineViewModel, game: GameViewModel, onAnalyze: () -> Unit, onClose: () -> Unit) {
+private fun OnlineStatusArea(vm: OnlineViewModel, game: GameViewModel) {
     val state = vm.state
     // Server trazi noviju verziju: trajna poruka umesto beskrajnog „Povezujem…".
     if (state !is OnlineState.Ended && vm.updateRequired) {
@@ -452,22 +569,29 @@ private fun OnlineStatusArea(vm: OnlineViewModel, game: GameViewModel, onAnalyze
         return
     }
     when (state) {
-        is OnlineState.Ended -> EndedArea(vm, game, onAnalyze, onClose)
         is OnlineState.Playing -> {
-            val connection = when {
-                state.link == OnlineLink.RECONNECTING -> loc("Ponovo se povezujem…")
-                state.opponentAway -> loc("Prijatelj je izgubio vezu, čekam…")
-                else -> null
-            }
+            val connection = connectionText(state)
             val notice = vm.notice?.takeIf { it != OnlineNotice.CODE_TAKEN }
-            FirstMoveLine(vm, game)
-            when {
-                connection != null -> StatusLine(connection, showsProgress = true)
-                state.drawOfferedByOpponent -> DrawOfferBox(vm)
-                notice != null -> StatusLine(onlineNoticeText(notice), showsProgress = false)
-                else -> StatusLine(getStatusMessage(game), showsProgress = false)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DS.Space.xs)
+            ) {
+                FirstMoveLine(vm, game)
+                when {
+                    connection != null -> StatusLine(connection, showsProgress = true)
+                    state.drawOfferedByOpponent -> DrawOfferBox(vm)
+                    notice != null -> StatusLine(onlineNoticeText(notice), showsProgress = false)
+                    else -> Text(
+                        text = getStatusMessage(game),
+                        color = DS.ink,
+                        style = Type.section,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().testTag("online.status").semantics { heading() }
+                    )
+                }
             }
         }
+        is OnlineState.Ended -> Unit
         // Sacuvana partija, veza se jos uspostavlja.
         else -> StatusLine(loc("Povezujem…"), showsProgress = true)
     }
@@ -476,51 +600,46 @@ private fun OnlineStatusArea(vm: OnlineViewModel, game: GameViewModel, onAnalyze
 @Composable
 private fun DrawOfferBox(vm: OnlineViewModel) {
     Column(
-        modifier = Modifier.fillMaxWidth().dsCard().padding(DS.Space.m),
-        verticalArrangement = Arrangement.spacedBy(DS.Space.s),
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = loc("Prijatelj nudi remi."), color = DS.ink, style = Type.body, fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s), modifier = Modifier.fillMaxWidth()) {
-            Button(
-                onClick = { vm.answerDraw(true) },
-                shape = ButtonShape,
-                colors = dsPrimaryButtonColors(),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-            ) { Text(text = loc("Prihvati"), style = Type.body, fontWeight = FontWeight.Bold) }
-            Button(
-                onClick = { vm.answerDraw(false) },
-                shape = ButtonShape,
-                colors = dsSecondaryButtonColors(onSurface = true),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-            ) { Text(text = loc("Odbij"), style = Type.body, fontWeight = FontWeight.Bold) }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.s),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+        ) {
+            WideButton(loc("Prihvati"), primary = true, Modifier.weight(1f).fillMaxHeight()) { vm.answerDraw(true) }
+            WideButton(loc("Odbij"), primary = false, Modifier.weight(1f).fillMaxHeight()) { vm.answerDraw(false) }
         }
     }
 }
 
 @Composable
+private fun WideButton(label: String, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = ButtonShape,
+        colors = if (primary) dsPrimaryButtonColors() else dsSecondaryButtonColors(),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) { Text(text = label, style = Type.body, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
+}
+
+@Composable
 private fun EndedArea(vm: OnlineViewModel, game: GameViewModel, onAnalyze: () -> Unit, onClose: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = DS.Space.s),
-        verticalArrangement = Arrangement.spacedBy(DS.Space.s),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(vertical = DS.Space.s),
+        verticalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
-        Button(
-            onClick = { vm.backToLobby() },
-            shape = ButtonShape,
-            colors = dsPrimaryButtonColors(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text(text = loc("Nova partija"), style = Type.body, fontWeight = FontWeight.Bold) }
-        if (game.gameState.moveNotations.isNotEmpty()) {
-            Button(
-                onClick = onAnalyze,
-                shape = ButtonShape,
-                colors = dsSecondaryButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            ) { Text(text = loc("Analiziraj partiju"), style = Type.body, fontWeight = FontWeight.Bold) }
-        }
-        TextButton(onClick = onClose, shape = ButtonShape) {
-            Text(text = loc("Zatvori"), color = DS.accent, style = Type.body, fontWeight = FontWeight.SemiBold)
+        WideButton(loc("Nova partija"), primary = true, Modifier.fillMaxWidth()) { vm.backToLobby() }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.s),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+        ) {
+            if (game.gameState.moveNotations.isNotEmpty()) {
+                WideButton(loc("Analiziraj partiju"), primary = false, Modifier.weight(1f).fillMaxHeight(), onAnalyze)
+            }
+            WideButton(loc("Zatvori"), primary = false, Modifier.weight(1f).fillMaxHeight(), onClose)
         }
     }
 }
@@ -532,21 +651,11 @@ private fun OnlineActions(vm: OnlineViewModel, game: GameViewModel, onResign: ()
     val state = vm.state as? OnlineState.Playing ?: return
     val canAct = game.onlineCanMove
     val drawEnabled = canAct && !state.drawOfferedByMe && !state.drawOfferedByOpponent
-    Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s), modifier = Modifier.fillMaxWidth()) {
-        ActionBarButton(
-            icon = Icons.Default.Flag,
-            label = loc("Predaj"),
-            onClick = onResign,
-            tint = DS.danger,
-            enabled = canAct,
-            modifier = Modifier.weight(1f).testTag("online.resign")
-        )
-        ActionBarButton(
-            icon = Icons.Default.Handshake,
-            label = loc("Ponudi remi"),
-            onClick = { vm.offerDraw() },
-            enabled = drawEnabled,
-            modifier = Modifier.weight(1f).testTag("online.offerDraw")
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        DSAction("predaj", loc("Predaj"), onResign, Modifier.weight(1f).testTag("online.resign"), enabled = canAct)
+        DSAction(
+            "remi", loc("Ponudi remi"), { vm.offerDraw() },
+            Modifier.weight(1f).testTag("online.offerDraw"), enabled = drawEnabled
         )
     }
 }

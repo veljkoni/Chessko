@@ -230,4 +230,19 @@ class BoardSizingTest {
             assertFits(space, g.side, g.chrome)
         }
     }
+
+    @Test
+    fun onlineGameOnShortPhoneKeepsTheActionsOnScreen() {
+        for (navigation in listOf(24f, 48f)) {
+            val space = space(640f, navigation)
+            val g = column(BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT, 360f, space)
+            assertFits(space, g.side, g.chrome)
+        }
+    }
+
+    @Test
+    fun onlineGameOnUsualPhoneKeepsTheFullWidthBoard() {
+        val g = column(BoardSizing.OnlineChrome.REGULAR, BoardSizing.OnlineChrome.TIGHT, 393f, space(852f, 24f))
+        assertEquals(393f, g.side, 0f)
+    }
 }

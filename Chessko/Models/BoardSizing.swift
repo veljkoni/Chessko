@@ -229,6 +229,37 @@ enum BoardSizing {
         static let tight = StepGameChrome(gap: 4)
     }
 
+    /// Partija preko interneta: traka, protivnik, tabla, ti, traka stanja, red poteza,
+    /// akcije. Blokovi su stalne visine, pa poruke o vezi i remiju ne pomeraju tablu.
+    struct OnlineChrome: BoardChrome {
+        let bar: CGFloat
+        let opponentTop: CGFloat
+        let opponentBottom: CGFloat
+        let playerTop: CGFloat
+        let playerBottom: CGFloat
+        let actionsTop: CGFloat
+        let actionsBottom: CGFloat
+
+        /// Red igrača (ime i „Na potezu").
+        static let rowHeight: CGFloat = 52
+        /// Stanje partije, uz rok za prvi potez u dva reda.
+        static let statusHeight: CGFloat = 48
+        /// Red poteza. Ponuda remija (tekst i dva dugmeta) zauzme i stanje i ovaj red.
+        static let ribbonHeight: CGFloat = 46
+        static let blocks: CGFloat = 2 * rowHeight + statusHeight + ribbonHeight + 44
+        var blocks: CGFloat { Self.blocks }
+        var spacing: CGFloat {
+            bar + opponentTop + opponentBottom + playerTop + playerBottom + actionsTop + actionsBottom
+        }
+
+        static let regular = OnlineChrome(bar: 52, opponentTop: 2, opponentBottom: 10,
+                                          playerTop: 10, playerBottom: 4,
+                                          actionsTop: 8, actionsBottom: 4)
+        static let tight = OnlineChrome(bar: 48, opponentTop: 0, opponentBottom: 4,
+                                        playerTop: 4, playerBottom: 2,
+                                        actionsTop: 2, actionsBottom: 2)
+    }
+
     private static func clamp(_ s: CGFloat, max upper: CGFloat) -> CGFloat {
         Swift.max(0, Swift.min(s, upper))
     }

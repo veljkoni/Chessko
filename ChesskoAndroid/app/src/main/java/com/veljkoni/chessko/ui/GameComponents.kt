@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -89,6 +88,12 @@ private val dsIcons: Map<String, Int> = mapOf(
     "igra" to R.drawable.ic_ui_igra,
     "igra_fill" to R.drawable.ic_ui_igra_fill,
     "zatvori" to R.drawable.ic_ui_zatvori,
+    "pauza" to R.drawable.ic_ui_pauza,
+    "pusti" to R.drawable.ic_ui_pusti,
+    "remi" to R.drawable.ic_ui_remi,
+    "pauza" to R.drawable.ic_ui_pauza,
+    "pusti" to R.drawable.ic_ui_pusti,
+    "remi" to R.drawable.ic_ui_remi,
     "oko" to R.drawable.ic_ui_oko,
     "kalendar" to R.drawable.ic_ui_kalendar,
     "info" to R.drawable.ic_ui_info,
@@ -438,19 +443,21 @@ fun DSTurnHeader(
 fun MoveRibbon(
     notations: List<String>,
     selectedMoveIndex: Int?,
-    canStepBackward: Boolean,
-    canStepForward: Boolean,
-    onBack: () -> Unit,
-    onForward: () -> Unit,
-    onOpenList: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    canStepBackward: Boolean = false,
+    canStepForward: Boolean = false,
+    onBack: () -> Unit = {},
+    onForward: () -> Unit = {},
+    // `null`: red samo pokazuje poteze (igra preko interneta -- nema pregleda ni liste),
+    // pa nema ni strelica.
+    onOpenList: (() -> Unit)? = null
 ) {
     val current = selectedMoveIndex ?: notations.size
     val listName = loc("Potezi")
     // `null`: pozicija nije pocetna, a njen potez nije na spisku (delimicne notacije).
     val currentLabel = when {
         notations.isEmpty() -> loc("Potezi će se pojaviti ovde")
-        !canStepBackward -> loc("Početna pozicija")
+        onOpenList != null && !canStepBackward -> loc("Početna pozicija")
         current !in 1..notations.size -> null
         else -> {
             val ply = current - 1
@@ -463,17 +470,22 @@ fun MoveRibbon(
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            StepButton(loc("Prethodni"), canStepBackward, onBack) {
-                DSIcon("levo", size = 20.dp, tint = DS.inkMuted)
+            if (onOpenList != null) {
+                StepButton(loc("Prethodni"), canStepBackward, onBack) {
+                    DSIcon("levo", size = 20.dp, tint = DS.inkMuted)
+                }
             }
             BoxWithConstraints(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
-                    .clickable(enabled = notations.isNotEmpty(), role = Role.Button, onClick = onOpenList)
+                    .then(
+                        if (onOpenList == null) Modifier
+                        else Modifier.clickable(enabled = notations.isNotEmpty(), role = Role.Button, onClick = onOpenList)
+                    )
                     .clearAndSetSemantics {
                         contentDescription = listOfNotNull(listName, currentLabel).joinToString(", ")
-                        if (notations.isNotEmpty()) role = Role.Button
+                        if (onOpenList != null && notations.isNotEmpty()) role = Role.Button
                     }
                     .padding(horizontal = DS.Space.s),
                 contentAlignment = Alignment.Center
@@ -490,8 +502,10 @@ fun MoveRibbon(
                     RibbonMoves(notations, current, maxWidth)
                 }
             }
-            StepButton(loc("Sledeći"), canStepForward, onForward) {
-                DSIcon("desno", size = 20.dp, tint = DS.inkMuted)
+            if (onOpenList != null) {
+                StepButton(loc("Sledeći"), canStepForward, onForward) {
+                    DSIcon("desno", size = 20.dp, tint = DS.inkMuted)
+                }
             }
         }
         DSRowDivider()
@@ -778,44 +792,6 @@ fun PuzzleButton(
 
 // ── Akciona traka ─────────────────────────────────────────────────────────────
 
-/**
- * Dugme sa podlogom (`fill`) i ikonom ispred teksta — ekrani igre preko interneta.
- * Nedostupno dugme ostaje na mestu sa 38 % providnosti.
- */
-@Composable
-fun ActionBarButton(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    tint: Color = DS.ink,
-    enabled: Boolean = true
-) {
-    Box(
-        modifier = modifier
-            .alpha(if (enabled) 1f else 0.38f)
-            // Najmanja visina, ne fiksna (veci font / hindi ne sme da se sece).
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(DS.Radius.m))
-            .background(DS.fill)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            // Dekorativna: labela odmah pored nosi ime radnje.
-            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
-            Text(
-                text = label,
-                color = tint,
-                style = Type.body,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
 /** Stavka menija „Više"; `icon` je ime iz `DSIcon`. */
 data class MoreMenuItem(
     val label: String,
@@ -840,10 +816,10 @@ fun GameActionBar(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        GameAction("vrati", loc("Vrati"), onUndo, Modifier.weight(1f), enabled = canUndo)
-        GameAction("predaj", loc("Predaj"), onResign, Modifier.weight(1f), enabled = canResign)
+        DSAction("vrati", loc("Vrati"), onUndo, Modifier.weight(1f), enabled = canUndo)
+        DSAction("predaj", loc("Predaj"), onResign, Modifier.weight(1f), enabled = canResign)
         Box(modifier = Modifier.weight(1f)) {
-            GameAction("vise", loc("Više"), { menuOpen = true }, Modifier.fillMaxWidth())
+            DSAction("vise", loc("Više"), { menuOpen = true }, Modifier.fillMaxWidth())
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
@@ -872,8 +848,9 @@ fun GameActionBar(
     }
 }
 
+/** Radnja ispod table: ikona 24 iznad natpisa, bez podloge. Nedostupna: 38 %. */
 @Composable
-private fun GameAction(
+internal fun DSAction(
     icon: String,
     label: String,
     onClick: () -> Unit,

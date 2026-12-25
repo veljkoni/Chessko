@@ -193,6 +193,12 @@ object Type {
         size
     )
 
+    /**
+     * Serif za tekst koji je uvek latinica i cifre (kod uredjaja, „3+2"): Fraunces na
+     * svim jezicima. iOS: `Font.dsLatinSerif`.
+     */
+    fun latinSerif(size: TextUnit): TextStyle = serifStyle(Fraunces, size)
+
     /** Cifre sata koji otkucava: isto pismo na svim jezicima, jednake sirine. */
     fun clock(size: TextUnit): TextStyle = serifStyle(FrauncesDigits, size)
 

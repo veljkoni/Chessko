@@ -13,6 +13,8 @@ struct OnlineLobbyView: View {
     var hasNetwork: Bool = true
 
     @State private var friendInput = ""
+    @FocusState private var friendFocused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isConnected: Bool {
         switch vm.state {
@@ -44,23 +46,36 @@ struct OnlineLobbyView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: DS.Space.l) {
-                myCodeCard
-                inviteCard
-                if let text = connectionText {
-                    statusLine(text, showsProgress: hasNetwork && !vm.updateRequired)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    myCodeSection
+                    DS.line.frame(height: 1)
+                        .padding(.bottom, 20)
+                    inviteSection
+                        .id("invite")
+                    feedback
+                        .id("feedback")
                 }
-                if let notice = vm.notice {
-                    noticeLine(OnlineNoticeText.text(for: notice))
-                }
+                .frame(maxWidth: 480)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, DS.Space.l)
             }
-            .frame(maxWidth: 480)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, DS.Space.l)
-            .padding(.vertical, DS.Space.l)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+            // Tastatura ne sme da pokrije polje ni „Pozovi": kad stigne, oba se dovedu
+            // iznad nje.
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                guard friendFocused else { return }
+                withAnimation { proxy.scrollTo("invite", anchor: .bottom) }
+            }
+            .onChange(of: vm.notice) { _, notice in
+                guard notice != nil else { return }
+                withAnimation { proxy.scrollTo("feedback", anchor: .bottom) }
+            }
         }
-        .scrollBounceBehavior(.basedOnSize)
         .task(id: vm.notice) {
             guard vm.notice != nil else { return }
             try? await Task.sleep(for: .seconds(4))
@@ -79,50 +94,65 @@ struct OnlineLobbyView: View {
 
     // MARK: Tvoj kod
 
-    private var myCodeCard: some View {
-        VStack(spacing: DS.Space.m) {
+    private var myCodeSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text(Loc("Tvoj kod"))
-                .font(.dsCaption.weight(.medium))
+                .font(.dsBody)
                 .foregroundStyle(DS.inkMuted)
+            // Najveći tekst na ekranu: jedan red, smanjuje se umesto da se lomi.
             Text(OnlineCode.format(vm.myCode))
-                .font(.system(size: 40, weight: .semibold, design: .monospaced))
+                .font(.dsLatinSerif(60, relativeTo: .largeTitle))
                 .foregroundStyle(DS.ink)
-                .minimumScaleFactor(0.6)
                 .lineLimit(1)
+                .minimumScaleFactor(0.3)
                 .textSelection(.enabled)
+                .speechSpellsOutCharacters()
                 .accessibilityIdentifier("online.myCode")
+                .padding(.top, 4)
 
-            HStack(spacing: DS.Space.s) {
-                Button {
-                    UIPasteboard.general.string = OnlineCode.format(vm.myCode)
-                    Haptics.impact(.light)
-                } label: {
-                    DSActionButtonLabel(systemImage: "doc.on.doc", title: Loc("Kopiraj"))
-                }
-                .buttonStyle(DSPressableButtonStyle())
+            codeButtons
+                .padding(.top, 18)
 
-                ShareLink(item: OnlineCode.format(vm.myCode)) {
-                    DSActionButtonLabel(systemImage: "square.and.arrow.up", title: Loc("Podeli kod"))
-                }
-                .buttonStyle(DSPressableButtonStyle())
-            }
-
-            Button {
-                vm.newCode()
-            } label: {
-                Text(Loc("Novi kod"))
-            }
-            .buttonStyle(DSTextButtonStyle())
+            Button(Loc("Novi kod")) { vm.newCode() }
+                .buttonStyle(DSTextButtonStyle())
+                .padding(.top, 6)
+                .padding(.bottom, 8)
         }
-        .padding(DS.Space.l)
-        .frame(maxWidth: .infinity)
-        .dsCard()
+    }
+
+    private var codeButtons: some View {
+        // Uz veliki tekst jedno ispod drugog, da natpisi ostanu celi.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: DS.Space.s))
+            : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            Button {
+                UIPasteboard.general.string = OnlineCode.format(vm.myCode)
+                Haptics.impact(.light)
+            } label: {
+                DSButtonLabel(title: Loc("Kopiraj"), icon: "kopiraj")
+            }
+            .buttonStyle(DSSecondaryButtonStyle())
+
+            ShareLink(item: OnlineCode.format(vm.myCode)) {
+                DSButtonLabel(title: Loc("Podeli kod"), icon: "podeli")
+            }
+            .buttonStyle(DSSecondaryButtonStyle())
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Kod prijatelja
 
-    private var inviteCard: some View {
-        VStack(spacing: DS.Space.m) {
+    private var inviteSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Loc("Pozovi prijatelja"))
+                .font(.dsTitle)
+                .foregroundStyle(DS.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, DS.Space.m)
+
             if isInviting {
                 HStack(spacing: DS.Space.s) {
                     ProgressView()
@@ -130,71 +160,99 @@ struct OnlineLobbyView: View {
                         .font(.dsBody)
                         .foregroundStyle(DS.ink)
                 }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .padding(.bottom, DS.Space.m)
 
-                Button {
-                    vm.cancelInvite()
-                } label: {
-                    Text(Loc("Otkaži"))
-                }
-                .buttonStyle(DSTextButtonStyle())
+                Button(Loc("Otkaži")) { vm.cancelInvite() }
+                    .buttonStyle(DSSecondaryButtonStyle())
             } else {
                 Text(Loc("Kod prijatelja"))
-                    .font(.dsCaption.weight(.medium))
+                    .font(.dsBody)
                     .foregroundStyle(DS.inkMuted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                TextField("", text: $friendInput, prompt: Text(verbatim: "K7M-4QX").foregroundStyle(DS.inkMuted))
-                    .font(.system(size: 28, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(DS.ink)
-                    .multilineTextAlignment(.center)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .keyboardType(.asciiCapable)
-                    .padding(.horizontal, DS.Space.m)
-                    .frame(minHeight: 56)
-                    .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
-                    .onChange(of: friendInput) { _, newValue in
-                        let formatted = Self.formatInput(newValue)
-                        if formatted != newValue { friendInput = formatted }
-                    }
-                    .accessibilityLabel(Loc("Kod prijatelja"))
-                    .accessibilityIdentifier("online.friendCode")
-                    .submitLabel(.go)
-                    .onSubmit(invite)
+                    .accessibilityHidden(true)
+                friendField
+                    .padding(.top, 7)
+                    .padding(.bottom, 18)
 
                 clockPicker
+                    .padding(.bottom, 22)
 
                 Button {
                     invite()
                 } label: {
                     Text(Loc("Pozovi"))
+                        .font(.dsHeading)
+                        .frame(minHeight: 38)
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
                 .disabled(!isConnected || friendInput.isEmpty)
                 .opacity(isConnected && !friendInput.isEmpty ? 1 : 0.38)
             }
         }
-        .padding(DS.Space.l)
-        .frame(maxWidth: .infinity)
-        .dsCard()
+    }
+
+    private var friendField: some View {
+        TextField("", text: $friendInput, prompt: Text(verbatim: "K7M-4QX").foregroundStyle(DS.inkMuted.opacity(0.6)))
+            .font(.dsLatinSerif(25, relativeTo: .title2))
+            .foregroundStyle(DS.ink)
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+            .keyboardType(.asciiCapable)
+            .padding(.horizontal, DS.Space.l)
+            .frame(minHeight: 56)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(DS.inkMuted, lineWidth: 1.5))
+            .contentShape(Rectangle())
+            .focused($friendFocused)
+            .onTapGesture { friendFocused = true }
+            .onChange(of: friendInput) { _, newValue in
+                let formatted = Self.formatInput(newValue)
+                if formatted != newValue { friendInput = formatted }
+            }
+            .accessibilityLabel(Loc("Kod prijatelja"))
+            .accessibilityIdentifier("online.friendCode")
+            .submitLabel(.go)
+            .onSubmit(invite)
     }
 
     private var clockPicker: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s) {
+        VStack(alignment: .leading, spacing: 7) {
             Text(Loc("Vreme"))
-                .font(.dsCaption.weight(.medium))
+                .font(.dsBody)
                 .foregroundStyle(DS.inkMuted)
-            Picker(Loc("Vreme"), selection: Binding(
-                get: { OnlineViewModel.storedValue(for: vm.selectedClock) },
-                set: { vm.selectedClock = OnlineViewModel.clock(fromStored: $0) }
-            )) {
-                Text(verbatim: "3+2").tag("3+2")
-                Text(verbatim: "10+5").tag("10+5")
-                Text(Loc("Bez sata")).tag("none")
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(spacing: DS.Space.xs))
+                : AnyLayout(HStackLayout(spacing: DS.Space.xs))
+            layout {
+                clockOption("3+2", stored: "3+2")
+                clockOption("10+5", stored: "10+5")
+                clockOption(Loc("Bez sata"), stored: "none")
             }
-            .pickerStyle(.segmented)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(4)
+            .background(DS.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
+    }
+
+    private func clockOption(_ title: String, stored: String) -> some View {
+        let isSelected = OnlineViewModel.storedValue(for: vm.selectedClock) == stored
+        return Button {
+            vm.selectedClock = OnlineViewModel.clock(fromStored: stored)
+        } label: {
+            Text(title)
+                .font(.dsBody.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(isSelected ? DS.onAccent : DS.ink)
+                .padding(.horizontal, DS.Space.xs)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isSelected ? DS.accent : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func invite() {
@@ -211,24 +269,30 @@ struct OnlineLobbyView: View {
 
     // MARK: Trake
 
-    private func statusLine(_ text: String, showsProgress: Bool) -> some View {
-        HStack(spacing: DS.Space.s) {
-            if showsProgress { ProgressView() }
-            Text(text)
-                .font(.dsBody)
-                .foregroundStyle(DS.inkMuted)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func noticeLine(_ text: String) -> some View {
-        Text(text)
-            .font(.dsBody)
-            .foregroundStyle(DS.ink)
-            .multilineTextAlignment(.center)
-            .padding(DS.Space.m)
+    @ViewBuilder
+    private var feedback: some View {
+        if let text = connectionText {
+            HStack(spacing: DS.Space.s) {
+                if hasNetwork && !vm.updateRequired { ProgressView() }
+                Text(text)
+                    .font(.dsBody)
+                    .foregroundStyle(DS.inkMuted)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("online.status")
+            }
             .frame(maxWidth: .infinity)
-            .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+            .padding(.top, DS.Space.l)
+        }
+        if let notice = vm.notice {
+            Text(OnlineNoticeText.text(for: notice))
+                .font(.dsBody)
+                .foregroundStyle(DS.ink)
+                .multilineTextAlignment(.center)
+                .padding(DS.Space.m)
+                .frame(maxWidth: .infinity)
+                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+                .padding(.top, DS.Space.l)
+        }
     }
 }
 

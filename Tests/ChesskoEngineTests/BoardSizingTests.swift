@@ -198,3 +198,18 @@ private func column<C: BoardChrome>(_ regular: C, _ tight: C, width: CGFloat, he
     #expect(g.side + g.chrome.spacing + g.chrome.blocks <= space)
     #expect(g.side > 375 * 0.85)
 }
+
+@Test func onlineGameOnShortPhoneKeepsTheActionsOnScreen() {
+    // 375 × 667, celoekranski prikaz bez trake tabova.
+    let space: CGFloat = 667 - 20
+    let g = column(BoardSizing.OnlineChrome.regular, .tight, width: 375, height: space)
+    #expect(g.chrome == .tight)
+    #expect(g.side + g.chrome.spacing + g.chrome.blocks <= space)
+    #expect(g.side > 375 * 0.85)
+}
+
+@Test func onlineGameOnUsualPhoneKeepsTheFullWidthBoard() {
+    let g = column(BoardSizing.OnlineChrome.regular, .tight, width: 393, height: 852 - 59 - 34)
+    #expect(g.side == 393)
+    #expect(g.chrome == .regular)
+}

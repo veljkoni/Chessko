@@ -4,7 +4,18 @@ import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locF
 
+import java.util.Locale
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,15 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -54,33 +56,23 @@ import kotlinx.coroutines.delay
 
 // MARK: - Fiksne boje kontrolne trake
 //
-// Sat je u `CLAUDE.md` naveden kao izuzet od tokena U CELOSTI, i traka izmedju dve
-// njegove polovine je deo tog izuzetka, ne hrom: ona dodiruje crnu polovinu odozgo i
-// belu odozdo, pa je njena podloga vezana za STRANU U IGRI, ne za sistemsku temu.
-// `DS.surface` je tu u svetloj temi bio bukvalno ista boja kao bela polovina (1,000:1).
-//
-// Sadrzaj trake zato cita `DarkColors` — fiksnu paletu, ne `DS.*`. To NIJE mesanje:
-// vrednost je konstanta kao i podloga, pa je par merljiv i isti u obe teme. Dijalozi
-// sata (`PresetChooserDialog`, `InfoDialog`) su druga prica — oni lebde nad scrim-om
-// i legitimno prate temu, pa i dalje koriste `DS.*`.
-//
-// Cuva ih `ContrastTest.clockControlBarIsReadableOverFixedHalves`.
+// Sat je izuzet od tokena U CELOSTI, i traka izmedju dve polovine je deo tog izuzetka:
+// podloga i sadrzaj (`DarkColors.ink`) su konstante, iste u obe teme. Dijalozi sata
+// lebde nad scrim-om i prate temu (`DS.*`).
 
-/** Podloga trake. Zatecena vrednost, vracena posle regresije opisane u `ControlBar`. */
+/** Podloga trake. */
 val ClockBarBackground = Color(0xFF1E293B)
 
-/**
- * Udubljenje ispod „zatvori" i „resetuj" dugmadi. Cisto dekorativno — nosilac radnje je
- * ikonica u sredini, ne krug (od Faze 8, Task 1 vektorska; do tada emoji glif, ali
- * zakljucak vazi identicno za oboje — krug samo omedjuje dodirnu povrsinu).
- * Zatecenih `White@6%` daje 1,198 prema traci; `12%` daje 1,458. Nijedna vrednost u
- * ovom registru ne stize do 3:1 a da krug ne pocne da vice glasnije od ikonice, pa je
- * uzeta veca od dve izmerene.
- */
-val ClockBarWell = Color.White.copy(alpha = 0.12f)
+/** Akcent na beloj polovini (svetli `accent`, fiksno — polovina ne prati temu). */
+private val ClockWhiteHalfAccent = Color(0xFF2E4A8A)
 
-/** Akcent NA fiksno tamnoj traci: 6,60 prema podlozi (svetla varijanta bi dala 1,72). */
-val ClockBarAccent = DarkColors.accent
+/** Cifre sata: isto kao iOS; uz duze vreme se smanjuju (`autoSize`). */
+private val ClockDigitSize = 112.sp
+private val ClockDigitMinSize = 32.sp
+private val ClockPresetSize = 25.sp
+
+/** Onemoguceno „resetuj": `DarkColors.ink` na 45 % preko trake (3 : 1, vidi `ContrastTest`). */
+const val CLOCK_DISABLED_ALPHA = 0.45f
 
 data class TimeControlPreset(
     val name: String,
@@ -241,6 +233,7 @@ fun ChessClockView(
                 timeLeft = p2Time,
                 moves = p2Moves,
                 isActive = activePlayer == 2,
+                isTurn = activePlayer == 2,
                 hasStarted = hasStarted,
                 subtitle = selectedPreset.subtitle,
                 isRotated = true
@@ -251,9 +244,10 @@ fun ChessClockView(
         ControlBar(
             hasStarted = hasStarted,
             isPaused = isPaused,
-            p1Time = p1Time,
-            baseSeconds = selectedPreset.baseMinutes * 60.0,
-            selectedPresetName = selectedPreset.displayName,
+            canReset = hasStarted || p1Time != selectedPreset.baseMinutes * 60.0,
+            presetName = selectedPreset.name,
+            // Nizak ekran (telefon u pejzazu): niza traka, vise mesta za cifre.
+            height = if (LocalConfiguration.current.screenHeightDp < 480) 56.dp else 76.dp,
             onClose = onDismiss,
             onPresetClick = { showPresetDialog = true },
             onPlayPauseClick = {
@@ -284,6 +278,7 @@ fun ChessClockView(
                 timeLeft = p1Time,
                 moves = p1Moves,
                 isActive = activePlayer == 1,
+                isTurn = activePlayer == 1,
                 hasStarted = hasStarted,
                 subtitle = selectedPreset.subtitle,
                 isRotated = false
@@ -316,33 +311,43 @@ fun PlayerArea(
     timeLeft: Double,
     moves: Int,
     isActive: Boolean,
+    isTurn: Boolean,
     hasStarted: Boolean,
     subtitle: String,
     isRotated: Boolean,
     modifier: Modifier = Modifier
 ) {
     val isTimeOut = timeLeft <= 0
+    val black = playerNumber == 2
 
     val bgColor by animateColorAsState(
         targetValue = when {
-            isTimeOut -> if (playerNumber == 2) Color(0xFF8C2525) else Color(0xFFFADAD8)
-            isActive -> if (playerNumber == 2) Color(0xFF121212) else Color(0xFFFFFFFF)
-            else -> if (playerNumber == 2) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
+            isTimeOut -> if (black) Color(0xFF8C2525) else Color(0xFFFADAD8)
+            isActive -> if (black) Color(0xFF121212) else Color(0xFFFFFFFF)
+            else -> if (black) Color(0xFF2C2C2E) else Color(0xFFE5E5EA)
         },
         animationSpec = tween(durationMillis = 200),
         label = "bgColorAnimation"
     )
 
     val textColor = when {
-        isTimeOut -> if (playerNumber == 2) Color.White else Color(0xFFEF4444)
-        isActive -> if (playerNumber == 2) Color.White else Color.Black
-        else -> if (playerNumber == 2) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f)
+        isTimeOut -> if (black) Color.White else Color(0xFFEF4444)
+        isActive -> if (black) Color.White else Color.Black
+        else -> if (black) Color.White.copy(alpha = 0.5f) else Color.Black.copy(alpha = 0.5f)
     }
 
     val subtextColor = when {
-        isTimeOut -> if (playerNumber == 2) Color.White.copy(alpha = 0.7f) else Color(0xFFEF4444).copy(alpha = 0.7f)
-        isActive -> if (playerNumber == 2) Color.White.copy(alpha = 0.7f) else Color.Black.copy(alpha = 0.6f)
-        else -> if (playerNumber == 2) Color.White.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.3f)
+        isTimeOut -> if (black) Color.White.copy(alpha = 0.7f) else Color(0xFFEF4444).copy(alpha = 0.7f)
+        isActive -> if (black) Color.White.copy(alpha = 0.7f) else Color.Black.copy(alpha = 0.6f)
+        else -> if (black) Color.White.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.3f)
+    }
+
+    // Aktivna bela polovina: „na potezu" u akcentu, kao na slici.
+    val labelColor = if (isTurn && !black && !isTimeOut) ClockWhiteHalfAccent else textColor
+    val side = if (isTurn) {
+        loc(if (black) "Crni je na potezu" else "Beli je na potezu")
+    } else {
+        loc(if (black) "crni" else "beli").replaceFirstChar { it.uppercase() }
     }
 
     Box(
@@ -353,9 +358,21 @@ fun PlayerArea(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier.rotate(if (isRotated) 180f else 0f)
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+            modifier = Modifier
+                .rotate(if (isRotated) 180f else 0f)
+                .padding(horizontal = DS.Space.l, vertical = DS.Space.s)
         ) {
+            // Cifre jednake sirine (Fraunces), pa se pri otkucavanju ne pomeraju; duze
+            // vreme (H:MM:SS, desetinke) i nizak ekran ih smanje.
+            BasicText(
+                text = formatTime(timeLeft),
+                style = Type.clock(ClockDigitSize).copy(color = textColor, textAlign = TextAlign.Center),
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = ClockDigitMinSize, maxFontSize = ClockDigitSize),
+                modifier = Modifier.weight(1f, fill = false).fillMaxWidth()
+            )
             if (isTimeOut) {
                 Box(
                     modifier = Modifier
@@ -366,57 +383,44 @@ fun PlayerArea(
                     Text(
                         text = loc("Vreme je isteklo!"),
                         color = textColor,
-                        // NALAZ: iOS je ovde na `.headline.weight(.semibold)` = 17
-                        // (`Chessko/Views/ChessClockView.swift:198`), dakle `heading`.
-                        // Ostaje `body` jer je 14-tier presuda Task-a 2 „body ili
-                        // caption, po ulozi" — a ovo je objava u kapsuli, ne naslov.
-                        style = Type.body,
-                        fontWeight = FontWeight.SemiBold
+                        style = Type.heading,
+                        textAlign = TextAlign.Center
                     )
                 }
             } else {
                 Text(
+                    text = side,
+                    color = labelColor,
+                    style = Type.body,
+                    fontWeight = if (isTurn) FontWeight.SemiBold else FontWeight.Normal,
+                    textAlign = TextAlign.Center
+                )
+                Text(
                     // Oznaka + broj („Poteza: 12"), ne broj + imenica — mnozina ne treba.
-                    // Do Task-a 9 je ovde bio zakucan srpski string mimo `loc`.
                     text = if (!hasStarted) subtitle else locF("Poteza: %d", moves),
                     color = subtextColor,
-                    // iOS: `.subheadline.weight(.semibold)` = 15
-                    // (`Chessko/Views/ChessClockView.swift:206`, `:210`).
-                    style = Type.body,
-                    fontWeight = FontWeight.SemiBold
+                    style = Type.footnote,
+                    textAlign = TextAlign.Center
                 )
             }
-
-            Spacer(modifier = Modifier.height(DS.Space.m))
-
-            Text(
-                text = formatTime(timeLeft),
-                color = textColor,
-                // JEDINI zakucan `fontSize` koji ostaje u modulu, i to je izuzetak
-                // upisan po VREDNOSTI u `TypographyScaleTest.allowed`: cifre sata
-                // nisu tekst interfejsa nego prikaz vremena i imaju sopstveni
-                // registar. iOS ih iz istog razloga drzi na 86pt
-                // (`Chessko/Views/ChessClockView.swift:216`).
-                fontSize = 72.sp,
-                fontWeight = FontWeight.Bold,
-                // Spec § 14: sistemski Roboto sa tabularnim ciframa (`tnum`), ne
-                // `FontFamily.Monospace` — iOS isto (SF Pro `.monospacedDigit()`).
-                // Boje polovina se ne diraju.
-                style = TextStyle(fontFeatureSettings = "tnum"),
-                maxLines = 1,
-                softWrap = false
-            )
         }
     }
 }
 
+/**
+ * Zatvori · vremenska kontrola · objasnjenje (pre starta) ili pusti/pauziraj · reset.
+ * Ikone bez podloga. Traka izmedju dve fiksne polovine je i sama fiksna (podloga
+ * `ClockBarBackground`, sadrzaj `DarkColors.ink`, u obe teme): dodiruje crnu polovinu
+ * odozgo i belu odozdo, pa prati STRANU sata, ne temu
+ * (`ContrastTest.clockControlBarIsReadableOverFixedHalves`).
+ */
 @Composable
 fun ControlBar(
     hasStarted: Boolean,
     isPaused: Boolean,
-    p1Time: Double,
-    baseSeconds: Double,
-    selectedPresetName: String,
+    canReset: Boolean,
+    presetName: String,
+    height: Dp,
     onClose: () -> Unit,
     onPresetClick: () -> Unit,
     onPlayPauseClick: () -> Unit,
@@ -424,183 +428,62 @@ fun ControlBar(
     onInfoClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // TRAKA IZMEDJU DVE NAMERNO FIKSNE POLOVINE JE I SAMA FIKSNA.
-    //
-    // Prvi prelaz ove faze poslao je podlogu trake na `DS.surface` a polovine ostavio
-    // fiksnim — ispravno svako za sebe, ali par se nikad nije izmerio. U svetloj temi
-    // `DS.surface` je `#FFFFFF`, bas boja bele polovine ispod: sav je pao sa **14,63
-    // na 1,000**. Traka NIJE `clickable`, pa korisnik koji cilja vrh „svoje" bele
-    // polovine pogadja inertnu traku i sat se ne prebacuje — bez vidljivog sava ne zna
-    // gde polovina pocinje.
-    //
-    // Zato se ovde vraca zatecena fiksna `#1E293B` i CEO sadrzaj trake cita `DarkColors`
-    // (fiksna paleta, jer je ovo trajno tamna povrsina — ne `DS.*`, koji bi u svetloj
-    // temi dao `DS.ink` `#121A33` na `#1E293B`, tj. oko 1,2:1). Mereno, ista formula kao
-    // `ContrastTest`, isto u obe teme:
-    //   traka prema beloj polovini: 14,629 (aktivna) / 11,652 (mirna) / 11,205 (istek)
-    //   `DarkColors.ink` na traci 12,93; `DarkColors.accent` 6,60
-    // Sav prema CRNOJ polovini iznad ostaje nevidljiv (1,281 / 1,050) — to nije uveo
-    // ovaj prelaz, isto je bilo i pre grane; upisano u „Poznata ogranicenja".
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(ClockBarBackground)
-            .padding(horizontal = 20.dp, vertical = DS.Space.m),
+            .heightIn(min = height)
+            .padding(horizontal = DS.Space.m),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Close Button
-        IconButton(
-            onClick = onClose,
+        BarButton("zatvori", loc("Zatvori"), onClose)
+
+        val presetDescription = loc("Vremenska kontrola") + ", " + presetName
+        Box(
             modifier = Modifier
-                .size(44.dp)
-                .background(ClockBarWell, CircleShape)
-        ) {
-            // `DarkColors.ink` na `ClockBarWell` (belo@12% preko trake), fiksan par
-            // — 8,87:1, deljen sa dugmetom za resetovanje ispod (isti krug, ista
-            // podloga). Vidi `ContrastTest.clockRoundButtonIconsAreReadable`.
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = loc("Zatvori"),
-                tint = DarkColors.ink,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-
-        // Mid section: either preset chooser or play/pause button
-        if (!hasStarted) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .clip(CapsuleShape)
-                        // 0,12 a ne 0,15: nad fiksnom trakom akcent na sopstvenom
-                        // @12% tintu daje 5,23.
-                        // 0,12 je uz to i iOS vrednost (`ChessClockView.swift:278`).
-                        .background(ClockBarAccent.copy(alpha = 0.12f))
-                        .clickable { onPresetClick() }
-                        .padding(horizontal = DS.Space.l, vertical = DS.Space.s),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // `ClockBarAccent` (=`DarkColors.accent`) na sopstvenom @12% cipu:
-                    // isti par kao tekst odmah desno, vec izmeren i pokriven u
-                    // `ContrastTest.clockControlBarIsReadableOverFixedHalves`
-                    // ("akcent trake na sopstvenom @12% cipu").
-                    Icon(
-                        imageVector = Icons.Default.Timer,
-                        contentDescription = loc("Vremenska kontrola"),
-                        tint = ClockBarAccent,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = selectedPresetName,
-                        color = ClockBarAccent,
-                        // NALAZ: iOS cip vremenske kontrole crta na `.headline` = 17
-                        // (`Chessko/Views/ChessClockView.swift:275`). Ostaje `body`:
-                        // traka je uska i nosi jos dve kontrole, a 14-tier se po
-                        // presudi Task-a 2 razvrstava na `body`/`caption`.
-                        style = Type.body.copy(fontFeatureSettings = "tnum"),
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                IconButton(onClick = onInfoClick) {
-                    // `DarkColors.ink` direktno na traci (`ClockBarBackground`, bez
-                    // kruga iza sebe) — isti par kao „DarkColors.ink na traci" u
-                    // `ContrastTest.clockControlBarIsReadableOverFixedHalves` (12,929).
-                    // Pre ove izmene je `ℹ️` bio pun-kolor emoji glif; Skia za takve
-                    // glifove IGNORISE `color=` teksta, pa je zatecen `color = DS.accent`
-                    // izgledao kao da mehanizam radi — nije radio nikad. Sa pravom
-                    // ikonom `tint` sad stvarno boji glif.
-                    //
-                    // `Outlined`, NE `Default` (= `Filled`), i to je jedina namerna
-                    // zamena varijante na celoj grani. `Icons.Default.Info` je pun
-                    // disk sa izrezanim „i": na 20dp u `DarkColors.ink` (`#EEF1F7`)
-                    // to je najsvetlija puna povrsina na celoj traci — teza i od
-                    // primarnog cipa vremenske kontrole odmah levo, dok su × i ↻
-                    // konturni glifovi u prigusenim krugovima. Pomoc je najmanje
-                    // vazna kontrola u redu, pa ne sme da bude najglasnija.
-                    // `Outlined` daje isti siluet i isti gabarit uz tezinu poteza
-                    // koja se poklapa sa susedima; par boja je NEPROMENJEN
-                    // (`DarkColors.ink` na `ClockBarBackground` = 12,929), pa ga i
-                    // dalje pokriva `clockControlBarIsReadableOverFixedHalves`.
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = loc("Objašnjenje pravila"),
-                        tint = DarkColors.ink,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        } else {
-            IconButton(
-                onClick = onPlayPauseClick,
-                modifier = Modifier
-                    .size(52.dp)
-                    .background(ClockBarAccent, CircleShape)
-            ) {
-                // `DarkColors.onAccent` (fiksno, NE `DS.onAccent` — taj prati temu
-                // preko `DS.accent`, dok je krug ovde uvek `ClockBarAccent` =
-                // `DarkColors.accent`) na `ClockBarAccent`: 8,53:1. Bela bi ovde
-                // pala na 2,22:1 — `DarkColors.accent` je svetloplav, ne taman.
-                // Isto kao `ℹ️` pre ove izmene: `▶️`/`⏸️` su bili pun-kolor emoji
-                // glifovi, pa je zatecen `color = DS.onAccent` bio mrtav — Skia
-                // ignorise `color=` za takve glifove. Nov par, vidi
-                // `ContrastTest.clockPlayPauseIconIsReadableOnItsAccentCircle`.
-                Icon(
-                    imageVector = if (isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                    contentDescription = loc(if (isPaused) "Pusti sat" else "Pauziraj sat"),
-                    tint = DarkColors.onAccent,
-                    modifier = Modifier.size(24.dp)
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .then(
+                    if (hasStarted) Modifier
+                    else Modifier.clickable(role = Role.Button, onClick = onPresetClick)
                 )
-            }
-        }
-
-        // Reset Button
-        val canReset = hasStarted || p1Time != baseSeconds
-        // ONEMOGUCENO STANJE: `tint`, ne `Modifier.alpha` na celom dugmetu.
-        //
-        // Pre ove izmene glif je bio pun-kolor emoji (🔄), koji Skia
-        // IGNORISE za `color=`, pa je zatecen kod razlikovao stanja jedino preko
-        // `Modifier.alpha` na celom dugmetu (jedini sloj koji deluje i na emoji) —
-        // ali je to dimovalo i krug ISPOD glifa. Sa pravim vektorom `tint` sad
-        // stvarno boji glif, pa je pitanje ponovo otvoreno: ostaje li M3-standardni
-        // `alpha(0.38f)` ili se prelazi na par tinta (`DarkColors.ink` /
-        // `DarkColors.inkMuted`), isto kao ostala dugmad na grani (`DS.ink`/
-        // `DS.inkMuted`, npr. traka pregleda partije u `MainActivity.kt`)?
-        //
-        // IZMERENO (formula identicna `ContrastTest`-u), oba para nad STVARNOM
-        // podlogom (`ClockBarWell` — belo@12% preko `ClockBarBackground`):
-        //   `alpha(0.38f)` na celom dugmetu: krug se sam utopi u traku (1,15:1 —
-        //     nevidljiv kao krug), a glif nad TIM utopljenim krugom pada na 2,75:1 —
-        //     ispod WCAG-ovog ne-tekstualnog praga od 3:1 (onemoguceno dugme je
-        //     tehnicki izuzeto od tog praga, ali cilj je da SE VIDI da dugme postoji).
-        //   `tint = DarkColors.inkMuted`, krug NETAKNUT (i dalje pun `ClockBarWell`):
-        //     3,26:1 — iznad praga, i krug ostaje jasno ocrtan umesto da nestane.
-        // Odabran je `tint`: jedini od ova dva koji stvarno prelazi 3:1, i jedini
-        // koji ne gasi i sam krug — dugme se vidi kao POSTOJECE ali neaktivno,
-        // ne kao da je nestalo. `Modifier.alpha` je uklonjen u celosti (import
-        // `androidx.compose.ui.draw.alpha` vise nije potreban nigde u fajlu).
-        // Vidi `ContrastTest.clockRoundButtonIconsAreReadable` (omoguceno,
-        // deljeno sa dugmetom „Zatvori") i `clockResetIconDisabledStateIsReadable`
-        // (onemoguceno, nov par).
-        IconButton(
-            onClick = onResetClick,
-            enabled = canReset,
-            modifier = Modifier
-                .size(44.dp)
-                .background(ClockBarWell, CircleShape)
+                .clearAndSetSemantics {
+                    contentDescription = presetDescription
+                    if (!hasStarted) role = Role.Button
+                },
+            contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = loc("Resetuj sat"),
-                tint = if (canReset) DarkColors.ink else DarkColors.inkMuted,
-                modifier = Modifier.size(18.dp)
+            Text(
+                text = presetName.replace(" ", "").replace("\u00A0", ""),
+                color = DarkColors.ink,
+                style = Type.latinSerif(ClockPresetSize),
+                maxLines = 1
             )
         }
+
+        if (hasStarted) {
+            BarButton(
+                if (isPaused) "pusti" else "pauza",
+                loc(if (isPaused) "Pusti sat" else "Pauziraj sat"),
+                onPlayPauseClick
+            )
+        } else {
+            BarButton("info", loc("Objašnjenje pravila"), onInfoClick)
+        }
+
+        BarButton("ponovo", loc("Resetuj sat"), onResetClick, enabled = canReset)
+    }
+}
+
+/** Ikona sama na traci: dodir 48, opis na ikoni. */
+@Composable
+private fun BarButton(icon: String, description: String, onClick: () -> Unit, enabled: Boolean = true) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(48.dp).alpha(if (enabled) 1f else CLOCK_DISABLED_ALPHA)
+    ) {
+        DSIcon(icon, tint = DarkColors.ink, contentDescription = description)
     }
 }
 
@@ -634,7 +517,7 @@ fun PresetChooserDialog(
                     // Naslov dijaloga -> `heading`.
                     style = Type.heading,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
                     textAlign = TextAlign.Center
                 )
 
@@ -719,11 +602,11 @@ fun PresetChooserDialog(
                                         // (5,63 / 5,47 na `surface`), sakrivena od citaca
                                         // ekrana — podnaslov ispod to vec kaze recima
                                         // („Zvanicni svetski blic", „Turniri kandidata / FIDE").
-                                        Icon(
-                                            imageVector = Icons.Default.Star,
-                                            contentDescription = null,
-                                            tint = DS.inkMuted,
-                                            modifier = Modifier.size(12.dp)
+                                        Text(
+                                            text = "★",
+                                            color = DS.inkMuted,
+                                            style = Type.caption,
+                                            modifier = Modifier.clearAndSetSemantics { }
                                         )
                                     }
                                 }
@@ -738,12 +621,7 @@ fun PresetChooserDialog(
                             if (isSelected) {
                                 // Stanje nosi `selectable(selected = true)`; kvacica je
                                 // vizuelni par te semantike, pa bez opisa.
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = DS.accent,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                                DSIcon("kvacica", size = 20.dp, tint = DS.accent)
                             }
                         }
                     }
@@ -782,7 +660,7 @@ fun InfoDialog(onDismiss: () -> Unit) {
                     // Naslov dijaloga -> `heading`.
                     style = Type.heading,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
                     textAlign = TextAlign.Center
                 )
 
@@ -873,7 +751,7 @@ fun InfoCategorySection(
 private val CapsuleShape = RoundedCornerShape(50)
 
 private fun formatTime(seconds: Double): String {
-    if (seconds <= 0) return "00:00"
+    if (seconds <= 0) return "0:00"
     val totalMins = seconds.toInt() / 60
     val secs = seconds.toInt() % 60
     
@@ -881,15 +759,15 @@ private fun formatTime(seconds: Double): String {
         totalMins >= 60 -> {
             val hours = totalMins / 60
             val mins = totalMins % 60
-            String.format("%d:%02d:%02d", hours, mins, secs)
+            String.format(Locale.US, "%d:%02d:%02d", hours, mins, secs)
         }
         seconds < 10 -> {
             // Show tenths of a second if under 10 seconds for dramatic precision
             val tenths = ((seconds - seconds.toInt()) * 10).toInt()
-            String.format("%02d:%02d.%d", totalMins, secs, tenths)
+            String.format(Locale.US, "%d:%02d.%d", totalMins, secs, tenths)
         }
         else -> {
-            String.format("%02d:%02d", totalMins, secs)
+            String.format(Locale.US, "%d:%02d", totalMins, secs)
         }
     }
 }

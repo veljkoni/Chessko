@@ -48,23 +48,17 @@ struct TimeControlPreset: Identifiable, Hashable {
     }
 }
 
-/// Fiksno tamna traka između polovina sata (spec § 14), u OBE teme — iste vrednosti
-/// kao Android `ClockBarBackground` / `ClockBarWell` / `ClockBarAccent` i `DarkColors`
-/// članovi (`ChesskoAndroid/.../ui/ChessClockView.kt`). Traka dodiruje crnu polovinu
-/// odozgo i belu odozdo, pa prati STRANU sata, ne temu: sistemski materijal je u
-/// svetloj temi bio `#F4F5F5`, skoro ista boja kao bela polovina ispod.
-/// Pravilo „fiksna površina dobija fiksne članove": ni jedan `DS.*` token na traci —
-/// `DS.ink` svetle teme na `#1E293B` bi dao 1,19 : 1. Mereno (Android
-/// `ContrastTest.clockControlBarIsReadableOverFixedHalves`): ink na traci 12,93,
-/// accent 6,60, onAccent na accent 8,53, ink na krugu 8,87, inkMuted na krugu 3,26.
+/// Fiksno tamna traka između polovina sata, u OBE teme — iste vrednosti kao Android
+/// `ClockBarBackground` i `DarkColors.ink`. Traka dodiruje crnu polovinu odozgo i belu
+/// odozdo, pa prati STRANU sata, ne temu. Pravilo „fiksna površina dobija fiksne
+/// članove": na traci nema nijednog `DS.*` tokena (ink na traci 12,93 : 1).
 private enum ClockBar {
     static let background = Color(hex: "#1E293B")
-    static let well       = Color.white.opacity(0.12)
-    static let accent     = Color(hex: "#8FAEF0") // DarkColors.accent
     static let ink        = Color(hex: "#EEF1F7") // DarkColors.ink
-    static let inkMuted   = Color(hex: "#8B93A7") // DarkColors.inkMuted
-    static let onAccent   = Color(hex: "#0B1022") // DarkColors.onAccent
 }
+
+/// Akcent na beloj polovini: svetli `accent`, fiksno (ista priča kao traka).
+private let clockWhiteHalfAccent = Color(hex: "#2E4A8A")
 
 struct ChessClockView: View {
     @Environment(\.dismiss) private var dismiss
@@ -100,6 +94,7 @@ struct ChessClockView: View {
     @State private var hasStarted = false
     @State private var showInfoSheet = false
     @State private var showPresetSheet = false
+    @Environment(\.verticalSizeClass) private var vSize
 
     private let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
 
@@ -217,137 +212,136 @@ struct ChessClockView: View {
             }
         }
 
+        let color: PieceColor = playerNumber == 1 ? .white : .black
+        let isTurn = activePlayer == playerNumber
+        // Aktivna bela polovina: „na potezu" u akcentu, kao na slici.
+        let labelColor = isTurn && playerNumber == 1 && !isTimeOut ? clockWhiteHalfAccent : textColor
+
         return ZStack {
+            // Polovina ide do ivica ekrana; cifre ostaju u bezbednoj zoni.
             bgColor
+                .ignoresSafeArea(edges: isRotated ? [.top, .horizontal] : [.bottom, .horizontal])
                 .animation(.easeInOut(duration: 0.2), value: isActive)
                 .animation(.easeInOut(duration: 0.2), value: isTimeOut)
 
-            VStack(spacing: 12) {
+            VStack(spacing: 6) {
+                // Cifre jednake širine (Fraunces), pa se pri otkucavanju ne pomeraju;
+                // duže vreme (H:MM:SS, desetinke) se smanjuje da stane.
+                Text(formatTime(timeLeft))
+                    .font(.dsClock(112))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
+                    .foregroundStyle(textColor)
+
                 if isTimeOut {
                     Text(Loc("Vreme je isteklo!"))
-                        .font(.headline.weight(.semibold))
+                        .font(.dsHeading)
                         .foregroundStyle(textColor)
+                        .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 6)
                         .background(textColor.opacity(0.1), in: Capsule())
                 } else {
-                    if !hasStarted {
-                        Text(Loc(selectedPreset.subtitle))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(subtextColor)
-                    } else {
-                        Text(LocF("Poteza: %d", moves))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(subtextColor)
-                    }
+                    Text(isTurn ? Loc(playerNumber == 1 ? "Beli je na potezu" : "Crni je na potezu")
+                                : color.srbAdjective.capitalized)
+                        .font(.dsBody.weight(isTurn ? .semibold : .regular))
+                        .foregroundStyle(labelColor)
+                    Text(hasStarted ? LocF("Poteza: %d", moves) : Loc(selectedPreset.subtitle))
+                        .font(.dsFootnote)
+                        .foregroundStyle(subtextColor)
                 }
-
-                // Spec § 14: SF Pro sa `.monospacedDigit()` (tabularne cifre, bez
-                // precrtane nule SF Mono-a) — Android isto: Roboto + `tnum`.
-                // Boje polovina se ne diraju.
-                Text(formatTime(timeLeft))
-                    .font(.system(size: 86, weight: .bold).monospacedDigit())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .foregroundStyle(textColor)
             }
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, DS.Space.l)
+            .padding(.vertical, DS.Space.s)
             .rotationEffect(.degrees(isRotated ? 180 : 0))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { handleTap(playerNumber: playerNumber) }
     }
 
     // MARK: - Control Bar
 
+    /// Zatvori · vremenska kontrola · objašnjenje (pre starta) ili pusti/pauziraj ·
+    /// reset. Ikone bez podloga; dodir 44.
     private var controlBar: some View {
         let canReset = hasStarted || p1Time != Double(selectedPreset.baseMinutes * 60)
-        return HStack(spacing: 24) {
-            // Close Button
-            Button {
+        return HStack(spacing: DS.Space.s) {
+            barButton("zatvori", label: Loc("Zatvori")) {
                 Haptics.impact(.light)
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(ClockBar.ink)
-                    .padding(12)
-                    .background(ClockBar.well, in: Circle())
             }
-            .accessibilityLabel(Loc("Zatvori"))
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            // Time Selection (only if game hasn't started)
             if !hasStarted {
-                HStack(spacing: 8) {
-                    Button {
-                        Haptics.impact(.light)
-                        showPresetSheet = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "timer")
-                                .accessibilityHidden(true)
-                            Text(selectedPreset.displayName)
-                                .fontWeight(.semibold)
-                                .monospacedDigit()
-                        }
-                        .font(.headline)
-                        .foregroundStyle(ClockBar.accent)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        // 12 %: akcent trake na sopstvenom tintu 5,23 (Android isto).
-                        .background(ClockBar.accent.opacity(0.12), in: Capsule())
-                    }
+                Button {
+                    Haptics.impact(.light)
+                    showPresetSheet = true
+                } label: {
+                    presetName
+                }
+                .buttonStyle(DSPressableButtonStyle())
+                .accessibilityLabel(Loc("Vremenska kontrola"))
+                .accessibilityValue(selectedPreset.name)
+
+                Spacer(minLength: 0)
+
+                barButton("info", label: Loc("Objašnjenje pravila")) {
+                    Haptics.impact(.light)
+                    showInfoSheet = true
+                }
+            } else {
+                presetName
                     .accessibilityLabel(Loc("Vremenska kontrola"))
                     .accessibilityValue(selectedPreset.name)
 
-                    Button {
-                        Haptics.impact(.light)
-                        showInfoSheet = true
-                    } label: {
-                        Image(systemName: "info.circle")
-                            .font(.title2)
-                            .foregroundStyle(ClockBar.ink)
-                    }
-                    .accessibilityLabel(Loc("Objašnjenje pravila"))
-                }
-            } else {
-                // Play / Pause Button (when game has started)
-                Button {
+                Spacer(minLength: 0)
+
+                barButton(isPaused ? "pusti" : "pauza",
+                          label: Loc(isPaused ? "Pusti sat" : "Pauziraj sat")) {
                     Haptics.impact(.medium)
                     togglePause()
-                } label: {
-                    Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .font(.title)
-                        // Fiksni par trake: tamni `onAccent` na svetlom akcentu (8,53).
-                        .foregroundStyle(ClockBar.onAccent)
-                        .frame(width: 56, height: 56)
-                        .background(ClockBar.accent, in: Circle())
                 }
-                .accessibilityLabel(Loc(isPaused ? "Pusti sat" : "Pauziraj sat"))
             }
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            // Reset Button — onemogućeno stanje kroz boju glifa (inkMuted, 3,26),
-            // krug ostaje ceo; bez sistemskog zatamnjenja (isto kao Android).
-            Button {
+            barButton("ponovo", label: Loc("Resetuj sat"), enabled: canReset) {
                 Haptics.impact(.medium)
                 resetClock()
-            } label: {
-                Image(systemName: "arrow.clockwise")
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(canReset ? ClockBar.ink : ClockBar.inkMuted)
-                    .padding(12)
-                    .background(ClockBar.well, in: Circle())
             }
-            .buttonStyle(DSPressableButtonStyle())
-            .disabled(!canReset)
-            .accessibilityLabel(Loc("Resetuj sat"))
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 14)
-        .background(ClockBar.background)
+        .foregroundStyle(ClockBar.ink)
+        .padding(.horizontal, 16)
+        .frame(minHeight: vSize == .compact ? 56 : 76)
+        .background(ClockBar.background.ignoresSafeArea(edges: .horizontal))
         .environment(\.colorScheme, .dark)
+    }
+
+    private var presetName: some View {
+        Text(selectedPreset.name.replacingOccurrences(of: " ", with: ""))
+            .font(.dsLatinSerif(25, relativeTo: .title2))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+    }
+
+    private func barButton(_ icon: String, label: String, enabled: Bool = true,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            DSIcon(icon)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityLabel(label)
     }
 
     // MARK: - Logic Helpers
@@ -439,7 +433,7 @@ struct ChessClockView: View {
 
     private func formatTime(_ seconds: Double) -> String {
         if seconds <= 0 {
-            return "00:00"
+            return "0:00"
         }
         let totalMins = Int(seconds) / 60
         let secs = Int(seconds) % 60
@@ -451,9 +445,9 @@ struct ChessClockView: View {
         } else if seconds < 10 {
             // Show tenths of a second if under 10 seconds for dramatic precision
             let tenths = Int((seconds - Double(Int(seconds))) * 10)
-            return String(format: "%02d:%02d.%d", totalMins, secs, tenths)
+            return String(format: "%d:%02d.%d", totalMins, secs, tenths)
         } else {
-            return String(format: "%02d:%02d", totalMins, secs)
+            return String(format: "%d:%02d", totalMins, secs)
         }
     }
 }
@@ -637,8 +631,8 @@ struct ChessClockPresetSheet: View {
                         if preset.isOfficial {
                             // Zvanični FIDE format — podnaslov to već kaže rečima,
                             // pa je ★ za čitač ekrana suvišna (spec § 14).
-                            Image(systemName: "star.fill")
-                                .font(.caption2)
+                            Text(verbatim: "★")
+                                .font(.dsCaption)
                                 .foregroundStyle(DS.inkMuted)
                                 .accessibilityHidden(true)
                         }
@@ -649,10 +643,8 @@ struct ChessClockPresetSheet: View {
                 }
                 Spacer(minLength: 0)
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.dsBody.weight(.semibold))
+                    DSIcon("kvacica", size: 20)
                         .foregroundStyle(DS.accent)
-                        .accessibilityHidden(true)
                 }
             }
             .padding(DS.Space.m)

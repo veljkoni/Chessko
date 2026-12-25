@@ -58,7 +58,8 @@ fun MoveHistoryView(
     modifier: Modifier = Modifier,
     selectedMoveIndex: Int? = null,
     highlightsLastMoveWhenLive: Boolean = true,
-    onSelectMove: (Int) -> Unit = {}
+    // `null`: lista se samo cita (igra preko interneta).
+    onSelectMove: ((Int) -> Unit)? = null
 ) {
     val rowCount = (notations.size + 1) / 2
     val currentRow by rememberUpdatedState(ReviewPosition.listRow(selectedMoveIndex, notations.size))
@@ -131,7 +132,7 @@ fun MoveTableRow(
     row: Int,
     notations: List<String>,
     isSelected: (Int) -> Boolean,
-    onSelectMove: (Int) -> Unit,
+    onSelectMove: ((Int) -> Unit)?,
     moveClass: ((Int) -> MoveClass?)? = null,
     emphasizedPly: Int? = null
 ) {
@@ -157,7 +158,7 @@ fun MoveTableRow(
                 emphasized = emphasizedPly == whitePly,
                 analysis = moveClass != null,
                 moveClass = moveClass?.invoke(whitePly),
-                onClick = { onSelectMove(whitePly + 1) },
+                onClick = onSelectMove?.let { select -> { select(whitePly + 1) } },
                 modifier = Modifier.weight(1f)
             )
             if (blackPly < notations.size) {
@@ -168,7 +169,7 @@ fun MoveTableRow(
                     emphasized = emphasizedPly == blackPly,
                     analysis = moveClass != null,
                     moveClass = moveClass?.invoke(blackPly),
-                    onClick = { onSelectMove(blackPly + 1) },
+                    onClick = onSelectMove?.let { select -> { select(blackPly + 1) } },
                     modifier = Modifier.weight(1f)
                 )
             } else {
@@ -187,17 +188,17 @@ private fun MoveCell(
     emphasized: Boolean,
     analysis: Boolean,
     moveClass: MoveClass?,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val description = if (moveClass != null) "${moveClass.accessibilityName}, $label" else label
     Row(
         modifier = modifier
             .heightIn(min = MoveRowHeight)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = description
-                role = Role.Button
+                if (onClick != null) role = Role.Button
                 this.selected = selected
             },
         verticalAlignment = Alignment.CenterVertically

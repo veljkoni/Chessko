@@ -3,9 +3,8 @@ package com.veljkoni.chessko
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.veljkoni.chessko.ui.PathSceneColors
-import com.veljkoni.chessko.ui.ClockBarAccent
+import com.veljkoni.chessko.ui.CLOCK_DISABLED_ALPHA
 import com.veljkoni.chessko.ui.ClockBarBackground
-import com.veljkoni.chessko.ui.ClockBarWell
 import com.veljkoni.chessko.ui.theme.ChesskoColors
 import com.veljkoni.chessko.ui.theme.DarkColors
 import com.veljkoni.chessko.ui.theme.LightColors
@@ -51,16 +50,6 @@ class ContrastTest {
         green = alpha * top.green + (1f - alpha) * bottom.green,
         blue = alpha * top.blue + (1f - alpha) * bottom.blue
     )
-
-    /**
-     * Kompozit koji alfu CITA sa samog tokena umesto da je ponavlja brojem.
-     *
-     * Bez ovoga su testovi sata pisali `over(Color.White, 0.12f, ClockBarBackground)` —
-     * rucnu kopiju `ClockBarWell`-a, ciji doc-komentar otvoreno bira izmedju 6% i 12%.
-     * Promena te alfe bi menjala ekran a testovi bi ostali zeleni nad starom vrednoscu:
-     * merili bi kopiju jednog clana para, ne sam par.
-     */
-    private fun over(top: Color, bottom: Color): Color = over(top, top.alpha, bottom)
 
     /** Par bez palete iza sebe — za fiksne boje sata, koje nisu ni u jednoj temi. */
     private fun checkPair(name: String, fg: Color, bg: Color, min: Double) {
@@ -351,80 +340,17 @@ class ContrastTest {
         checkPair("sav traka/bela mirna polovina", bar, Color(0xFFE5E5EA), 3.0)
         checkPair("sav traka/bela polovina u isteku", bar, Color(0xFFFADAD8), 3.0)
 
-        // Sadrzaj NA traci. `DS.ink` bi ovde u svetloj temi dao 1,19 — zato `DarkColors`.
-        // Faza 8, Task 1: ovaj par (`DarkColors.ink`/`bar`) je i tint `ℹ️` ->
-        // `Icons.Default.Info` dugmeta (sedi direktno na traci, bez kruga iza sebe).
+        // Sadrzaj NA traci (ikone i „3+2"). `DS.ink` bi ovde u svetloj temi dao 1,19 —
+        // zato `DarkColors`.
         checkPair("DarkColors.ink na traci", DarkColors.ink, bar, 4.5)
-        checkPair("akcent trake na traci", ClockBarAccent, bar, 4.5)
-        // Cip vremenske kontrole crta akcent na SOPSTVENOM tintu preko trake i
-        // zato ostaje @12% (iOS vrednost), 5,23.
-        // Faza 8, Task 1: isti par je i tint `⏱️` -> `Icons.Default.Timer` ikone u
-        // istom cipu (crta se u istoj boji kao tekst do sebe).
-        checkPair("akcent trake na sopstvenom @12%% cipu",
-            ClockBarAccent, over(ClockBarAccent, 0.12f, bar), 4.5)
-
-        // Negativna polovina, kao `plainWhiteWouldFailOnTheDarkAccent`: dokaz da
-        // `DarkColors` ovde NIJE stvar ukusa nego jedina vrednost koja radi.
-        val svetliAkcentNaTraci = contrast(LightColors.accent, bar)
-        assertTrue(
-            "svetli akcent na traci daje %.3f — da je >= 4.5, traka bi smela `DS.accent`"
-                .format(svetliAkcentNaTraci),
-            svetliAkcentNaTraci < 4.5
-        )
     }
 
-    /**
-     * Faza 8, Task 1: emoji -> Material ikone na sahovskom satu. Dva dugmeta dele
-     * ISTI krug (`ClockBarWell` — belo@12% preko `ClockBarBackground`) i ISTI
-     * omoguceni tint (`DarkColors.ink`): dugme „Zatvori" (uvek omoguceno) i dugme
-     * za resetovanje sata u omogucenom stanju. Fiksan par, isti u obe teme jer ni
-     * jedan clan nije adaptivan token.
-     *
-     * Info dugme (`ℹ️` -> `Icons.Default.Info`) sedi direktno na traci, bez kruga
-     * iza sebe — ISTI par kao „DarkColors.ink na traci" u
-     * `clockControlBarIsReadableOverFixedHalves` iznad (12,929), pa ne dobija
-     * sopstvenu tvrdnju ovde; ovaj komentar ga imenuje kao drugog potrosaca.
-     */
-    @Test
-    fun clockRoundButtonIconsAreReadable() {
-        val well = over(ClockBarWell, ClockBarBackground)
-        checkPair("DarkColors.ink na dugmetu (Zatvori / Resetuj, omoguceno)",
-            DarkColors.ink, well, 4.5)
-    }
-
-    /**
-     * Faza 8, Task 1: onemoguceno stanje dugmeta za resetovanje sata. Vidi
-     * obrazlozenje `tint` naspram `Modifier.alpha` u komentaru uz samo dugme
-     * (`ChessClockView.kt`, `ControlBar`). Prag je WCAG-ov ne-tekstualni 3:1 —
-     * onemoguceni kontroli tehnicki nije potreban, ali je ovde ipak dostignut, za
-     * razliku od odbacene `alpha(0.38f)` alternative (izmereno 2,75:1).
-     */
+    /** Onemoguceno „resetuj": ista ikona na [CLOCK_DISABLED_ALPHA] preko trake. */
     @Test
     fun clockResetIconDisabledStateIsReadable() {
-        val well = over(ClockBarWell, ClockBarBackground)
-        checkPair("DarkColors.inkMuted na dugmetu (Resetuj, onemoguceno)",
-            DarkColors.inkMuted, well, 3.0)
-    }
-
-    /**
-     * Faza 8, Task 1: dugme pusti/pauziraj (`▶️`/`⏸️` -> `Icons.Default.PlayArrow`/
-     * `Pause`). Krug je `ClockBarAccent` (= `DarkColors.accent`, FIKSNO — ne
-     * `DS.accent`, koji bi ovde bio pogresan jer krug ne prati temu). Tint je zato
-     * `DarkColors.onAccent`, ne adaptivni `DS.onAccent`: ta dva se ovde slucajno
-     * poklapaju brojcano (oba `#0B1022`), ali `DS.onAccent` bi bio POGRESAN IZBOR —
-     * prati `DS.accent`, koji se menja sa temom, dok se krug ovde NE menja.
-     */
-    @Test
-    fun clockPlayPauseIconIsReadableOnItsAccentCircle() {
-        checkPair("DarkColors.onAccent na ClockBarAccent (pusti/pauziraj)",
-            DarkColors.onAccent, ClockBarAccent, 4.5)
-        // Negativna polovina, isti obrazac kao `plainWhiteWouldFailOnTheDarkAccent`:
-        // dokaz da `DarkColors.onAccent` ovde NIJE proizvoljan izbor.
-        val bela = contrast(Color.White, ClockBarAccent)
-        assertTrue(
-            "bela na ClockBarAccent daje %.2f — da je >= 4.5, DarkColors.onAccent ne bi bio potreban"
-                .format(bela),
-            bela < 4.5
+        checkPair(
+            "DarkColors.ink na 45%% (Resetuj, onemoguceno)",
+            over(DarkColors.ink, CLOCK_DISABLED_ALPHA, ClockBarBackground), ClockBarBackground, 3.0
         )
     }
 

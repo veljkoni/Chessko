@@ -13,13 +13,8 @@ import java.io.File
  */
 class TypographyScaleTest {
 
-    /**
-     * Jedan izuzetak, i to po VREDNOSTI a ne po fajlu: cifre sata (`72.sp`) nisu tekst
-     * nego prikaz vremena i imaju sopstveni registar — iOS ih drzi na 86pt iz istog
-     * razloga. Ostali tekst u `ChessClockView.kt` (14/13/16/11) JESTE hrom i tokenizuje
-     * se normalno, pa izuzimanje celog fajla ne bi bilo tacno.
-     */
-    private val allowed = setOf("ChessClockView.kt:fontSize = 72.sp")
+    /** Izuzetaka trenutno nema (cifre sata idu kroz `Type.clock`). */
+    private val allowed = emptySet<String>()
 
     @Test
     fun noScreenHardcodesFontSize() {

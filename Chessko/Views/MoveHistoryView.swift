@@ -168,6 +168,8 @@ struct MoveTable: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cls.map { "\($0.accessibilityName), \(moveLabel)" } ?? moveLabel)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        // Lista bez radnje (igra preko interneta) nije dugme ni za čitač ekrana.
+        .accessibilityRemoveTraits(onSelectMove == nil ? .isButton : [])
     }
 }
 
