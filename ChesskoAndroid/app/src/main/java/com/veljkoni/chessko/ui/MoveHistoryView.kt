@@ -126,7 +126,6 @@ fun MoveHistoryView(
  * @param moveClass klasa poteza po polutezu (od 0). Kad postoji (Analiza): oznaka stoji iza
  *   notacije, a izabran potez je podebljan na `selectionTint`, ne `warning` — tamo ta boja
  *   vec znaci netacnost i gresku.
- * @param emphasizedPly polutez koji je podebljan i kad nije izabran (prelomni).
  */
 @Composable
 fun MoveTableRow(
@@ -134,8 +133,7 @@ fun MoveTableRow(
     notations: List<String>,
     isSelected: (Int) -> Boolean,
     onSelectMove: ((Int) -> Unit)?,
-    moveClass: ((Int) -> MoveClass?)? = null,
-    emphasizedPly: Int? = null
+    moveClass: ((Int) -> MoveClass?)? = null
 ) {
     val number = row + 1
     val whitePly = row * 2
@@ -156,7 +154,6 @@ fun MoveTableRow(
                 notation = locMove(notations[whitePly]),
                 label = "$number. ${locMove(notations[whitePly])}",
                 selected = isSelected(whitePly),
-                emphasized = emphasizedPly == whitePly,
                 analysis = moveClass != null,
                 moveClass = moveClass?.invoke(whitePly),
                 onClick = onSelectMove?.let { select -> { select(whitePly + 1) } },
@@ -167,7 +164,6 @@ fun MoveTableRow(
                     notation = locMove(notations[blackPly]),
                     label = "$number… ${locMove(notations[blackPly])}",
                     selected = isSelected(blackPly),
-                    emphasized = emphasizedPly == blackPly,
                     analysis = moveClass != null,
                     moveClass = moveClass?.invoke(blackPly),
                     onClick = onSelectMove?.let { select -> { select(blackPly + 1) } },
@@ -186,7 +182,6 @@ private fun MoveCell(
     notation: String,
     label: String,
     selected: Boolean,
-    emphasized: Boolean,
     analysis: Boolean,
     moveClass: MoveClass?,
     onClick: (() -> Unit)?,
@@ -222,7 +217,7 @@ private fun MoveCell(
                 text = notation,
                 style = style.copy(
                     color = if (selected && !analysis) DS.warning else DS.ink,
-                    fontWeight = if (selected || emphasized) FontWeight.Bold else FontWeight.Medium
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                 ),
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = style.fontSize * 0.6f, maxFontSize = style.fontSize),

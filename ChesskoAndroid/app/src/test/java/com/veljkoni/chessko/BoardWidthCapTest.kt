@@ -36,7 +36,10 @@ class BoardWidthCapTest {
         "src/main/java/com/veljkoni/chessko/MainActivity.kt",
         "src/main/java/com/veljkoni/chessko/ui/PuzzleView.kt",
         "src/main/java/com/veljkoni/chessko/ui/StepGameView.kt",
-        "src/main/java/com/veljkoni/chessko/ui/StepPracticeView.kt"
+        "src/main/java/com/veljkoni/chessko/ui/StepPracticeView.kt",
+        // Od 2.8: tabla u analizi i vezba sopstvenih gresaka.
+        "src/main/java/com/veljkoni/chessko/ui/AnalysisView.kt",
+        "src/main/java/com/veljkoni/chessko/ui/MistakePracticeView.kt"
     )
 
     /** Poziv zajednicke funkcije `boardSide(` — ne `stepBoardSide(`. */
@@ -101,7 +104,10 @@ class BoardWidthCapTest {
             ),
             ui + "StepGameView.kt" to listOf(derived, "fullBleed = fullBleed"),
             ui + "StepPracticeView.kt" to listOf(derived, "fullBleed = fullBleed"),
-            ui + "OnlineGameView.kt" to listOf(derived, "fullBleed = fullBleed")
+            ui + "OnlineGameView.kt" to listOf(derived, "fullBleed = fullBleed"),
+            // Obe crtaju kroz `AnalysisBoard`, koji `fullBleed` predaje `BoardView`-u.
+            ui + "AnalysisView.kt" to listOf(derived, "fullBleed = fullBleed"),
+            ui + "MistakePracticeView.kt" to listOf(derived, "PracticeBoard(viewModel, fullBleed,", "fullBleed = fullBleed")
         )
         for ((path, expected) in callSites) {
             val src = read(path)

@@ -4,15 +4,34 @@ import com.veljkoni.chessko.logic.locPercent
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locMove
 import com.veljkoni.chessko.logic.locPlural
-import com.veljkoni.chessko.logic.EvaluationLabel
 import com.veljkoni.chessko.models.BeginnerExplanation
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import com.veljkoni.chessko.logic.AnalysisInput
+import com.veljkoni.chessko.logic.GameArchive
+import com.veljkoni.chessko.logic.SettingsManager
+import com.veljkoni.chessko.logic.locF
+import com.veljkoni.chessko.models.ChessMove
+import com.veljkoni.chessko.models.GameState
+import com.veljkoni.chessko.models.MistakeDetail
+import com.veljkoni.chessko.models.MistakeReason
+import com.veljkoni.chessko.models.MoveClass
+import com.veljkoni.chessko.models.PieceColor
+import com.veljkoni.chessko.models.Position
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
 import com.veljkoni.chessko.ui.theme.DSRowDivider
@@ -33,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,8 +60,6 @@ import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.AnalysisError
 import com.veljkoni.chessko.viewmodels.AnalysisViewModel
-import com.veljkoni.chessko.viewmodels.GameViewModel
-import kotlin.math.max
 
 // MARK: - Ekran analize partije (Faza 6e, Task 5)
 //
@@ -67,131 +82,210 @@ import kotlin.math.max
 // cekao da se svih ~N pretraga zavrsi pre nego sto AI odigra prvi potez —
 // `StockfishEngine` je `object` sa JEDNIM `searchMutex`-om.
 //
-// **Izgled „Vece".** Bez kartica: tacnost oba igraca kao veliki serif brojevi,
-// prelomni potez u traci `surface` preko cele sirine („Pogledaj na tabli"), pa
-// tabela poteza (`MoveTableRow`, `MoveHistoryView.kt`) u istom skrolu. Klasa poteza
-// je simbol u boji porodice iza poteza; `DS.accent` se za klasu NE koristi.
-// Tacnost ispod `GameAnalysis.MIN_MOVES_FOR_ACCURACY` sopstvenih poteza je „—" uz
-// napomenu. iOS: `Chessko/Views/AnalysisView.swift`, ista pravila.
+// **Izgled „Vece".** Tacnost oba igraca kao veliki serif brojevi, pa tabla sa izabranim
+// potezom, objasnjenje i tabela poteza u istom skrolu. Strelice ‹ › idu kroz greske igraca;
+// dodir na potez u tabeli bira taj potez na tabli. Klasa poteza je simbol u boji porodice
+// iza poteza; `DS.accent` se za klasu NE koristi. Tacnost ispod
+// `GameAnalysis.MIN_MOVES_FOR_ACCURACY` sopstvenih poteza je „—" uz napomenu.
 
 @Composable
-fun AnalysisView(
-    viewModel: GameViewModel,
-    onClose: () -> Unit,
-    // Samo ekran Igra ume da pokaze poziciju iz pregleda. Korak Puta i partija preko
-    // interneta crtaju kraj partije, pa tu potezi i „Pogledaj na tabli" nisu dugmad.
-    opensBoard: Boolean = true
-) {
+fun AnalysisView(input: AnalysisInput, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val archive = remember { GameArchive.getInstance(context) }
     val analysisViewModel = remember { AnalysisViewModel() }
 
     // Analiza od desetina pozicija ne sme da nastavi da melje kad ekran
-    // nestane — vidi doc-komentar klase iznad.
+    // nestane — vidi doc-komentar iznad.
     DisposableEffect(Unit) {
         onDispose { analysisViewModel.cancel() }
     }
-
-    LaunchedEffect(Unit) {
-        analysisViewModel.start(
-            states = viewModel.allHistoryStates,
-            notations = viewModel.gameState.moveNotations
-        )
-    }
-
-    // Broj pozicija za prikaz napretka „N / M" — snimljen jednom pri otvaranju
-    // ekrana (partija se ne menja dok je analiza otvorena).
-    val total = remember { max(1, viewModel.allHistoryStates.size) }
+    LaunchedEffect(Unit) { analysisViewModel.start(input, archive) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(DS.ground)
     ) {
-        DSScreenBar(
-            title = {
-                Text(
-                    text = loc("Analiza partije"),
-                    color = DS.ink,
-                    style = Type.heading,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() }
-                )
-            },
-            trailing = { DSBarButton("zatvori", loc("Zatvori"), onClose) }
-        )
-
-        val analysis = analysisViewModel.analysis
-        val error = analysisViewModel.error
-        val notations = viewModel.gameState.moveNotations
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = DS.Space.xl),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            when {
-                error != null -> ReadableColumn {
-                    ErrorMessage(error)
-                    // Bez motora ponovni pokusaj ne pomaze.
-                    if (notations.isNotEmpty() && error != AnalysisError.ENGINE_UNAVAILABLE) {
-                        PuzzleButton(
-                            icon = "ponovo",
-                            label = loc("Pokušaj ponovo"),
-                            primary = true,
-                            onClick = {
-                                analysisViewModel.start(states = viewModel.allHistoryStates, notations = notations)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+        AnalysisTitleBar(loc("Analiza partije"), onClose)
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val analysis = analysisViewModel.analysis
+            val error = analysisViewModel.error
+            val scroll = rememberScrollState()
+            val isTablet = isTabletWindow()
+            val isLandscape = maxWidth > maxHeight
+            // Pejzaz na telefonu: tabla ne sme da pojede ceo ekran.
+            val side = boardSide(
+                maxWidth, maxHeight, isTablet, isLandscape,
+                phoneHeightReserve = if (isLandscape) 40.dp else 0.dp
+            ).coerceIn(minOf(220.dp, maxWidth), ReadableWidth)
+            val fullBleed = side >= maxWidth - 0.5.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(bottom = DS.Space.xl),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                when {
+                    error != null -> ReadableColumn {
+                        ErrorMessage(error)
+                        // Partija bez poteza i aplikacija bez motora nemaju sta da pokusaju ponovo.
+                        if (input.replay.moves.isNotEmpty() && error != AnalysisError.ENGINE_UNAVAILABLE) {
+                            PuzzleButton(
+                                icon = "ponovo",
+                                label = loc("Pokušaj ponovo"),
+                                primary = true,
+                                onClick = { analysisViewModel.start(input, archive) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
-                }
-                analysis != null -> {
-                    ReadableColumn { AccuracySection(analysis) }
-                    analysis.turningPoint?.let { tp ->
-                        TurningPointBand(
-                            move = tp,
-                            onOpen = if (opensBoard) ({ open(viewModel, tp, onClose) }) else null
-                        )
+                    analysis != null -> {
+                        AnalysisResult(input, analysis, analysisViewModel.details, side, fullBleed, scroll)
                     }
-                    ReadableColumn {
-                        AnalysisMoveList(
-                            analysis = analysis,
-                            selectedMoveIndex = viewModel.viewingMoveIndex,
-                            onSelectMove = if (opensBoard) ({ index -> // broj odigranih poluteza (ply + 1)
-                                viewModel.goToMove(index)
-                                onClose()
-                            }) else null
-                        )
+                    else -> ReadableColumn {
+                        // Broj pozicija, ne poteza: motor trazi i pocetnu.
+                        val total = input.replay.states.size
+                        val done = (analysisViewModel.progress * total).roundToInt().coerceIn(0, total)
+                        RunningView(progress = analysisViewModel.progress, done = done, total = total)
                     }
-                }
-                else -> ReadableColumn {
-                    val done = (analysisViewModel.progress * total).toInt().coerceIn(0, total)
-                    RunningView(progress = analysisViewModel.progress, done = done, total = total)
                 }
             }
         }
     }
 }
 
+/** Naslov u sredini i „Zatvori" desno, isti na analizi, spisku gresaka i vezbi. */
+@Composable
+internal fun AnalysisTitleBar(title: String, onClose: () -> Unit) {
+    DSScreenBar(
+        title = {
+            Text(
+                text = title,
+                color = DS.ink,
+                style = Type.heading,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() }
+            )
+        },
+        trailing = { DSBarButton("zatvori", loc("Zatvori"), onClose) }
+    )
+}
+
+@Composable
+private fun ColumnScope.AnalysisResult(
+    input: AnalysisInput,
+    analysis: GameAnalysis,
+    details: List<MistakeDetail>,
+    side: Dp,
+    fullBleed: Boolean,
+    scroll: ScrollState
+) {
+    // Greske kroz koje idu strelice: igraceve, a u igri u dvoje obe strane.
+    val mistakes = remember(analysis) {
+        analysis.moves.filter {
+            (it.moveClass == MoveClass.MISTAKE || it.moveClass == MoveClass.BLUNDER) &&
+                (input.mine == null || it.byWhite == (input.mine == PieceColor.WHITE))
+        }
+    }
+    // Najgora greska igraca; bez nje prelomni potez, inace poslednji potez.
+    var ply by remember(analysis) {
+        mutableIntStateOf(
+            mistakes.maxByOrNull { it.cpLoss }?.ply ?: analysis.turningPoint?.ply ?: maxOf(0, analysis.moves.size - 1)
+        )
+    }
+    val move = analysis.moves.getOrNull(ply) ?: return
+    val detail = details.firstOrNull { it.ply == ply }
+    val scope = rememberCoroutineScope()
+    var boardTop by remember { mutableIntStateOf(0) }
+
+    ReadableColumn { AccuracySection(analysis) }
+
+    // Uz slab potez: pozicija pre njega i dve strelice. Uz ostale: pozicija posle poteza.
+    val state = input.replay.states[if (detail == null) ply + 1 else ply]
+    val played = DS.danger
+    val better = DS.success
+    AnalysisBoard(
+        state = state,
+        isFlipped = input.mine == PieceColor.BLACK,
+        lastMove = input.replay.moves.getOrNull(if (detail == null) ply else ply - 1),
+        arrows = detail?.let {
+            listOf(BoardArrow(it.played.from, it.played.to, played), BoardArrow(it.better.from, it.better.to, better))
+        } ?: emptyList(),
+        fullBleed = fullBleed,
+        modifier = Modifier
+            .onGloballyPositioned { boardTop = it.positionInParent().y.roundToInt() }
+            .size(side)
+    )
+
+    ReadableColumn {
+        Explanation(
+            move = move,
+            detail = detail,
+            mistakes = mistakes,
+            isTurningPoint = ply == analysis.turningPoint?.ply,
+            onSelect = { ply = it }
+        )
+        AnalysisMoveList(
+            analysis = analysis,
+            selectedPly = ply,
+            onSelect = {
+                ply = it
+                scope.launch { scroll.animateScrollTo(boardTop) }
+            }
+        )
+    }
+}
+
+/** Tabla sa podesavanjima igraca (tema, stil, koordinate); deli je i vezba gresaka. */
+@Composable
+internal fun AnalysisBoard(
+    state: GameState,
+    isFlipped: Boolean,
+    lastMove: ChessMove?,
+    fullBleed: Boolean,
+    modifier: Modifier = Modifier,
+    selected: Position? = null,
+    legalMoves: List<ChessMove> = emptyList(),
+    arrows: List<BoardArrow> = emptyList(),
+    onTap: ((Position) -> Unit)? = null
+) {
+    val context = LocalContext.current
+    val settings = remember { SettingsManager.getInstance(context) }
+    BoardView(
+        board = state.board,
+        isFlipped = isFlipped,
+        selectedPosition = selected,
+        legalMoves = legalMoves,
+        lastMove = lastMove,
+        gameStatus = state.status,
+        boardTheme = BoardTheme.entries.find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC,
+        pieceStyle = PieceStyle.entries.find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle,
+        showCoordinates = settings.showCoordinates,
+        showLastMoveHighlight = settings.showLastMoveHighlight,
+        showLegalMoves = settings.showLegalMoves,
+        allowsStyleSwipe = false,
+        fullBleed = fullBleed,
+        arrows = arrows,
+        interactive = onTap != null,
+        onTap = { onTap?.invoke(it) },
+        modifier = modifier
+    )
+}
+
+/** Sirina citljive kolone na tabletu; tabla nije sira od nje. */
+private val ReadableWidth = 600.dp
+
 /** Citljiva kolona: margine 20, na tabletu najvise 600, u sredini. */
 @Composable
 private fun ReadableColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
-            .widthIn(max = 600.dp)
+            .widthIn(max = ReadableWidth)
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
         content = content
     )
-}
-
-/// Otvara poziciju POSLE odigranog poteza u zatecenom review modu.
-/// `allHistoryStates` indeks je `ply + 1` jer je na indeksu 0 pocetna
-/// pozicija, pre ijednog poteza — isti obrazac kao iOS `open(_:)`.
-private fun open(viewModel: GameViewModel, move: AnalyzedMove, onClose: () -> Unit) {
-    viewModel.goToMove(move.ply + 1)
-    onClose()
 }
 
 // MARK: - Napredak
@@ -306,97 +400,115 @@ private fun AccuracyFigure(title: String, value: String, modifier: Modifier = Mo
     }
 }
 
-// MARK: - Prelomni potez
+// MARK: - Objasnjenje
 
-/** Recenica za pocetnika (§ 6). Strana je ona koja je odigrala potez. */
-private fun explanation(move: AnalyzedMove): String = when (val e = move.beginnerExplanation) {
-    is BeginnerExplanation.PawnsLost ->
-        if (move.byWhite) locPlural("Beli gubi oko %d piona prednosti.", e.pawns)
-        else locPlural("Crni gubi oko %d piona prednosti.", e.pawns)
-    BeginnerExplanation.MissedMate -> if (move.byWhite) loc("Beli propušta mat.") else loc("Crni propušta mat.")
-    BeginnerExplanation.AllowedMate -> if (move.byWhite) loc("Beli dozvoljava mat.") else loc("Crni dozvoljava mat.")
-}
-
-/**
- * Traka `surface` preko cele sirine: „Prelomni potez", potez sa oznakom, recenica za
- * pocetnika i „Pogledaj na tabli". Gubitak u pionima cuje samo citac ekrana.
- */
 @Composable
-private fun TurningPointBand(move: AnalyzedMove, onOpen: (() -> Unit)?) {
-    val loss = EvaluationLabel.loss(move.cpLoss)
-    val sentence = explanation(move)
-    val description = "${loc("Prelomni potez")}, ${move.moveClass.accessibilityName}, " +
-        "${locMove(move.displayNotation)}, $loss. $sentence" + if (onOpen != null) " ${loc("Pogledaj na tabli")}" else ""
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(DS.surface)
-            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
-            .clearAndSetSemantics {
-                contentDescription = description
-                if (onOpen != null) {
-                    role = Role.Button
-                    onClick { onOpen(); true }
-                }
-            },
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun Explanation(
+    move: AnalyzedMove,
+    detail: MistakeDetail?,
+    mistakes: List<AnalyzedMove>,
+    isTurningPoint: Boolean,
+    onSelect: (Int) -> Unit
+) {
+    val index = mistakes.indexOfFirst { it.ply == move.ply }
+    val label = when {
+        index >= 0 -> locF("Greška %d od %d", index + 1, mistakes.size)
+        isTurningPoint -> loc("Prelomni potez")
+        mistakes.isEmpty() -> loc("Bez većih grešaka")
+        else -> move.moveClass.accessibilityName
+    }
+    // Najmanja visina: da tabela ne skace dok se ide kroz greske.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = DS.Space.l).heightIn(min = 112.dp),
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
-        ReadableColumn {
-            Column(
-                modifier = Modifier.padding(vertical = DS.Space.l),
-                verticalArrangement = Arrangement.spacedBy(DS.Space.xs)
+        Column(
+            modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(text = label, color = DS.inkMuted, style = Type.footnote)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
             ) {
-                Text(text = loc("Prelomni potez"), color = DS.inkMuted, style = Type.footnote)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-                ) {
-                    Text(text = locMove(move.displayNotation), color = DS.ink, style = Type.screen)
-                    MoveClassBadge(move.moveClass, style = Type.heading)
-                }
-                Text(text = sentence, color = DS.ink, style = Type.body)
-                if (onOpen != null) Row(
-                    modifier = Modifier.padding(top = DS.Space.s),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-                ) {
-                    Text(
-                        text = loc("Pogledaj na tabli"),
-                        color = DS.accent,
-                        style = Type.body,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    DSIcon("desno", size = 18.dp, tint = DS.accent)
-                }
+                Text(text = locMove(move.displayNotation), color = DS.ink, style = Type.screen)
+                MoveClassBadge(move.moveClass, style = Type.heading)
+            }
+            Text(text = sentence(move, detail), color = DS.ink, style = Type.body)
+            if (detail != null) {
+                Text(
+                    text = locF("Bolje: %s", locMove(detail.betterNotation)),
+                    color = DS.success,
+                    style = Type.body,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        }
+        if (mistakes.size > 1 || (mistakes.size == 1 && index < 0)) {
+            Row(modifier = Modifier.offset(x = 12.dp)) {
+                StepArrow("levo", loc("Prethodna greška"), mistakes.lastOrNull { it.ply < move.ply }, onSelect)
+                StepArrow("desno", loc("Sledeća greška"), mistakes.firstOrNull { it.ply > move.ply }, onSelect)
             }
         }
     }
 }
 
+@Composable
+private fun StepArrow(icon: String, description: String, target: AnalyzedMove?, onSelect: (Int) -> Unit) {
+    IconButton(
+        onClick = { target?.let { onSelect(it.ply) } },
+        enabled = target != null,
+        modifier = Modifier.size(48.dp).alpha(if (target != null) 1f else 0.38f)
+    ) {
+        DSIcon(icon, tint = DS.accent, contentDescription = description)
+    }
+}
+
+/** Razlog ako je siguran; inace recenica za pocetnika, a dobar potez samo ime klase. */
+private fun sentence(move: AnalyzedMove, detail: MistakeDetail?): String {
+    detail?.reason?.let { return it.text }
+    when (move.moveClass) {
+        MoveClass.BEST, MoveClass.EXCELLENT, MoveClass.GOOD -> return move.moveClass.accessibilityName
+        MoveClass.INACCURACY, MoveClass.MISTAKE, MoveClass.BLUNDER -> Unit
+    }
+    return when (val e = move.beginnerExplanation) {
+        is BeginnerExplanation.PawnsLost ->
+            if (move.byWhite) locPlural("Beli gubi oko %d piona prednosti.", e.pawns)
+            else locPlural("Crni gubi oko %d piona prednosti.", e.pawns)
+        BeginnerExplanation.MissedMate -> if (move.byWhite) loc("Beli propušta mat.") else loc("Crni propušta mat.")
+        BeginnerExplanation.AllowedMate -> if (move.byWhite) loc("Beli dozvoljava mat.") else loc("Crni dozvoljava mat.")
+    }
+}
+
+/** Razlog recima. Ime figure stoji u nominativu, pa recenica radi za sve rodove i jezike. */
+private val MistakeReason.text: String
+    get() = when (this) {
+        is MistakeReason.AllowedMate -> locF("Protivnik sada matira u %d.", n)
+        is MistakeReason.MissedMate -> locF("Propušten mat u %d.", n)
+        is MistakeReason.Undefended -> locF("%s na %s ostaje bez odbrane.", loc(piece.srbName), square)
+        is MistakeReason.Underdefended -> locF("%s na %s nema dovoljno odbrane.", loc(piece.srbName), square)
+        is MistakeReason.AllowedFork -> locF("Dozvoljava viljušku: %s.", locMove(reply))
+        is MistakeReason.MissedCapture -> locF("Mogla je da se osvoji figura: %s na %s.", loc(piece.srbName), square)
+        MistakeReason.MissedFork -> loc("Propuštena je viljuška.")
+    }
+
 // MARK: - Lista poteza
 //
 // Ista tabela kao u Igri (broj · beli · crni), ali u skrolu ekrana — svi redovi, bez
-// unutrasnjeg skrola. Izabran je potez koji je korisnik vec otvorio u pregledu partije
-// (isti `viewingMoveIndex` kao u Igri); tap otvara potez na tabli.
+// unutrasnjeg skrola. Dodir bira potez na tabli iznad i vraca ekran na nju.
 
 @Composable
-private fun AnalysisMoveList(
-    analysis: GameAnalysis,
-    selectedMoveIndex: Int?,
-    onSelectMove: ((Int) -> Unit)?
-) {
+private fun AnalysisMoveList(analysis: GameAnalysis, selectedPly: Int, onSelect: (Int) -> Unit) {
     val classes = remember(analysis) { analysis.moves.associate { it.ply to it.moveClass } }
     val notations = remember(analysis) { analysis.moves.map { it.notation } }
-    Column(modifier = Modifier.fillMaxWidth().padding(top = DS.Space.s)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = DS.Space.l)) {
         repeat((notations.size + 1) / 2) { row ->
             MoveTableRow(
                 row = row,
                 notations = notations,
-                isSelected = { selectedMoveIndex == it + 1 },
-                onSelectMove = onSelectMove,
-                moveClass = { classes[it] },
-                emphasizedPly = analysis.turningPoint?.ply
+                isSelected = { selectedPly == it },
+                onSelectMove = { index -> onSelect(index - 1) }, // broj odigranih poluteza (ply + 1)
+                moveClass = { classes[it] }
             )
         }
     }

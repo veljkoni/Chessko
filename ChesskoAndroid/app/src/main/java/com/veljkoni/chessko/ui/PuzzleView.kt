@@ -1,6 +1,7 @@
 package com.veljkoni.chessko.ui
 
 import com.veljkoni.chessko.logic.BoardSizing
+import com.veljkoni.chessko.logic.GameArchive
 import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.logic.StatsManager
@@ -16,7 +17,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +33,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +63,13 @@ fun PuzzleView(
     // statistiku". Osvezava se SAMO kes, ne i zadatak: `loadDailyPuzzle()` bi
     // restartovao zadatak u toku, sto je vec jednom bio bug.
     LaunchedEffect(Unit) { viewModel.refreshPersistedProgress() }
+
+    var showMistakes by remember { mutableStateOf(false) }
+    if (showMistakes) {
+        FullScreenDestination(onDismiss = { showMistakes = false }) {
+            MistakesView(onClose = { showMistakes = false })
+        }
+    }
 
     val busy = viewModel.phase == PuzzlePhase.LOADING || viewModel.phase == PuzzlePhase.NETWORK_ERROR
 
@@ -92,6 +110,7 @@ fun PuzzleView(
                         PuzzleTitle(viewModel)
                         PuzzleNumbers(viewModel)
                         PuzzleActionsRow(viewModel)
+                        MistakesRow { showMistakes = true }
                     }
                 }
             }
@@ -160,14 +179,56 @@ fun PuzzleView(
                         ) { PuzzleNumbers(viewModel) }
                         Box(
                             modifier = Modifier
-                                .padding(top = chrome.actionsTop.dp, bottom = chrome.actionsBottom.dp)
+                                .padding(top = chrome.actionsTop.dp)
                                 .padding(horizontal = margin)
                                 .measured("actions")
                         ) { PuzzleActionsRow(viewModel) }
+                        Box(
+                            modifier = Modifier
+                                .padding(bottom = chrome.actionsBottom.dp)
+                                .padding(horizontal = margin)
+                                .measured("mistakes")
+                        ) { MistakesRow { showMistakes = true } }
                     }
                 }
             }
         }
+    }
+}
+
+/** Ulaz u „Moje greške": red cele sirine sa brojem za danas. */
+@Composable
+private fun MistakesRow(onClick: () -> Unit) {
+    val context = LocalContext.current
+    val due = remember { GameArchive.getInstance(context) }.due().size
+    val title = loc("Moje greške")
+    val state = if (due > 0) "${loc("Za danas")}: $due" else ""
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = title
+                stateDescription = state
+                role = Role.Button
+                onClick { onClick(); true }
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+    ) {
+        DSIcon("vezba", size = 20.dp, tint = DS.accent)
+        Text(
+            text = title,
+            color = DS.ink,
+            style = Type.body,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f)
+        )
+        if (due > 0) {
+            Text(text = "$due", color = DS.warning, style = Type.body, fontWeight = FontWeight.SemiBold)
+        }
+        DSIcon("desno", size = 18.dp, tint = DS.inkMuted)
     }
 }
 

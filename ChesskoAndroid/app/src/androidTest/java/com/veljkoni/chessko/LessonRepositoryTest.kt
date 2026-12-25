@@ -25,15 +25,13 @@ class LessonRepositoryTest {
                 val d = r.lesson(id, lang) ?: continue
                 assertTrue("prazna lekcija: $id.$lang", d.blocks.isNotEmpty())
                 // Broji se SAMO kad je dokument stvarno na trazenom jeziku.
-                // `lesson()` pada na `en` pa `sr`, pa bi golo brojanje dalo
-                // 6 lekcija x 8 jezika = 48, a fajlova ima 36: nove dve lekcije
-                // postoje samo na sr+en. Bez ove provere test broji uspehe
-                // rezervnog lanca kao da su prevodi.
+                // `lesson()` pada na `en` pa `sr`, pa bi golo brojanje sakrilo
+                // fajl koji nedostaje.
                 if (d.language == lang) parsed++
             }
         }
-        // 4 originalne lekcije x 8 jezika + 2 nove x 2 jezika = 36
-        assertEquals(36, parsed)
+        // 6 lekcija x 8 jezika
+        assertEquals(48, parsed)
     }
 
     @Test
@@ -54,9 +52,8 @@ class LessonRepositoryTest {
 
     @Test
     fun missingLanguageFallsBackToEnglishThenSerbian() {
-        // Nove lekcije idu samo na sr+en. Trazen francuski mora dati engleski,
-        // ne prazan ekran.
-        val d = repo().lesson("tactics", "fr")
+        // Jezik van spiska (spanski) mora dati engleski, ne prazan ekran.
+        val d = repo().lesson("tactics", "es")
         assertNotNull(d)
         assertEquals("en", d!!.language)
     }

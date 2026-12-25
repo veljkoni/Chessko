@@ -39,6 +39,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -144,6 +146,13 @@ fun BoardView(
      * zaobljenih uglova i okvira — inace bi uz ivicu ekrana ostala pruga.
      */
     fullBleed: Boolean = false,
+    /** Strelice iznad figura (analiza): odigran i bolji potez, sa bojom koju bira ekran. */
+    arrows: List<BoardArrow> = emptyList(),
+    /**
+     * `false`: tabla samo prikazuje (analiza) — nijedan dodir se ne trosi, pa skrol radi i
+     * kad prst krene sa figure, a citac ekrana polja ne najavljuje kao dugmad.
+     */
+    interactive: Boolean = true,
     onTap: (Position) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -214,7 +223,8 @@ fun BoardView(
                 // i dalje prati, ali se odustaje čim skrol preuzme pokret — vidi
                 // `PointerEventPass.Final` u petlji ispod za to ZAŠTO se
                 // odustajanje mora čitati na drugom prolazu.
-                .pointerInput(board, isFlipped, squareSizePx) {
+                .pointerInput(board, isFlipped, squareSizePx, interactive) {
+                    if (!interactive) return@pointerInput
                     awaitEachGesture {
                         // `requireUnconsumed = false`: `clickable` na samom polju
                         // troši `down` (tako Compose radi tap), a taj tap i dalje
@@ -460,12 +470,14 @@ fun BoardView(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clickable { onTap(pos) }
+                                .then(if (interactive) Modifier.clickable { onTap(pos) } else Modifier)
                         )
                     }
                 }
             }
         }
+
+        if (arrows.isNotEmpty()) BoardArrowsLayer(arrows, isFlipped)
 
         // Floating Piece Overlay during Drag & Drop
         if (draggedPiece != null) {
@@ -493,7 +505,43 @@ fun BoardView(
         }
 
         // Victory Confetti Overlay on Checkmate
-        ConfettiOverlay(isTriggered = gameStatus is GameStatus.Checkmate)
+        // Analiza (`interactive = false`) prikazuje i mat koji je igrac izgubio, pa se tu ne slavi.
+        ConfettiOverlay(isTriggered = interactive && gameStatus is GameStatus.Checkmate)
+        }
+    }
+}
+
+/** Strelica na tabli, u koordinatama table. iOS: `BoardArrow` (`Views/BoardArrows.swift`). */
+data class BoardArrow(val from: Position, val to: Position, val color: Color)
+
+/** Iste mere kao iOS `BoardArrowShape`, u udelima polja. Android tablu obilazi obrnuto, pa se okrece ovde. */
+@Composable
+private fun BoardArrowsLayer(arrows: List<BoardArrow>, isFlipped: Boolean) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val square = size.width / 8
+        fun center(p: Position): Offset {
+            val row = if (isFlipped) 7 - p.row else p.row
+            val col = if (isFlipped) 7 - p.col else p.col
+            return Offset((col + 0.5f) * square, (row + 0.5f) * square)
+        }
+        for (arrow in arrows) {
+            val a = center(arrow.from)
+            val b = center(arrow.to)
+            val direction = (b - a) / (b - a).getDistance().coerceAtLeast(1f)
+            val side = Offset(-direction.y, direction.x)
+            // Krece van sredine figure, vrh staje malo pre sredine polja.
+            val start = a + direction * (square * 0.3f)
+            val tip = b - direction * (square * 0.06f)
+            val neck = tip - direction * (square * 0.36f)
+            val half = side * (square * 0.075f)
+            val head = side * (square * 0.21f)
+            val path = Path().apply {
+                moveTo((start + half).x, (start + half).y)
+                for (p in listOf(neck + half, neck + head, tip, neck - head, neck - half, start - half)) lineTo(p.x, p.y)
+                close()
+            }
+            drawPath(path, arrow.color.copy(alpha = 0.92f))
+            drawPath(path, Color.Black.copy(alpha = 0.55f), style = Stroke(width = 1.dp.toPx(), join = StrokeJoin.Round))
         }
     }
 }

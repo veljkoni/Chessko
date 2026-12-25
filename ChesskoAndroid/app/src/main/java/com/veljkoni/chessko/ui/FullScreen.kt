@@ -151,7 +151,7 @@ fun FullScreenDestination(
                 decorFitsSystemWindows = false
             )
         ) {
-            FullScreenFrame(background, applySafeDrawingInsets, content)
+            FullScreenFrame(background, applySafeDrawingInsets, content = content)
         }
         return
     }
@@ -167,17 +167,20 @@ fun FullScreenDestination(
 private fun FullScreenSurface(entry: FullScreenEntry, isTop: Boolean) {
     BackHandler(enabled = isTop) { entry.onDismiss.value() }
     if (isTop) SystemBarAppearance(lightBackground = entry.background.value.luminance() > 0.5f)
-    FullScreenFrame(entry.background.value, entry.applyInsets.value, entry.content.value)
+    // Odrediste ispod drugog (partija iz „Mojih grešaka" → analiza) ne cita se citacem ekrana.
+    val covered = if (isTop) Modifier else Modifier.clearAndSetSemantics { }
+    FullScreenFrame(entry.background.value, entry.applyInsets.value, covered, entry.content.value)
 }
 
 @Composable
 private fun FullScreenFrame(
     background: Color,
     applyInsets: Boolean,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(background)
             // Dodir ne sme da prodje do `Scaffold`-a ispod: cvor koji prima

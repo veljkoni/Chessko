@@ -5,11 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.veljkoni.chessko.logic.AnalysisInput
+import com.veljkoni.chessko.logic.GameArchive
 import com.veljkoni.chessko.logic.PositionEval
 import com.veljkoni.chessko.logic.StockfishEngine
 import com.veljkoni.chessko.models.ChessMove
 import com.veljkoni.chessko.models.GameAnalysis
-import com.veljkoni.chessko.models.GameState
+import com.veljkoni.chessko.models.MistakeDetail
+import com.veljkoni.chessko.models.MistakeExplainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -78,6 +81,9 @@ class AnalysisViewModel : ViewModel() {
 
     var analysis by mutableStateOf<GameAnalysis?>(null)
         private set
+    /** Bolji potez i razlog za netacnosti i greske, po redu poteza. */
+    var details by mutableStateOf<List<MistakeDetail>>(emptyList())
+        private set
     var progress by mutableStateOf(0f)
         private set
     var isRunning by mutableStateOf(false)
@@ -91,14 +97,16 @@ class AnalysisViewModel : ViewModel() {
     private val depth = 12
 
     /**
-     * `states` je `GameViewModel.allHistoryStates`: N+1 pozicija za N poteza,
-     * pocev od pocetne. `notations` je `gameState.moveNotations`, duzine N.
+     * `input.replay` nosi N+1 poziciju za N poteza, pocev od pocetne. Partija iz arhive
+     * posle analize dobija tacnost, a greske igraca ulaze u „Moje greške".
      */
-    fun start(states: List<Pair<GameState, ChessMove?>>, notations: List<String>) {
+    fun start(input: AnalysisInput, archive: GameArchive) {
         if (isRunning) return
+        val positions = input.replay.states
+        val notations = input.replay.notations
 
         // Neslaganje duzina nije korisnikov problem i ne sme da srusi ekran.
-        if (states.size != notations.size + 1 || notations.isEmpty()) {
+        if (positions.size != notations.size + 1 || notations.isEmpty()) {
             error = AnalysisError.NOT_ENOUGH_MOVES
             return
         }
@@ -108,12 +116,12 @@ class AnalysisViewModel : ViewModel() {
         }
 
         analysis = null
+        details = emptyList()
         error = null
         isRunning = true
         progress = 0f
 
-        val positions = states.map { it.first }
-        val playedMoves = states.drop(1).map { it.second }
+        val playedMoves = input.replay.moves
         val total = positions.size
 
         job = viewModelScope.launch(Dispatchers.Default) {
@@ -163,18 +171,18 @@ class AnalysisViewModel : ViewModel() {
             // potezu. `ChessMove.fromUCI` treba poziciju PRE poteza da razresi
             // string u konkretan potez (from/to/flag); `ChessMove` je `data class`,
             // pa `==` poredi sve troje — tacno i za promociju i za rokadu.
-            val matched = playedMoves.mapIndexed { i, played ->
-                val bestUci = evals[i].bestMove
-                val best = bestUci?.let { ChessMove.fromUCI(it, positions[i]) }
-                played != null && best != null && played == best
-            }
+            val best = evals.mapIndexed { i, eval -> eval.bestMove?.let { ChessMove.fromUCI(it, positions[i]) } }
+            val matched = playedMoves.mapIndexed { i, played -> played == best[i] }
 
             val result = GameAnalysis.build(
                 notations = notations,
                 scores = scores,
                 engineBestMatched = matched
             )
+            val explained = MistakeExplainer.details(result, positions, playedMoves, best)
             withContext(Dispatchers.Main) {
+                input.archiveId?.let { archive.record(result, explained, input.replay, it) }
+                details = explained
                 analysis = result
                 isRunning = false
             }

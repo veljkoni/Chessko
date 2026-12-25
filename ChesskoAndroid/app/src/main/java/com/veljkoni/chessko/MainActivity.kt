@@ -323,7 +323,7 @@ class MainActivity : ComponentActivity() {
 
                 if (showAnalysis) {
                     FullScreenDestination(onDismiss = { showAnalysis = false }) {
-                        AnalysisView(viewModel = gameViewModel, onClose = { showAnalysis = false })
+                        AnalysisView(input = remember { gameViewModel.analysisInput }, onClose = { showAnalysis = false })
                     }
                 }
 

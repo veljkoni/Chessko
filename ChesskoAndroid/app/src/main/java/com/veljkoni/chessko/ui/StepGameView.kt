@@ -255,7 +255,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
     if (showAnalysis) {
         // spec § 4: preko celog prozora, iznad donje trake (`FullScreen.kt`).
         FullScreenDestination(onDismiss = { showAnalysis = false }) {
-            AnalysisView(viewModel = viewModel, onClose = { showAnalysis = false }, opensBoard = false)
+            AnalysisView(input = remember { viewModel.analysisInput }, onClose = { showAnalysis = false })
         }
     }
 

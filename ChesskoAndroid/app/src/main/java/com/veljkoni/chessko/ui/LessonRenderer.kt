@@ -289,7 +289,7 @@ private fun boxColorFor(style: BoxStyle): Color = when (style) {
  * Brojna vrednost figure iz JSON-a u vidljivu oznaku: `"1"` -> „1 bod" / „1 point".
  *
  * Isto sto iOS radi u `L_PieceValueTable` kad `valueLabel` nedostaje — a nedostaje
- * u sva 36 isporucena fajla. Kljucevi su namerno LITERALI unutar `loc()`, da ih
+ * u svih 48 isporucenih fajlova. Kljucevi su namerno LITERALI unutar `loc()`, da ih
  * `LocTest.everyLocCallInTheSourceHasAKeyInTheDictionary` vidi i proveri; sklapanje
  * kljuca iz promenljive bi ga sakrilo od tog testa.
  *
@@ -752,7 +752,7 @@ internal fun lessonGlyph(symbol: String): LessonGlyph {
 // JSON lekcija je prenet sa iOS-a, gde se telo bloka crta preko
 // `AttributedString` i podebljanje se pise kao `**ovako**`. Compose `Text` ne
 // zna za Markdown, pa bi bez ovoga na ekranu pisalo bukvalno „**64 polja**" —
-// 307 takvih mesta u 36 fajlova, u svakoj lekciji. Podrzano je samo `**`;
+// Takvih mesta ima u svakoj lekciji. Podrzano je samo `**`;
 // sadrzaj drugu sintaksu ne koristi (provereno pretragom kroz sve fajlove).
 internal fun mdBold(text: String): AnnotatedString = buildAnnotatedString {
     var i = 0

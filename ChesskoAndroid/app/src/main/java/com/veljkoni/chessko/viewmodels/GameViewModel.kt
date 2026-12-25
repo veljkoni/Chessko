@@ -198,6 +198,56 @@ class GameViewModel(
             return list
         }
 
+    /** Partija za ekran analize: potezi se odigravaju ponovo od pocetne pozicije. */
+    val analysisInput: AnalysisInput
+        get() {
+            val moves = playedMoves
+            return AnalysisInput(
+                replay = GameReplay(allHistoryStates.first().first, moves),
+                mine = if (gameMode == GameMode.LOCAL_FRIEND) null else playerColor,
+                archiveId = if (isStepGame) null
+                else GameArchive.gameId(archivedOpponent, archivedSide, moves.map { it.uci })
+            )
+        }
+
+    /** Potezi od pocetne pozicije; staje ako sacuvan zapis negde nema potez. */
+    private val playedMoves: List<ChessMove>
+        get() = allHistoryStates.drop(1).map { it.second }.takeWhile { it != null }.filterNotNull()
+
+    private val archivedOpponent: ArchivedOpponent
+        get() = when (gameMode) {
+            GameMode.VS_COMPUTER -> ArchivedOpponent.COMPUTER
+            GameMode.LOCAL_FRIEND -> ArchivedOpponent.FRIEND
+            GameMode.ONLINE -> ArchivedOpponent.ONLINE
+        }
+
+    private val archivedSide: Boolean?
+        get() = if (gameMode == GameMode.LOCAL_FRIEND) null else playerColor == PieceColor.WHITE
+
+    /** Upisuje zavrsenu partiju u arhivu. `loser == null` je remi. Koraci Puta ne ulaze. */
+    private fun archiveGame(loser: PieceColor?) {
+        if (isStepGame) return
+        val result = when {
+            loser == null -> ArchivedResult.DRAW
+            gameMode == GameMode.LOCAL_FRIEND ->
+                if (loser == PieceColor.WHITE) ArchivedResult.BLACK_WON else ArchivedResult.WHITE_WON
+            loser == playerColor -> ArchivedResult.LOSS
+            else -> ArchivedResult.WIN
+        }
+        GameArchive.getInstance(getApplication())
+            .add(archivedOpponent, archivedSide, result, playedMoves.map { it.uci })
+    }
+
+    /** Kraj na tabli ili predaja; ne radi nista dok partija traje. */
+    private fun archiveIfFinished() {
+        when (val status = gameState.status) {
+            is GameStatus.Checkmate -> archiveGame(status.color)
+            is GameStatus.Resigned -> archiveGame(status.color)
+            is GameStatus.Draw -> archiveGame(null)
+            is GameStatus.Playing, is GameStatus.Check -> Unit
+        }
+    }
+
     val displayState: GameState
         get() {
             val idx = viewingMoveIndex ?: return gameState
@@ -335,6 +385,7 @@ class GameViewModel(
                 stats.recordGameWon(difficulty)
             }
         }
+        archiveIfFinished()
     }
 
     fun tap(position: Position) {
@@ -437,6 +488,7 @@ class GameViewModel(
             if (isGameOver) onBoardFinished?.invoke()
             return
         }
+        archiveIfFinished()
         if (!isGameOver) {
             triggerAI()
         }
@@ -574,6 +626,14 @@ class GameViewModel(
             // Kraj na vreme: status table se ne menja (prikaz je Task 10).
             OnlineResult.BOARD, OnlineResult.ABORTED,
             OnlineResult.I_FLAGGED, OnlineResult.OPPONENT_FLAGGED, OnlineResult.FIRST_MOVE_EXPIRED -> Unit
+        }
+        // Istek vremena se na tabli ne vidi, pa se rezultat kaze izricito; prekinuta partija ne ulazi.
+        when (result) {
+            OnlineResult.I_FLAGGED -> archiveGame(playerColor)
+            OnlineResult.OPPONENT_FLAGGED -> archiveGame(playerColor.opposite)
+            OnlineResult.ABORTED, OnlineResult.FIRST_MOVE_EXPIRED -> Unit
+            OnlineResult.BOARD, OnlineResult.DRAW_AGREED,
+            OnlineResult.OPPONENT_RESIGNED, OnlineResult.I_RESIGNED -> archiveIfFinished()
         }
         clearSave()
         updateEvaluation()
@@ -908,6 +968,12 @@ class GameViewModel(
         }
     }
 
+    /** Zapis cuva samo polja, pa se vrsta promocije prepoznaje po tabli posle poteza. */
+    private fun GameState.moveLeadingTo(next: GameState, from: Position, to: Position): ChessMove? =
+        MoveGenerator.legalMoves(currentTurn, this)
+            .filter { it.from == from && it.to == to }
+            .firstOrNull { applyingForSearch(it).board == next.board }
+
     private fun load() {
         try {
             val prefs = getApplication<Application>().getSharedPreferences("chessko_save", Context.MODE_PRIVATE)
@@ -945,8 +1011,10 @@ class GameViewModel(
                     val mJson = entryJson.getJSONObject("lastMove")
                     val from = Position(mJson.getInt("fromRow"), mJson.getInt("fromCol"))
                     val to = Position(mJson.getInt("toRow"), mJson.getInt("toCol"))
-                    val legalMoves = MoveGenerator.legalMoves(entryState.currentTurn, entryState)
-                    entryMove = legalMoves.firstOrNull { it.from == from && it.to == to }
+                    // `lastMove` je potez koji je DOVEO do ove pozicije, pa se razresava u
+                    // prethodnoj. Do 2.8 se trazio u ovoj, gde nikad nije legalan, i posle
+                    // ponovnog otvaranja aplikacije istorija je ostajala bez poteza.
+                    entryMove = tempHistory.lastOrNull()?.first?.moveLeadingTo(entryState, from, to)
                 }
                 tempHistory.add(Pair(entryState, entryMove))
             }
@@ -959,8 +1027,7 @@ class GameViewModel(
                 
                 val prevState = if (tempHistory.isNotEmpty()) tempHistory.last().first else null
                 if (prevState != null) {
-                    val legalMoves = MoveGenerator.legalMoves(prevState.currentTurn, prevState)
-                    savedLastMove = legalMoves.firstOrNull { it.from == from && it.to == to }
+                    savedLastMove = prevState.moveLeadingTo(savedState, from, to)
                 }
             }
 

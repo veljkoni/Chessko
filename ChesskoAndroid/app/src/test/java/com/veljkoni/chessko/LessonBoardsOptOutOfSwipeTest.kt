@@ -67,6 +67,21 @@ class LessonBoardsOptOutOfSwipeTest {
         assertEquals("iOS ima tacno pet takvih tabli; Android mora imati isto", 5, ukupno)
     }
 
+    /**
+     * Analiza i vezba gresaka (od 2.8) dele jednu tablu, `AnalysisBoard`: u analizi tabla stoji
+     * u strani koja se skroluje, pa prevlacenje ne sme da menja izgled. iOS: isto
+     * (`AnalysisView.swift`, `MistakePracticeView.swift`).
+     */
+    @Test
+    fun theSharedAnalysisBoardOptsOutToo() {
+        val ui = "src/main/java/com/veljkoni/chessko/ui/"
+        val analysis = read(ui + "AnalysisView.kt")
+        assertEquals(1, Regex("\\bBoardView\\(").findAll(analysis).count())
+        assertTrue(Regex("allowsStyleSwipe\\s*=\\s*false").containsMatchIn(analysis))
+        assertEquals("vezba mora ici kroz AnalysisBoard", 0,
+            Regex("\\bBoardView\\(").findAll(read(ui + "MistakePracticeView.kt")).count())
+    }
+
     @Test
     fun boardsOutsideLessonsKeepTheSwipeShortcut() {
         val igracke = listOf(

@@ -97,4 +97,26 @@ class GameViewModelActivityRecreationTest {
             clearTestSave(app)
         }
     }
+
+    /** Do 2.8 su potezi u istoriji posle ucitavanja bili `null`, pa analiza i arhiva nisu imale celu partiju. */
+    @Test
+    fun wholeGameIsStillThereAfterReload() {
+        val app = InstrumentationRegistry.getInstrumentation()
+            .targetContext.applicationContext as Application
+        clearTestSave(app)
+        try {
+            val first = com.veljkoni.chessko.viewmodels.GameViewModel(app, testSaveKey)
+            first.newGame(com.veljkoni.chessko.viewmodels.GameMode.LOCAL_FRIEND, PieceColor.WHITE)
+            val squares = listOf(6 to 4, 4 to 4, 1 to 4, 3 to 4, 7 to 6, 5 to 5, 0 to 1, 2 to 2)
+            squares.forEach { (row, col) -> first.tap(Position(row, col)) } // 1.e4 e5 2.Sf3 Sc6
+            val second = com.veljkoni.chessko.viewmodels.GameViewModel(app, testSaveKey)
+            assertEquals(
+                listOf("e2e4", "e7e5", "g1f3", "b8c6"),
+                second.analysisInput.replay.moves.map { it.uci }
+            )
+            assertEquals(listOf("e4", "e5", "Sf3", "Sc6"), second.analysisInput.replay.notations)
+        } finally {
+            clearTestSave(app)
+        }
+    }
 }
