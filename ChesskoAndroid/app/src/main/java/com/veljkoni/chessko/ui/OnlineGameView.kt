@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -375,8 +374,7 @@ private fun OnlineClockText(vm: OnlineViewModel, color: PieceColor, active: Bool
     Text(
         text = OnlineViewModel.clockText(ms),
         color = if (ms < 10_000) DS.danger else if (active) DS.ink else DS.inkMuted,
-        style = Type.title.copy(fontFamily = FontFamily.Monospace),
-        fontWeight = FontWeight.SemiBold,
+        style = Type.clock(Type.title.fontSize),
         maxLines = 1,
         modifier = Modifier.testTag("online.clock.$color")
     )

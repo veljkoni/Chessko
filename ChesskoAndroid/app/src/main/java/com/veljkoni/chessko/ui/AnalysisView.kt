@@ -264,8 +264,7 @@ private fun AccuracyBox(title: String, value: Double?, modifier: Modifier = Modi
             // ispod praga poteza „—" (§ 6).
             text = value?.let { locPercent(it) } ?: "\u2014",
             color = DS.ink,
-            style = Type.title,
-            fontWeight = FontWeight.Bold
+            style = Type.title
         )
         Text(text = loc("Tačnost"), color = DS.inkMuted, style = Type.caption, fontWeight = FontWeight.Medium)
     }

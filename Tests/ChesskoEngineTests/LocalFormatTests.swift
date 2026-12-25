@@ -109,3 +109,16 @@ private func pluralBasesInSource() throws -> Set<String> {
     #expect(EvaluationLabel.make(score: 0, mateIn: 1, languageCode: "en") == EvaluationLabel(text: "M1", isMate: true))
     #expect(EvaluationLabel.make(score: 99, mateIn: -2, languageCode: "en") == EvaluationLabel(text: "\u{2212}M2", isMate: true))
 }
+
+// MARK: - Pismo naslova po jeziku (spec „Veče", „Slova") — isti slučajevi kao Android `TitleFontTest`
+
+@Test func titleFaceFollowsAppLanguage() {
+    for lang in ["sr", "en", "fr", "de", "it"] {
+        #expect(titleFace(languageCode: lang) == .fraunces, "\(lang)")
+    }
+    // Fraunces nema ćirilicu, kineske znake ni devanagari.
+    #expect(titleFace(languageCode: "ru") == .literata)
+    for lang in ["zh-Hans", "zh", "hi", "ja", ""] {
+        #expect(titleFace(languageCode: lang) == .systemSerif, "\(lang)")
+    }
+}

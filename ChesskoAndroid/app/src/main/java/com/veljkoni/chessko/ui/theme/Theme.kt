@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.veljkoni.chessko.logic.Loc
 
 /**
  * `dynamicColor` je UKLONJEN, namerno.
@@ -79,6 +80,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 @Composable
 fun ChesskoTheme(
     darkTheme: Boolean,
+    /** Jezik APLIKACIJE (`Loc.getLanguage()`): bira pismo naslova. */
+    languageCode: String = Loc.getLanguage(),
     content: @Composable () -> Unit
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
@@ -105,7 +108,10 @@ fun ChesskoTheme(
         )
     }
 
-    CompositionLocalProvider(LocalChesskoColors provides colors) {
+    CompositionLocalProvider(
+        LocalChesskoColors provides colors,
+        LocalTitleFace provides titleFace(languageCode)
+    ) {
         MaterialTheme(colorScheme = material, typography = Typography, content = content)
     }
 }

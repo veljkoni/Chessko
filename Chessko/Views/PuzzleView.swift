@@ -242,7 +242,7 @@ struct PuzzleView: View {
         return AnyView(
             VStack(alignment: .leading, spacing: 10) {
                 Text(Loc("Rešeni zadaci"))
-                    .font(.dsSectionHeading) // spec § 3: naslov sekcije bold `ink`
+                    .font(.dsSection) // naslov sekcije, serif `ink`
                     .foregroundStyle(DS.ink)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 7),

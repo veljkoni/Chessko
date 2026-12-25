@@ -15,6 +15,22 @@ import Foundation
 // običan ključ u katalogu (`<osnova>#one|few|many|other`). Isto pravilo, isti
 // ključevi na obe platforme.
 
+// MARK: - Pismo naslova (spec „Veče", „Slova")
+
+/// Kojim se pismom pišu naslovi, imena i veliki brojevi. Zavisi od jezika APLIKACIJE,
+/// ne telefona: Fraunces nema ćirilicu, kineske znake ni devanagari.
+/// Android: `TitleFace` u `ui/theme/Type.kt`.
+enum TitleFace: Sendable { case fraunces, literata, systemSerif }
+
+/// `sr en fr de it` → Fraunces, `ru` → Literata, ostalo (i nepoznato) → sistemski serif.
+func titleFace(languageCode: String) -> TitleFace {
+    switch languageCode.split(separator: "-").first.map(String.init) ?? languageCode {
+    case "sr", "en", "fr", "de", "it": return .fraunces
+    case "ru": return .literata
+    default: return .systemSerif
+    }
+}
+
 /// CLDR kategorija množine za CELE brojeve (aplikacija množi samo cele).
 enum PluralCategory: String, CaseIterable, Sendable {
     case one, few, many, other

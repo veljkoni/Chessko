@@ -53,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.veljkoni.chessko.logic.loc
@@ -210,7 +211,7 @@ private fun MyCodeCard(vm: OnlineViewModel) {
         Text(
             text = formatted,
             color = DS.ink,
-            style = Type.title,
+            style = Type.heading.copy(lineHeight = TextUnit.Unspecified),
             fontSize = MyCodeSize,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.SemiBold,

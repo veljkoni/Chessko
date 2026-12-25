@@ -222,7 +222,7 @@ struct LessonDetailView: View {
     /// što se tapa, spec § 3).
     private func lessonHeader(_ document: LessonDocument) -> some View {
         HStack(spacing: DS.Space.m) {
-            LessonSymbolView(name: document.icon, color: DS.ink, font: .dsTitle.weight(.medium))
+            LessonSymbolView(name: document.icon, color: DS.ink, font: .appFont(.title2).weight(.medium))
                 .frame(width: 56, height: 56)
                 .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m))
             VStack(alignment: .leading, spacing: DS.Space.xs) {

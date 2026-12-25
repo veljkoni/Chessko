@@ -84,6 +84,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.veljkoni.chessko.online.OnlineViewModel
 import com.veljkoni.chessko.ui.theme.ChesskoTheme
+import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.GameMode
@@ -138,7 +139,10 @@ class MainActivity : ComponentActivity() {
                 else -> androidx.compose.foundation.isSystemInDarkTheme()
             }
 
-            ChesskoTheme(darkTheme = isDark) {
+            // Citanje `languageCode` (Compose stanje) gradi temu ponovo kad se jezik promeni.
+            val appLanguage = remember(settingsManager.languageCode) { Loc.getLanguage() }
+
+            ChesskoTheme(darkTheme = isDark, languageCode = appLanguage) {
                 var languageKey by remember { mutableStateOf(settingsManager.languageCode) }
                 // Igra preko interneta: izvan `key(languageKey)` i `rememberSaveable`, da rotacija,
                 // promena teme i promena jezika ne sakriju ekran dok `OnlineViewModel.uiOpen` ostaje
@@ -607,7 +611,6 @@ class MainActivity : ComponentActivity() {
                                     // iOS crta `.title2.weight(.semibold)` = 22
                                     // (`Chessko/Views/GameView.swift:574`).
                                     style = Type.title,
-                                    fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
 

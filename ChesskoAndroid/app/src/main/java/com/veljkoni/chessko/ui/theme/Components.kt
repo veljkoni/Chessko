@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -55,12 +54,12 @@ fun DSCardGroup(
 fun DSRowDivider() = HorizontalDivider(color = DS.line)
 
 /**
- * Naslov sekcije: `Type.heading` bold, `DS.ink` (15,72 / 16,15) — spec § 3.
+ * Naslov sekcije: serif `Type.section`, `DS.ink`.
  * Ne `accent`: accent je samo za ono sto se tapa ili je izabrano.
  */
 @Composable
 fun DSSectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(text = text, color = DS.ink, style = Type.heading, fontWeight = FontWeight.Bold, modifier = modifier)
+    Text(text = text, color = DS.ink, style = Type.section, modifier = modifier)
 }
 
 /** Oblik dijaloga (spec § 3): `Radius.l`. */

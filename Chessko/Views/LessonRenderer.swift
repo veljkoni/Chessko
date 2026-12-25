@@ -462,8 +462,8 @@ struct LessonPieceExplorer: View {
 // MARK: - Reusable Lesson Components
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Naslov sekcije (spec § 9): `heading` 17 bold `ink` + ikona/glif `inkMuted`
-/// (5,28 / 5,94). Nije `accent` — izgledao je kao link.
+/// Naslov sekcije (spec § 9): serif `dsSection` `ink` + ikona/glif `inkMuted`.
+/// Nije `accent` — izgledao je kao link.
 struct L_SectionHeader: View {
     let icon: String
     let title: String
@@ -472,7 +472,7 @@ struct L_SectionHeader: View {
         HStack(spacing: DS.Space.s) {
             LessonSymbolView(name: icon, color: DS.inkMuted, font: .dsHeading)
             Text(title)
-                .font(.dsSectionHeading)
+                .font(.dsSection)
                 .foregroundStyle(DS.ink)
         }
     }

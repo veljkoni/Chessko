@@ -389,7 +389,7 @@ fun LBullet(icon: LessonGlyph, title: String, text: String, color: Color) {
 }
 
 /**
- * Naslov sekcije (spec § 9): `Type.heading` 17 bold `ink` + ikona/glif `inkMuted`
+ * Naslov sekcije (spec § 9): serif `Type.section` `ink` + ikona/glif `inkMuted`
  * (5,28 / 5,94). NIJE `accent` — u akcentu su naslovi izgledali kao linkovi.
  */
 @Composable
@@ -399,7 +399,7 @@ fun LSectionHeader(icon: LessonGlyph, title: String) {
         horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
         LessonGlyphView(icon, fontSize = Type.heading.fontSize, tint = DS.inkMuted)
-        Text(text = title, color = DS.ink, style = Type.heading, fontWeight = FontWeight.Bold)
+        Text(text = title, color = DS.ink, style = Type.section)
     }
 }
 

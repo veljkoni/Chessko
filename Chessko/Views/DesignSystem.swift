@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreText
 
 // MARK: - Dizajn tokeni
 //
@@ -81,31 +82,112 @@ enum DS {
     }
 }
 
+// MARK: - Fontovi (spec „Veče", „Slova")
+
+/// Ugrađeni fontovi iz `Content/fonts`. Registruju se u kodu jer projekat nema
+/// sopstveni `Info.plist` sa `UIAppFonts`. PostScript imena = imena fajlova.
+/// Svaki je JEDAN statični rez (vizuelno ~430): nikad mu ne tražiti `.bold`/
+/// `.semibold`, sistem bi podebljanje lažirao.
+enum FontRegistry {
+    static let fraunces = "Fraunces-Vece"
+    /// Samo `0-9 : . , + -`, sve cifre iste širine — za sat koji otkucava.
+    static let frauncesDigits = "Fraunces-VeceCifre"
+    static let literata = "Literata-Vece"
+
+    /// Zove se jednom, iz `ChesskoApp.init`. Neuspeh se loguje; `Font.dsSerif` i
+    /// `Font.dsClock` tada padaju na sistemski serif.
+    static func registerAll() {
+        for name in [fraunces, frauncesDigits, literata] {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "ttf",
+                                            subdirectory: "Content/fonts") else {
+                print("FontRegistry: nema fajla \(name).ttf u Content/fonts")
+                continue
+            }
+            var error: Unmanaged<CFError>?
+            if !CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
+                print("FontRegistry: registracija \(name) nije uspela: \(String(describing: error?.takeRetainedValue()))")
+            }
+        }
+    }
+
+    static func isAvailable(_ name: String) -> Bool {
+        UIFont(name: name, size: 12) != nil
+    }
+}
+
 // MARK: - Tipografska skala
 //
-// Sve, osim dsMono, ide kroz Font.appFont da bi se zadržale uvećane veličine
-// na Mac-u (vidi Chessko/Logic/PlatformHelper.swift). dsMono je izuzetak jer
-// appFont nema design: parametar potreban za monospaced cifre.
+// Dve porodice: serif (naslovi, imena, veliki brojevi, cifre sata) i sistemski font
+// (sve ostalo). Sistemski stilovi idu kroz Font.appFont da bi se zadržale uvećane
+// veličine na Mac-u (vidi Chessko/Logic/PlatformHelper.swift). Sve prati veličinu
+// teksta iz sistema.
 
 extension Font {
-    /// Naslov ekrana.
-    static var dsTitle: Font { .appFont(.title2).weight(.bold) }
-    /// Naslov sekcije ili kartice.
+    /// Serif za naslove: pismo po jeziku APLIKACIJE (`titleFace`), jedan rez —
+    /// bez `.weight`. Ceo UI se pri promeni jezika gradi ponovo (`ContentView.id`).
+    @MainActor
+    static func dsSerif(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        let name: String
+        switch titleFace(languageCode: LocalizationManager.shared.effectiveCode) {
+        case .fraunces: name = FontRegistry.fraunces
+        case .literata: name = FontRegistry.literata
+        case .systemSerif: return systemSerif(size, relativeTo: style)
+        }
+        guard FontRegistry.isAvailable(name) else { return systemSerif(size, relativeTo: style) }
+        return .custom(name, size: Font.appSize(size), relativeTo: style)
+    }
+
+    /// Cifre sata koji otkucava: isto pismo na svim jezicima, jednake širine.
+    static func dsClock(_ size: CGFloat) -> Font {
+        guard FontRegistry.isAvailable(FontRegistry.frauncesDigits) else {
+            return systemSerif(size, relativeTo: .largeTitle).monospacedDigit()
+        }
+        return .custom(FontRegistry.frauncesDigits, size: Font.appSize(size), relativeTo: .largeTitle)
+    }
+
+    private static func systemSerif(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .system(size: scaledSize(size, relativeTo: style), design: .serif)
+    }
+
+    /// Sistemski font proizvoljne veličine ne prati sam veličinu teksta iz sistema,
+    /// pa se ona skalira ovde. Vrednost se računa kad se `body` pogleda izračuna.
+    private static func scaledSize(_ size: CGFloat, relativeTo style: Font.TextStyle) -> CGFloat {
+        let uiStyle: UIFont.TextStyle
+        switch style {
+        case .largeTitle: uiStyle = .largeTitle
+        case .title: uiStyle = .title1
+        case .title2: uiStyle = .title2
+        case .title3: uiStyle = .title3
+        default: uiStyle = .body
+        }
+        return UIFontMetrics(forTextStyle: uiStyle).scaledValue(for: Font.appSize(size))
+    }
+
+    /// Naslov ekrana, 33.
+    @MainActor static var dsScreen: Font { dsSerif(33, relativeTo: .largeTitle) }
+    /// Naslov, 24.
+    @MainActor static var dsTitle: Font { dsSerif(24, relativeTo: .title2) }
+    /// Naslov sekcije i ime igrača, 22.
+    @MainActor static var dsSection: Font { dsSerif(22, relativeTo: .title3) }
+    /// Veliki broj, 26.
+    @MainActor static var dsNumber: Font { dsSerif(26, relativeTo: .title) }
+
+    /// Telo lekcije, 16,5, sistemski font. Pogled koji ga koristi treba da čita
+    /// `@Environment(\.dynamicTypeSize)` da bi se osvežio pri promeni veličine.
+    static var dsReading: Font { .system(size: scaledSize(16.5, relativeTo: .body)) }
+    /// Naslov pod-bloka ili reda.
     static var dsHeading: Font { .appFont(.headline) }
     /// Osnovni tekst.
     static var dsBody: Font { .appFont(.subheadline) }
     /// Prigušen, sitan tekst — podnaslovi, oznake.
     static var dsCaption: Font { .appFont(.caption) }
-    /// Monospaced cifre malog obima — trenutno rejting bedž na ekranu Zadaci.
-    /// Sat, eval traka i istorija poteza imaju sopstvene fontove, ne ovaj.
-    static var dsMono: Font { .system(.footnote, design: .monospaced) }
-}
-
-extension Font {
+    /// Potezi i rejting: sistemski font sa tabularnim ciframa.
+    static var dsMono: Font { .system(.footnote).monospacedDigit() }
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod
     /// ikone, segmenti, oznaka „FIDE" (spec § 0 skala).
     static var dsLabel: Font { .appFont(.caption2) }
-    /// Naslov sekcije: `Type.heading` BOLD (spec § 3). `dsHeading` je semibold.
+    /// Naslov pod-bloka BOLD (spec § 3). `dsHeading` je semibold. Naslovi SEKCIJA
+    /// su `dsSection` (serif).
     static var dsSectionHeading: Font { .appFont(.headline).weight(.bold) }
 }
 
@@ -128,14 +210,14 @@ extension View {
     }
 }
 
-/// Naslov sekcije: `Type.heading` bold, `DS.ink` (15,72 / 16,15) — spec § 3.
+/// Naslov sekcije: serif `dsSection`, `DS.ink`.
 /// U `List` sekciji zamenjuje sistemski sivi naslov (`#85858B`, 3,29 ✕).
 struct DSSectionHeader: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.dsSectionHeading)
+            .font(.dsSection)
             .foregroundStyle(DS.ink)
             .textCase(nil)
     }

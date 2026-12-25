@@ -21,6 +21,9 @@ struct ChesskoApp: App {
         // ignorisanjem signala nista ne gubi: upis u zatvoren pipe vrati EPIPE.
         signal(SIGPIPE, SIG_IGN)
 
+        // Serif za naslove i cifre sata, pre prvog ekrana.
+        FontRegistry.registerAll()
+
         // Neizabran tab: obris u `inkMuted` (5,86 / 5,62 na navBar), spec § 10.
         // Izabran ide kroz `.tint(DS.accent)` u `ContentView`. Staklena traka
         // ostaje (§ 4). Proxy izgleda se postavlja jednom, pri pokretanju

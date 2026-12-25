@@ -1,6 +1,14 @@
 package com.veljkoni.chessko.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontSynthesis
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
+import com.veljkoni.chessko.R
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -34,6 +42,38 @@ val Typography = Typography(
 )
 
 /**
+ * Kojim se pismom pisu naslovi, imena i veliki brojevi (spec „Vece", „Slova").
+ * Zavisi od jezika APLIKACIJE: Fraunces nema cirilicu, kineske znake ni devanagari.
+ * iOS: `TitleFace` u `Chessko/Logic/LocalFormat.swift`.
+ */
+enum class TitleFace { FRAUNCES, LITERATA, SYSTEM_SERIF }
+
+/** `sr en fr de it` -> Fraunces, `ru` -> Literata, ostalo (i nepoznato) -> sistemski serif. */
+fun titleFace(languageCode: String): TitleFace = when (languageCode.substringBefore('-')) {
+    "sr", "en", "fr", "de", "it" -> TitleFace.FRAUNCES
+    "ru" -> TitleFace.LITERATA
+    else -> TitleFace.SYSTEM_SERIF
+}
+
+/** Pismo naslova za izabrani jezik aplikacije; postavlja ga `ChesskoTheme`. */
+val LocalTitleFace = staticCompositionLocalOf { TitleFace.FRAUNCES }
+
+// Svaki ugradjeni font je JEDAN staticni rez (vizuelno ~430), prijavljen kao Normal.
+private val Fraunces = FontFamily(Font(R.font.fraunces_vece, FontWeight.Normal))
+private val Literata = FontFamily(Font(R.font.literata_vece, FontWeight.Normal))
+/** Samo `0-9 : . , + -`, sve cifre iste sirine — za sat koji otkucava. */
+private val FrauncesDigits = FontFamily(Font(R.font.fraunces_vece_cifre, FontWeight.Normal))
+
+private fun serifStyle(family: FontFamily, size: TextUnit) = TextStyle(
+    fontFamily = family,
+    fontWeight = FontWeight.Normal,
+    fontSize = size,
+    lineHeight = 1.2.em,
+    // Jedan rez: ako pozivno mesto ipak zatrazi bold, sistem ga ne sme lazirati.
+    fontSynthesis = FontSynthesis.None
+)
+
+/**
  * Tipografska skala dizajn sistema — po ugledu na iOS
  * `Font.dsTitle/dsHeading/dsBody/dsCaption/dsMono`
  * (`Chessko/Views/DesignSystem.swift`). Pozivna mesta citaju `Type.title`,
@@ -62,7 +102,9 @@ val Typography = Typography(
  *   title2 22 · title3 20 · headline 17 · body 17 · callout 16
  *   subheadline 15 · footnote 13 · caption 12 · caption2 11
  *
- * Poklapanje je tacno: `title` 22 = title2, `heading` 17 = headline,
+ * Od izgleda „Vece" (2.7) `title` je serif 24 (bio 22 bold), uz nove serif korake
+ * `screen` 33 / `section` 22 / `number` 26 i `reading` 16,5. Ostalo poklapanje i dalje vazi:
+ * `heading` 17 = headline,
  * `body` 15 = subheadline, `caption` 12 = caption, `mono` 13 = footnote.
  *
  * Zato skala NE ide ka ekranima. Ona je jedina strana koja ima poreklo;
@@ -136,12 +178,42 @@ val Typography = Typography(
  * „van skale" mesta.
  */
 object Type {
-    /** Naslov ekrana. Apple `title2`. */
-    val title: TextStyle = TextStyle(
+    /**
+     * Serif proizvoljne velicine, pismo po jeziku aplikacije. Jedan rez — pozivno
+     * mesto ne zadaje `fontWeight`.
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun serif(size: TextUnit): TextStyle = serifStyle(
+        when (LocalTitleFace.current) {
+            TitleFace.FRAUNCES -> Fraunces
+            TitleFace.LITERATA -> Literata
+            TitleFace.SYSTEM_SERIF -> FontFamily.Serif
+        },
+        size
+    )
+
+    /** Cifre sata koji otkucava: isto pismo na svim jezicima, jednake sirine. */
+    fun clock(size: TextUnit): TextStyle = serifStyle(FrauncesDigits, size)
+
+    /** Naslov ekrana, 33. */
+    val screen: TextStyle @Composable @ReadOnlyComposable get() = serif(33.sp)
+
+    /** Naslov, 24. */
+    val title: TextStyle @Composable @ReadOnlyComposable get() = serif(24.sp)
+
+    /** Naslov sekcije i ime igraca, 22. */
+    val section: TextStyle @Composable @ReadOnlyComposable get() = serif(22.sp)
+
+    /** Veliki broj, 26. */
+    val number: TextStyle @Composable @ReadOnlyComposable get() = serif(26.sp)
+
+    /** Telo lekcije, 16,5, sistemski font. */
+    val reading: TextStyle = TextStyle(
         fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.5.sp,
+        lineHeight = 24.sp
     )
 
     /** Naslov sekcije ili kartice. Apple `headline`. */
@@ -218,13 +290,13 @@ object Type {
     )
 
     /**
-     * Monospaced cifre malog obima — trenutno rejting bedz na ekranu Zadaci.
-     * Apple `footnote` u monospace varijanti.
+     * Potezi i rejting: sistemski font sa tabularnim ciframa. Apple `footnote`.
      */
     val mono: TextStyle = TextStyle(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
-        lineHeight = 18.sp
+        lineHeight = 18.sp,
+        fontFeatureSettings = "tnum"
     )
 }

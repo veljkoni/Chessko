@@ -2,6 +2,12 @@ import SwiftUI
 import UIKit
 
 extension Font {
+    /// Veličina zadata brojem (serif, telo lekcije), uvećana na Mac-u u istoj meri
+    /// kao sistemski stilovi ispod.
+    static func appSize(_ size: CGFloat) -> CGFloat {
+        UIDevice.current.userInterfaceIdiom == .mac ? (size * 1.18).rounded() : size
+    }
+
     static func appFont(_ style: Font.TextStyle) -> Font {
         if UIDevice.current.userInterfaceIdiom == .mac {
             switch style {
