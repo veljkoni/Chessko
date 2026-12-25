@@ -88,6 +88,12 @@ object BoardSizing {
         return s.coerceIn(0f, TABLET_MAX_SIDE)
     }
 
+    /**
+     * Najmanja visina donje trake tabova, bez sistemskog inseta ispod nje. Uz veci
+     * tekst traka raste. Crta je `ChesskoNavigationBar`.
+     */
+    const val TAB_BAR_HEIGHT = 56f
+
     // ── Igra u portretu (izgled „Vece") ─────────────────────────────────────────
 
     /**
@@ -135,8 +141,8 @@ object BoardSizing {
     data class GamePortrait(val side: Float, val chrome: GameChrome)
 
     /**
-     * Ispod ovog udela pune strane tabla vise ne popusta (vrlo velik tekst): ostaje
-     * puna, a ekran skroluje.
+     * Samo uz uvecan tekst: ispod ovog udela pune strane tabla vise ne popusta, nego
+     * ostaje puna, a ekran skroluje.
      */
     const val GAME_MIN_BOARD_SHARE = 0.55f
 
@@ -147,20 +153,24 @@ object BoardSizing {
      * @param measuredBlocks izmerena visina sadrzaja BEZ razmaka (0 dok nije izmerena);
      *   vazi kad je veca od racunate — dvoredna poruka, veci tekst, visa slova. Razmaci
      *   su izostavljeni iz merenja da izbor `REGULAR`/`TIGHT` ne bi menjao ono sto se meri.
+     * @param enlargedText tekst veci od podrazumevanog. Pri obicnoj velicini tabla se
+     *   smanjuje koliko god treba, pa se akcije uvek vide.
      */
     fun gamePortrait(
         width: Float,
         height: Float,
         isTablet: Boolean,
         measuredBlocks: Float,
+        enlargedText: Boolean,
         sideInset: Float = 0f
     ): GamePortrait {
         val full = boardSide(width, height, isTablet, isLandscape = false, phoneSideInset = sideInset)
         val blocks = maxOf(GameChrome.BLOCKS, measuredBlocks)
         val fitsRegular = height - GameChrome.REGULAR.spacing - blocks >= full
         val chrome = if (fitsRegular) GameChrome.REGULAR else GameChrome.TIGHT
-        val left = height - chrome.spacing - blocks
-        val side = if (left >= full * GAME_MIN_BOARD_SHARE) minOf(full, left) else full
+        val left = maxOf(0f, height - chrome.spacing - blocks)
+        val scrolls = enlargedText && left < full * GAME_MIN_BOARD_SHARE
+        val side = if (scrolls) full else minOf(full, left)
         return GamePortrait(side, chrome)
     }
 }

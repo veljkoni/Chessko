@@ -98,26 +98,29 @@ class BoardSizingTest {
     // ── Igra, telefon u portretu (izgled „Vece") ────────────────────────────────
     //
     // Red akcija (Vrati, Predaj, Vise) mora da stane na ekran bez skrolovanja. Prostor
-    // ekrana = prozor − statusna traka (24) − donja traka (80) − sistemska navigacija
+    // ekrana = prozor − statusna traka (24) − donja traka (56) − sistemska navigacija
     // (24 gest, 48 tri dugmeta). iOS: isti testovi u `BoardSizingTests.swift`.
 
-    private fun game(w: Float, h: Float, measured: Float = 0f, inset: Float = 0f) =
-        BoardSizing.gamePortrait(w, h, isTablet = false, measuredBlocks = measured, sideInset = inset)
+    private fun game(w: Float, h: Float, measured: Float = 0f, inset: Float = 0f, enlarged: Boolean = false) =
+        BoardSizing.gamePortrait(
+            w, h, isTablet = false, measuredBlocks = measured, enlargedText = enlarged, sideInset = inset
+        )
+
+    private fun space(window: Float, navigation: Float) = window - 24f - BoardSizing.TAB_BAR_HEIGHT - navigation
 
     @Test
     fun gameOnUsualPhoneKeepsTheFullWidthBoard() {
-        val g = game(393f, 852f - 24f - 80f - 24f)
+        val g = game(393f, space(852f, navigation = 24f))
         assertEquals(393f, g.side, 0f)
         assertEquals(BoardSizing.GameChrome.REGULAR, g.chrome)
-        // Isti telefon sa tri dugmeta: popustaju razmaci, ne tabla.
-        val buttons = game(393f, 852f - 24f - 80f - 48f)
+        val buttons = game(393f, space(852f, navigation = 48f))
         assertEquals(393f, buttons.side, 0f)
     }
 
     @Test
     fun gameOnShortPhoneKeepsTheActionsOnScreen() {
         for (navigation in listOf(24f, 48f)) {
-            val space = 640f - 24f - 80f - navigation
+            val space = space(640f, navigation)
             val g = game(360f, space)
             assertEquals(BoardSizing.GameChrome.TIGHT, g.chrome)
             // Staje, i popusta samo koliko mora: nista visine ne ostaje neiskorisceno.
@@ -137,25 +140,38 @@ class BoardSizingTest {
     @Test
     fun gameTwoLineStatusShrinksTheBoardNotTheActions() {
         // Dvoredna poruka o kraju partije: izmereni sadrzaj je visi za jedan red (27).
-        val space = 640f - 24f - 80f - 24f
         val measured = BoardSizing.GameChrome.BLOCKS + 27f
-        val g = game(360f, space, measured = measured)
-        assertEquals(space, g.side + g.chrome.spacing + measured, 0.001f)
+        for (navigation in listOf(24f, 48f)) for (inset in listOf(0f, 6f)) {
+            val space = space(640f, navigation)
+            val g = game(360f, space, measured = measured, inset = inset)
+            assertEquals("navigacija $navigation, inset $inset", space, g.side + g.chrome.spacing + measured, 0.001f)
+            assertTrue("tabla ${g.side}", g.side >= 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
+        }
     }
 
     @Test
     fun gameWithHugeTextScrollsInsteadOfATinyBoard() {
-        assertEquals(360f, game(360f, 512f, measured = 420f).side, 0f)
+        assertEquals(360f, game(360f, 512f, measured = 420f, enlarged = true).side, 0f)
+    }
+
+    @Test
+    fun gameAtDefaultTextSizeNeverHidesTheActions() {
+        // Isti prostor bez uvecanog teksta: tabla popusta i ispod praga, nikad ispod nule.
+        val measured = 300f
+        val g = game(360f, 512f, measured = measured)
+        assertEquals(512f, g.side + g.chrome.spacing + measured, 0.001f)
+        assertTrue("tabla ${g.side}", g.side < 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
+        assertEquals(0f, game(360f, 200f).side, 0f)
     }
 
     @Test
     fun gameEvalBarNarrowsTheBoardOnUsualPhone() {
-        assertEquals(381f, game(393f, 724f, inset = 6f).side, 0f)
+        assertEquals(381f, game(393f, space(852f, navigation = 24f), inset = 6f).side, 0f)
     }
 
     @Test
     fun gameOnTabletFollowsTheTable() {
-        val g = BoardSizing.gamePortrait(800f, 1112f, isTablet = true, measuredBlocks = 0f, sideInset = 6f)
+        val g = BoardSizing.gamePortrait(800f, 1112f, isTablet = true, measuredBlocks = 0f, enlargedText = false, sideInset = 6f)
         assertEquals(760f, g.side, 0f)
         assertEquals(BoardSizing.GameChrome.REGULAR, g.chrome)
     }

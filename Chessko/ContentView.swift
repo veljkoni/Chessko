@@ -25,7 +25,7 @@ struct ContentView: View {
     }
 
     @State private var selectedTab: AppTab = .game
-    @State private var openDialogs = 0
+    @State private var openDialogs: Set<UUID> = []
 
     // Neizabran tab sistemske trake (`inkMuted`) se podesava jednom, u `ChesskoApp.init`.
 
@@ -56,13 +56,18 @@ struct ContentView: View {
             }
 
             if compact {
+                let dimmed = !openDialogs.isEmpty
                 ChesskoTabBar(selection: $selectedTab)
+                    .accessibilityHidden(dimmed)
+                    // Zatamnjenje i prima dodire: ispod otvorenog dijaloga tab se ne menja.
                     .overlay {
                         DS.scrim
                             .ignoresSafeArea(edges: [.bottom, .horizontal])
-                            .opacity(openDialogs > 0 ? 1 : 0)
-                            .allowsHitTesting(false)
-                            .animation(.easeInOut(duration: 0.2), value: openDialogs > 0)
+                            .opacity(dimmed ? 1 : 0)
+                            .contentShape(Rectangle())
+                            .onTapGesture {}
+                            .allowsHitTesting(dimmed)
+                            .animation(.easeInOut(duration: 0.2), value: dimmed)
                     }
             }
         }

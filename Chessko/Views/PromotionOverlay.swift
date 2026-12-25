@@ -19,6 +19,7 @@ struct DSDialogCard<Content: View>: View {
     var onDismiss: (() -> Void)? = nil
     @ViewBuilder let content: () -> Content
     @Environment(\.openDialogs) private var openDialogs
+    @State private var dialogID = UUID()
 
     var body: some View {
         ZStack {
@@ -36,8 +37,8 @@ struct DSDialogCard<Content: View>: View {
             .padding(DS.Space.xl)
         }
         .accessibilityAddTraits(.isModal)
-        .onAppear { openDialogs.wrappedValue += 1 }
-        .onDisappear { openDialogs.wrappedValue -= 1 }
+        .onAppear { openDialogs.wrappedValue.insert(dialogID) }
+        .onDisappear { openDialogs.wrappedValue.remove(dialogID) }
     }
 
     private var card: some View {
@@ -48,9 +49,10 @@ struct DSDialogCard<Content: View>: View {
 }
 
 extension EnvironmentValues {
-    /// Broj otvorenih dijaloga u tabu. Traka tabova stoji ispod sadržaja, van domašaja
-    /// scrim-a, pa se po ovome i sama zatamni (`ContentView`).
-    @Entry var openDialogs: Binding<Int> = .constant(0)
+    /// Otvoreni dijalozi u tabu. Traka tabova stoji ispod sadržaja, van domašaja scrim-a,
+    /// pa se po ovome i sama zatamni i prestaje da prima dodire (`ContentView`). Skup, a
+    /// ne brojač: ponovljen `onAppear` ne ostavlja traku trajno zaključanu.
+    @Entry var openDialogs: Binding<Set<UUID>> = .constant([])
 }
 
 /// Naslov dijaloga: serif, u sredini, prelazi u više redova.

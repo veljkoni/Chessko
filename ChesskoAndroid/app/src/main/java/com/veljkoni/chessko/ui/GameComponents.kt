@@ -70,7 +70,7 @@ import kotlin.math.abs
 //  - `GameActionBar`    Vrati · Predaj · Vise
 //  - `InstructionBox`   okvir uputstva (fill, bez ivice, sijalica)
 //  - `MoveClassBadge`   oznaka klase poteza (★ ! ✓ ?! ? ??)
-//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — izabran red
+//  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — tekuca vezba u lekciji
 //  - dugmad i oblik dijaloga: `ui/theme/Components.kt`, dijalog: `DSDialogCard`
 
 // ── Ikona ─────────────────────────────────────────────────────────────────────
@@ -80,7 +80,9 @@ private val dsIcons: Map<String, Int> = mapOf(
     "desno" to R.drawable.ic_ui_desno,
     "dole" to R.drawable.ic_ui_dole,
     "igra_fill" to R.drawable.ic_ui_igra_fill,
+    "kvacica" to R.drawable.ic_ui_kvacica,
     "levo" to R.drawable.ic_ui_levo,
+    "nasumicno" to R.drawable.ic_ui_nasumicno,
     "online" to R.drawable.ic_ui_online,
     "plus" to R.drawable.ic_ui_plus,
     "podeli" to R.drawable.ic_ui_podeli,
@@ -116,8 +118,9 @@ fun DSIcon(
 }
 
 /**
- * Izabran red / potez: `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
- * (spec § 2 „Izvedene boje" — nije nov token). Tekst na njoj je `accent`.
+ * Tekuca vezba u lekciji (izabran potez u listi je `warning`, bez podloge): `accent`
+ * 12 % (svetla) / 16 % (tamna) preko `surface` (spec § 2 „Izvedene boje" — nije nov
+ * token). Tekst na njoj je `accent`.
  */
 val selectionTint: Color
     @Composable get() = DS.accent.copy(alpha = if (LocalChesskoColors.current.isDark) 0.16f else 0.12f)
@@ -410,8 +413,8 @@ fun DSTurnHeader(
 
 /**
  * Jedan red poteza ispod naslova: strelice za pregled i poslednja tri poteza (koliko
- * stane). Strelica zove `onSelectMove` sa brojem odigranih poluteza, dodir na poteze
- * otvara celu listu. iOS: `MoveRibbon` u `Chessko/Views/GameComponents.swift`.
+ * stane). Strelice prate istoriju partije, ne spisak notacija; dodir na poteze otvara
+ * celu listu. iOS: `MoveRibbon` u `Chessko/Views/GameComponents.swift`.
  *
  * @param selectedMoveIndex broj odigranih poluteza u pregledu; `null` = ziva partija.
  */
@@ -419,7 +422,10 @@ fun DSTurnHeader(
 fun MoveRibbon(
     notations: List<String>,
     selectedMoveIndex: Int?,
-    onSelectMove: (Int) -> Unit,
+    canStepBackward: Boolean,
+    canStepForward: Boolean,
+    onBack: () -> Unit,
+    onForward: () -> Unit,
     onOpenList: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -439,7 +445,7 @@ fun MoveRibbon(
             modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.xs),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            StepButton(loc("Prethodni"), enabled = current > 0, onClick = { onSelectMove(current - 1) }) {
+            StepButton(loc("Prethodni"), canStepBackward, onBack) {
                 DSIcon("levo", size = 20.dp, tint = DS.inkMuted)
             }
             BoxWithConstraints(
@@ -466,7 +472,7 @@ fun MoveRibbon(
                     RibbonMoves(notations, current, maxWidth)
                 }
             }
-            StepButton(loc("Sledeći"), enabled = current < notations.size, onClick = { onSelectMove(current + 1) }) {
+            StepButton(loc("Sledeći"), canStepForward, onForward) {
                 DSIcon("desno", size = 20.dp, tint = DS.inkMuted)
             }
         }
@@ -814,8 +820,8 @@ val MoveClass.badgeFilled: Boolean
     get() = this == MoveClass.BEST || this == MoveClass.MISTAKE || this == MoveClass.BLUNDER
 
 /**
- * Boja = porodica. `accent` se NE koristi za klasu — u istoj listi znaci
- * „izabran potez".
+ * Boja = porodica. `accent` se NE koristi za klasu: on znaci radnju, ne ocenu.
+ * Izabran potez u istoj listi je podebljan i `warning`.
  */
 val MoveClass.badgeColor: Color
     @Composable get() = when (this) {

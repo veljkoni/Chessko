@@ -1,28 +1,34 @@
 package com.veljkoni.chessko.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.R
+import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 
 // MARK: - Glavna navigacija (spec § 4, § 10)
 //
-// Tri taba, dva oblika: donja traka (`NavigationBar`) ispod 840 dp sirine
+// Tri taba, dva oblika: donja traka (`ChesskoNavigationBar`) ispod 840 dp sirine
 // prozora, `NavigationRail` od 840 dp (M3 „expanded"). Isti spisak tabova i iste
 // boje za oba — jedno mesto istine.
 //
@@ -57,30 +63,49 @@ private fun ChesskoTab.icon(selected: Boolean): Painter = painterResource(
     }
 )
 
-/** Donja traka. Inseti navigacione trake (rucka za gestove) ulaze u visinu trake — spec § 4. */
+/**
+ * Donja traka, ista kao na iOS-u: bez indikatora, najmanje 56 (`BoardSizing.TAB_BAR_HEIGHT`),
+ * visa uz veci tekst. Materijalova je 80, sto na niskom telefonu uzima mesto tabli.
+ * Inseti navigacione trake (rucka za gestove, tri dugmeta) dodaju se ispod — spec § 4.
+ */
 @Composable
 fun ChesskoNavigationBar(selected: ChesskoTab, onSelect: (ChesskoTab) -> Unit) {
-    NavigationBar(
-        containerColor = DS.navBar,
-        tonalElevation = 0.dp,
-        windowInsets = NavigationBarDefaults.windowInsets
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(DS.navBar)
+            .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+            .height(IntrinsicSize.Min)
+            .selectableGroup()
     ) {
         ChesskoTab.entries.forEach { tab ->
             val isSelected = tab == selected
-            NavigationBarItem(
-                selected = isSelected,
-                onClick = { onSelect(tab) },
+            val color = if (isSelected) DS.accent else DS.inkMuted
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .heightIn(min = BoardSizing.TAB_BAR_HEIGHT.dp)
+                    .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(tab) })
+                    .padding(vertical = DS.Space.xs),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DS.Space.xs, Alignment.CenterVertically)
+            ) {
                 // Labela ispod nosi znacenje — ikona je dekorativna.
-                icon = { Icon(painter = tab.icon(isSelected), contentDescription = null) },
-                label = { Text(text = tab.label(), style = Type.tab) },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = DS.accent,
-                    selectedTextColor = DS.accent,
-                    indicatorColor = Color.Transparent,
-                    unselectedIconColor = DS.inkMuted,
-                    unselectedTextColor = DS.inkMuted
+                Icon(
+                    painter = tab.icon(isSelected),
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(24.dp)
                 )
-            )
+                Text(
+                    text = tab.label(),
+                    color = color,
+                    style = Type.tab,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

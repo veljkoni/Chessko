@@ -8,6 +8,7 @@ struct GameView: View {
     @AppStorage("showEvalBar") private var showEvalBar: Bool = false
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showColorPicker = false
     @State private var showNewGameConfirm = false
     @State private var showResignConfirm = false
@@ -75,6 +76,10 @@ struct GameView: View {
         .sheet(isPresented: $showMoveList) {
             MoveListSheet(notations: viewModel.gameState.moveNotations,
                           selectedMoveIndex: viewModel.viewingMoveIndex,
+                          canStepBackward: viewModel.canStepBackward,
+                          canStepForward: viewModel.canStepForward,
+                          onStart: { viewModel.goToStart() },
+                          onEnd: { viewModel.goToEnd() },
                           onSelectMove: { viewModel.goToMove($0) })
         }
         .sheet(isPresented: $showSettings) {
@@ -170,6 +175,7 @@ struct GameView: View {
         let layout = BoardSizing.gamePortrait(
             width: size.width, height: size.height - clearance, isTablet: isTablet,
             measuredBlocks: blockHeights.values.reduce(0, +),
+            enlargedText: typeSize > .large,
             sideInset: evalBarWidth / 2)
         let chrome = layout.chrome
         // Tablet: kolona široka kao tabla (sa eval trakom).
@@ -203,7 +209,10 @@ struct GameView: View {
                     measured(.ribbon, MoveRibbon(
                         notations: viewModel.gameState.moveNotations,
                         selectedMoveIndex: viewModel.viewingMoveIndex,
-                        onSelectMove: { viewModel.goToMove($0) },
+                        canStepBackward: viewModel.canStepBackward,
+                        canStepForward: viewModel.canStepForward,
+                        onBack: { viewModel.stepBackward() },
+                        onForward: { viewModel.stepForward() },
                         onOpenList: { showMoveList = true }
                     ))
 

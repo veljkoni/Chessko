@@ -36,15 +36,13 @@ import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import com.veljkoni.chessko.models.*
+import com.veljkoni.chessko.logic.ReviewPosition
 import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.ui.SettingsView
 import com.veljkoni.chessko.ui.ChessClockView
 import com.veljkoni.chessko.logic.StockfishEngine
 import com.veljkoni.chessko.logic.GameDifficulty
 import com.veljkoni.chessko.ui.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -269,12 +267,7 @@ class MainActivity : ComponentActivity() {
                                         .background(DS.fill),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Shuffle,
-                                        contentDescription = null,
-                                        tint = DS.accent,
-                                        modifier = Modifier.size(32.dp)
-                                    )
+                                    DSIcon("nasumicno", size = 32.dp, tint = DS.accent)
                                 }
                             }
                             SideOption(loc("Crni"), Modifier.weight(1f), { start(PieceColor.BLACK) }) {
@@ -288,8 +281,12 @@ class MainActivity : ComponentActivity() {
                 if (showMoveList) {
                     MoveListSheet(
                         notations = gameViewModel.gameState.moveNotations,
-                        selectedMoveIndex = gameViewModel.viewingMoveIndex,
-                        onSelectMove = { gameViewModel.goToMove(it) },
+                        selectedMoveIndex = selectedNotation(gameViewModel),
+                        canStepBackward = gameViewModel.canStepBackward,
+                        canStepForward = gameViewModel.canStepForward,
+                        onStart = { gameViewModel.goToStart() },
+                        onEnd = { gameViewModel.goToEnd() },
+                        onSelectMove = { openNotation(gameViewModel, it) },
                         onDismiss = { showMoveList = false }
                     )
                 }
@@ -611,8 +608,8 @@ class MainActivity : ComponentActivity() {
                                                         }
                                                         MoveHistoryView(
                                                             notations = gameViewModel.gameState.moveNotations,
-                                                            selectedMoveIndex = gameViewModel.viewingMoveIndex,
-                                                            onSelectMove = { gameViewModel.goToMove(it) },
+                                                            selectedMoveIndex = selectedNotation(gameViewModel),
+                                                            onSelectMove = { openNotation(gameViewModel, it) },
                                                             modifier = Modifier.height(listHeight)
                                                         )
                                                     }
@@ -638,6 +635,7 @@ class MainActivity : ComponentActivity() {
 
                                         val layout = gamePortrait(
                                             maxWidth, maxHeight, isTablet, measuredBlocks,
+                                            enlargedText = LocalDensity.current.fontScale > 1f,
                                             phoneSideInset = evalWidth / 2
                                         )
                                         val boardSize = layout.side.dp
@@ -679,8 +677,11 @@ class MainActivity : ComponentActivity() {
                                                 ) { turnHeader(false) }
                                                 MoveRibbon(
                                                     notations = gameViewModel.gameState.moveNotations,
-                                                    selectedMoveIndex = gameViewModel.viewingMoveIndex,
-                                                    onSelectMove = { gameViewModel.goToMove(it) },
+                                                    selectedMoveIndex = selectedNotation(gameViewModel),
+                                                    canStepBackward = gameViewModel.canStepBackward,
+                                                    canStepForward = gameViewModel.canStepForward,
+                                                    onBack = { gameViewModel.stepBackward() },
+                                                    onForward = { gameViewModel.stepForward() },
                                                     onOpenList = { showMoveList = true },
                                                     modifier = Modifier.measured("ribbon")
                                                 )
@@ -852,7 +853,7 @@ private fun GameOpponentRow(
                             )
                         },
                         trailingIcon = if (selected) {
-                            { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
+                            { DSIcon("kvacica", size = 20.dp) }
                         } else null,
                         onClick = {
                             viewModel.difficulty = diff
@@ -876,7 +877,7 @@ private fun GameOpponentRow(
                                 )
                             },
                             trailingIcon = if (selected) {
-                                { Icon(imageVector = Icons.Default.Check, contentDescription = null) }
+                                { DSIcon("kvacica", size = 20.dp) }
                             } else null,
                             onClick = {
                                 viewModel.stockfishLevel = level
@@ -923,9 +924,20 @@ private fun turnTitle(viewModel: GameViewModel): String = when {
     else -> loc("Računar razmišlja")
 }
 
+/** Izabran potez u listi (broj poteza sa spiska); `null` = ziva partija. */
+private fun selectedNotation(viewModel: GameViewModel): Int? = viewModel.viewingMoveIndex?.let {
+    ReviewPosition.toNotation(it, viewModel.totalReviewMoves, viewModel.gameState.moveNotations.size)
+}
+
+private fun openNotation(viewModel: GameViewModel, selected: Int) = viewModel.goToMove(
+    ReviewPosition.toHistory(selected, viewModel.totalReviewMoves, viewModel.gameState.moveNotations.size)
+)
+
 /** „Poslednji potez: La7" — za poziciju koja je na tabli; prazno na pocetnoj. */
 private fun lastMoveText(viewModel: GameViewModel): String {
-    val notation = viewModel.gameState.moveNotations.getOrNull(viewModel.currentReviewMoveIndex - 1) ?: return ""
+    val notations = viewModel.gameState.moveNotations
+    val played = ReviewPosition.toNotation(viewModel.currentReviewMoveIndex, viewModel.totalReviewMoves, notations.size)
+    val notation = notations.getOrNull(played - 1) ?: return ""
     return loc("Poslednji potez: %@").replace("%@", notation)
 }
 

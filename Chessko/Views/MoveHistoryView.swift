@@ -142,14 +142,17 @@ struct MoveHistoryView: View {
 // MARK: - Lista poteza kao sheet
 
 /// Cela lista poteza na telefonu: naslov, „na početak" / „na kraj" i tabela. Dodir na
-/// potez ga otvara na tabli i zatvara listu.
+/// potez ga otvara na tabli i zatvara listu. Dugmad prate istoriju partije, ne spisak
+/// notacija.
 struct MoveListSheet: View {
     let notations: [String]
     var selectedMoveIndex: Int? = nil
+    let canStepBackward: Bool
+    let canStepForward: Bool
+    let onStart: () -> Void
+    let onEnd: () -> Void
     let onSelectMove: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
-
-    private var current: Int { selectedMoveIndex ?? notations.count }
 
     var body: some View {
         VStack(spacing: DS.Space.s) {
@@ -159,13 +162,13 @@ struct MoveListSheet: View {
                     .foregroundStyle(DS.ink)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: DS.Space.s)
-                edgeButton(toEnd: false, label: Loc("Početna pozicija"), enabled: current > 0) { select(0) }
-                edgeButton(toEnd: true, label: Loc("Kraj"), enabled: current < notations.count) {
-                    select(notations.count)
-                }
+                edgeButton(toEnd: false, label: Loc("Početna pozicija"), enabled: canStepBackward, action: onStart)
+                edgeButton(toEnd: true, label: Loc("Kraj"), enabled: canStepForward, action: onEnd)
             }
-            MoveHistoryView(notations: notations, selectedMoveIndex: selectedMoveIndex,
-                            onSelectMove: select)
+            MoveHistoryView(notations: notations, selectedMoveIndex: selectedMoveIndex, onSelectMove: { index in
+                onSelectMove(index)
+                dismiss()
+            })
         }
         .padding(.horizontal, 20)
         .padding(.top, DS.Space.xl)
@@ -174,13 +177,11 @@ struct MoveListSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    private func select(_ index: Int) {
-        onSelectMove(index)
-        dismiss()
-    }
-
     private func edgeButton(toEnd: Bool, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+        Button {
+            action()
+            dismiss()
+        } label: {
             MoveEdgeIcon(toEnd: toEnd)
                 .foregroundStyle(DS.ink)
                 .frame(width: 44, height: 44)

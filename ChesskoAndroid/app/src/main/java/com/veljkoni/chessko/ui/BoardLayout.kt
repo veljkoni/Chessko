@@ -50,11 +50,13 @@ fun gamePortrait(
     height: Dp,
     isTablet: Boolean,
     measuredBlocks: Dp,
+    enlargedText: Boolean,
     phoneSideInset: Dp = 0.dp
 ): BoardSizing.GamePortrait = BoardSizing.gamePortrait(
     width = width.value,
     height = height.value,
     isTablet = isTablet,
     measuredBlocks = measuredBlocks.value,
+    enlargedText = enlargedText,
     sideInset = phoneSideInset.value
 )

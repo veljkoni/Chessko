@@ -73,9 +73,10 @@ private func side(_ w: CGFloat, _ h: CGFloat, tablet: Bool = true, landscape: Bo
 // Red akcija (Vrati, Predaj, Više) mora da stane na ekran bez skrolovanja. Prostor
 // ekrana = prozor − statusna traka − traka tabova (52) − indikator.
 
-private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFloat = 0) -> BoardSizing.GamePortrait {
+private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFloat = 0,
+                  enlarged: Bool = false) -> BoardSizing.GamePortrait {
     BoardSizing.gamePortrait(width: w, height: h, isTablet: false,
-                             measuredBlocks: measured, sideInset: inset)
+                             measuredBlocks: measured, enlargedText: enlarged, sideInset: inset)
 }
 
 @Test func gameOnUsualPhoneKeepsTheFullWidthBoard() {
@@ -107,8 +108,11 @@ private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFl
     // Dvoredna poruka o kraju partije: izmereni sadržaj je viši za jedan red (27).
     let space: CGFloat = 667 - 20 - 52
     let measured = BoardSizing.GameChrome.blocks + 27
-    let g = game(375, space, measured: measured)
-    #expect(g.side + g.chrome.spacing + measured == space)
+    for inset: CGFloat in [0, 7] {
+        let g = game(375, space, measured: measured, inset: inset)
+        #expect(g.side + g.chrome.spacing + measured == space)
+        #expect(g.side > 375 * 0.8)
+    }
 }
 
 @Test func gameTallerLettersUseTightSpacingBeforeTheBoardGivesUp() {
@@ -119,8 +123,15 @@ private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFl
 }
 
 @Test func gameWithHugeTextScrollsInsteadOfATinyBoard() {
+    #expect(game(375, 595, measured: 420, enlarged: true).side == 375)
+}
+
+@Test func gameAtDefaultTextSizeNeverHidesTheActions() {
+    // Isti prostor bez uvećanog teksta: tabla popušta i ispod praga, nikad ispod nule.
     let g = game(375, 595, measured: 420)
-    #expect(g.side == 375)
+    #expect(g.side + g.chrome.spacing + 420 == 595)
+    #expect(g.side < 375 * BoardSizing.gameMinBoardShare)
+    #expect(game(375, 200).side == 0)
 }
 
 @Test func gameEvalBarNarrowsTheBoardOnUsualPhone() {
@@ -129,7 +140,7 @@ private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFl
 
 @Test func gameOnTabletFollowsTheTable() {
     let g = BoardSizing.gamePortrait(width: 834, height: 1100, isTablet: true,
-                                     measuredBlocks: 0, sideInset: 7)
+                                     measuredBlocks: 0, enlargedText: false, sideInset: 7)
     #expect(g.side == 794)
     #expect(g.chrome == .regular)
 }

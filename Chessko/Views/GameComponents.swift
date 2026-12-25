@@ -15,14 +15,15 @@ import SwiftUI
 //  - `GameActionBar`      Vrati · Predaj · Više
 //  - `MoveClassBadge`     oznaka klase poteza (★ ! ✓ ?! ? ??)
 //  - `DSPrimaryButtonStyle` / `DSSecondaryButtonStyle` / `DSTextButtonStyle`
-//  - `DS.selectionTint`   accent 12 % (svetla) / 16 % (tamna) — izabran potez/red
+//  - `DS.selectionTint`   accent 12 % (svetla) / 16 % (tamna) — izabran dan, tekuća vežba
 //
 // Lista poteza je `MoveHistoryView` (isti fajl kao i ranije).
 
 // MARK: - Izvedena boja izbora
 
 extension DS {
-    /// Izabran red / potez: `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
+    /// Izabran dan u kalendaru i tekuća vežba u lekciji (izabran potez u listi je
+    /// `warning`, bez podloge): `accent` 12 % (svetla) / 16 % (tamna) preko `surface`
     /// (spec § 2 „Izvedene boje" — nije nov token, računa se iz `accent`-a).
     /// Tekst na njoj je `accent` (7,02 / 4,87).
     static let selectionTint = Color(UIColor { traits in
@@ -387,14 +388,18 @@ struct MoveRibbon: View {
     let notations: [String]
     /// Broj odigranih poluteza u pregledu; `nil` = živa partija.
     var selectedMoveIndex: Int? = nil
-    let onSelectMove: (Int) -> Void
+    /// Strelice prate istoriju partije, ne spisak notacija.
+    let canStepBackward: Bool
+    let canStepForward: Bool
+    let onBack: () -> Void
+    let onForward: () -> Void
     let onOpenList: () -> Void
 
     private var current: Int { selectedMoveIndex ?? notations.count }
 
     var body: some View {
         HStack(spacing: 0) {
-            arrow("levo", label: Loc("Prethodni"), enabled: current > 0) { onSelectMove(current - 1) }
+            arrow("levo", label: Loc("Prethodni"), enabled: canStepBackward, action: onBack)
 
             Button(action: onOpenList) {
                 Group {
@@ -422,7 +427,7 @@ struct MoveRibbon: View {
             .accessibilityValue(currentLabel)
             .accessibilityAddTraits(.isButton)
 
-            arrow("desno", label: Loc("Sledeći"), enabled: current < notations.count) { onSelectMove(current + 1) }
+            arrow("desno", label: Loc("Sledeći"), enabled: canStepForward, action: onForward)
         }
         .padding(.horizontal, DS.Space.xs)
         .overlay(alignment: .top) { DS.line.frame(height: 1) }
@@ -712,8 +717,8 @@ extension MoveClass {
         }
     }
 
-    /// Boja = porodica. `accent` se NE koristi za klasu — u istoj listi znači
-    /// „izabran potez".
+    /// Boja = porodica. `accent` se NE koristi za klasu: on znači radnju, ne ocenu.
+    /// Izabran potez u istoj listi je podebljan i `warning`.
     var badgeColor: Color {
         switch self {
         case .best, .excellent:     return DS.success

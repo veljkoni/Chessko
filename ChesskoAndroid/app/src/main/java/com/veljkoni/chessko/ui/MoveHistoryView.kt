@@ -7,9 +7,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -25,10 +27,13 @@ import com.veljkoni.chessko.models.MoveClass
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.DSRowDivider
 import com.veljkoni.chessko.ui.theme.Type
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
-/** Visina jednog reda liste poteza, sa linijom ispod. */
+/** Najmanja visina jednog reda liste poteza, sa linijom ispod. */
 val MoveRowHeight = 48.dp
 
 /** Visina cele liste od `rows` redova: redovi i linija iznad prvog. */
@@ -56,20 +61,35 @@ fun MoveHistoryView(
     onSelectMove: (Int) -> Unit = {}
 ) {
     val rowCount = (notations.size + 1) / 2
-    val listState = rememberLazyListState()
     val currentPly = if (selectedMoveIndex != null && selectedMoveIndex > 0) selectedMoveIndex - 1 else notations.size - 1
     val currentRow by rememberUpdatedState((currentPly / 2).coerceIn(0, maxOf(0, rowCount - 1)))
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentRow)
+    var positioned by remember { mutableStateOf(false) }
 
-    // Auto-skrol do izabranog ili poslednjeg poteza.
+    // Auto-skrol do izabranog ili poslednjeg poteza. Pri otvaranju bez animacije.
     LaunchedEffect(notations.size, selectedMoveIndex) {
-        if (rowCount > 0) listState.animateScrollToItem(currentRow)
+        if (rowCount == 0) return@LaunchedEffect
+        if (positioned) {
+            listState.animateScrollToItem(currentRow)
+        } else {
+            positioned = true
+            listState.scrollToItem(currentRow)
+        }
     }
     // Visina liste stigne tek kad se izmeri panel oko nje, pa tekuci red moze da ispadne.
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.viewportSize.height }
             .distinctUntilChanged()
             .drop(1)
-            .collect { listState.scrollToItem(currentRow) }
+            .collect {
+                try {
+                    listState.scrollToItem(currentRow)
+                } catch (e: CancellationException) {
+                    // Prst ili drugi skrol prekine samo ovaj skrol; pracenje visine ide dalje.
+                    // Kad je otkazan ceo efekat, izuzetak ide napolje.
+                    currentCoroutineContext().ensureActive()
+                }
+            }
     }
 
     fun isSelected(ply: Int): Boolean =
@@ -96,9 +116,9 @@ fun MoveHistoryView(
                 val number = row + 1
                 val whitePly = row * 2
                 val blackPly = whitePly + 1
-                Column(modifier = Modifier.fillMaxWidth().height(MoveRowHeight)) {
+                Box(contentAlignment = Alignment.BottomCenter) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = MoveRowHeight),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -148,7 +168,7 @@ private fun MoveCell(
     val description = if (moveClass != null) "${moveClass.accessibilityName}, $label" else label
     Row(
         modifier = modifier
-            .fillMaxHeight()
+            .heightIn(min = MoveRowHeight)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = description
@@ -171,25 +191,33 @@ private fun MoveCell(
     }
 }
 
+/** Lista u `MoveListSheet`-u zauzima najvise ovoliki deo visine ekrana. */
+private const val MOVE_SHEET_MAX_SHARE = 0.6f
+
 /**
  * Cela lista poteza na telefonu, preko donjeg dela ekrana: naslov, „na pocetak" / „na
- * kraj" i tabela. Dodir na potez ga otvara na tabli i zatvara listu.
+ * kraj" i tabela. Dodir na potez ga otvara na tabli i zatvara listu. Dugmad prate
+ * istoriju partije, ne spisak notacija.
+ *
+ * Otvara se odmah cela, sa ogranicenom listom: u napola otvorenoj bi lista bila visa od
+ * vidljivog dela, pa bi tekuci potez ostao ispod ekrana.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoveListSheet(
     notations: List<String>,
     selectedMoveIndex: Int?,
+    canStepBackward: Boolean,
+    canStepForward: Boolean,
+    onStart: () -> Unit,
+    onEnd: () -> Unit,
     onSelectMove: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val current = selectedMoveIndex ?: notations.size
-    val select: (Int) -> Unit = {
-        onSelectMove(it)
-        onDismiss()
-    }
+    val maxListHeight = (LocalConfiguration.current.screenHeightDp * MOVE_SHEET_MAX_SHARE).dp
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DS.ground,
         contentColor = DS.ink,
         scrimColor = DS.scrim
@@ -202,10 +230,10 @@ fun MoveListSheet(
                     style = Type.title,
                     modifier = Modifier.weight(1f).semantics { heading() }
                 )
-                StepButton(loc("Početna pozicija"), enabled = current > 0, onClick = { select(0) }) {
+                StepButton(loc("Početna pozicija"), canStepBackward, onClick = { onStart(); onDismiss() }) {
                     MoveEdgeIcon(toEnd = false)
                 }
-                StepButton(loc("Kraj"), enabled = current < notations.size, onClick = { select(notations.size) }) {
+                StepButton(loc("Kraj"), canStepForward, onClick = { onEnd(); onDismiss() }) {
                     MoveEdgeIcon(toEnd = true)
                 }
             }
@@ -213,7 +241,11 @@ fun MoveListSheet(
             MoveHistoryView(
                 notations = notations,
                 selectedMoveIndex = selectedMoveIndex,
-                onSelectMove = select
+                onSelectMove = {
+                    onSelectMove(it)
+                    onDismiss()
+                },
+                modifier = Modifier.heightIn(max = maxListHeight)
             )
         }
     }
