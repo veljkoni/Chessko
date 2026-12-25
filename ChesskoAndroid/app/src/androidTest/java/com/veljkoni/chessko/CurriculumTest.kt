@@ -31,6 +31,16 @@ class CurriculumTest {
         )
     }
 
+    /** Bez naslova na svom jeziku poglavlje bi pisalo engleski usred prevedenog ekrana. */
+    @Test
+    fun everyChapterHasATitleInAllLanguages() {
+        for (chapter in loadCurriculum(context).chapters) {
+            for (language in listOf("sr", "en", "fr", "de", "it", "ru", "zh-Hans", "hi")) {
+                assertTrue("${chapter.id} nema naslov na $language", !chapter.title[language].isNullOrBlank())
+            }
+        }
+    }
+
     /**
      * Ne proverava samo TIP bloka nego i SADRZAJ polja. Test koji tvrdi samo
      * "ovo je Practice" prolazi i kad parser zameni `themes` i `count`.

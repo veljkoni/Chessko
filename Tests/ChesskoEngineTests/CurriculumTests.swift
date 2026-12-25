@@ -86,10 +86,11 @@ import Foundation
     let ids = curriculum.chapters.flatMap { $0.steps.map(\.id) }
     #expect(Set(ids).count == ids.count, "duplirani id-jevi koraka: \(ids)")
 
-    // Svako poglavlje ima naslov na sr i en.
+    // Svako poglavlje ima naslov na svih 8 jezika; bez njega bi ekran Put mesao jezike.
     for chapter in curriculum.chapters {
-        #expect(chapter.title["sr"]?.isEmpty == false, "\(chapter.id) nema sr naslov")
-        #expect(chapter.title["en"]?.isEmpty == false, "\(chapter.id) nema en naslov")
+        for language in ["sr", "en", "fr", "de", "it", "ru", "zh-Hans", "hi"] {
+            #expect(chapter.title[language]?.isEmpty == false, "\(chapter.id) nema naslov na \(language)")
+        }
     }
 
     // Svaka lekcija koju kurikulum pominje mora da postoji kao fajl.
@@ -166,4 +167,11 @@ import Foundation
     for (a, b) in zip(original.chapters.flatMap(\.steps), back.chapters.flatMap(\.steps)) {
         #expect(a == b, "korak \(a.id) se ne vraca isti kroz enkodiranje")
     }
+}
+
+/// Android nosi istu datoteku; razlaz bi dao dva razlicita Puta.
+@Test func androidCurriculumIsTheSameFile() throws {
+    let ios = try Data(contentsOf: URL(fileURLWithPath: "Chessko/Content/curriculum.json"))
+    let android = try Data(contentsOf: URL(fileURLWithPath: "ChesskoAndroid/app/src/main/assets/curriculum.json"))
+    #expect(ios == android)
 }

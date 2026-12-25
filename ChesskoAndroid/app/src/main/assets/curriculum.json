@@ -3,7 +3,7 @@
   "chapters": [
     {
       "id": "basics",
-      "title": { "sr": "Osnove", "en": "Basics" },
+      "title": { "sr": "Osnove", "en": "Basics", "fr": "Les bases", "de": "Grundlagen", "it": "Le basi", "ru": "Основы", "zh-Hans": "基础", "hi": "मूल बातें" },
       "steps": [
         { "id": "basics-lesson", "type": "lesson", "lessonId": "board-and-pieces" },
         { "id": "basics-practice", "type": "practice", "themes": ["mateIn1"], "count": 5, "ratingRange": [600, 1000] },
@@ -12,7 +12,7 @@
     },
     {
       "id": "notation",
-      "title": { "sr": "Notacija", "en": "Notation" },
+      "title": { "sr": "Notacija", "en": "Notation", "fr": "La notation", "de": "Notation", "it": "La notazione", "ru": "Нотация", "zh-Hans": "记谱", "hi": "नोटेशन" },
       "steps": [
         { "id": "notation-lesson", "type": "lesson", "lessonId": "notation" },
         { "id": "notation-practice", "type": "practice", "themes": ["oneMove"], "count": 3, "ratingRange": [600, 1000] }
@@ -20,7 +20,7 @@
     },
     {
       "id": "opening",
-      "title": { "sr": "Otvaranje", "en": "The opening" },
+      "title": { "sr": "Otvaranje", "en": "The opening", "fr": "L’ouverture", "de": "Eröffnung", "it": "L’apertura", "ru": "Дебют", "zh-Hans": "开局", "hi": "ओपनिंग" },
       "steps": [
         { "id": "opening-lesson", "type": "lesson", "lessonId": "openings" },
         { "id": "opening-practice", "type": "practice", "themes": ["opening"], "count": 5, "ratingRange": [600, 1400] },
@@ -29,7 +29,7 @@
     },
     {
       "id": "tactics",
-      "title": { "sr": "Taktika", "en": "Tactics" },
+      "title": { "sr": "Taktika", "en": "Tactics", "fr": "La tactique", "de": "Taktik", "it": "La tattica", "ru": "Тактика", "zh-Hans": "战术", "hi": "रणनीति" },
       "steps": [
         { "id": "tactics-lesson", "type": "lesson", "lessonId": "tactics" },
         { "id": "tactics-practice", "type": "practice", "themes": ["fork", "pin", "skewer"], "count": 5, "ratingRange": [600, 1200] },
@@ -38,7 +38,7 @@
     },
     {
       "id": "middlegame",
-      "title": { "sr": "Središnjica", "en": "The middlegame" },
+      "title": { "sr": "Središnjica", "en": "The middlegame", "fr": "Le milieu de partie", "de": "Mittelspiel", "it": "Il mediogioco", "ru": "Миттельшпиль", "zh-Hans": "中局", "hi": "मध्य खेल" },
       "steps": [
         { "id": "middlegame-lesson", "type": "lesson", "lessonId": "middlegame" },
         { "id": "middlegame-practice", "type": "practice", "themes": ["fork", "pin"], "count": 5, "ratingRange": [600, 1400] },
@@ -47,7 +47,7 @@
     },
     {
       "id": "endgame",
-      "title": { "sr": "Završnica", "en": "The endgame" },
+      "title": { "sr": "Završnica", "en": "The endgame", "fr": "La finale", "de": "Endspiel", "it": "Il finale", "ru": "Эндшпиль", "zh-Hans": "残局", "hi": "अंत खेल" },
       "steps": [
         { "id": "endgame-lesson", "type": "lesson", "lessonId": "endgame" },
         { "id": "endgame-practice", "type": "practice", "themes": ["endgame"], "count": 5, "ratingRange": [600, 1200] },
