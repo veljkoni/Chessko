@@ -3,18 +3,17 @@ import SwiftUI
 // MARK: - Analysis View
 //
 // Cist prikaz gotovog `GameAnalysis`-a. Ne racuna nista — sve brojke stizu iz
-// `GameAnalysis` (Foundation-only, testirano). Izgled „Veče": dva velika procenta,
-// prelomni potez u `surface` traci cele sirine sa „Pogledaj na tabli" i tabela
-// poteza (`MoveTable`) sa oznakom posle poteza. `accent` se za klasu poteza NE
-// koristi. Android: `ui/AnalysisView.kt`, ista pravila.
+// `GameAnalysis`-a i `MistakeExplainer`-a (Foundation-only, testirano). Izgled „Veče":
+// dva velika procenta, pa tabla sa izabranim potezom, objasnjenje i tabela poteza.
+// Strelice ‹ › idu kroz greske igraca; dodir na potez u tabeli bira taj potez na tabli.
+// `accent` se za klasu poteza NE koristi. Android: `ui/AnalysisView.kt`, ista pravila.
 
 struct AnalysisView: View {
 
-    let viewModel: GameViewModel
-    /// Samo ekran Igra ume da pokaže poziciju iz pregleda. Korak Puta i partija preko
-    /// interneta crtaju kraj partije, pa tu potezi i „Pogledaj na tabli" nisu dugmad.
-    var opensBoard = true
+    let input: AnalysisInput
     @State private var analysis = AnalysisViewModel()
+    /// Izabran potez (`ply`); `nil` dok korisnik ne izabere — tada važi `initialPly`.
+    @State private var chosenPly: Int?
     @Environment(\.dismiss) private var dismiss
 
     /// Sirina citljive kolone na iPad-u.
@@ -23,10 +22,14 @@ struct AnalysisView: View {
     var body: some View {
         VStack(spacing: 0) {
             DSTitleBar(title: Loc("Analiza partije"), onClose: { dismiss() })
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, DS.Space.xl)
+            GeometryReader { geo in
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        content(size: geo.size, proxy: proxy)
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, DS.Space.xl)
+                    }
+                }
             }
         }
         .background(DS.ground.ignoresSafeArea())
@@ -36,14 +39,11 @@ struct AnalysisView: View {
     }
 
     private func startAnalysis() {
-        analysis.start(
-            states: viewModel.allHistoryStates,
-            notations: viewModel.gameState.moveNotations
-        )
+        analysis.start(input)
     }
 
     @ViewBuilder
-    private var content: some View {
+    private func content(size: CGSize, proxy: ScrollViewProxy) -> some View {
         switch analysis.phase {
         case .idle:
             ProgressView().padding(.top, DS.Space.xl)
@@ -54,12 +54,13 @@ struct AnalysisView: View {
         case .done(let result):
             VStack(spacing: 0) {
                 column { accuracySection(result) }
-                    .padding(.top, DS.Space.m)
-                if let tp = result.turningPoint {
-                    turningPointBand(tp).padding(.top, 22)
-                }
-                column { moveList(result) }
                     .padding(.top, DS.Space.s)
+                    .padding(.bottom, DS.Space.l)
+                boardSection(result, size: size).id(Self.boardId)
+                column { explanation(result) }
+                    .padding(.top, DS.Space.l)
+                column { moveList(result, proxy: proxy) }
+                    .padding(.top, DS.Space.l)
             }
         }
     }
@@ -95,7 +96,7 @@ struct AnalysisView: View {
                 .foregroundStyle(DS.inkMuted)
                 .multilineTextAlignment(.center)
             // Partija bez poteza i aplikacija bez motora nemaju sta da pokusaju ponovo.
-            if !viewModel.gameState.moveNotations.isEmpty && analysis.canRetry {
+            if !input.replay.moves.isEmpty && analysis.canRetry {
                 Button(Loc("Pokušaj ponovo")) { startAnalysis() }
                     .buttonStyle(DSPrimaryButtonStyle())
                     .frame(maxWidth: 280)
@@ -154,60 +155,131 @@ struct AnalysisView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Prelomni potez
+    // MARK: - Izabran potez
 
-    /// Cela traka je dugme: potez, oznaka, recenica za pocetnika i veza ka tabli.
-    private func turningPointBand(_ move: AnalyzedMove) -> some View {
-        let loss = EvaluationLabel.loss(cpLoss: move.cpLoss,
-                                        languageCode: LocalizationManager.shared.effectiveCode)
-        let sentence = explanation(for: move)
-        let link = opensBoard ? " \(Loc("Pogledaj na tabli"))" : ""
-        return Button {
-            open(move)
-        } label: {
-            column {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(Loc("Prelomni potez"))
-                        .font(.dsFootnote)
-                        .foregroundStyle(DS.inkMuted)
+    private static let boardId = "tabla"
+
+    /// Greške kroz koje idu strelice: igračeve, a u igri u dvoje obe strane.
+    private func mistakes(_ result: GameAnalysis) -> [AnalyzedMove] {
+        result.moves.filter { move in
+            (move.moveClass == .mistake || move.moveClass == .blunder)
+                && (input.mine == nil || move.byWhite == (input.mine == .white))
+        }
+    }
+
+    /// Najgora greška igrača; bez nje prelomni potez, inače poslednji potez.
+    private func initialPly(_ result: GameAnalysis) -> Int {
+        mistakes(result).max { $0.cpLoss < $1.cpLoss }?.ply
+            ?? result.turningPoint?.ply ?? max(0, result.moves.count - 1)
+    }
+
+    private func selected(_ result: GameAnalysis) -> AnalyzedMove? {
+        let ply = chosenPly ?? initialPly(result)
+        return result.moves.indices.contains(ply) ? result.moves[ply] : nil
+    }
+
+    private func detail(_ ply: Int) -> MistakeDetail? { analysis.details.first { $0.ply == ply } }
+
+    /// Uz slab potez: pozicija pre njega i dve strelice. Uz ostale: pozicija posle poteza.
+    @ViewBuilder
+    private func boardSection(_ result: GameAnalysis, size: CGSize) -> some View {
+        if let move = selected(result) {
+            let detail = detail(move.ply)
+            let state = input.replay.states[detail == nil ? move.ply + 1 : move.ply]
+            let previous = detail == nil ? move.ply : move.ply - 1
+            // Pejzaž na telefonu: tabla ne sme da pojede ceo ekran.
+            let side = min(size.width, contentWidth, max(220, size.height - 40))
+            BoardView(
+                board: state.board,
+                isFlipped: input.mine == .black,
+                selectedPosition: nil,
+                legalMoves: [],
+                lastMove: previous >= 0 ? input.replay.moves[previous] : nil,
+                animatingPiece: nil,
+                flyingCapture: nil,
+                playerColor: input.mine ?? .white,
+                isPlayerTurn: false,
+                gameStatus: state.status.isCheck ? state.status : .playing,
+                allowsStyleSwipe: false,
+                arrows: detail.map { [BoardArrow($0.played, .played), BoardArrow($0.better, .better)] } ?? [],
+                onTap: { _ in }
+            )
+            .environment(\.boardIsFullBleed, side >= size.width)
+            .frame(width: side, height: side)
+        }
+    }
+
+    // MARK: - Objasnjenje
+
+    private func explanation(_ result: GameAnalysis) -> some View {
+        let list = mistakes(result)
+        let move = selected(result)
+        let index = move.flatMap { m in list.firstIndex { $0.ply == m.ply } }
+        return HStack(alignment: .top, spacing: DS.Space.s) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(label(move, index: index, count: list.count, isTurningPoint: move?.ply == result.turningPoint?.ply))
+                    .font(.dsFootnote)
+                    .foregroundStyle(DS.inkMuted)
+                    .monospacedDigit()
+                if let move {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
                         Text(verbatim: LocMove(move.displayNotation))
                             .font(.dsScreen)
                             .foregroundStyle(DS.ink)
                         MoveClassBadge(moveClass: move.moveClass, font: .appFont(.title2).weight(.bold))
                     }
-                    Text(sentence)
+                    Text(sentence(move))
                         .font(.appFont(.callout))
                         .foregroundStyle(DS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if opensBoard {
-                        HStack(spacing: DS.Space.xs) {
-                            Text(Loc("Pogledaj na tabli"))
-                                .font(.dsBody.weight(.semibold))
-                            DSIcon("desno", size: 18)
-                        }
-                        .foregroundStyle(DS.accent)
-                        .padding(.top, DS.Space.s)
+                    if let detail = detail(move.ply) {
+                        BetterMoveLine(notation: detail.betterNotation)
                     }
                 }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 18)
-            .background(DS.surface)
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            if list.count > 1 || (list.count == 1 && index == nil) {
+                HStack(spacing: 0) {
+                    stepButton("levo", Loc("Prethodna greška"), target: list.last { $0.ply < (move?.ply ?? 0) })
+                    stepButton("desno", Loc("Sledeća greška"), target: list.first { $0.ply > (move?.ply ?? 0) })
+                }
+                .padding(.trailing, -12)
+            }
         }
-        .buttonStyle(DSPressableButtonStyle())
-        .allowsHitTesting(opensBoard)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim:
-            "\(Loc("Prelomni potez")), \(move.moveClass.accessibilityName), \(LocMove(move.displayNotation)), \(loss). \(sentence)\(link)"))
-        .accessibilityAddTraits(opensBoard ? .isButton : [])
-        .accessibilityRemoveTraits(opensBoard ? [] : .isButton)
+        // Da tabela ne skače dok se ide kroz greške.
+        .frame(minHeight: 112, alignment: .top)
     }
 
-    /// Recenica za pocetnika. Strana je ona koja je odigrala potez.
-    private func explanation(for move: AnalyzedMove) -> String {
+    private func stepButton(_ icon: String, _ label: String, target: AnalyzedMove?) -> some View {
+        Button {
+            chosenPly = target?.ply
+        } label: {
+            DSIcon(icon, size: 24)
+                .foregroundStyle(DS.accent)
+                .opacity(target == nil ? 0.38 : 1)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .disabled(target == nil)
+        .accessibilityLabel(label)
+    }
+
+    private func label(_ move: AnalyzedMove?, index: Int?, count: Int, isTurningPoint: Bool) -> String {
+        if let index { return LocF("Greška %lld od %lld", index + 1, count) }
+        if isTurningPoint { return Loc("Prelomni potez") }
+        if count == 0 { return Loc("Bez većih grešaka") }
+        return move?.moveClass.accessibilityName ?? ""
+    }
+
+    private func sentence(_ move: AnalyzedMove) -> String {
+        if let reason = detail(move.ply)?.reason { return reason.text }
+        switch move.moveClass {
+        case .best, .excellent, .good: return move.moveClass.accessibilityName
+        case .inaccuracy, .mistake, .blunder: break
+        }
         switch move.beginnerExplanation {
         case .pawnsLost(let n):
             return move.byWhite ? LocPlural("Beli gubi oko %lld piona prednosti.", n)
@@ -221,28 +293,54 @@ struct AnalysisView: View {
 
     // MARK: - Lista poteza
 
-    /// Izabran je potez koji je korisnik vec otvorio u pregledu partije (isti
-    /// `viewingMoveIndex` kao u Igri); tap otvara potez na tabli.
-    private func moveList(_ result: GameAnalysis) -> some View {
+    private func moveList(_ result: GameAnalysis, proxy: ScrollViewProxy) -> some View {
         let classes = Dictionary(uniqueKeysWithValues: result.moves.map { ($0.ply, $0.moveClass) })
         return MoveTable(
             notations: result.moves.map(\.notation),
-            selectedMoveIndex: viewModel.viewingMoveIndex,
+            selectedMoveIndex: selected(result).map { $0.ply + 1 },
             highlightsLastMoveWhenLive: false,
             moveClass: { classes[$0] },
-            emphasizedPly: result.turningPoint?.ply,
-            onSelectMove: opensBoard ? { index in   // broj odigranih poluteza (ply + 1)
-                viewModel.goToMove(index)
-                dismiss()
-            } : nil
+            onSelectMove: { index in   // broj odigranih poluteza (ply + 1)
+                chosenPly = index - 1
+                withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(Self.boardId, anchor: .top) }
+            }
         )
     }
+}
 
-    /// Otvara poziciju POSLE odigranog poteza u zatecenom review modu.
-    /// `allHistoryStates` indeks je `ply + 1` jer je na indeksu 0 pocetna
-    /// pozicija, pre ijednog poteza.
-    private func open(_ move: AnalyzedMove) {
-        viewModel.goToMove(move.ply + 1)
-        dismiss()
+/// „Bolje: Sf3", zelena strelica kao na tabli.
+struct BetterMoveLine: View {
+    let notation: String
+
+    var body: some View {
+        Text(LocF("Bolje: %@", LocMove(notation)))
+            .font(.appFont(.callout).weight(.semibold))
+            .foregroundStyle(DS.success)
+    }
+}
+
+extension GameStatus {
+    /// Šah ili mat: jedino što tabla crta (crveno polje kralja).
+    var isCheck: Bool {
+        switch self {
+        case .check, .checkmate: return true
+        default: return false
+        }
+    }
+}
+
+extension MistakeReason {
+    /// Razlog rečima. Ime figure stoji u nominativu, pa rečenica radi za sve rodove i jezike.
+    @MainActor
+    var text: String {
+        switch self {
+        case .allowedMate(let n): return LocF("Protivnik sada matira u %lld.", n)
+        case .missedMate(let n): return LocF("Propušten mat u %lld.", n)
+        case .undefended(let piece, let square): return LocF("%@ na %@ ostaje bez odbrane.", piece.srbName, square)
+        case .underdefended(let piece, let square): return LocF("%@ na %@ nema dovoljno odbrane.", piece.srbName, square)
+        case .allowedFork(let reply): return LocF("Dozvoljava viljušku: %@.", LocMove(reply))
+        case .missedCapture(let piece, let square): return LocF("Mogla je da se osvoji figura: %@ na %@.", piece.srbName, square)
+        case .missedFork: return Loc("Propuštena je viljuška.")
+        }
     }
 }

@@ -1,0 +1,139 @@
+{
+  "id": "tactics",
+  "title": "Taktik",
+  "subtitle": "Die vier Motive, die Partien entscheiden",
+  "icon": "bolt.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "bolt.fill",
+      "title": "Taktik fällt nicht vom Himmel",
+      "text": "Capablanca war vor allem ein Positionsspieler, und doch beendete er seine Partien mit Kombinationen — denn eine Kombination erfindet man nicht. Sie entsteht erst, wenn die Stellung dafür reif ist: wenn zwei gegnerische Figuren auf derselben Linie, derselben Diagonale oder in Reichweite desselben Springersprungs stehen oder wenn sie ungedeckt bleiben. Die Taktik dient dem Plan, nicht umgekehrt."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ein taktisches Motiv ist eine **Form**, die immer wiederkehrt. Man lernt sie nicht auswendig, man erkennt sie — so wie man ein Gesicht erkennt. Hier sind die vier grundlegenden: die **Gabel**, die **Fesselung**, der **Spieß** und der **Abzugsangriff**. Drei davon schaffen **zwei Drohungen zugleich**, und mit einem einzigen Zug kann der Gegner nur eine davon abwehren; die Fesselung schafft nur eine Drohung, nimmt aber den Verteidiger weg, der sie abwehren würde. Gemeinsam ist ihnen, dass kein einzelner Zug alles löst. In allen vier Übungen unten ist Weiß am Zug."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Die Gabel",
+      "icon": "tuningfork"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bei einer **Gabel** greift eine einzige Figur zwei Ziele im selben Moment an. Der Gegner rettet das eine und verliert das andere. Der Springer ist dafür die gefährlichste Figur: Er springt über alles hinweg, seinen Angriff kann man also nicht blockieren — das Ziel muss fliehen. Die reinste Form ist die Gabel **mit Schach**: Der König muss ausweichen, und das zweite Ziel bleibt ohne Hilfe."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Springergabel",
+      "hint": "Der Springer sucht ein Feld, von dem aus er zwei Ziele zugleich angreift.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "b5d4",
+        "f3e4",
+        "d4c2"
+      ],
+      "startFEN": "8/5p2/6p1/1N2B1P1/p4P2/5k2/2r5/5K2 w - - 4 47",
+      "solvedMessage": "Sd4+ und dann Sxc2 — der Turm fällt. ✓",
+      "wrongMessage": "Das ist es nicht — suche einen Doppelangriff.",
+      "playingPrompt": "Spiele den Zug, der eine Gabel schafft.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Die Fesselung",
+      "icon": "link"
+    },
+    {
+      "type": "paragraph",
+      "text": "Eine **Fesselung** liegt vor, wenn eine Figur nicht ziehen darf, weil hinter ihr auf derselben Linie etwas Wertvolleres steht. Steht dahinter der **König**, ist es nicht nur schlecht, sondern regelwidrig, **diese Linie zu verlassen**. Deshalb ist eine gefesselte Figur nur zum Schein ein Verteidiger: Ein Feld **außerhalb dieser Linie**, das sie „deckt“, ist in Wahrheit nicht gedeckt. Dasselbe gilt für das Dazwischenstellen: Um sich dazwischenzustellen, müsste die gefesselte Figur ihre Linie verlassen — und mit dem König dahinter darf sie das nicht. (Entlang der Fesselungslinie darf sie weiterhin ziehen und decken.) Bevor du durchbrichst oder opferst, prüfe, ob der Verteidiger gefesselt ist."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der gefesselte Verteidiger",
+      "hint": "Ein schwarzer Verteidiger ist gefesselt — schlag dort zu, wo er sich nicht dazwischenstellen darf.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e1e8"
+      ],
+      "startFEN": "r1b3k1/pp3rpp/2p3q1/8/2B5/8/P1P2PPP/R3Q1K1 w - - 0 19",
+      "solvedMessage": "De8# — der gefesselte Turm durfte sich nicht auf f8 dazwischenstellen. ✓",
+      "wrongMessage": "Das ist es nicht — schlag dort zu, wo sich der Verteidiger nicht dazwischenstellen kann.",
+      "playingPrompt": "Bestrafe den gefesselten Verteidiger.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der Spieß",
+      "icon": "arrow.forward.circle.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ein **Spieß** ist eine umgekehrte Fesselung: Die wertvollere Figur steht **vorn**, die schwächere dahinter. Bei der Fesselung darf die vordere Figur nicht ausweichen; beim Spieß muss sie es — und gibt dabei preis, was hinter ihr stand. Deshalb wird ein Spieß fast immer **mit Schach** gespielt, denn dann hat der König keine Wahl. Diese beiden Motive werden am häufigsten verwechselt, und der einzige Unterschied ist, welche der beiden Figuren vorn steht."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Turmspieß",
+      "hint": "Gib dem König so Schach, dass das, was hinter ihm steht, allein bleibt.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "h7h8",
+        "f8e7",
+        "h8a8"
+      ],
+      "startFEN": "r4k2/7R/6p1/4p1P1/4P3/8/2n1K3/8 w - - 1 52",
+      "solvedMessage": "Th8+ und Txa8 — wohin der König auch geht. ✓",
+      "wrongMessage": "Das ist es nicht — der König muss gezwungen sein, die Linie zu verlassen.",
+      "playingPrompt": "Spiele den Zug, der den Spieß schafft.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der Abzugsangriff",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Beim **Abzugsangriff** ist die Figur, die zieht, nicht die Figur, die zuschlägt. Sie räumt nur die Linie, und die Drohung kommt von der Figur dahinter. Das macht ihn so gefährlich: Der Gegner schaut auf das, was sich bewegt hat, und übersieht das, was wirklich droht. Ist das Ziel der **König**, wird der Abzugsangriff zum **Abzugsschach** — der schärfsten Form, denn der Gegner muss auf das Schach reagieren und hat für nichts anderes Zeit. Und greift die abziehende Figur selbst auch noch etwas an, bringt ein einziger Zug zwei Drohungen aufs Brett."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Wer setzt hier wirklich matt?",
+      "hint": "Die Figur, die matt setzt, soll nicht ziehen — ihr muss der Weg geöffnet werden.",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "e6e7"
+      ],
+      "startFEN": "6k1/7p/p3P1p1/p1pBBp2/P1P3Pq/1rP4P/8/5K2 w - - 1 41",
+      "solvedMessage": "e7# — matt setzt der Läufer auf d5. ✓",
+      "wrongMessage": "Das ist es nicht — öffne die Diagonale des Läufers.",
+      "playingPrompt": "Spiele den Zug, der den Angriff freilegt.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Motive erkennt man, man lernt sie nicht auswendig",
+      "text": "Ein Auge, das hundertmal eine Gabel gesehen hat, findet sie, bevor es sie berechnet. Geh deshalb nach dieser Lektion zum Tab **Aufgaben** — dort wartet jeden Tag eine neue Stellung auf dich."
+    }
+  ],
+  "language": "de"
+}

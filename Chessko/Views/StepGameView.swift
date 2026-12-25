@@ -105,7 +105,7 @@ struct StepGameView: View {
         }
         .sheet(isPresented: $showAnalysis) {
             if let viewModel {
-                AnalysisView(viewModel: viewModel, opensBoard: false)
+                AnalysisView(input: viewModel.analysisInput)
             }
         }
         .onAppear(perform: start)

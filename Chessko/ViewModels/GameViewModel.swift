@@ -266,6 +266,50 @@ final class GameViewModel {
         return list
     }
 
+    /// Partija za ekran analize: potezi se odigravaju ponovo od početne pozicije.
+    var analysisInput: AnalysisInput {
+        let all = allHistoryStates
+        let moves = all.dropFirst().compactMap(\.lastMove)
+        return AnalysisInput(
+            replay: GameReplay(start: all.first?.state ?? .initial(), moves: moves),
+            mine: gameMode == .localFriend ? nil : playerColor,
+            archiveId: isStepGame ? nil : GameArchive.gameId(opponent: archivedOpponent, playerIsWhite: archivedSide,
+                                                             moves: moves.map(\.uci)))
+    }
+
+    private var archivedOpponent: ArchivedOpponent {
+        switch gameMode {
+        case .vsComputer: return .computer
+        case .localFriend: return .friend
+        case .online: return .online
+        }
+    }
+
+    private var archivedSide: Bool? { gameMode == .localFriend ? nil : playerColor == .white }
+
+    /// Upisuje završenu partiju u arhivu. `loser == nil` je remi. Koraci Puta ne ulaze.
+    private func archiveGame(loser: PieceColor?) {
+        guard !isStepGame else { return }
+        let result: ArchivedResult
+        if let loser {
+            if gameMode == .localFriend { result = loser == .white ? .blackWon : .whiteWon }
+            else { result = loser == playerColor ? .loss : .win }
+        } else {
+            result = .draw
+        }
+        GameArchive.shared.add(opponent: archivedOpponent, playerIsWhite: archivedSide, result: result,
+                               moves: allHistoryStates.dropFirst().compactMap { $0.lastMove?.uci })
+    }
+
+    /// Kraj na tabli ili predaja; ne radi ništa dok partija traje.
+    private func archiveIfFinished() {
+        switch gameState.status {
+        case .checkmate(let loser), .resigned(let loser): archiveGame(loser: loser)
+        case .draw: archiveGame(loser: nil)
+        case .playing, .check: break
+        }
+    }
+
     var displayState: GameState {
         guard let idx = viewingMoveIndex, idx < allHistoryStates.count else { return gameState }
         return allHistoryStates[idx].state
@@ -366,6 +410,7 @@ final class GameViewModel {
                 StatsManager.shared.recordGameWon()
             }
         }
+        archiveIfFinished()
     }
 
     var isPlayerTurn: Bool {
@@ -616,6 +661,7 @@ final class GameViewModel {
             }
         }
 
+        if gameMode != .online { archiveIfFinished() }
         if gameMode == .online {
             if !remote { onLocalMove?(plyBefore, move.uci) }
             if isGameOver { onBoardFinished?() }
@@ -745,6 +791,7 @@ final class GameViewModel {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     self.lastMove = move
                 }
+                self.archiveIfFinished()
 
                 switch newState.status {
                 case .checkmate(let c):
@@ -1077,6 +1124,13 @@ final class GameViewModel {
             Haptics.notification(.error)
         case .board, .aborted, .iFlagged, .opponentFlagged, .firstMoveExpired:
             break   // tekst kraja crta `OnlineGameView` (`resultText`)
+        }
+        // Istek vremena se na tabli ne vidi, pa se rezultat kaže izričito; prekinuta partija ne ulazi.
+        switch result {
+        case .iFlagged: archiveGame(loser: playerColor)
+        case .opponentFlagged: archiveGame(loser: playerColor.opposite)
+        case .aborted, .firstMoveExpired: break
+        case .board, .drawAgreed, .opponentResigned, .iResigned: archiveIfFinished()
         }
         clearSave()
         updateEvaluation()

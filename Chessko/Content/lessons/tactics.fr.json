@@ -1,0 +1,139 @@
+{
+  "id": "tactics",
+  "title": "La tactique",
+  "subtitle": "Les quatre motifs qui décident des parties",
+  "icon": "bolt.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "bolt.fill",
+      "title": "La tactique ne tombe pas du ciel",
+      "text": "Capablanca était avant tout un joueur positionnel, et pourtant il concluait ses parties par des combinaisons — car une combinaison ne s’invente pas. Elle n’apparaît que lorsque la position est mûre : quand deux pièces adverses se retrouvent sur une même ligne, une même diagonale ou à portée d’un même saut de cavalier, ou quand elles restent sans défense. La tactique sert le plan, et non l’inverse."
+    },
+    {
+      "type": "paragraph",
+      "text": "Un motif tactique est une **forme** qui revient sans cesse. On ne l’apprend pas par cœur, on la reconnaît — comme on reconnaît un visage. Voici les quatre motifs de base : la **fourchette**, le **clouage**, l’**enfilade** et l’**attaque à la découverte**. Trois d’entre eux créent **deux menaces à la fois**, et en un seul coup l’adversaire ne peut répondre qu’à une seule ; le clouage ne crée qu’une menace, mais il supprime le défenseur qui l’aurait parée. Leur point commun : aucun coup ne répond à tout. Dans les quatre exercices ci-dessous, c’est aux Blancs de jouer."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La fourchette",
+      "icon": "tuningfork"
+    },
+    {
+      "type": "paragraph",
+      "text": "Une **fourchette**, c’est une seule pièce qui attaque deux cibles au même moment. L’adversaire sauve l’une et perd l’autre. Le cavalier est la pièce la plus dangereuse pour cela : il saute par-dessus tout, on ne peut donc pas lui barrer la route — la cible doit fuir. La forme la plus pure est la fourchette **avec échec** : le roi doit s’écarter, et la seconde cible reste sans secours."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Fourchette de cavalier",
+      "hint": "Le cavalier cherche une case d’où il touche deux cibles à la fois.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "b5d4",
+        "f3e4",
+        "d4c2"
+      ],
+      "startFEN": "8/5p2/6p1/1N2B1P1/p4P2/5k2/2r5/5K2 w - - 4 47",
+      "solvedMessage": "Cd4+ puis Cxc2 — la tour tombe. ✓",
+      "wrongMessage": "Ce n’est pas ce coup — cherchez une double attaque.",
+      "playingPrompt": "Jouez le coup qui crée une fourchette.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le clouage",
+      "icon": "link"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il y a **clouage** quand une pièce ne doit pas bouger parce qu’une pièce plus précieuse se trouve derrière elle sur la même ligne. Si c’est le **roi** qui est derrière, **quitter cette ligne** n’est pas seulement mauvais, c’est illégal. Voilà pourquoi une pièce clouée n’est un défenseur qu’en apparence : une case **hors de cette ligne** qu’elle « protège » n’est pas vraiment protégée. Il en va de même pour l’interposition : pour s’interposer, une pièce clouée devrait quitter sa ligne — et avec le roi derrière elle, elle n’en a pas le droit. (Le long de la ligne de clouage, elle peut encore se déplacer et défendre.) Avant de percer ou de sacrifier, vérifiez si le défenseur est cloué."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le défenseur cloué",
+      "hint": "Un défenseur noir est cloué — frappez là où il n’a pas le droit de s’interposer.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e1e8"
+      ],
+      "startFEN": "r1b3k1/pp3rpp/2p3q1/8/2B5/8/P1P2PPP/R3Q1K1 w - - 0 19",
+      "solvedMessage": "De8# — la tour clouée ne pouvait pas s’interposer en f8. ✓",
+      "wrongMessage": "Ce n’est pas ce coup — frappez là où le défenseur ne peut pas s’interposer.",
+      "playingPrompt": "Punissez le défenseur cloué.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’enfilade",
+      "icon": "arrow.forward.circle.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Une **enfilade** est un clouage à l’envers : la pièce la plus précieuse est **devant**, la moins précieuse derrière. Dans un clouage, la pièce de devant ne doit pas s’écarter ; dans une enfilade, elle y est obligée — et en s’écartant, elle livre ce qui était derrière elle. C’est pourquoi une enfilade se joue presque toujours **avec échec**, car le roi n’a alors pas le choix. Ce sont les deux motifs que l’on confond le plus souvent, et la seule différence est de savoir laquelle des deux pièces est devant."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Enfilade de tour",
+      "hint": "Donnez échec au roi pour que ce qui se trouve derrière lui reste seul.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "h7h8",
+        "f8e7",
+        "h8a8"
+      ],
+      "startFEN": "r4k2/7R/6p1/4p1P1/4P3/8/2n1K3/8 w - - 1 52",
+      "solvedMessage": "Th8+ puis Txa8 — où que le roi aille. ✓",
+      "wrongMessage": "Ce n’est pas ce coup — le roi doit être forcé de quitter la ligne.",
+      "playingPrompt": "Jouez le coup qui crée l’enfilade.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’attaque à la découverte",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dans une **attaque à la découverte**, la pièce qui bouge n’est pas celle qui frappe. Elle se contente de libérer la ligne, et la menace vient de la pièce placée derrière elle. C’est ce qui la rend si dangereuse : l’adversaire regarde ce qui a bougé et ne voit pas ce qui menace vraiment. Quand la cible est le **roi**, l’attaque à la découverte devient un **échec à la découverte** — la forme la plus tranchante, car l’adversaire doit parer l’échec et n’a le temps de rien d’autre. Et quand la pièce qui s’écarte attaque elle aussi quelque chose, un seul coup crée deux menaces sur l’échiquier."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Qui donne vraiment le mat ?",
+      "hint": "La pièce qui donne le mat ne doit pas bouger — il faut lui ouvrir le chemin.",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "e6e7"
+      ],
+      "startFEN": "6k1/7p/p3P1p1/p1pBBp2/P1P3Pq/1rP4P/8/5K2 w - - 1 41",
+      "solvedMessage": "e7# — c’est le fou en d5 qui donne le mat. ✓",
+      "wrongMessage": "Ce n’est pas ce coup — ouvrez la diagonale du fou.",
+      "playingPrompt": "Jouez le coup qui découvre l’attaque.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Les motifs se reconnaissent, ils ne s’apprennent pas par cœur",
+      "text": "Un œil qui a vu cent fois une fourchette la trouve avant même de la calculer. Après cette leçon, passez donc à l’onglet **Problèmes** — une nouvelle position à résoudre vous y attend chaque jour."
+    }
+  ],
+  "language": "fr"
+}

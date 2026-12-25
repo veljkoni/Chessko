@@ -1,0 +1,201 @@
+{
+  "id": "notation",
+  "title": "Schachnotation",
+  "subtitle": "Wie man einen Zug liest und aufschreibt",
+  "icon": "text.book.closed.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "text.book.closed.fill",
+      "title": "Wozu du die Notation brauchst",
+      "text": "Die gesamte Schachliteratur — Bücher, Aufgaben, die Partien der alten Meister — ist in ein und derselben Sprache geschrieben. Lerne sie, und du kannst jede Partie nachlesen und zu deinen eigenen Zügen zurückkehren."
+    },
+    {
+      "type": "paragraph",
+      "text": "Das Brett hat **Koordinaten**. Die acht senkrechten Reihen von Feldern — die Linien — tragen die Buchstaben **a** bis **h**, von links nach rechts aus der Sicht von Weiß. Die acht waagerechten Reihen tragen die Zahlen **1** bis **8**, von unten nach oben. So hat jedes Feld seinen Namen: zuerst der Buchstabe der Linie, dann die Zahl der Reihe."
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "caption": "Die Ausgangsstellung. Der weiße König steht auf e1, der schwarze auf e8. Das Feld unten rechts ist h1 — und es ist immer hell.",
+      "interactive": false
+    },
+    {
+      "type": "heading",
+      "text": "Die Buchstaben der Figuren",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "king",
+      "name": "König",
+      "count": "K"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "queen",
+      "name": "Dame",
+      "count": "D"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "rook",
+      "name": "Turm",
+      "count": "T"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "bishop",
+      "name": "Läufer",
+      "count": "L"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "knight",
+      "name": "Springer",
+      "count": "S"
+    },
+    {
+      "type": "paragraph",
+      "text": "Der Bauer hat keinen eigenen Buchstaben. Siehst du nur den Namen eines Feldes — **e4**, **d5** —, dann hat ein Bauer gezogen. Der Buchstabe einer Figur wird immer **großgeschrieben**, der Name eines Feldes immer **klein**, so verwechselt man die beiden nie. Jeder Buchstabe ist einfach der Anfangsbuchstabe des Figurennamens: **S** wie Springer."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Wie man einen Zug liest",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        {
+          "icon": "circle.fill",
+          "title": "e4",
+          "text": "Ein Bauer ist nach e4 gezogen. Nur der Name des Feldes, ohne Buchstaben davor.",
+          "style": null
+        },
+        {
+          "icon": "l.joystick.fill",
+          "title": "Sf3",
+          "text": "Ein Springer ist nach f3 gezogen. Zuerst der Buchstabe der Figur, dann das Feld, auf dem sie ankommt.",
+          "style": null
+        },
+        {
+          "icon": "flame.fill",
+          "title": "Lxf7",
+          "text": "Ein Läufer hat auf f7 eine Figur **geschlagen**. Das **x** in der Mitte bedeutet Schlagen.",
+          "style": null
+        },
+        {
+          "icon": "exclamationmark.circle.fill",
+          "title": "+",
+          "text": "Ein Plus am Ende bedeutet **Schach** — der Zug greift den gegnerischen König an.",
+          "style": null
+        },
+        {
+          "icon": "crown.fill",
+          "title": "#",
+          "text": "Eine Raute am Ende bedeutet **Schachmatt**. Die Partie ist zu Ende.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "0-0",
+          "text": "Die Rochade wird mit einem Zeichen notiert, nicht mit einem Feld: **0-0** für die kurze, **0-0-0** für die lange. In Büchern und in dieser App steht oft **O-O** mit dem Buchstaben O — das ist dasselbe.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "Wenn ein Bauer schlägt",
+          "text": "Vor dem **x** steht der Buchstabe der Linie, von der der Bauer kommt: **exd5**. Ohne ihn weiß man nicht, welcher Bauer geschlagen hat.",
+          "style": null
+        },
+        {
+          "icon": "arrow.up.circle.fill",
+          "title": "Umwandlung",
+          "text": "Erreicht ein Bauer die letzte Reihe, folgen auf das Feld ein **=** und die neue Figur: **e8=D**.",
+          "style": null
+        }
+      ]
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Spiele 1.e4",
+      "hint": "Kein Figurenbuchstabe, also zieht ein Bauer — der, der auf e4 landet.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "e2e4"
+      ],
+      "startFEN": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "solvedMessage": "Genau — das ist e4. ✓",
+      "wrongMessage": "Das ist es nicht. Suche den Bauern, der auf e4 landet.",
+      "playingPrompt": "Spiele den Zug, den die Notation beschreibt.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Spiele 2.Sf3",
+      "hint": "S ist der Buchstabe für den Springer.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "g1f3"
+      ],
+      "startFEN": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "solvedMessage": "Richtig — Sf3. ✓",
+      "wrongMessage": "Falsche Figur oder falsches Feld. S ist der Springer, und er zieht nach f3.",
+      "playingPrompt": "Spiele den Zug, den die Notation beschreibt.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Schlagen, Schach und Rochade",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Spiele Lxf7+",
+      "hint": "Der Läufer schlägt auf f7 und gibt zugleich Schach: x ist das Schlagen, + ist das Schach.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "c4f7"
+      ],
+      "startFEN": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "solvedMessage": "Genau — Lxf7+. ✓ Die Notation stimmt — das Opfer selbst ist hier nicht gut (Schwarz schlägt mit dem König), aber uns geht es nur um die Schreibweise.",
+      "wrongMessage": "Das ist es nicht. Suche den Läufer, der auf f7 schlägt.",
+      "playingPrompt": "Spiele den Zug, den die Notation beschreibt.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Spiele 0-0",
+      "hint": "Die Rochade wird mit einem Zeichen notiert, nicht mit einem Feld — und sie wird mit dem König ausgeführt.",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "e1g1"
+      ],
+      "startFEN": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "solvedMessage": "Rochiert — 0-0. ✓",
+      "wrongMessage": "Die Rochade wird mit dem König ausgeführt: Ziehe ihn von e1 nach g1.",
+      "playingPrompt": "Spiele den Zug, den die Notation beschreibt.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "book.fill",
+      "title": "Dasselbe in der App",
+      "text": "Eine Partie wird paarweise notiert, mit der Zugnummer davor: **1.e4 e5 2.Sf3 Sc6** bedeutet, dass Weiß zuerst e4 gespielt hat, Schwarz mit e5 geantwortet hat und Weiß dann den Springer nach f3 entwickelt hat. Dieselbe Notation wächst neben dem Brett auf dem Bildschirm „Spielen“ mit, Zug für Zug."
+    }
+  ],
+  "language": "de"
+}

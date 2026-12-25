@@ -1,0 +1,201 @@
+{
+  "id": "notation",
+  "title": "शतरंज का नोटेशन",
+  "subtitle": "चाल कैसे पढ़ें और लिखें",
+  "icon": "text.book.closed.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "text.book.closed.fill",
+      "title": "नोटेशन क्यों ज़रूरी है",
+      "text": "शतरंज का पूरा साहित्य — किताबें, पहेलियाँ, पुराने उस्तादों के खेल — एक ही भाषा में लिखा गया है। इसे सीख लें, तो आप कोई भी खेल पढ़ सकते हैं और अपनी चालों को दोबारा देख सकते हैं।"
+    },
+    {
+      "type": "paragraph",
+      "text": "बोर्ड के अपने **निर्देशांक** होते हैं। आठ खड़ी कतारों — फाइलों — के अक्षर **a** से **h** तक हैं, सफ़ेद की ओर से देखने पर बाएँ से दाएँ। आठ आड़ी कतारों — रैंकों — के अंक **1** से **8** तक हैं, नीचे से ऊपर। इसलिए हर खाने का अपना नाम है: पहले फाइल का अक्षर, फिर रैंक का अंक।"
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "caption": "शुरुआती स्थिति। सफ़ेद राजा e1 पर है, काला राजा e8 पर। नीचे-दाईं ओर का खाना h1 है — और वह हमेशा हल्का होता है।",
+      "interactive": false
+    },
+    {
+      "type": "heading",
+      "text": "मोहरों के अक्षर",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "king",
+      "name": "राजा",
+      "count": "K"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "queen",
+      "name": "वज़ीर",
+      "count": "Q"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "rook",
+      "name": "हाथी",
+      "count": "R"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "bishop",
+      "name": "ऊँट",
+      "count": "B"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "knight",
+      "name": "घोड़ा",
+      "count": "N"
+    },
+    {
+      "type": "paragraph",
+      "text": "प्यादे का अपना कोई अक्षर नहीं होता। जब केवल खाने का नाम दिखे — **e4**, **d5** — तो चाल प्यादे ने चली है। मोहरे का अक्षर हमेशा **बड़ा** होता है और खाने का नाम हमेशा **छोटे** अक्षर में, इसलिए दोनों में कभी भ्रम नहीं होता। ये अक्षर मोहरों के अंग्रेज़ी नामों से आते हैं; घोड़े का अक्षर **N** है क्योंकि K पहले से राजा का है।"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "चाल कैसे पढ़ें",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        {
+          "icon": "circle.fill",
+          "title": "e4",
+          "text": "प्यादा e4 पर गया। केवल खाने का नाम, उसके आगे कोई अक्षर नहीं।",
+          "style": null
+        },
+        {
+          "icon": "l.joystick.fill",
+          "title": "Nf3",
+          "text": "घोड़ा f3 पर गया। पहले मोहरे का अक्षर, फिर वह खाना जहाँ वह पहुँचा।",
+          "style": null
+        },
+        {
+          "icon": "flame.fill",
+          "title": "Bxf7",
+          "text": "ऊँट ने f7 पर एक मोहरा **मारा**। बीच का **x** मारने का चिह्न है।",
+          "style": null
+        },
+        {
+          "icon": "exclamationmark.circle.fill",
+          "title": "+",
+          "text": "अंत में प्लस का मतलब है **शह** — यह चाल विरोधी राजा पर हमला करती है।",
+          "style": null
+        },
+        {
+          "icon": "crown.fill",
+          "title": "#",
+          "text": "अंत में हैश का मतलब है **शहमात**। खेल समाप्त।",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "0-0",
+          "text": "कैसलिंग खाने से नहीं, एक चिह्न से लिखी जाती है: छोटी कैसलिंग **0-0**, बड़ी कैसलिंग **0-0-0**। किताबों में और इस ऐप में अक्सर अक्षर O के साथ **O-O** लिखा होता है — दोनों एक ही हैं।",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "जब प्यादा मारता है",
+          "text": "**x** से पहले उस फाइल का अक्षर आता है जहाँ से प्यादा चला: **exd5**। इसके बिना पता नहीं चलता कि किस प्यादे ने मारा।",
+          "style": null
+        },
+        {
+          "icon": "arrow.up.circle.fill",
+          "title": "प्रमोशन",
+          "text": "जब प्यादा अंतिम रैंक पर पहुँचता है, तो खाने के बाद **=** और नया मोहरा लिखा जाता है: **e8=Q**।",
+          "style": null
+        }
+      ]
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "1.e4 खेलें",
+      "hint": "मोहरे का कोई अक्षर नहीं है, यानी चाल प्यादे की है — वही जो e4 पर पहुँचता है।",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "e2e4"
+      ],
+      "startFEN": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "solvedMessage": "सही — यही e4 है। ✓",
+      "wrongMessage": "वह नहीं। वह प्यादा खोजें जो e4 पर पहुँचता है।",
+      "playingPrompt": "नोटेशन में लिखी चाल खेलें।",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "2.Nf3 खेलें",
+      "hint": "N घोड़े का अक्षर है।",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "g1f3"
+      ],
+      "startFEN": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "solvedMessage": "सही — Nf3। ✓",
+      "wrongMessage": "गलत मोहरा या गलत खाना। N घोड़ा है, और वह f3 पर जाता है।",
+      "playingPrompt": "नोटेशन में लिखी चाल खेलें।",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "मारना, शह और कैसलिंग",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Bxf7+ खेलें",
+      "hint": "ऊँट f7 पर मारता है और साथ ही शह देता है: x मारना है, + शह है।",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "c4f7"
+      ],
+      "startFEN": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "solvedMessage": "सही — Bxf7+। ✓ नोटेशन ठीक है — यह बलिदान यहाँ अपने आप में अच्छा नहीं है (काला राजा से मार लेता है), पर हमें केवल इससे मतलब है कि इसे लिखते कैसे हैं।",
+      "wrongMessage": "वह नहीं। वह ऊँट खोजें जो f7 पर मारता है।",
+      "playingPrompt": "नोटेशन में लिखी चाल खेलें।",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "0-0 खेलें",
+      "hint": "कैसलिंग खाने से नहीं, एक चिह्न से लिखी जाती है — और राजा को चलाकर की जाती है।",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "e1g1"
+      ],
+      "startFEN": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "solvedMessage": "कैसलिंग हो गई — 0-0। ✓",
+      "wrongMessage": "कैसलिंग राजा से की जाती है: उसे e1 से g1 पर ले जाएँ।",
+      "playingPrompt": "नोटेशन में लिखी चाल खेलें।",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "book.fill",
+      "title": "ऐप में भी यही",
+      "text": "खेल चालों के जोड़ों में लिखा जाता है, आगे चाल का क्रमांक होता है: **1.e4 e5 2.Nf3 Nc6** का मतलब है कि पहले सफ़ेद ने e4 खेला, काले ने e5 से जवाब दिया, और फिर सफ़ेद घोड़े को f3 पर लाया। \"खेल\" स्क्रीन पर बोर्ड के पास यही नोटेशन चाल-दर-चाल बढ़ता जाता है।"
+    }
+  ],
+  "language": "hi"
+}

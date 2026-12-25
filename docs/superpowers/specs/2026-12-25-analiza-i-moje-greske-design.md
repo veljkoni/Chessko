@@ -24,10 +24,10 @@ KQRBN). PGN uvek engleski. Dve iste figure na isto polje: `Sbd2`.
 - Kad razlog nije siguran, prikazuje se samo bolji potez. Ništa se ne nagađa.
 
 ## C. Moje greške
-- **Arhiva partija** (`games.json`, najviše 200): završene partije protiv računara, u dvoje i preko interneta. Ne ulaze
+- **Arhiva partija** (`archive.json`, najviše 200 partija; u istom fajlu su i greške): završene partije protiv računara, u dvoje i preko interneta. Ne ulaze
   koraci Puta i partije kraće od 5 poteza igrača. „Resetuj statistiku" je ne dira; partija se briše sa spiska.
-- Kad se partija analizira, greške igrača (najviše 5 najgorih po partiji) ulaze u **`mistakes.json`** sa pozicijom,
-  boljim potezom, razlogom i rasporedom ponavljanja 1, 3, 7, 14, 30 dana. Promašaj vraća na 1 dan. Posle 30 je naučeno.
+- Kad se partija analizira, greške igrača (najviše 5 najgorih po partiji) ulaze na spisak sa pozicijom,
+  boljim potezom, temom i rasporedom ponavljanja 1, 3, 7, 14, 30 dana. Promašaj vraća na 1 dan. Posle 30 je naučeno.
 - **Vežba**: pozicija pre greške, „Ovde je odigrano X. Nađi bolje." Potez motora je tačan odmah; drugi potez proverava
   motor na dubini 12 i prima ga ako gubi manje od 50 cp.
 - **Ulaz**: red „Moje greške" na tabu Zadaci (broj za danas). Ekran: broj za danas i „Vežbaj", najčešći razlog grešaka,

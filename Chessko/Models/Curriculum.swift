@@ -61,6 +61,11 @@ struct CurriculumStep: Codable, Hashable {
         case id, type, lessonId, themes, count, ratingRange, difficulty, startFEN
     }
 
+    init(id: String, kind: StepKind) {
+        self.id = id
+        self.kind = kind
+    }
+
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try c.decode(String.self, forKey: .id)

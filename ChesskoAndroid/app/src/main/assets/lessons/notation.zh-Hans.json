@@ -1,0 +1,201 @@
+{
+  "id": "notation",
+  "title": "国际象棋记谱法",
+  "subtitle": "如何读懂和写下一步棋",
+  "icon": "text.book.closed.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "text.book.closed.fill",
+      "title": "为什么需要记谱",
+      "text": "整个国际象棋文献——书籍、谜题、昔日大师的对局——都用同一种语言写成。学会它，你就能读懂任何一盘棋，也能回顾自己走过的每一步。"
+    },
+    {
+      "type": "paragraph",
+      "text": "棋盘有**坐标**。八条竖线从白方视角自左向右，用字母 **a** 到 **h** 标记。八条横线自下而上，用数字 **1** 到 **8** 标记。因此每个格子都有自己的名字：先写竖线的字母，再写横线的数字。"
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "caption": "初始局面。白王在 e1，黑王在 e8。右下角的格子是 h1——它永远是浅色格。",
+      "interactive": false
+    },
+    {
+      "type": "heading",
+      "text": "棋子的字母",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "king",
+      "name": "国王",
+      "count": "K"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "queen",
+      "name": "皇后",
+      "count": "Q"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "rook",
+      "name": "车",
+      "count": "R"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "bishop",
+      "name": "象",
+      "count": "B"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "knight",
+      "name": "马",
+      "count": "N"
+    },
+    {
+      "type": "paragraph",
+      "text": "兵没有自己的字母。当你只看到格子的名字——**e4**、**d5**——就说明走的是兵。棋子的字母永远**大写**，格子的名字永远**小写**，所以两者不会混淆。这些字母来自棋子的英文名称；马用 **N**，是因为 K 已经给了国王。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "如何读一步棋",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        {
+          "icon": "circle.fill",
+          "title": "e4",
+          "text": "兵走到 e4。只写格子的名字，前面没有字母。",
+          "style": null
+        },
+        {
+          "icon": "l.joystick.fill",
+          "title": "Nf3",
+          "text": "马走到 f3。先写棋子的字母，再写它到达的格子。",
+          "style": null
+        },
+        {
+          "icon": "flame.fill",
+          "title": "Bxf7",
+          "text": "象在 f7 **吃掉**了一个棋子。中间的 **x** 表示吃子。",
+          "style": null
+        },
+        {
+          "icon": "exclamationmark.circle.fill",
+          "title": "+",
+          "text": "末尾的加号表示**将军**——这步棋攻击对方国王。",
+          "style": null
+        },
+        {
+          "icon": "crown.fill",
+          "title": "#",
+          "text": "末尾的井号表示**将杀**。对局结束。",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "0-0",
+          "text": "王车易位用符号而不是格子来记录：**0-0** 是短易位，**0-0-0** 是长易位。书籍和本应用中常写作 **O-O**，用的是字母 O——意思完全一样。",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "兵吃子时",
+          "text": "在 **x** 前面写上兵原来所在竖线的字母：**exd5**。没有这个字母，就不知道是哪个兵吃的。",
+          "style": null
+        },
+        {
+          "icon": "arrow.up.circle.fill",
+          "title": "升变",
+          "text": "兵走到底线时，在格子后面写上 **=** 和新棋子的字母：**e8=Q**。",
+          "style": null
+        }
+      ]
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "走 1.e4",
+      "hint": "没有棋子的字母，所以走的是兵——能走到 e4 的那个兵。",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "e2e4"
+      ],
+      "startFEN": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "solvedMessage": "没错——这就是 e4。✓",
+      "wrongMessage": "不是这步。找出能走到 e4 的那个兵。",
+      "playingPrompt": "走出记谱所描述的那步棋。",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "走 2.Nf3",
+      "hint": "N 是马的字母。",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "g1f3"
+      ],
+      "startFEN": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "solvedMessage": "正确——Nf3。✓",
+      "wrongMessage": "棋子不对，或者格子不对。N 是马，它要走到 f3。",
+      "playingPrompt": "走出记谱所描述的那步棋。",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "吃子、将军与王车易位",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "走 Bxf7+",
+      "hint": "象在 f7 吃子，同时将军：x 是吃子，+ 是将军。",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "c4f7"
+      ],
+      "startFEN": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "solvedMessage": "没错——Bxf7+。✓ 记谱是对的——这步弃子本身在这里并不好（黑方会用国王吃回），但我们只关心它怎么写。",
+      "wrongMessage": "不是这步。找出能在 f7 吃子的象。",
+      "playingPrompt": "走出记谱所描述的那步棋。",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "走 0-0",
+      "hint": "王车易位用符号而不是格子来记录——而且要通过移动国王来完成。",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "e1g1"
+      ],
+      "startFEN": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "solvedMessage": "易位完成——0-0。✓",
+      "wrongMessage": "王车易位要移动国王：把它从 e1 走到 g1。",
+      "playingPrompt": "走出记谱所描述的那步棋。",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "book.fill",
+      "title": "在应用里也是一样",
+      "text": "对局按回合成对记录，前面写上回合数：**1.e4 e5 2.Nf3 Nc6** 表示白方先走 e4，黑方应以 e5，然后白方把马出动到 f3。在“对弈”页面上，同样的记谱会在棋盘旁一步一步地增加。"
+    }
+  ],
+  "language": "zh-Hans"
+}

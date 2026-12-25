@@ -19,6 +19,8 @@ final class AnalysisViewModel {
     }
 
     private(set) var phase: Phase = .idle
+    /// Bolji potez i razlog za netačnosti i greške, po redu poteza.
+    private(set) var details: [MistakeDetail] = []
 
     private let stockfish = StockfishBridge()
 
@@ -64,13 +66,15 @@ final class AnalysisViewModel {
         return false
     }
 
-    /// `states` je `GameViewModel.allHistoryStates`: N+1 pozicija za N poteza,
-    /// pocev od pocetne. `notations` je `gameState.moveNotations`, duzine N.
-    func start(states: [(state: GameState, lastMove: ChessMove?)], notations: [String]) {
+    /// `input.replay` nosi N+1 poziciju za N poteza, pocev od pocetne. Partija iz arhive
+    /// posle analize dobija tacnost, a greske igraca ulaze u „Moje greške".
+    func start(_ input: AnalysisInput) {
         guard !isRunning else { return }
+        let positions = input.replay.states
+        let notations = input.replay.notations
 
         // Neslaganje duzina nije korisnikov problem i ne sme da srusi ekran.
-        guard states.count == notations.count + 1, !notations.isEmpty else {
+        guard positions.count == notations.count + 1, !notations.isEmpty else {
             phase = .failed(Loc("Nema dovoljno poteza za analizu."))
             return
         }
@@ -82,9 +86,9 @@ final class AnalysisViewModel {
         generation += 1
         let gen = generation
 
-        phase = .running(done: 0, total: states.count)
-        let positions = states.map(\.state)
-        let playedMoves = states.dropFirst().map(\.lastMove)
+        details = []
+        phase = .running(done: 0, total: positions.count)
+        let playedMoves = input.replay.moves
 
         task = Task { [weak self] in
             guard let self else { return }
@@ -108,16 +112,26 @@ final class AnalysisViewModel {
             // `ChessMove ==` poredi from+to+flag, pa je poredjenje tacno i za
             // promociju i za rokadu.
             let matched: [Bool] = playedMoves.enumerated().map { i, played in
-                guard let played, let best = evals[i].bestMove else { return false }
+                guard let best = evals[i].bestMove else { return false }
                 return played == best
             }
 
-            guard self.generation == gen else { return }
-            self.phase = .done(GameAnalysis.build(
+            let result = GameAnalysis.build(
                 notations: notations,
                 scores: evals.map(\.score),
                 engineBestMatched: matched
-            ))
+            )
+            let best = evals.map(\.bestMove)
+            let explained = await Task.detached(priority: .userInitiated) {
+                MistakeExplainer.details(for: result, states: positions, played: playedMoves, best: best)
+            }.value
+
+            guard !Task.isCancelled, self.generation == gen else { return }
+            if let id = input.archiveId {
+                GameArchive.shared.record(result, details: explained, replay: input.replay, gameId: id)
+            }
+            self.details = explained
+            self.phase = .done(result)
         }
     }
 

@@ -1,0 +1,201 @@
+{
+  "id": "notation",
+  "title": "La notation des échecs",
+  "subtitle": "Comment lire et écrire un coup",
+  "icon": "text.book.closed.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "text.book.closed.fill",
+      "title": "Pourquoi il vous faut la notation",
+      "text": "Toute la littérature échiquéenne — livres, problèmes, parties des anciens maîtres — est écrite dans une seule et même langue. Apprenez-la et vous pourrez lire n’importe quelle partie, et revenir sur vos propres coups."
+    },
+    {
+      "type": "paragraph",
+      "text": "L’échiquier a des **coordonnées**. Les huit rangs verticaux de cases — les colonnes — portent les lettres **a** à **h**, de gauche à droite vus du côté des Blancs. Les huit rangs horizontaux — les rangées — portent les chiffres **1** à **8**, de bas en haut. Chaque case a donc un nom : d’abord la lettre de la colonne, puis le chiffre de la rangée."
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "caption": "La position de départ. Le roi blanc est en e1, le roi noir en e8. La case en bas à droite est h1 — et elle est toujours claire.",
+      "interactive": false
+    },
+    {
+      "type": "heading",
+      "text": "Les lettres des pièces",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "king",
+      "name": "Roi",
+      "count": "R"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "queen",
+      "name": "Dame",
+      "count": "D"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "rook",
+      "name": "Tour",
+      "count": "T"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "bishop",
+      "name": "Fou",
+      "count": "F"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "knight",
+      "name": "Cavalier",
+      "count": "C"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le pion n’a pas de lettre à lui. Quand vous ne voyez que le nom d’une case — **e4**, **d5** — c’est un pion qui a joué. La lettre d’une pièce est toujours en **majuscule**, le nom d’une case toujours en **minuscule** : impossible de les confondre. Chaque lettre est simplement l’initiale du nom de la pièce : **C** comme cavalier."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Comment lire un coup",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        {
+          "icon": "circle.fill",
+          "title": "e4",
+          "text": "Un pion est allé en e4. Juste le nom de la case, sans lettre devant.",
+          "style": null
+        },
+        {
+          "icon": "l.joystick.fill",
+          "title": "Cf3",
+          "text": "Un cavalier est allé en f3. D’abord la lettre de la pièce, puis la case d’arrivée.",
+          "style": null
+        },
+        {
+          "icon": "flame.fill",
+          "title": "Fxf7",
+          "text": "Un fou a **pris** une pièce en f7. Le **x** au milieu signifie une prise.",
+          "style": null
+        },
+        {
+          "icon": "exclamationmark.circle.fill",
+          "title": "+",
+          "text": "Un plus à la fin signifie **échec** — le coup attaque le roi adverse.",
+          "style": null
+        },
+        {
+          "icon": "crown.fill",
+          "title": "#",
+          "text": "Un dièse à la fin signifie **échec et mat**. La partie est terminée.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "0-0",
+          "text": "Le roque s’écrit avec un signe, pas avec une case : **0-0** pour le petit roque, **0-0-0** pour le grand. Les livres et cette application écrivent souvent **O-O** avec la lettre O — c’est la même chose.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "Quand un pion prend",
+          "text": "La lettre de la colonne d’où part le pion se place devant le **x** : **exd5**. Sans elle, on ne sait pas quel pion a pris.",
+          "style": null
+        },
+        {
+          "icon": "arrow.up.circle.fill",
+          "title": "Promotion",
+          "text": "Quand un pion arrive au bout, la case est suivie de **=** et de la nouvelle pièce : **e8=D**.",
+          "style": null
+        }
+      ]
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Jouez 1.e4",
+      "hint": "Pas de lettre de pièce, c’est donc un pion qui joue — celui qui arrive en e4.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "e2e4"
+      ],
+      "startFEN": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "solvedMessage": "C’est ça — voilà e4. ✓",
+      "wrongMessage": "Ce n’est pas ce coup. Cherchez le pion qui arrive en e4.",
+      "playingPrompt": "Jouez le coup que la notation décrit.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Jouez 2.Cf3",
+      "hint": "C est la lettre du cavalier.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "g1f3"
+      ],
+      "startFEN": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "solvedMessage": "Exact — Cf3. ✓",
+      "wrongMessage": "Mauvaise pièce ou mauvaise case. C, c’est le cavalier, et il va en f3.",
+      "playingPrompt": "Jouez le coup que la notation décrit.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Prise, échec et roque",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Jouez Fxf7+",
+      "hint": "Le fou prend en f7 et donne échec en même temps : x est la prise, + est l’échec.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "c4f7"
+      ],
+      "startFEN": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "solvedMessage": "C’est ça — Fxf7+. ✓ La notation est juste — le sacrifice lui-même n’est pas bon ici (les Noirs reprennent du roi), mais seule l’écriture nous intéresse.",
+      "wrongMessage": "Ce n’est pas ce coup. Cherchez le fou qui prend en f7.",
+      "playingPrompt": "Jouez le coup que la notation décrit.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Jouez 0-0",
+      "hint": "Le roque s’écrit avec un signe, pas avec une case — et il se joue avec le roi.",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "e1g1"
+      ],
+      "startFEN": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "solvedMessage": "Roque joué — 0-0. ✓",
+      "wrongMessage": "Le roque se joue avec le roi : déplacez-le de e1 en g1.",
+      "playingPrompt": "Jouez le coup que la notation décrit.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "book.fill",
+      "title": "La même chose dans l’application",
+      "text": "Une partie se note par paires de coups, avec le numéro devant : **1.e4 e5 2.Cf3 Cc6** signifie que les Blancs ont d’abord joué e4, que les Noirs ont répondu e5, puis que les Blancs ont sorti leur cavalier en f3. La même notation s’allonge à côté de l’échiquier sur l’écran Jouer, coup après coup."
+    }
+  ],
+  "language": "fr"
+}

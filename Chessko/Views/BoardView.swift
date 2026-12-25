@@ -33,6 +33,8 @@ struct BoardView: View {
     /// Swipe-to-change-theme/style is for the game board. Boards embedded in a
     /// scrolling lesson must not swallow vertical drags — the page has to scroll.
     var allowsStyleSwipe: Bool = true
+    /// Strelice iznad figura (analiza): odigran i bolji potez.
+    var arrows: [BoardArrow] = []
     let onTap: (Position) -> Void
 
     /// Tabla od ivice do ivice ekrana (telefon u portretu): običan kvadrat, bez
@@ -140,6 +142,10 @@ struct BoardView: View {
                                        squareSize: squareSize,
                                        isFlipped: isFlipped)
                         .accessibilityHidden(true)
+                }
+
+                if !arrows.isEmpty {
+                    BoardArrowsLayer(arrows: arrows)
                 }
 
                 // Victory Confetti Particle Overlay on Checkmate

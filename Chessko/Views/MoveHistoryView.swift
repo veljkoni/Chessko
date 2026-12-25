@@ -80,8 +80,6 @@ struct MoveTable: View {
     /// Sa klasom (Analiza): oznaka stoji IZA poteza, a izabran potez je podebljan na
     /// blagoj tinti — zlatna tu već znači netačnost i grešku.
     var moveClass: ((Int) -> MoveClass?)? = nil
-    /// Potez koji se ističe samo debljinom (prelomni potez).
-    var emphasizedPly: Int? = nil
     var onSelectMove: ((Int) -> Void)? = nil
 
     private struct MoveRow: Identifiable {
@@ -136,7 +134,7 @@ struct MoveTable: View {
         let cls = moveClass?(ply)
         let isAnalysis = moveClass != nil
         let moveLabel = isWhite ? "\(number). \(notation)" : "\(number)… \(notation)"
-        let bold = selected || emphasizedPly == ply
+        let bold = selected
 
         return Button {
             onSelectMove?(ply + 1)

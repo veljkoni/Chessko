@@ -116,7 +116,7 @@ struct OnlineGameView: View {
             Button(Loc("Nastavi"), role: .cancel) {}
         }
         .sheet(isPresented: $showAnalysis) {
-            AnalysisView(viewModel: game, opensBoard: false)
+            AnalysisView(input: game.analysisInput)
         }
         .onAppear {
             if reachability == nil { reachability = NetworkReachability() }

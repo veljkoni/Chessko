@@ -1,0 +1,201 @@
+{
+  "id": "notation",
+  "title": "La notazione scacchistica",
+  "subtitle": "Come si legge e si scrive una mossa",
+  "icon": "text.book.closed.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "text.book.closed.fill",
+      "title": "Perché ti serve la notazione",
+      "text": "Tutta la letteratura scacchistica — libri, problemi, le partite dei vecchi maestri — è scritta in un’unica lingua. Imparala e potrai leggere qualsiasi partita e tornare sulle tue mosse."
+    },
+    {
+      "type": "paragraph",
+      "text": "La scacchiera ha delle **coordinate**. Le otto file verticali di case — le colonne — portano le lettere da **a** ad **h**, da sinistra a destra viste dalla parte del Bianco. Le otto file orizzontali — le traverse — portano i numeri da **1** a **8**, dal basso verso l’alto. Ogni casa ha quindi un nome: prima la lettera della colonna, poi il numero della traversa."
+    },
+    {
+      "type": "board",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "caption": "La posizione iniziale. Il re bianco è in e1, il re nero in e8. La casa in basso a destra è h1 — ed è sempre chiara.",
+      "interactive": false
+    },
+    {
+      "type": "heading",
+      "text": "Le lettere dei pezzi",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "king",
+      "name": "Re",
+      "count": "R"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "queen",
+      "name": "Donna",
+      "count": "D"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "rook",
+      "name": "Torre",
+      "count": "T"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "bishop",
+      "name": "Alfiere",
+      "count": "A"
+    },
+    {
+      "type": "pieceRow",
+      "piece": "knight",
+      "name": "Cavallo",
+      "count": "C"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il pedone non ha una lettera propria. Quando vedi solo il nome di una casa — **e4**, **d5** — ha mosso un pedone. La lettera di un pezzo è sempre **maiuscola**, il nome di una casa sempre **minuscolo**, così le due cose non si confondono mai. Ogni lettera è semplicemente l’iniziale del nome del pezzo: **C** come cavallo."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Come si legge una mossa",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        {
+          "icon": "circle.fill",
+          "title": "e4",
+          "text": "Un pedone è andato in e4. Solo il nome della casa, senza lettere davanti.",
+          "style": null
+        },
+        {
+          "icon": "l.joystick.fill",
+          "title": "Cf3",
+          "text": "Un cavallo è andato in f3. Prima la lettera del pezzo, poi la casa di arrivo.",
+          "style": null
+        },
+        {
+          "icon": "flame.fill",
+          "title": "Axf7",
+          "text": "Un alfiere ha **catturato** un pezzo in f7. La **x** in mezzo indica una cattura.",
+          "style": null
+        },
+        {
+          "icon": "exclamationmark.circle.fill",
+          "title": "+",
+          "text": "Un più alla fine significa **scacco** — la mossa attacca il re avversario.",
+          "style": null
+        },
+        {
+          "icon": "crown.fill",
+          "title": "#",
+          "text": "Un cancelletto alla fine significa **scacco matto**. La partita è finita.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "0-0",
+          "text": "L’arrocco si scrive con un segno, non con una casa: **0-0** quello corto, **0-0-0** quello lungo. Nei libri e in questa app si trova spesso **O-O** con la lettera O — è la stessa cosa.",
+          "style": null
+        },
+        {
+          "icon": "arrow.left.arrow.right",
+          "title": "Quando cattura un pedone",
+          "text": "Davanti alla **x** va la lettera della colonna da cui parte il pedone: **exd5**. Senza, non si capisce quale pedone ha catturato.",
+          "style": null
+        },
+        {
+          "icon": "arrow.up.circle.fill",
+          "title": "Promozione",
+          "text": "Quando un pedone arriva in fondo, dopo la casa si scrivono **=** e il nuovo pezzo: **e8=D**.",
+          "style": null
+        }
+      ]
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Gioca 1.e4",
+      "hint": "Nessuna lettera di pezzo, quindi muove un pedone — quello che arriva in e4.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "e2e4"
+      ],
+      "startFEN": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "solvedMessage": "Esatto — questa è e4. ✓",
+      "wrongMessage": "Non è questa. Cerca il pedone che arriva in e4.",
+      "playingPrompt": "Gioca la mossa descritta dalla notazione.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Gioca 2.Cf3",
+      "hint": "C è la lettera del cavallo.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "g1f3"
+      ],
+      "startFEN": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "solvedMessage": "Giusto — Cf3. ✓",
+      "wrongMessage": "Pezzo sbagliato o casa sbagliata. C è il cavallo, e va in f3.",
+      "playingPrompt": "Gioca la mossa descritta dalla notazione.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Cattura, scacco e arrocco",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Gioca Axf7+",
+      "hint": "L’alfiere cattura in f7 e allo stesso tempo dà scacco: x è la cattura, + è lo scacco.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "c4f7"
+      ],
+      "startFEN": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4",
+      "solvedMessage": "Esatto — Axf7+. ✓ La notazione è giusta — il sacrificio in sé qui non è buono (il Nero cattura con il re), ma a noi interessa solo come si scrive.",
+      "wrongMessage": "Non è questa. Cerca l’alfiere che cattura in f7.",
+      "playingPrompt": "Gioca la mossa descritta dalla notazione.",
+      "mateIn": null
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Gioca 0-0",
+      "hint": "L’arrocco si scrive con un segno, non con una casa — e si gioca con il re.",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "e1g1"
+      ],
+      "startFEN": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "solvedMessage": "Arrocco fatto — 0-0. ✓",
+      "wrongMessage": "L’arrocco si gioca con il re: spostalo da e1 a g1.",
+      "playingPrompt": "Gioca la mossa descritta dalla notazione.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "book.fill",
+      "title": "La stessa cosa nell’app",
+      "text": "Una partita si scrive a coppie di mosse, con il numero davanti: **1.e4 e5 2.Cf3 Cc6** significa che il Bianco ha giocato prima e4, il Nero ha risposto e5 e poi il Bianco ha portato il cavallo in f3. La stessa notazione cresce accanto alla scacchiera nella schermata Gioca, mossa dopo mossa."
+    }
+  ],
+  "language": "it"
+}

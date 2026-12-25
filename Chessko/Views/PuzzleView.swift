@@ -6,6 +6,8 @@ struct PuzzleView: View {
     var viewModel: PuzzleViewModel
 
     @State private var showCalendar = false
+    @State private var showMistakes = false
+    @State private var archive = GameArchive.shared
     @State private var calendarDate: Date = Calendar.current.startOfDay(for: Date())
     @State private var bounceLeft = 0
     @State private var bounceCalendar = 0
@@ -37,6 +39,9 @@ struct PuzzleView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showCalendar) {
                 calendarSheet
+            }
+            .fullScreenCover(isPresented: $showMistakes) {
+                MistakesView()
             }
         }
         .onAppear { viewModel.loadDailyPuzzle() }
@@ -210,6 +215,9 @@ struct PuzzleView: View {
                         measured(.actions) { actionButtons }
                             .padding(.horizontal, inset)
                             .padding(.top, chrome.actionsTop)
+
+                        measured(.mistakes) { mistakesRow }
+                            .padding(.horizontal, inset)
                             .padding(.bottom, chrome.actionsBottom)
                     }
                     .frame(width: columnWidth)
@@ -241,6 +249,7 @@ struct PuzzleView: View {
                         heading(puzzle)
                         stats(puzzle)
                         actionButtons
+                        mistakesRow
                     }
                     .padding(.vertical, inset)
                 }
@@ -439,6 +448,33 @@ struct PuzzleView: View {
         .frame(maxWidth: .infinity, minHeight: 46)
     }
 
+    /// Ulaz u „Moje greške": red cele širine sa brojem za danas.
+    private var mistakesRow: some View {
+        let due = archive.due().count
+        return Button { showMistakes = true } label: {
+            HStack(spacing: DS.Space.s) {
+                DSIcon("vezba", size: 20).foregroundStyle(DS.accent)
+                Text(Loc("Moje greške"))
+                    .font(.dsBody.weight(.semibold))
+                    .foregroundStyle(DS.ink)
+                Spacer(minLength: DS.Space.s)
+                if due > 0 {
+                    Text(verbatim: "\(due)")
+                        .font(.dsBody.weight(.semibold))
+                        .foregroundStyle(DS.warning)
+                }
+                DSIcon("desno", size: 18).foregroundStyle(DS.inkMuted)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Loc("Moje greške"))
+        .accessibilityValue(due > 0 ? "\(Loc("Za danas")): \(due)" : "")
+        .accessibilityAddTraits(.isButton)
+    }
+
     // MARK: - Loading / Error
 
     private var loadingView: some View {
@@ -518,7 +554,7 @@ struct PuzzleView: View {
 
 /// Delovi ekrana čija se visina meri (sve osim datuma, table i razmaka).
 private enum PuzzleBlock: Hashable {
-    case heading, stats, actions
+    case heading, stats, actions, mistakes
 }
 
 /// Skok ikone u nizu koji posle rešenog dnevnog zadatka vodi ka datumu.

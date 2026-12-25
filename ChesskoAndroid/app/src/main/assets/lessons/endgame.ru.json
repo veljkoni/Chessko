@@ -201,7 +201,7 @@
       "type": "exercise",
       "kind": "scripted",
       "title": "Задача 2 — ладья на 8-й горизонтали",
-      "hint": "兵挡住了自己的国王。车找到了路…",
+      "hint": "Пешки запирают собственного короля. Ладья находит путь…",
       "icon": "rectangle.portrait.fill",
       "uciMoves": [
         "b5b8"

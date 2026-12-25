@@ -92,7 +92,7 @@ struct GameView: View {
             OnlineGameView()
         }
         .sheet(isPresented: $showAnalysis) {
-            AnalysisView(viewModel: viewModel)
+            AnalysisView(input: viewModel.analysisInput)
         }
     }
 

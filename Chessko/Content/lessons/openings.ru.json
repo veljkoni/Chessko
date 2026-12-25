@@ -123,7 +123,7 @@
       "type": "exercise",
       "kind": "scripted",
       "title": "Сицилианская защита",
-      "hint": "1.e4 c5 2.Кf3 d6 3.d4 cxd4 4.К:d4 — асимметричная борьба",
+      "hint": "1.e4 c5 2.Кf3 d6 3.d4 cxd4 4.Кxd4 — асимметричная борьба",
       "icon": "shield.fill",
       "uciMoves": [
         "e2e4",

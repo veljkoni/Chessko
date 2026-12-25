@@ -201,7 +201,7 @@
       "type": "exercise",
       "kind": "scripted",
       "title": "谜题 2——车到第 8 横线",
-      "hint": "अपने ही राजा को प्यादे रोक रहे हैं। हाथी रास्ता खोज लेता है…",
+      "hint": "兵挡住了自己的国王。车找到了路…",
       "icon": "rectangle.portrait.fill",
       "uciMoves": [
         "b5b8"

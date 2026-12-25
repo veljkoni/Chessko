@@ -1,0 +1,139 @@
+{
+  "id": "tactics",
+  "title": "La tattica",
+  "subtitle": "I quattro motivi che decidono le partite",
+  "icon": "bolt.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "bolt.fill",
+      "title": "La tattica non cade dal cielo",
+      "text": "Capablanca era prima di tutto un giocatore posizionale, eppure chiudeva le sue partite con delle combinazioni — perché una combinazione non si inventa. Compare solo quando la posizione è matura: quando due pezzi avversari si trovano sulla stessa linea, sulla stessa diagonale o a portata dello stesso salto di cavallo, oppure quando restano indifesi. La tattica serve il piano, non il contrario."
+    },
+    {
+      "type": "paragraph",
+      "text": "Un motivo tattico è una **forma** che si ripete. Non si impara a memoria, si riconosce — come si riconosce un volto. Ecco i quattro fondamentali: la **forchetta**, l’**inchiodatura**, l’**infilata** e l’**attacco di scoperta**. Tre di essi creano **due minacce insieme**, e con una sola mossa l’avversario può rispondere soltanto a una; l’inchiodatura crea una sola minaccia, ma toglie di mezzo il difensore che la parerebbe. In comune hanno questo: nessuna mossa risponde a tutto. In tutti e quattro gli esercizi qui sotto muove il Bianco."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La forchetta",
+      "icon": "tuningfork"
+    },
+    {
+      "type": "paragraph",
+      "text": "Una **forchetta** è un solo pezzo che attacca due bersagli nello stesso momento. L’avversario ne salva uno e perde l’altro. Il cavallo è il pezzo più pericoloso per questo: salta sopra a tutto, quindi il suo attacco non si può bloccare — il bersaglio deve fuggire. La forma più pura è la forchetta **con scacco**: il re deve spostarsi e il secondo bersaglio resta senza aiuto."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Forchetta di cavallo",
+      "hint": "Il cavallo cerca una casa da cui colpire due bersagli insieme.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "b5d4",
+        "f3e4",
+        "d4c2"
+      ],
+      "startFEN": "8/5p2/6p1/1N2B1P1/p4P2/5k2/2r5/5K2 w - - 4 47",
+      "solvedMessage": "Cd4+ e poi Cxc2 — la torre cade. ✓",
+      "wrongMessage": "Non è questa — cerca un attacco doppio.",
+      "playingPrompt": "Gioca la mossa che crea una forchetta.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’inchiodatura",
+      "icon": "link"
+    },
+    {
+      "type": "paragraph",
+      "text": "Si ha un’**inchiodatura** quando un pezzo non può muoversi perché dietro di esso, sulla stessa linea, c’è qualcosa di più prezioso. Se dietro c’è il **re**, uscire **da quella linea** non è solo un errore, è illegale. Per questo un pezzo inchiodato è un difensore solo in apparenza: una casa **fuori da quella linea** che esso \"difende\" in realtà non è difesa. Lo stesso vale per l’interposizione: per frapporsi, un pezzo inchiodato dovrebbe lasciare la sua linea — e con il re alle spalle non può farlo. (Lungo la linea dell’inchiodatura può ancora muoversi e difendere.) Prima di sfondare o sacrificare, controlla se il difensore è inchiodato."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il difensore inchiodato",
+      "hint": "Un difensore nero è inchiodato — colpisci dove non può frapporsi.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e1e8"
+      ],
+      "startFEN": "r1b3k1/pp3rpp/2p3q1/8/2B5/8/P1P2PPP/R3Q1K1 w - - 0 19",
+      "solvedMessage": "De8# — la torre inchiodata non poteva frapporsi in f8. ✓",
+      "wrongMessage": "Non è questa — colpisci dove il difensore non può frapporsi.",
+      "playingPrompt": "Punisci il difensore inchiodato.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’infilata",
+      "icon": "arrow.forward.circle.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un’**infilata** è un’inchiodatura al contrario: il pezzo di maggior valore sta **davanti**, quello di minor valore dietro. Nell’inchiodatura il pezzo davanti non può spostarsi; nell’infilata deve farlo — e spostandosi scopre ciò che aveva dietro. Per questo un’infilata si gioca quasi sempre **con scacco**, perché allora il re non ha scelta. Sono i due motivi che si confondono più spesso, e l’unica differenza è quale dei due pezzi sta davanti."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Infilata di torre",
+      "hint": "Dai scacco al re in modo che ciò che sta dietro di lui resti solo.",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "h7h8",
+        "f8e7",
+        "h8a8"
+      ],
+      "startFEN": "r4k2/7R/6p1/4p1P1/4P3/8/2n1K3/8 w - - 1 52",
+      "solvedMessage": "Th8+ e Txa8 — ovunque vada il re. ✓",
+      "wrongMessage": "Non è questa — il re deve essere costretto a lasciare la linea.",
+      "playingPrompt": "Gioca la mossa che crea l’infilata.",
+      "mateIn": null
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’attacco di scoperta",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "In un **attacco di scoperta** il pezzo che si muove non è quello che colpisce. Si limita a liberare la linea, e la minaccia arriva dal pezzo che sta dietro. È questo a renderlo così pericoloso: l’avversario guarda ciò che si è mosso e non vede ciò che minaccia davvero. Quando il bersaglio è il **re**, l’attacco di scoperta diventa uno **scacco di scoperta** — la forma più tagliente, perché l’avversario deve rispondere allo scacco e non ha tempo per altro. E quando anche il pezzo che si sposta attacca qualcosa, una sola mossa porta sulla scacchiera due minacce."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Chi dà davvero il matto?",
+      "hint": "Il pezzo che dà matto non va mosso — bisogna aprirgli la strada.",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "e6e7"
+      ],
+      "startFEN": "6k1/7p/p3P1p1/p1pBBp2/P1P3Pq/1rP4P/8/5K2 w - - 1 41",
+      "solvedMessage": "e7# — il matto lo dà l’alfiere in d5. ✓",
+      "wrongMessage": "Non è questa — apri la diagonale dell’alfiere.",
+      "playingPrompt": "Gioca la mossa che scopre l’attacco.",
+      "mateIn": null
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "I motivi si riconoscono, non si imparano a memoria",
+      "text": "Un occhio che ha visto cento volte una forchetta la trova prima ancora di calcolarla. Perciò, dopo questa lezione, passa alla scheda **Problemi** — ogni giorno ti aspetta una nuova posizione da risolvere."
+    }
+  ],
+  "language": "it"
+}
