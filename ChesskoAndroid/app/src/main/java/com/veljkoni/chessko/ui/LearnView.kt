@@ -5,13 +5,8 @@ import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locF
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +16,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import com.veljkoni.chessko.ui.theme.ButtonShape
+import com.veljkoni.chessko.ui.theme.dsSecondaryButtonColors
 import coil.compose.AsyncImage
 import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.logic.SoundManager
@@ -31,7 +40,6 @@ import com.veljkoni.chessko.viewmodels.LearnScenario
 import com.veljkoni.chessko.viewmodels.LearnViewModel
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
-import com.veljkoni.chessko.ui.theme.dsCard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -314,32 +322,35 @@ class MateExerciseState(
 }
 
 /**
- * Kutija (pravilo, upozorenje, info, citat) — spec § 9: boja kutije 10 % preko
- * `surface` (ne preko `ground`), `Radius.m`, BEZ ivice; naslov `Type.body` bold
- * `ink` (bio 12 u boji kutije), ikona u boji kutije (pravilo: `warning`
- * 4,99 / 7,13), telo `ink`.
+ * Pravilo i upozorenje: kutija u boji (10 % preko `surface`). Info i citat
+ * (`isBoxed = false`): bez kutije, tanka linija levo.
  *
  * Tekst sa „ · " razdvojenim uslovima (kutija „Uslovi za rokadu", svih 8 jezika)
- * crta se kao lista sa tackama — spec § 9 „Uslovi (rokada) kao lista sa tackama".
- * Sadrzaj (JSON) se ne menja; renderer cita isti separator na obe platforme.
+ * crta se kao lista sa tackama. Sadrzaj (JSON) se ne menja.
  */
 @Composable
-fun LBox(icon: LessonGlyph, title: String, text: String, color: Color) {
+fun LBox(icon: LessonGlyph, title: String, text: String, color: Color, isBoxed: Boolean = true) {
     val items = text.split(" · ")
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(DS.Radius.m))
-            .background(DS.surface)
-            .background(color.copy(alpha = 0.1f))
-            .padding(DS.Space.m)
+            .then(
+                if (isBoxed) Modifier
+                    .clip(RoundedCornerShape(DS.Radius.m))
+                    .background(DS.surface)
+                    .background(color.copy(alpha = 0.1f))
+                    .padding(14.dp)
+                else Modifier
+                    .drawBehind { drawRect(color, size = Size(2.dp.toPx(), size.height)) }
+                    .padding(start = 14.dp)
+            )
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
         ) {
-            LessonGlyphView(icon, fontSize = Type.body.fontSize, tint = color)
-            Text(text = title, color = DS.ink, style = Type.body, fontWeight = FontWeight.Bold)
+            LessonGlyphView(icon, fontSize = Type.reading.fontSize, tint = color)
+            Text(text = title, color = DS.ink, style = Type.reading, fontWeight = FontWeight.SemiBold)
         }
         Spacer(modifier = Modifier.height(DS.Space.s))
         if (items.size > 1) {
@@ -362,7 +373,7 @@ fun LPara(text: String) {
     Text(
         // Podebljanje iz JSON-a (`**ovako**`) — vidi `mdBold` u LessonRenderer.kt.
         text = mdBold(text),
-        // Telo lekcije (spec § 9): `Type.body` 15, prored 1,5, `ink` (15,06 / 16,70).
+        // Telo lekcije: `Type.reading`, visina reda 1,5, `ink`.
         color = DS.ink,
         style = LessonBodyStyle,
         modifier = Modifier.fillMaxWidth()
@@ -370,8 +381,7 @@ fun LPara(text: String) {
 }
 
 /**
- * Stavka nabrajanja: naslov je POD-BLOK (spec § 9 „Kretanje": `Type.body` medium
- * `ink`), telo je telo lekcije (`ink`, ne `inkMuted` — dugi tekst, spec § 3).
+ * Stavka nabrajanja: naslov je pod-blok, telo je telo lekcije.
  * Ikona: neutralna `inkMuted`, a pravilo/upozorenje nose svoju boju.
  */
 @Composable
@@ -383,15 +393,15 @@ fun LBullet(icon: LessonGlyph, title: String, text: String, color: Color) {
     ) {
         LessonGlyphView(icon, fontSize = Type.body.fontSize, tint = color, modifier = Modifier.padding(top = 3.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = DS.ink, style = Type.body, fontWeight = FontWeight.Medium)
+            Text(text = title, color = DS.ink, style = Type.reading, fontWeight = FontWeight.SemiBold)
             Text(text = mdBold(text), color = DS.ink, style = LessonBodyStyle)
         }
     }
 }
 
 /**
- * Naslov sekcije (spec § 9): serif `Type.section` `ink` + ikona/glif `inkMuted`
- * (4,93 / 6,14). NIJE `accent` — u akcentu su naslovi izgledali kao linkovi.
+ * Naslov sekcije: serif 25 `ink`, bez ikone. Simbol koji mapa ne poznaje se i dalje
+ * crta, da greska u sadrzaju ostane vidljiva.
  */
 @Composable
 fun LSectionHeader(icon: LessonGlyph, title: String) {
@@ -399,12 +409,12 @@ fun LSectionHeader(icon: LessonGlyph, title: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
-        LessonGlyphView(icon, fontSize = Type.heading.fontSize, tint = DS.inkMuted)
-        Text(text = title, color = DS.ink, style = Type.section)
+        if (icon is LessonGlyph.Unknown) LessonGlyphView(icon, fontSize = Type.body.fontSize, tint = DS.danger)
+        Text(text = title, color = DS.ink, style = Type.serif(25.sp), modifier = Modifier.semantics { heading() })
     }
 }
 
-/** Numerisano pravilo: broj na `fill` plocici u `ink` (statican broj nije `accent`, spec § 3). */
+/** Numerisano pravilo: broj u krugu `fill` u `ink` (statican broj nije `accent`). */
 @Composable
 fun LNumberedRule(number: Int, title: String, text: String) {
     Row(
@@ -414,15 +424,16 @@ fun LNumberedRule(number: Int, title: String, text: String) {
     ) {
         Box(
             modifier = Modifier
-                .size(28.dp)
-                .clip(RoundedCornerShape(DS.Radius.s))
-                .background(DS.fill),
+                .sizeIn(minWidth = 28.dp, minHeight = 28.dp)
+                .clip(CircleShape)
+                .background(DS.fill)
+                .padding(DS.Space.xs),
             contentAlignment = Alignment.Center
         ) {
             Text(text = number.toString(), color = DS.ink, style = Type.body, fontWeight = FontWeight.Bold)
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = DS.ink, style = Type.body, fontWeight = FontWeight.Medium)
+            Text(text = title, color = DS.ink, style = Type.reading, fontWeight = FontWeight.SemiBold)
             Text(text = mdBold(text), color = DS.ink, style = LessonBodyStyle)
         }
     }
@@ -431,10 +442,7 @@ fun LNumberedRule(number: Int, title: String, text: String) {
 // Istrazivac figura: birac figura + sandbox tabla + info kartica + scenario
 // dugmad (rokada/en passant/promocija).
 //
-// Spec § 9 „Cipovi figura": izabrani `accent` + `onAccent` (8,53 / 8,53), ostali
-// `fill` + `ink` (13,74 / 13,08). Kartica cipova je obicna kartica (`surface` +
-// `line`) sa `Space.m` unutra — ranije `LazyVerticalGrid` sa zakucanom visinom
-// 110 dp, koja je ostavljala prazno dno.
+// Cipovi figura su kapsule: izabrani `accent` + `onAccent`, ostali `surface` + `ink`.
 // Lekcijska tabla i figure prate korisnikova podesavanja, kao na iOS-u (`BoardView` tamo
 // sam cita `boardTheme`/`pieceStyle`). Prevlacenjem se ne menjaju (`allowsStyleSwipe = false`).
 
@@ -453,23 +461,20 @@ internal fun lessonPieceStyle(): PieceStyle {
 @Composable
 fun PieceExplorer(viewModel: LearnViewModel) {
     val piecesList = listOf(PieceType.PAWN, PieceType.KNIGHT, PieceType.BISHOP, PieceType.ROOK, PieceType.QUEEN, PieceType.KING)
+    val large = isLargeText()
     Column(verticalArrangement = Arrangement.spacedBy(DS.Space.m)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().dsCard().padding(DS.Space.m),
-            verticalArrangement = Arrangement.spacedBy(DS.Space.s)
-        ) {
-            for (rowPieces in piecesList.chunked(3)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+            for (rowPieces in piecesList.chunked(if (large) 2 else 3)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s)) {
                     for (piece in rowPieces) {
                         val isSelected = viewModel.selectedPieceType == piece
-                        val bg = if (isSelected) DS.accent else DS.fill
-                        val fg = if (isSelected) DS.onAccent else DS.ink
                         Row(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(DS.Radius.s))
-                                .background(bg)
-                                .clickable { viewModel.select(piece) }
+                                .heightIn(min = 48.dp)
+                                .clip(ButtonShape)
+                                .background(if (isSelected) DS.accent else DS.surface)
+                                .selectable(selected = isSelected, role = Role.Button) { viewModel.select(piece) }
                                 .padding(vertical = DS.Space.s, horizontal = DS.Space.xs),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
@@ -483,7 +488,13 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                             Spacer(modifier = Modifier.width(6.dp))
                             // `srbName` je bukvalno srpski string u modelu; kljucevi
                             // postoje u `Loc.kt` na svih 8 jezika.
-                            Text(text = loc(piece.srbName), color = fg, style = Type.caption, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(
+                                text = loc(piece.srbName),
+                                color = if (isSelected) DS.onAccent else DS.ink,
+                                style = Type.caption,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
@@ -509,37 +520,45 @@ fun PieceExplorer(viewModel: LearnViewModel) {
             )
         }
 
-        // Info kartica: naslov `ink` bold (statican tekst nije `accent`, spec § 3),
-        // opis `ink`, brojac poteza meta `inkMuted`.
-        Column(
-            modifier = Modifier.fillMaxWidth().dsCard().padding(DS.Space.m)
-        ) {
-            Text(text = viewModel.infoTitle, color = DS.ink, style = Type.body, fontWeight = FontWeight.Bold)
+        // Opis izabrane figure, bez kartice.
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = viewModel.infoTitle,
+                color = DS.ink,
+                style = Type.reading,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
+            )
             Spacer(modifier = Modifier.height(DS.Space.xs))
-            Text(text = viewModel.infoText, color = DS.ink, style = Type.body)
+            Text(text = viewModel.infoText, color = DS.ink, style = LessonBodyStyle)
             Spacer(modifier = Modifier.height(DS.Space.s))
-            Text(text = viewModel.movesCountLabel, color = DS.inkMuted, style = Type.caption)
+            Text(text = viewModel.movesCountLabel, color = DS.inkMuted, style = Type.footnote)
         }
 
         val scenarios = viewModel.availableScenarios
         if (scenarios.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-            ) {
-                scenarios.forEach { sc ->
-                    val active = viewModel.activeScenario == sc
-                    Button(
-                        onClick = { viewModel.toggleScenario(sc) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (active) DS.accent else DS.fill,
-                            contentColor = if (active) DS.onAccent else DS.ink
-                        ),
-                        shape = RoundedCornerShape(DS.Radius.s),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(text = sc.label, style = Type.caption, fontWeight = FontWeight.Bold, maxLines = 1)
-                    }
+            val chip: @Composable (LearnScenario, Modifier) -> Unit = { sc, m ->
+                val active = viewModel.activeScenario == sc
+                Button(
+                    onClick = { viewModel.toggleScenario(sc) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (active) DS.accent else DS.surface,
+                        contentColor = if (active) DS.onAccent else DS.ink
+                    ),
+                    shape = ButtonShape,
+                    contentPadding = PaddingValues(horizontal = DS.Space.s, vertical = DS.Space.s),
+                    modifier = m.heightIn(min = 48.dp)
+                ) {
+                    Text(text = sc.label, style = Type.caption, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                }
+            }
+            if (large) {
+                Column(verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+                    scenarios.forEach { chip(it, Modifier.fillMaxWidth()) }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+                    scenarios.forEach { chip(it, Modifier.weight(1f)) }
                 }
             }
         }
@@ -549,26 +568,29 @@ fun PieceExplorer(viewModel: LearnViewModel) {
 // Telo lekcija je od Faze 6b u `assets/lessons/*.json`; crta ga
 // `LessonRenderer.LessonBlocks`.
 
-// ── Kartice vezbi (spec § 9, § 3) ────────────────────────────────────────────
+// ── Vezbe ────────────────────────────────────────────────────────────────────
 //
-// Kartica = `surface` + 1 dp ivica, `Radius.m`, `Space.m` unutra. Ivica je
-// `line` dok se igra, `success`/`danger` posle resenja/greske (stanje, ne ukras).
-// Plocica ikone `fill` + `ink` glif (bila `accent` tinta — accent je samo za ono
-// sto se tapa). Status „u toku" (npr. „Na potezu si!") je `ink` (spec § 9).
+// Vezba je naslov, uputstvo, tabla i status, bez kartice. Okvir se crta samo za
+// ishod (`success` / `danger`), a tamo gde tabla ide do ivica ekrana ni tada: ishod
+// nose ikona i tekst statusa i kvacica uz naslov.
 
+/** Okvir ishoda, izvan kolone da sadrzaj ne bude uvucen. `null` = vezba je u toku. */
 @Composable
-private fun Modifier.exerciseCard(border: Color): Modifier {
-    // Kad tabla ide do ivica ekrana (telefon u portretu) nema kartice: tabla ne
-    // moze da izadje iz nje a da okvir ne ostane presecen. Ishod i tada nose boja
-    // statusa i kvacica u zaglavlju.
-    if (LocalLessonBoardBleed.current > 0.dp) return this.fillMaxWidth()
-    val shape = RoundedCornerShape(DS.Radius.m)
+private fun Modifier.exerciseOutcome(border: Color?): Modifier {
+    if (border == null || LocalLessonBoardBleed.current > 0.dp) return this.fillMaxWidth()
+    val radius = DS.Radius.m
     return this
         .fillMaxWidth()
-        .clip(shape)
-        .background(DS.surface)
-        .border(1.dp, border, shape)
-        .padding(DS.Space.m)
+        .drawBehind {
+            val out = 12.dp.toPx()
+            drawRoundRect(
+                color = border,
+                topLeft = Offset(-out, -out),
+                size = Size(size.width + out * 2, size.height + out * 2),
+                cornerRadius = CornerRadius(radius.toPx()),
+                style = Stroke(1.dp.toPx())
+            )
+        }
 }
 
 @Composable
@@ -577,60 +599,57 @@ private fun ExerciseHeader(
     title: String,
     hint: String,
     solved: Boolean,
-    badge: String? = null,
-    solvedIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.CheckCircle
+    badge: String? = null
 ) {
+    val name: @Composable (Modifier) -> Unit = { m ->
+        Text(
+            text = title,
+            color = DS.ink,
+            style = Type.reading,
+            fontWeight = FontWeight.SemiBold,
+            modifier = m.semantics { heading() }
+        )
+    }
+    // Oznaka „Mat u N": meta cip `fill` + `ink`.
+    val chip: @Composable () -> Unit = {
+        if (badge != null) {
+            Text(
+                text = badge,
+                color = DS.ink,
+                style = Type.label,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(ButtonShape)
+                    .background(DS.fill)
+                    .padding(horizontal = DS.Space.s, vertical = 2.dp)
+            )
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(DS.Radius.s))
-                .background(DS.fill),
-            contentAlignment = Alignment.Center
-        ) {
-            LessonGlyphView(icon, fontSize = Type.body.fontSize, tint = DS.ink)
-        }
+        // Ikona vezbe se ne crta; nepoznat simbol ostaje vidljiva greska.
+        if (icon is LessonGlyph.Unknown) LessonGlyphView(icon, fontSize = Type.body.fontSize, tint = DS.danger)
         Column(modifier = Modifier.weight(1f)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = title,
-                    color = DS.ink,
-                    style = Type.body,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (badge != null) {
-                    // Oznaka „Mat u N": meta cip `fill` + `ink` (ne `accent`).
-                    Text(
-                        text = badge,
-                        color = DS.ink,
-                        style = Type.label,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(DS.Radius.s))
-                            .background(DS.fill)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
-                    )
+            if (isLargeText()) {
+                name(Modifier)
+                chip()
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+                ) {
+                    name(Modifier.weight(1f, fill = false))
+                    chip()
                 }
             }
-            Text(text = hint, color = DS.inkMuted, style = Type.caption)
+            Text(text = hint, color = DS.inkMuted, style = Type.footnote)
         }
-        // Bedz resenosti stoji SAM na kraju reda (status tekst je odvojen celom
-        // tablom), pa nosi opis — nije dekorativan (Faza 8, Task 4).
+        // Kvacica stoji sama na kraju reda, pa nosi opis.
         if (solved) {
-            Icon(
-                imageVector = solvedIcon,
-                contentDescription = loc("Rešeno"),
-                tint = DS.success,
-                modifier = Modifier.size(18.dp)
-            )
+            DSIcon("kvacica", size = 22.dp, tint = DS.success, contentDescription = loc("Rešeno"))
         }
     }
 }
@@ -647,31 +666,71 @@ private fun exerciseBoardModifier(): Modifier {
         .then(if (bleed) Modifier else Modifier.clip(RoundedCornerShape(DS.Radius.s)))
 }
 
+/** `outcome` je ime ikone ishoda (`null` dok je vezba u toku) — ishod se prepoznaje i bez boje. */
 @Composable
-private fun ExerciseFooter(status: String, statusColor: Color, onReset: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
-    ) {
-        Text(
-            text = status,
-            color = statusColor,
-            style = Type.caption,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
-        )
+private fun ExerciseFooter(status: String, statusColor: Color, outcome: String?, onReset: () -> Unit) {
+    val statusRow: @Composable (Modifier) -> Unit = { m ->
+        Row(
+            modifier = m.heightIn(min = 48.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+        ) {
+            if (outcome != null) DSIcon(outcome, size = 18.dp, tint = statusColor)
+            Text(
+                text = status,
+                color = statusColor,
+                style = Type.footnote,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+    val reset: @Composable () -> Unit = {
         Button(
             onClick = onReset,
-            colors = ButtonDefaults.buttonColors(containerColor = DS.fill, contentColor = DS.ink),
-            contentPadding = PaddingValues(horizontal = DS.Space.m, vertical = DS.Space.xs),
-            shape = RoundedCornerShape(DS.Radius.s)
+            colors = dsSecondaryButtonColors(),
+            contentPadding = PaddingValues(horizontal = DS.Space.l, vertical = DS.Space.s),
+            shape = ButtonShape,
+            modifier = Modifier.heightIn(min = 48.dp)
         ) {
-            // iOS na sve tri kartice pise „Ponovo"; Android je na dve pisao „Reset".
-            Text(text = loc("Ponovo"), style = Type.caption)
+            DSIcon("ponovo", size = 18.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(text = loc("Ponovo"), style = Type.footnote, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (isLargeText()) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+            statusRow(Modifier.fillMaxWidth())
+            reset()
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
+        ) {
+            statusRow(Modifier.weight(1f))
+            reset()
         }
     }
 }
+
+private val OpeningPhase.color: Color
+    @Composable get() = when (this) {
+        OpeningPhase.SOLVED -> DS.success
+        OpeningPhase.WRONG_MOVE -> DS.danger
+        OpeningPhase.PLAYING -> DS.ink
+    }
+
+private val OpeningPhase.icon: String?
+    get() = when (this) {
+        OpeningPhase.SOLVED -> "kvacica"
+        OpeningPhase.WRONG_MOVE -> "zatvori"
+        OpeningPhase.PLAYING -> null
+    }
+
+private val OpeningPhase.border: Color?
+    @Composable get() = if (this == OpeningPhase.PLAYING) null else color
 
 @Composable
 fun OpeningExerciseCard(line: OpeningLine) {
@@ -681,13 +740,8 @@ fun OpeningExerciseCard(line: OpeningLine) {
     val scope = rememberCoroutineScope()
     val state = remember { OpeningExerciseState(line) }
 
-    val border = when (state.phase) {
-        OpeningPhase.SOLVED -> DS.success
-        OpeningPhase.WRONG_MOVE -> DS.danger
-        OpeningPhase.PLAYING -> DS.line
-    }
     Column(
-        modifier = Modifier.exerciseCard(border),
+        modifier = Modifier.exerciseOutcome(state.phase.border),
         verticalArrangement = Arrangement.spacedBy(DS.Space.m)
     ) {
         ExerciseHeader(line.icon, line.name, line.hint, solved = state.phase == OpeningPhase.SOLVED)
@@ -715,11 +769,8 @@ fun OpeningExerciseCard(line: OpeningLine) {
                 line.playingPrompt
             else
                 state.statusMessage,
-            statusColor = when (state.phase) {
-                OpeningPhase.SOLVED -> DS.success
-                OpeningPhase.WRONG_MOVE -> DS.danger
-                OpeningPhase.PLAYING -> DS.ink
-            },
+            statusColor = state.phase.color,
+            outcome = state.phase.icon,
             onReset = { state.reset() }
         )
     }
@@ -738,13 +789,11 @@ fun MateExerciseCard(
     val scope = rememberCoroutineScope()
     val state = remember { MateExerciseState(fen, title, hint) }
 
-    val border = when {
-        state.isSolved -> DS.success
-        state.isOver -> DS.danger
-        else -> DS.line
-    }
+    val status = state.gameState.status
+    val isDraw = status is GameStatus.Draw
+    val isLost = state.isOver && !state.isSolved && !isDraw
     Column(
-        modifier = Modifier.exerciseCard(border),
+        modifier = Modifier.exerciseOutcome(if (state.isSolved) DS.success else if (isLost) DS.danger else null),
         verticalArrangement = Arrangement.spacedBy(DS.Space.m)
     ) {
         ExerciseHeader(icon, title, hint, solved = state.isSolved)
@@ -769,9 +818,17 @@ fun MateExerciseCard(
             status = state.statusMessage,
             statusColor = when {
                 state.isSolved -> DS.success
-                state.isOver -> DS.danger
+                isDraw -> DS.warning
+                isLost -> DS.danger
+                status is GameStatus.Check -> DS.warning
                 // „Na potezu si!" je `ink` (spec § 9).
                 else -> DS.ink
+            },
+            outcome = when {
+                state.isSolved -> "kvacica"
+                isDraw -> "info"
+                isLost -> "zatvori"
+                else -> null
             },
             onReset = { state.reset() }
         )
@@ -812,20 +869,14 @@ fun MatePuzzleCard(
     val scope = rememberCoroutineScope()
     val state = remember(line) { OpeningExerciseState(line) }
 
-    val border = when (state.phase) {
-        OpeningPhase.SOLVED -> DS.success
-        OpeningPhase.WRONG_MOVE -> DS.danger
-        OpeningPhase.PLAYING -> DS.line
-    }
     Column(
-        modifier = Modifier.exerciseCard(border),
+        modifier = Modifier.exerciseOutcome(state.phase.border),
         verticalArrangement = Arrangement.spacedBy(DS.Space.m)
     ) {
         ExerciseHeader(
             icon, title, hint,
             solved = state.phase == OpeningPhase.SOLVED,
-            badge = locF("Mat u %d", mateIn),
-            solvedIcon = Icons.Default.EmojiEvents
+            badge = locF("Mat u %d", mateIn)
         )
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             BoardView(
@@ -846,11 +897,8 @@ fun MatePuzzleCard(
         }
         ExerciseFooter(
             status = if (state.phase == OpeningPhase.PLAYING && line.playingPrompt != null) line.playingPrompt else state.statusMessage,
-            statusColor = when (state.phase) {
-                OpeningPhase.SOLVED -> DS.success
-                OpeningPhase.WRONG_MOVE -> DS.danger
-                OpeningPhase.PLAYING -> DS.ink
-            },
+            statusColor = state.phase.color,
+            outcome = state.phase.icon,
             onReset = { state.reset() }
         )
     }

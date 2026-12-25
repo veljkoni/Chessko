@@ -5,17 +5,13 @@ import SwiftUI
 // Jedino mesto koje zna kako se blok sadržaja crta. Nova lekcija je nov JSON;
 // nov tip bloka je jedna grana ovde plus jedan slučaj u `LessonBlock`.
 //
-// Dizajnerski pregled, spec § 9 (Task 8): hijerarhija (naslov lekcije `title`,
-// sekcija `heading` bold `ink` + ikona `inkMuted`, pod-blok `body` medium, telo
-// `body` sa proredom 1,5 u `ink`, meta `caption` `inkMuted`), kutija pravila
-// `warning` 10 % preko `surface` bez ivice, i ritam: razmak IZMEĐU blokova se
-// računa na jednom mestu (`gap(before:after:)`), ne padding-om po komponenti.
-// Android: `ui/LessonRenderer.kt` (`LessonBlocks`, `gapBefore`) i `ui/LearnView.kt`.
+// Izgled „Veče" (spec, ekran 4): serifni naslovi bez ikonice, telo 16,5 sa proredom
+// 1,5, bez kartica — info i citat nose tanku liniju levo, a kutiju imaju samo
+// pravilo i upozorenje. Razmak IZMEĐU blokova se računa na jednom mestu
+// (`gap(before:after:)`). Android: `ui/LessonRenderer.kt` i `ui/LearnView.kt`.
 
-/// Telo lekcije: `.dsBody` (15) sa proredom 1,5 → visina reda ~22,5. Prirodna
-/// visina reda SF-a na 15 pt je ~18, pa je dodatak ~4,5 (Android: `LessonBodyStyle`,
-/// `lineHeight = 22.5.sp`).
-let lessonBodyLineSpacing: CGFloat = 4.5
+/// Umetak teksta lekcije sa obe strane; toliko tabla izlazi iz kolone na telefonu.
+let lessonInset: CGFloat = 20
 
 /// Gornja granica lekcijske table (spec § 9/§ 13). Vrednost računa
 /// `LessonDetailView` zajedničkom funkcijom `BoardSizing.boardSide` i spušta je
@@ -75,6 +71,11 @@ enum LessonBoardMode: Equatable {
 }
 
 extension LessonBlock {
+    var isHeading: Bool {
+        if case .heading = self { return true }
+        return false
+    }
+
     /// Blok koji nosi tablu (vežba, istraživač, statična tabla).
     var carriesBoard: Bool {
         switch self {
@@ -97,20 +98,24 @@ struct LessonRenderer: View {
     var boardMode: LessonBoardMode = .inline
 
     var body: some View {
+        // Razdelnik ispred naslova se ne crta: serifni naslov sa razmakom već deli celine.
+        let shown = blocks.indices.filter { i in
+            !(blocks[i] == .divider && i + 1 < blocks.count && blocks[i + 1].isHeading)
+        }
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
-                view(for: block, at: index)
-                    .padding(.top, index == 0 ? 0 : Self.gap(before: blocks[index - 1], after: block))
+            ForEach(Array(shown.enumerated()), id: \.element) { n, index in
+                view(for: blocks[index], at: index)
+                    .padding(.top, n == 0 ? 0 : Self.gap(before: blocks[shown[n - 1]], after: blocks[index]))
             }
         }
     }
 
-    /// Spec § 9 „Ritam": `Space.xl` iznad i ispod razdelnika, `Space.m` od naslova
-    /// do teksta, inače `Space.l`.
     static func gap(before prev: LessonBlock, after cur: LessonBlock) -> CGFloat {
-        if case .divider = cur { return DS.Space.xl }
-        if case .divider = prev { return DS.Space.xl }
-        if case .heading = prev { return DS.Space.m }
+        if cur.isHeading { return DS.Space.xl }
+        if cur == .divider || prev == .divider { return DS.Space.xl }
+        if prev.isHeading { return DS.Space.s + 2 }
+        if cur.carriesBoard || prev.carriesBoard { return 20 }
+        if case .paragraph = prev, case .paragraph = cur { return DS.Space.m }
         return DS.Space.l
     }
 
@@ -130,8 +135,8 @@ struct LessonRenderer: View {
     @ViewBuilder
     private func content(for block: LessonBlock) -> some View {
         switch block {
-        case .heading(let text, let icon):
-            L_SectionHeader(icon: icon, title: text)
+        case .heading(let text, _):
+            L_SectionHeader(title: text)
 
         case .paragraph(let text):
             L_Para(text)
@@ -146,10 +151,11 @@ struct LessonRenderer: View {
             }
 
         case .box(let style, let icon, let title, let text):
-            L_Box(icon: icon, color: Self.boxColor(style), title: title, text: text)
+            L_Box(icon: icon, color: Self.boxColor(style), title: title, text: text,
+                  isBoxed: style != .info)
 
         case .quote(let text, let author):
-            L_Box(icon: "quote.opening", color: DS.accent, title: author, text: text)
+            L_Box(icon: "quote.opening", color: DS.accent, title: author, text: text, isBoxed: false)
 
         case .pieceRow(let piece, let name, let count):
             if let type = Self.pieceType(lessonKey: piece) {
@@ -236,7 +242,7 @@ struct LessonBoardBlock: View {
             // `startFEN` je kod vsEngine obavezan; prazan string bi dao praznu
             // tablu, pa se blok preskače uz vidljivu poruku umesto tihe rupe.
             if let fen = spec.startFEN {
-                MateExerciseCard(fen: fen, title: spec.title, hint: spec.hint, icon: spec.icon)
+                MateExerciseCard(fen: fen, title: spec.title, hint: spec.hint)
             } else {
                 LessonBlockError(message: "Vežba '\(spec.title)' nema startFEN")
             }
@@ -291,17 +297,14 @@ struct LessonBoardMarker: View {
                 .font(.dsBody.weight(.medium))
                 .foregroundStyle(tint)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "arrow.right")
-                .font(.dsCaption.weight(.semibold))
+            DSIcon("desno", size: 18)
                 .foregroundStyle(isActive ? DS.accent : DS.inkMuted)
         }
         .padding(DS.Space.m)
-        .dsCard()
-        .overlay(
-            RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
-                .fill(isActive ? DS.selectionTint : Color.clear)
-                .allowsHitTesting(false)
-        )
+        .frame(minHeight: 44)
+        .background(isActive ? DS.selectionTint : Color.clear,
+                    in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+        .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
     }
 }
 
@@ -365,7 +368,7 @@ struct LessonStaticBoard: View {
             }
             if !caption.isEmpty {
                 Text(caption)
-                    .font(.dsCaption)
+                    .font(.dsFootnote)
                     .foregroundStyle(DS.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -386,6 +389,7 @@ struct LessonPieceExplorer: View {
     /// Jedan `LearnViewModel` živi u `ContentView`-u i `PathView` ga ubacuje u
     /// okruženje (vidi PathView).
     @Environment(LearnViewModel.self) private var vm
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
@@ -409,15 +413,19 @@ struct LessonPieceExplorer: View {
             let scenarios = vm.availableScenarios
             if !scenarios.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Space.s) {
-                    HStack(spacing: DS.Space.s) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(Loc("Specijalna pravila"))
-                            .font(.dsBody.weight(.semibold))
+                            .font(.dsReading.weight(.semibold))
                             .foregroundStyle(DS.ink)
+                            .accessibilityAddTraits(.isHeader)
                         Text(Loc("— izaberi i istraži na tabli"))
-                            .font(.dsCaption)
+                            .font(.dsFootnote)
                             .foregroundStyle(DS.inkMuted)
                     }
-                    HStack(spacing: DS.Space.s) {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: DS.Space.s))
+                        : AnyLayout(HStackLayout(spacing: DS.Space.s))
+                    layout {
                         ForEach(scenarios, id: \.self) { s in
                             let active = vm.activeScenario == s
                             Button {
@@ -425,17 +433,10 @@ struct LessonPieceExplorer: View {
                                     vm.toggleScenario(s)
                                 }
                             } label: {
-                                Text(s.label)
-                                    .font(.dsCaption.weight(.bold))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                                    .foregroundStyle(active ? DS.onAccent : DS.ink)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(minHeight: 40)
-                                    .background(active ? DS.accent : DS.fill,
-                                                in: RoundedRectangle(cornerRadius: DS.Radius.s))
+                                chip(active: active) { Text(s.label) }
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(active ? .isSelected : [])
                         }
                     }
                 }
@@ -443,16 +444,34 @@ struct LessonPieceExplorer: View {
 
             HStack(spacing: DS.Space.xs) {
                 Image(systemName: "hand.point.up.left").font(.dsLabel)
-                Text(Loc("Tapni figuru da je promeniš · Tapni polje da je premestiš")).font(.dsCaption)
+                    .accessibilityHidden(true)
+                Text(Loc("Tapni figuru da je promeniš · Tapni polje da je premestiš"))
+                    .font(.dsFootnote)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(DS.inkMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
+    /// Kapsula za izbor: izabrana `accent`, ostale `surface`.
+    private func chip(active: Bool, @ViewBuilder label: () -> some View) -> some View {
+        HStack(spacing: 6) { label() }
+            .font(.dsBody.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(active ? DS.onAccent : DS.ink)
+            .padding(.horizontal, DS.Space.s)
+            .padding(.vertical, DS.Space.xs)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(active ? DS.accent : DS.surface, in: Capsule())
+            .contentShape(Capsule())
+    }
+
     private var piecePicker: some View {
         let pieces: [PieceType] = [.pawn, .knight, .bishop, .rook, .queen, .king]
-        let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Space.s), count: 3)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Space.s),
+                            count: typeSize.isAccessibilitySize ? 2 : 3)
         return LazyVGrid(columns: columns, spacing: DS.Space.s) {
             ForEach(pieces, id: \.self) { piece in
                 let sel = vm.selectedPieceType == piece
@@ -461,25 +480,17 @@ struct LessonPieceExplorer: View {
                         vm.select(piece: piece)
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    chip(active: sel) {
                         PieceImageView(piece: ChessPiece(type: piece, color: .white))
-                            .frame(width: 20, height: 20)
+                            .frame(width: 22, height: 22)
+                            .accessibilityHidden(true)
                         Text(piece.srbName)
-                            .font(.dsCaption.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .foregroundStyle(sel ? DS.onAccent : DS.ink)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, DS.Space.s)
-                    .background(sel ? DS.accent : DS.fill,
-                                in: RoundedRectangle(cornerRadius: DS.Radius.s))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(sel ? .isSelected : [])
             }
         }
-        .padding(DS.Space.m)
-        .dsCard()
     }
 }
 
@@ -487,19 +498,17 @@ struct LessonPieceExplorer: View {
 // MARK: - Reusable Lesson Components
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Naslov sekcije (spec § 9): serif `dsSection` `ink` + ikona/glif `inkMuted`.
-/// Nije `accent` — izgledao je kao link.
+/// Naslov sekcije: serif 25, bez ikonice.
 struct L_SectionHeader: View {
-    let icon: String
     let title: String
 
     var body: some View {
-        HStack(spacing: DS.Space.s) {
-            LessonSymbolView(name: icon, color: DS.inkMuted, font: .dsHeading)
-            Text(title)
-                .font(.dsSection)
-                .foregroundStyle(DS.ink)
-        }
+        Text(title)
+            .font(.dsSerif(25, relativeTo: .title2))
+            .foregroundStyle(DS.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -519,13 +528,31 @@ fileprivate func mdText(_ localized: String) -> Text {
     return Text(localized)
 }
 
-/// Telo lekcije: `.dsBody`, prored 1,5, `ink` (spec § 9).
+/// Telo lekcije: `dsReading` (16,5), prored 1,5, `ink`.
 fileprivate struct LessonBodyText: View {
     let text: String
+    /// Dodatak do visine reda 1,5; raste sa tekstom.
+    @ScaledMetric(relativeTo: .body) private var spacing: CGFloat = 5
+    /// `dsReading` se računa pri crtanju, pa pogled mora da prati veličinu teksta.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         mdText(text)
-            .font(.dsBody)
-            .lineSpacing(lessonBodyLineSpacing)
+            .font(.dsReading)
+            .lineSpacing(spacing)
+            .foregroundStyle(DS.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Naslov stavke (nabrajanje, pravilo, kutija).
+fileprivate struct LessonItemTitle: View {
+    let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Text(text)
+            .font(.dsReading.weight(.semibold))
             .foregroundStyle(DS.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -541,7 +568,7 @@ struct L_Para: View {
     }
 }
 
-/// Stavka nabrajanja: naslov je pod-blok (`body` medium `ink`), telo je telo lekcije.
+/// Stavka nabrajanja: ikona, naslov i telo lekcije.
 struct L_Bullet: View {
     let icon: String
     let color: Color
@@ -551,12 +578,11 @@ struct L_Bullet: View {
     var body: some View {
         HStack(alignment: .top, spacing: DS.Space.m) {
             LessonSymbolView(name: icon, color: color, font: .dsBody)
-                .frame(width: 20)
-                .padding(.top, 1)
+                .frame(minWidth: 20)
+                .padding(.top, 2)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.dsBody.weight(.medium))
-                    .foregroundStyle(DS.ink)
+                LessonItemTitle(text: title)
                 LessonBodyText(text: text)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -564,30 +590,30 @@ struct L_Bullet: View {
     }
 }
 
-/// Kutija (pravilo, upozorenje, info, citat) — spec § 9: boja kutije 10 % preko
-/// `surface`, `Radius.m`, bez ivice; naslov `body` bold `ink` (bio 12 u boji
-/// kutije), ikona u boji kutije (pravilo: `warning` 4,99 / 7,13). Uslovi
-/// razdvojeni sa „ · " (rokada) se crtaju kao lista sa tačkama.
+/// Pravilo i upozorenje: kutija u boji (10 % preko `surface`). Info i citat
+/// (`isBoxed: false`): bez kutije, tanka linija levo. Uslovi razdvojeni sa „ · "
+/// (rokada) se crtaju kao lista sa tačkama.
 struct L_Box: View {
     let icon: String
     let color: Color
     let title: String
     let text: String
+    var isBoxed = true
 
     var body: some View {
         let items = LessonLabels.boxItems(text)
         VStack(alignment: .leading, spacing: DS.Space.s) {
             HStack(spacing: DS.Space.s) {
                 LessonSymbolView(name: icon, color: color, font: .dsBody.weight(.semibold))
-                Text(title)
-                    .font(.dsBody.weight(.bold))
-                    .foregroundStyle(DS.ink)
+                    .accessibilityHidden(true)
+                LessonItemTitle(text: title)
             }
             if items.count > 1 {
                 VStack(alignment: .leading, spacing: DS.Space.xs) {
                     ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
                             Text("•").font(.dsBody).foregroundStyle(DS.ink)
+                                .accessibilityHidden(true)
                             LessonBodyText(text: item)
                         }
                     }
@@ -597,43 +623,60 @@ struct L_Box: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DS.Space.m)
-        .background(
-            RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
-                .fill(DS.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
-                        .fill(color.opacity(0.1))
-                )
-        )
+        .padding(isBoxed ? 14 : 0)
+        .padding(.leading, isBoxed ? 0 : 14)
+        .background {
+            if isBoxed {
+                RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
+                    .fill(DS.surface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
+                            .fill(color.opacity(0.1))
+                    )
+            }
+        }
+        .overlay(alignment: .leading) {
+            if !isBoxed {
+                Rectangle().fill(color).frame(width: 2)
+            }
+        }
     }
 }
 
-/// Red figure: naziv je naslov pod-bloka (`heading` bold `ink`), količina je
-/// meta na `fill` čipu — „× 2" iz JSON-a se prikazuje kao „2 po strani" (spec § 9).
+/// Red figure: naziv serifom, „× 2" iz JSON-a kao „2 po strani".
 struct L_PieceRow: View {
     let type: PieceType
     let name: String
     let count: String
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: DS.Space.m) {
+        // Na veličinama za pristupačnost ime i broj idu jedno ispod drugog, inače se ime lomi usred reči.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Space.s))
+            : AnyLayout(HStackLayout(spacing: DS.Space.m))
+        layout {
             PieceImageView(piece: ChessPiece(type: type, color: .white))
-                .frame(width: 32, height: 32)
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
             Text(name)
-                .font(.dsSectionHeading)
+                .font(.dsSection)
                 .foregroundStyle(DS.ink)
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: DS.Space.s) }
             Text(LessonLabels.perSideCount(count).map { LocF("%lld po strani", $0) } ?? count)
                 .font(.dsCaption.weight(.medium))
                 .foregroundStyle(DS.inkMuted)
                 .padding(.horizontal, DS.Space.s).padding(.vertical, 3)
-                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s))
+                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Numerisano pravilo: broj na `fill` pločici u `ink` (statičan broj nije `accent`).
+/// Numerisano pravilo: broj u krugu `fill` u `ink` (statičan broj nije `accent`).
 struct L_NumberedRule: View {
     let number: Int
     let title: String
@@ -644,12 +687,11 @@ struct L_NumberedRule: View {
             Text("\(number)")
                 .font(.dsBody.weight(.bold))
                 .foregroundStyle(DS.ink)
-                .frame(width: 28, height: 28)
-                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s))
+                .padding(DS.Space.xs)
+                .frame(minWidth: 28, minHeight: 28)
+                .background(DS.fill, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.dsBody.weight(.medium))
-                    .foregroundStyle(DS.ink)
+                LessonItemTitle(text: title)
                 LessonBodyText(text: text)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -657,12 +699,13 @@ struct L_NumberedRule: View {
     }
 }
 
-/// Tabela vrednosti (spec § 9): zaglavlje, redovi 44 sa `line` razdelnikom,
-/// vrednost `ink` medium desno, tabelarne cifre, ne `accent`. Kraljevo „∞" je
-/// „neprocenjiv". Oznake bodova („1 bod" / „3 boda" / „9 bodova") su lekcijski
+/// Tabela vrednosti: zaglavlje i redovi razdvojeni tankom linijom, bez kartice.
+/// Kraljevo „∞" je „neprocenjiv". Oznake bodova („1 bod" / „3 boda") su lekcijski
 /// tekst koji je OSTAO u katalogu prevoda.
 struct L_PieceValueTable: View {
     let rows: [PieceValueRow]
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -673,8 +716,7 @@ struct L_PieceValueTable: View {
             }
             .font(.dsCaption.weight(.medium))
             .foregroundStyle(DS.inkMuted)
-            .padding(.horizontal, DS.Space.m)
-            .padding(.vertical, DS.Space.s)
+            .padding(.bottom, DS.Space.s)
 
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 Rectangle().fill(DS.line).frame(height: 1)
@@ -682,26 +724,33 @@ struct L_PieceValueTable: View {
                     // Nepoznat kljuc daje vidljivu poruku umesto tiho nacrtanog Kralja.
                     if let type = LessonRenderer.pieceType(lessonKey: row.piece) {
                         PieceImageView(piece: ChessPiece(type: type, color: .white))
-                            .frame(width: 28, height: 28)
+                            .frame(width: 32, height: 32)
+                            .accessibilityHidden(true)
                     } else {
                         Image(systemName: "questionmark.square.dashed")
-                            .frame(width: 28, height: 28)
+                            .frame(width: 32, height: 32)
                             .foregroundStyle(DS.danger)
                     }
-                    Text(row.name)
-                        .font(.dsBody)
-                        .foregroundStyle(DS.ink)
-                    Spacer()
-                    Text(row.valueLabel ?? Self.valueLabel(row.value))
-                        .font(.dsBody.weight(.medium).monospacedDigit())
-                        .foregroundStyle(DS.ink)
+                    // Na veličinama za pristupačnost vrednost ide ispod imena, inače se reči lome.
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                        : AnyLayout(HStackLayout(spacing: DS.Space.s))
+                    layout {
+                        Text(row.name)
+                            .font(.dsBody)
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        Text(row.valueLabel ?? Self.valueLabel(row.value))
+                            .font(.dsBody.weight(.medium).monospacedDigit())
+                    }
+                    .foregroundStyle(DS.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(minHeight: 44)
-                .padding(.horizontal, DS.Space.m)
+                .frame(minHeight: 48)
+                .accessibilityElement(children: .combine)
             }
+            Rectangle().fill(DS.line).frame(height: 1)
         }
         .frame(maxWidth: .infinity)
-        .dsCard()
     }
 
     /// `valueLabel` je vec preveden (dolazi iz JSON-a), ali ga nijedna isporucena
@@ -720,50 +769,51 @@ struct L_PieceValueTable: View {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// MARK: - Kartice vežbi (spec § 9, § 3)
+// MARK: - Kartice vežbi
 //
-// Kartica = `surface` + 1 pt ivica, `Radius.m`, `Space.m` unutra (bile
-// `primary.opacity(0.04)` + ivica u akcentu). Ivica je `line` dok se igra,
-// `success`/`danger` posle rešenja/greške. Pločica ikone `fill` + `ink` glif;
-// oznaka „Mat u N" `fill` čip; status „u toku" (npr. „Na potezu si!") `ink`.
+// Vežba je naslov, uputstvo, tabla i status, bez kartice. Okvir se crta samo za
+// ishod (`success` / `danger`), a tamo gde tabla ide do ivica ekrana ni tada: ishod
+// nose ikona i tekst statusa i kvačica uz naslov.
 // ─────────────────────────────────────────────────────────────────────────────
 
 private struct ExerciseHeader: View {
-    let icon: String
     let title: String
     let hint: String
     let solved: Bool
     var badge: String? = nil
-    var solvedIcon: String = "checkmark.circle.fill"
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: DS.Space.s) {
-            LessonSymbolView(name: icon, color: DS.ink, font: .dsBody)
-                .frame(width: 32, height: 32)
-                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s))
+        HStack(alignment: .top, spacing: DS.Space.s) {
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(spacing: DS.Space.s))
+                layout {
                     Text(title)
-                        .font(.dsBody.weight(.semibold))
+                        .font(.dsReading.weight(.semibold))
                         .foregroundStyle(DS.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     if let badge {
                         Text(badge)
                             .font(.dsLabel.weight(.bold))
                             .foregroundStyle(DS.ink)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s))
+                            .fixedSize()
+                            .padding(.horizontal, DS.Space.s).padding(.vertical, 2)
+                            .background(DS.fill, in: Capsule())
                     }
                 }
                 Text(hint)
-                    .font(.dsCaption)
+                    .font(.dsFootnote)
                     .foregroundStyle(DS.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if solved {
-                Image(systemName: solvedIcon)
+                DSIcon("kvacica", size: 22)
                     .foregroundStyle(DS.success)
-                    .font(.dsHeading)
+                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Loc("Rešeno"))
                     .transition(.scale.combined(with: .opacity))
             }
@@ -774,60 +824,112 @@ private struct ExerciseHeader: View {
 private struct ExerciseFooter<Leading: View>: View {
     let status: String
     let statusColor: Color
+    var tone: DSInstructionTone = .hint
     let onReset: () -> Void
     @ViewBuilder var leading: Leading
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: DS.Space.s) {
+                statusRow
+                resetButton
+            }
+        } else {
+            HStack(spacing: DS.Space.s) {
+                statusRow
+                resetButton
+            }
+        }
+    }
+
+    private var statusRow: some View {
         HStack(spacing: DS.Space.s) {
             leading
-            Text(status)
-                .font(.dsCaption.weight(.medium))
-                .foregroundStyle(statusColor)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                withAnimation(.easeInOut(duration: 0.15)) { onReset() }
-            } label: {
-                Label(Loc("Ponovo"), systemImage: "arrow.counterclockwise")
-                    .font(.dsCaption.weight(.medium))
-                    .foregroundStyle(DS.ink)
-                    .padding(.horizontal, DS.Space.m).padding(.vertical, 6)
-                    .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s))
+            // Ishod se prepoznaje i bez boje.
+            if let icon = tone.icon {
+                DSIcon(icon, size: 18)
+                    .foregroundStyle(tone.iconColor)
             }
-            .buttonStyle(.plain)
+            Text(status)
+                .font(.dsFootnote.weight(.medium))
+                .foregroundStyle(statusColor)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: 44)
+    }
+
+    private var resetButton: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.15)) { onReset() }
+        } label: {
+            HStack(spacing: 6) {
+                DSIcon("ponovo", size: 18)
+                Text(Loc("Ponovo"))
+            }
+            .font(.dsFootnote.weight(.semibold))
+            .foregroundStyle(DS.ink)
+            .padding(.horizontal, DS.Space.l)
+            .padding(.vertical, DS.Space.s)
+            .frame(minHeight: 44)
+            .background(DS.surface, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .fixedSize()
+    }
+}
+
+/// Okvir ishoda, izvan kolone da sadržaj ne bude uvučen. `nil` = vežba je u toku.
+private struct ExerciseOutcome: ViewModifier {
+    let border: Color?
+    @Environment(\.lessonBoardBleed) private var bleed
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if let border, bleed == 0 {
+                RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
+                    .strokeBorder(border, lineWidth: 1)
+                    .padding(-DS.Space.m)
+                    .allowsHitTesting(false)
+            }
         }
     }
 }
 
-/// Kartica vežbe. Kad tabla ide do ivica ekrana (telefon u portretu) nema kartice:
-/// tabla ne može da izađe iz nje a da okvir ne ostane presečen. Ishod i tada nose
-/// boja statusa i kvačica u zaglavlju.
-private struct ExerciseCard: ViewModifier {
-    let border: Color
-    @Environment(\.lessonBoardBleed) private var bleed
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
-        content
-            .padding(bleed > 0 ? 0 : DS.Space.m)
-            .background(bleed > 0 ? Color.clear : DS.surface, in: shape)
-            .overlay(shape.strokeBorder(border, lineWidth: 1).opacity(bleed > 0 ? 0 : 1))
-    }
-}
-
 private extension View {
-    func exerciseCard(border: Color) -> some View {
-        modifier(ExerciseCard(border: border))
+    func exerciseOutcome(_ border: Color?) -> some View {
+        modifier(ExerciseOutcome(border: border))
     }
 
-    /// Lekcijska tabla u kartici: privremena granica, centrirana.
+    /// Lekcijska tabla: granica iz okruženja, centrirana.
     func lessonBoardFrame() -> some View {
         self
             .aspectRatio(1, contentMode: .fit)
             .modifier(LessonBoardCap(rounded: true))
             .frame(maxWidth: .infinity)
     }
+}
+
+extension OpeningPhase {
+    fileprivate var tone: DSInstructionTone {
+        switch self {
+        case .solved:    return .solved
+        case .wrongMove: return .wrong
+        case .playing:   return .hint
+        }
+    }
+
+    fileprivate var color: Color {
+        switch self {
+        case .solved:    return DS.success
+        case .wrongMove: return DS.danger
+        case .playing:   return DS.ink
+        }
+    }
+
+    fileprivate var border: Color? { self == .playing ? nil : color }
 }
 
 // MARK: - Mate Puzzle Card
@@ -862,10 +964,9 @@ struct MatePuzzleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
-            ExerciseHeader(icon: vm.line.icon, title: vm.line.name, hint: vm.line.hint,
+            ExerciseHeader(title: vm.line.name, hint: vm.line.hint,
                            solved: vm.phase == .solved,
-                           badge: LocF("Mat u %lld", mateIn),
-                           solvedIcon: "trophy.fill")
+                           badge: LocF("Mat u %lld", mateIn))
 
             BoardView(
                 board:            vm.gameState.board,
@@ -882,27 +983,11 @@ struct MatePuzzleCard: View {
             )
             .lessonBoardFrame()
 
-            ExerciseFooter(status: vm.statusMessage, statusColor: statusColor,
-                           onReset: { vm.reset() }) { EmptyView() }
+            ExerciseFooter(status: vm.statusMessage, statusColor: vm.phase.color,
+                           tone: vm.phase.tone, onReset: { vm.reset() }) { EmptyView() }
         }
-        .exerciseCard(border: borderColor)
+        .exerciseOutcome(vm.phase.border)
         .animation(.easeInOut(duration: 0.2), value: vm.phase)
-    }
-
-    private var statusColor: Color {
-        switch vm.phase {
-        case .solved:    return DS.success
-        case .wrongMove: return DS.danger
-        case .playing:   return DS.ink
-        }
-    }
-
-    private var borderColor: Color {
-        switch vm.phase {
-        case .solved:    return DS.success
-        case .wrongMove: return DS.danger
-        case .playing:   return DS.line
-        }
     }
 }
 
@@ -921,7 +1006,7 @@ struct OpeningExerciseCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
-            ExerciseHeader(icon: line.icon, title: line.name, hint: line.hint,
+            ExerciseHeader(title: line.name, hint: line.hint,
                            solved: vm.phase == .solved)
 
             BoardView(
@@ -939,8 +1024,8 @@ struct OpeningExerciseCard: View {
             )
             .lessonBoardFrame()
 
-            ExerciseFooter(status: vm.statusMessage, statusColor: statusColor,
-                           onReset: { vm.reset() }) {
+            ExerciseFooter(status: vm.statusMessage, statusColor: vm.phase.color,
+                           tone: vm.phase.tone, onReset: { vm.reset() }) {
                 // Pilule napretka: odigrano `success`, preostalo `fill`.
                 let whiteMoveCount = (line.uciMoves.count + 1) / 2
                 HStack(spacing: 3) {
@@ -953,23 +1038,7 @@ struct OpeningExerciseCard: View {
                 }
             }
         }
-        .exerciseCard(border: borderColor)
-    }
-
-    private var statusColor: Color {
-        switch vm.phase {
-        case .solved:    return DS.success
-        case .wrongMove: return DS.danger
-        case .playing:   return DS.ink
-        }
-    }
-
-    private var borderColor: Color {
-        switch vm.phase {
-        case .solved:    return DS.success
-        case .wrongMove: return DS.danger
-        case .playing:   return DS.line
-        }
+        .exerciseOutcome(vm.phase.border)
     }
 }
 
@@ -980,21 +1049,19 @@ struct MateExerciseCard: View {
     let fen:   String
     let title: String
     let hint:  String
-    let icon:  String
 
     @State private var vm: MateExerciseViewModel
 
-    init(fen: String, title: String, hint: String, icon: String) {
+    init(fen: String, title: String, hint: String) {
         self.fen   = fen
         self.title = title
         self.hint  = hint
-        self.icon  = icon
         _vm = State(initialValue: MateExerciseViewModel(fen: fen, title: title, hint: hint))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
-            ExerciseHeader(icon: icon, title: title, hint: hint, solved: vm.isSolved)
+            ExerciseHeader(title: title, hint: hint, solved: vm.isSolved)
 
             BoardView(
                 board:          vm.gameState.board,
@@ -1012,7 +1079,7 @@ struct MateExerciseCard: View {
             .lessonBoardFrame()
 
             ExerciseFooter(status: vm.statusMessage, statusColor: statusColor,
-                           onReset: { vm.reset() }) {
+                           tone: tone, onReset: { vm.reset() }) {
                 if vm.isThinking {
                     ProgressView()
                         .progressViewStyle(.circular)
@@ -1021,7 +1088,14 @@ struct MateExerciseCard: View {
                 }
             }
         }
-        .exerciseCard(border: borderColor)
+        .exerciseOutcome(borderColor)
+    }
+
+    private var tone: DSInstructionTone {
+        if vm.isSolved { return .solved }
+        if case .draw = vm.gameState.status { return .problem }
+        if case .checkmate(let c) = vm.gameState.status, c == .white { return .wrong }
+        return .hint
     }
 
     private var statusColor: Color {
@@ -1033,9 +1107,9 @@ struct MateExerciseCard: View {
         return DS.ink
     }
 
-    private var borderColor: Color {
+    private var borderColor: Color? {
         if vm.isSolved { return DS.success }
         if case .checkmate(let c) = vm.gameState.status, c == .white { return DS.danger }
-        return DS.line
+        return nil
     }
 }

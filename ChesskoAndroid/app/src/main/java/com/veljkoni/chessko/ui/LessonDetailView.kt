@@ -9,21 +9,16 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,11 +27,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.LessonRepository
 import com.veljkoni.chessko.logic.loc
-import com.veljkoni.chessko.logic.locF
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.LearnViewModel
@@ -87,48 +79,30 @@ fun LessonDetailView(
     val lang = Loc.fileLanguageCode()
 
     val doc = remember(lessonId, lang) { repo.lesson(lessonId, lang) }
-    val number = remember(lessonId) {
-        repo.discoveredLessonIds().indexOf(lessonId).let { if (it >= 0) it + 1 else null }
-    }
-
     val scrollState = rememberScrollState()
     val contentScrolled by remember { derivedStateOf { scrollState.value > 0 } }
     // Sistemsko „nazad" vodi na Put, isto kao dugme u app baru (ranije je
     // izlazilo iz aplikacije, jer ruta Puta nije imala `BackHandler`).
     BackHandler(onBack = onClose)
 
-    // Naslov u app baru: iz koraka Puta naslov lekcije (Put broji korake, ne
-    // lekcije), inace „Lekcija N" — isto pravilo kao iOS `LessonDetailView.navigationTitle`.
-    val barTitle = if (onComplete != null || number == null) (doc?.title ?: "") else locF("Lekcija %d", number)
-
     Column(modifier = Modifier.fillMaxSize()) {
-        // App bar lekcije (spec § 4): `navBar` podloga, nazad + „Put" u `accent`
-        // (8,53 / 6,65), naslov `Type.body` medium, `line` ispod tek kad sadrzaj
-        // klizi. Zamenjuje plutajuce „← Put" na `fill` plocici.
+        // Traka lekcije: samo „nazad" (naslov je u sadrzaju), `navBar` podloga i
+        // `line` ispod tek kad sadrzaj klizi.
         val navBar = DS.navBar
         val line = DS.line
         val statusBarTop = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
-        LessonAppBar(
-            title = barTitle,
-            onBack = onClose,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .drawBehind {
-                    // Traka statusa iznad app bara je u `navBar` boji, kao na iOS-u.
-                    // Ekran je unutar `Scaffold`-ovog paddinga (vrh = statusna traka),
-                    // pa se ta traka crta IZNAD sopstvenih granica: Compose ne
-                    // isece crtanje van granica bez `clip`, a nijedan roditelj do
-                    // `Scaffold`-a ne isece (a `Scaffold` pokriva ceo prozor).
-                    drawRect(navBar, topLeft = Offset(0f, -statusBarTop), size = Size(size.width, size.height + statusBarTop))
-                    // Linija ispod se CRTA, ne slaze kao element: pojava linije ne
-                    // menja visinu trake, pa skrol ne poskoci.
-                    if (contentScrolled) {
-                        val stroke = 1.dp.toPx()
-                        drawRect(line, topLeft = Offset(0f, size.height - stroke), size = Size(size.width, stroke))
-                    }
+        DSScreenBar(
+            modifier = Modifier.drawBehind {
+                // Traka statusa je u `navBar` boji: ekran je unutar `Scaffold`-ovog
+                // paddinga, pa se ona crta IZNAD sopstvenih granica.
+                drawRect(navBar, topLeft = Offset(0f, -statusBarTop), size = Size(size.width, size.height + statusBarTop))
+                // Linija se CRTA, ne slaze kao element, pa skrol ne poskoci.
+                if (contentScrolled) {
+                    val stroke = 1.dp.toPx()
+                    drawRect(line, topLeft = Offset(0f, size.height - stroke), size = Size(size.width, stroke))
                 }
-                .padding(horizontal = DS.Space.xs)
+            },
+            leading = { DSBarButton("levo", loc("Put"), onClose) }
         )
 
         val isTablet = isTabletWindow()
@@ -148,7 +122,7 @@ fun LessonDetailView(
                 val bleed = !isTablet && maxHeight > maxWidth
                 CompositionLocalProvider(
                     LocalLessonBoardMaxSide provides boardCap,
-                    LocalLessonBoardBleed provides if (bleed) DS.Space.l else 0.dp
+                    LocalLessonBoardBleed provides if (bleed) LessonInset else 0.dp
                 ) {
                 // Jedna kolona: tekst do 640 (spec § 9 „Tablet: tekst u koloni do
                 // 640"), centrirana; na telefonu granica nije dostizna.
@@ -156,7 +130,7 @@ fun LessonDetailView(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(horizontal = DS.Space.l),
+                        .padding(horizontal = LessonInset),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Column(
@@ -186,9 +160,11 @@ fun LessonDetailView(
                     .filter { (markerY[it] ?: Float.MAX_VALUE) <= viewportTop + viewportHeight / 2 }
                     .maxOrNull() ?: boardIndices.first()
 
+                // Desna kolona je sa strane sira za `edge`, da okvir ishoda ne bude odsecen.
+                val edge = DS.Space.m
                 Row(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = gutter),
-                    horizontalArrangement = Arrangement.spacedBy(gutter, Alignment.CenterHorizontally),
+                    modifier = Modifier.fillMaxSize().padding(start = gutter, end = gutter - edge),
+                    horizontalArrangement = Arrangement.spacedBy(gutter - edge, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(
@@ -210,10 +186,10 @@ fun LessonDetailView(
                     }
                     Column(
                         modifier = Modifier
-                            .width(boardCol)
+                            .width(boardCol + edge * 2)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(vertical = DS.Space.l)
+                            .padding(horizontal = edge, vertical = DS.Space.l)
                     ) {
                         // Sve table ostaju u kompoziciji (napredak u vezbi ne sme da
                         // nestane kad citalac skroluje dalje i vrati se); neaktivne
@@ -258,28 +234,12 @@ private fun LessonContent(
         Text(text = loc("Lekcija nije dostupna."), color = DS.inkMuted, style = Type.body)
         return
     }
-    // Zaglavlje lekcije (spec § 9): naslov `Type.title` (serif 24) `ink`, podnaslov
-    // meta `inkMuted`. Plocica ikone `fill` + `ink` (bila `accent` tinta — accent
-    // je samo za ono sto se tapa, spec § 3). Redni broj „Lekcija N" je vec
-    // naslov app bara, pa iznad naslova vise ne stoji (iOS ga tu nikad nije imao).
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = DS.Space.l),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .clip(RoundedCornerShape(DS.Radius.m))
-                .background(DS.fill),
-            contentAlignment = Alignment.Center
-        ) {
-            LessonGlyphView(lessonGlyph(doc.icon), fontSize = Type.title.fontSize, tint = DS.ink)
-        }
-        Spacer(modifier = Modifier.width(DS.Space.m))
-        Column {
-            Text(text = doc.title, color = DS.ink, style = Type.title)
-            Text(text = doc.subtitle, color = DS.inkMuted, style = Type.body)
-        }
+    // Zaglavlje lekcije: naslov serif 33, podnaslov `inkMuted`.
+    Column(modifier = Modifier.fillMaxWidth().padding(top = DS.Space.xs)) {
+        val glyph = lessonGlyph(doc.icon)
+        if (glyph is LessonGlyph.Unknown) LessonGlyphView(glyph, fontSize = Type.body.fontSize, tint = DS.danger)
+        Text(text = doc.title, color = DS.ink, style = Type.screen, modifier = Modifier.semantics { heading() })
+        Text(text = doc.subtitle, color = DS.inkMuted, style = Type.reading)
     }
 
     LessonBlocks(doc.blocks, explorerViewModel, boardMode)
@@ -304,59 +264,5 @@ private fun LessonContent(
         }
     } else {
         Spacer(Modifier.height(DS.Space.l))
-    }
-}
-
-/**
- * App bar lekcije: „← Put" na pocetku, naslov centriran kad ima mesta.
- *
- * Naslov se NIKAD ne preklapa sa dugmetom, ni na jednom od 8 jezika (dugme je
- * „← Parcours"/„← Percorso" sire od fiksne margine koja je ranije stajala ovde):
- * ako stane izmedju dve sirine dugmeta — centriran po celoj traci; inace stoji
- * odmah iza dugmeta i skracuje se trotackom.
- */
-@Composable
-private fun LessonAppBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Layout(
-        modifier = modifier,
-        content = {
-            TextButton(onClick = onBack) {
-                // Ikona je DEKORATIVNA — „Put" odmah do nje nosi celo znacenje.
-                // `AutoMirrored` jer je strelica smerna (RTL).
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null,
-                    tint = DS.accent,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(DS.Space.xs))
-                Text(text = loc("Put"), color = DS.accent, style = Type.body, maxLines = 1)
-            }
-            Text(
-                text = title,
-                color = DS.ink,
-                style = Type.body,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    ) { measurables, constraints ->
-        val width = constraints.maxWidth
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val back = measurables[0].measure(loose)
-        val gap = DS.Space.s.roundToPx()
-        val side = back.width + gap
-        val titleMeasurable = measurables[1]
-        val centeredRoom = (width - 2 * side).coerceAtLeast(0)
-        val centered = titleMeasurable.maxIntrinsicWidth(back.height) <= centeredRoom
-        val titleMax = if (centered) centeredRoom else (width - side).coerceAtLeast(0)
-        val titlePlaceable = titleMeasurable.measure(loose.copy(maxWidth = titleMax))
-        val height = maxOf(back.height, titlePlaceable.height, constraints.minHeight)
-        layout(width, height) {
-            back.placeRelative(0, (height - back.height) / 2)
-            val x = if (centered) (width - titlePlaceable.width) / 2 else side
-            titlePlaceable.placeRelative(x, (height - titlePlaceable.height) / 2)
-        }
     }
 }

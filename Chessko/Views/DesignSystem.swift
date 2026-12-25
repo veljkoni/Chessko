@@ -194,9 +194,6 @@ extension Font {
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod
     /// ikone, segmenti, oznaka „FIDE" (spec § 0 skala).
     static var dsLabel: Font { .appFont(.caption2) }
-    /// Naslov pod-bloka BOLD (spec § 3). `dsHeading` je semibold. Naslovi SEKCIJA
-    /// su `dsSection` (serif).
-    static var dsSectionHeading: Font { .appFont(.headline).weight(.bold) }
 }
 
 /// Natpis u traci tabova: 11,5 semibold, raste kao `caption2`. Modifikator, a ne

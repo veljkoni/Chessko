@@ -32,14 +32,6 @@ struct LessonDetailView: View {
                                        language: LocalizationManager.shared.effectiveCode)
     }
 
-    /// Redni broj u naslovu (,,Lekcija 3") dolazi iz redosleda u repozitorijumu,
-    /// jer `id` je od Faze 3 string a ne broj.
-    /// `nil` za lekciju koja nije u poznatom redosledu. Ranije je `?? 0` takvoj
-    /// lekciji davao broj 1 — dakle tudji broj, sto je gore od nikakvog.
-    private var lessonNumber: Int? {
-        LessonRepository.lessonOrder.firstIndex(of: lessonId).map { $0 + 1 }
-    }
-
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
     /// Položaj oznaka blokova sa tablom (iPad pejzaž) u prostoru skrola.
@@ -74,42 +66,29 @@ struct LessonDetailView: View {
                     ScrollView(.vertical, showsIndicators: true) {
                         content(boardMode: .inline)
                             .frame(maxWidth: Self.textMaxWidth)
-                            .padding(.horizontal, DS.Space.l)
+                            .padding(.horizontal, lessonInset)
                             .frame(width: geo.size.width)
                             .padding(.bottom, 40)
                     }
                     .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
                     .environment(\.lessonBoardMaxSide, boardCap)
-                    .environment(\.lessonBoardBleed, bleed ? DS.Space.l : 0)
+                    .environment(\.lessonBoardBleed, bleed ? lessonInset : 0)
                 }
             }
         }
-        // Kad je lekcija otvorena IZ KORAKA Puta, naslov je naslov lekcije, a ne
-        // "Lekcija N": Put broji korake (lekcija otvaranja je korak 4), a ovaj
-        // ekran je brojao lekcije (ista lekcija je lekcija 2). Korisnik bi na
-        // dva uzastopna ekrana video dva razlicita broja za istu stvar.
-        .navigationTitle(barTitle)
+        // Naslov lekcije je na samom ekranu (serif), pa traka nosi samo „nazad".
+        // Sistemska traka ostaje zbog prevlačenja za povratak; `navigationTitle`
+        // imenuje ovaj ekran u istoriji navigacije.
+        .navigationTitle(document?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        // App bar lekcije (spec § 4): naslov `Type.body` medium (sistemski inline
-        // naslov je headline 17 semibold), nazad + „Put" u `accent` (tint
-        // `TabView`-a; labelu daje naslov `PathView`-a). `navBar` podloga se
-        // pojavljuje kad sadrzaj klizi, zajedno sa linijom ispod — iOS na vrhu
-        // sadrzaja traku crta providnom (scroll edge), pa je tu podloga `ground`.
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(barTitle)
-                    .font(.dsBody.weight(.medium))
-                    .foregroundStyle(DS.ink)
-                    .lineLimit(1)
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .accessibilityHidden(true)
             }
         }
         .toolbarBackground(DS.navBar, for: .navigationBar)
-    }
-
-    private var barTitle: String {
-        stepId != nil
-            ? (document?.title ?? "")
-            : (lessonNumber.map { LocF("Lekcija %lld", $0) } ?? (document?.title ?? ""))
     }
 
     // MARK: - Zavrsetak koraka Puta
@@ -128,7 +107,7 @@ struct LessonDetailView: View {
 
             if done {
                 HStack(spacing: DS.Space.s) {
-                    Image(systemName: "checkmark.circle.fill")
+                    DSIcon("kvacica", size: 20)
                         .foregroundStyle(DS.success)
                     Text(Loc("Korak je završen"))
                         .foregroundStyle(DS.inkMuted)
@@ -140,7 +119,6 @@ struct LessonDetailView: View {
                     Haptics.notification(.success)
                     dismiss()
                 } label: {
-                    // Spec § 9: primarno dugme `Radius.m` (ne stadion), `accent` + `onAccent`.
                     Text(Loc("Završi korak"))
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
@@ -183,6 +161,8 @@ struct LessonDetailView: View {
     /// uz granice ovog rasporeda — tekst bar 480, prostor za dugmad ispod table.
     private func twoColumnLayout(_ document: LessonDocument, size: CGSize) -> some View {
         let gutter = DS.Space.xl
+        // Desna kolona ima ivicu za okvir ishoda vežbe.
+        let edge = DS.Space.m
         let shared = BoardSizing.boardSide(width: size.width, height: size.height,
                                            isTablet: true, isLandscape: true)
         let boardCol = max(280, min(size.height - 160, size.width - 480 - gutter * 3, shared))
@@ -191,7 +171,7 @@ struct LessonDetailView: View {
         let viewportMid = size.height / 2
         let active = boardIndices.last { (markerY[$0] ?? .infinity) <= viewportMid } ?? boardIndices.first
 
-        return HStack(alignment: .top, spacing: gutter) {
+        return HStack(alignment: .top, spacing: gutter - edge) {
             ScrollView(.vertical, showsIndicators: true) {
                 content(boardMode: .markers(activeIndex: active))
                     .padding(.bottom, 40)
@@ -211,8 +191,9 @@ struct LessonDetailView: View {
                     }
                 }
                 .padding(.vertical, DS.Space.l)
+                .padding(.horizontal, edge)
             }
-            .frame(width: boardCol)
+            .frame(width: boardCol + 2 * edge)
             .environment(\.lessonBoardMaxSide, boardCol)
         }
         .frame(maxWidth: .infinity)
@@ -221,25 +202,21 @@ struct LessonDetailView: View {
 
     // MARK: - Lesson Header
 
-    /// Spec § 9: naslov lekcije `dsTitle` (serif 24) `ink`; podnaslov `inkMuted`.
-    /// Pločica ikone `fill` + `ink` (bila `accent` tinta — accent je samo za ono
-    /// što se tapa, spec § 3).
+    /// Naslov (serif 33) i podnaslov.
     private func lessonHeader(_ document: LessonDocument) -> some View {
-        HStack(spacing: DS.Space.m) {
-            LessonSymbolView(name: document.icon, color: DS.ink, font: .appFont(.title2).weight(.medium))
-                .frame(width: 56, height: 56)
-                .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m))
-            VStack(alignment: .leading, spacing: DS.Space.xs) {
-                Text(document.title)
-                    .font(.dsTitle)
-                    .foregroundStyle(DS.ink)
-                Text(document.subtitle)
-                    .font(.dsBody)
-                    .foregroundStyle(DS.inkMuted)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(document.title)
+                .font(.dsScreen)
+                .foregroundStyle(DS.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(document.subtitle)
+                .font(.appFont(.callout))
+                .foregroundStyle(DS.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, DS.Space.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, DS.Space.xs)
     }
 }
 

@@ -3,7 +3,6 @@ package com.veljkoni.chessko.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Square
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -12,7 +11,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import com.veljkoni.chessko.logic.locF
-import com.veljkoni.chessko.ui.theme.dsCard
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleRight
 import androidx.compose.material.icons.filled.ArrowUpward
@@ -71,6 +69,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.models.BoxStyle
 import com.veljkoni.chessko.models.ChessPiece
@@ -113,13 +114,16 @@ sealed interface LessonBoardMode {
 internal fun LessonBlock.carriesBoard(): Boolean =
     this is LessonBlock.Board || this is LessonBlock.Explorer || this is LessonBlock.Exercise
 
-/**
- * Telo lekcije: `Type.body` 15 sa proredom 1,5 (spec § 9 — „Telo `Type.body` 15,
- * prored 1,5", `ink`). Velicina ostaje na skali; menja se samo prored, pa
- * `TypographyScaleTest` (meri `fontSize`) ostaje miran. iOS isto postize sa
- * `.lineSpacing(LessonBodyLineSpacing)` na `.dsBody`.
- */
-internal val LessonBodyStyle = Type.body.copy(lineHeight = 22.5.sp)
+/** Telo lekcije (spec „Vece"): `Type.reading` 16,5 sa visinom reda 1,5, `ink`. */
+internal val LessonBodyStyle = Type.reading.copy(lineHeight = 1.5.em)
+
+/** Bocni umetak lekcije (iOS `lessonInset`). */
+internal val LessonInset = 20.dp
+
+/** Veliki sistemski tekst: redovi koji nose dve stvari slazu ih jednu ispod druge. */
+@Composable
+@ReadOnlyComposable
+internal fun isLargeText(): Boolean = LocalDensity.current.fontScale >= 1.3f
 
 /**
  * Gornja granica lekcijske table (spec § 9/§ 13). Vrednost racuna
@@ -155,16 +159,13 @@ internal fun Modifier.lessonBoardBleed(): Modifier {
     }
 }
 
-/**
- * Razmak IZNAD bloka (spec § 9 „Ritam"): `Space.xl` iznad i ispod razdelnika,
- * `Space.m` od naslova do teksta, inace `Space.l`. Jedno mesto umesto
- * `spacedBy` + padding-a po komponenti (ranije se razdelnik sabirao sa
- * razmakom kolone pa je ispadalo 28 dp sa jedne i 16 sa druge strane).
- */
-private fun gapBefore(prev: LessonBlock?, cur: LessonBlock) = when {
-    prev == null -> 0.dp
+/** Razmak IZNAD bloka (spec „Vece" ritam, isto kao iOS `LessonRenderer.gap`). */
+private fun gapBefore(prev: LessonBlock, cur: LessonBlock) = when {
+    cur is LessonBlock.Heading -> DS.Space.xl
     cur is LessonBlock.Divider || prev is LessonBlock.Divider -> DS.Space.xl
-    prev is LessonBlock.Heading -> DS.Space.m
+    prev is LessonBlock.Heading -> 10.dp
+    cur.carriesBoard() || prev.carriesBoard() -> 20.dp
+    prev is LessonBlock.Paragraph && cur is LessonBlock.Paragraph -> DS.Space.m
     else -> DS.Space.l
 }
 
@@ -177,7 +178,9 @@ fun LessonBlocks(
     Column(modifier = Modifier.fillMaxWidth()) {
         var prev: LessonBlock? = null
         blocks.forEachIndexed { index, b ->
-            if (prev != null) Spacer(Modifier.height(gapBefore(prev, b)))
+            // Razdelnik ispred naslova se ne crta: serifni naslov sa razmakom vec deli celine.
+            if (b is LessonBlock.Divider && blocks.getOrNull(index + 1) is LessonBlock.Heading) return@forEachIndexed
+            prev?.let { Spacer(Modifier.height(gapBefore(it, b))) }
             prev = b
             if (b.carriesBoard() && boardMode is LessonBoardMode.Markers) {
                 LessonBoardMarker(
@@ -197,8 +200,8 @@ fun LessonBlocks(
                         LBullet(lessonGlyph(it.icon), it.title, it.text, bulletColorFor(it.style))
                     }
                 }
-                is LessonBlock.Box -> LBox(lessonGlyph(b.icon), b.title, b.text, boxColorFor(b.style))
-                is LessonBlock.Quote -> LBox(lessonGlyph("quote.opening"), b.author, b.text, DS.accent)
+                is LessonBlock.Box -> LBox(lessonGlyph(b.icon), b.title, b.text, boxColorFor(b.style), isBoxed = b.style != BoxStyle.INFO)
+                is LessonBlock.Quote -> LBox(lessonGlyph("quote.opening"), b.author, b.text, DS.accent, isBoxed = false)
                 is LessonBlock.PieceRow -> LPieceRow(b.piece, b.name, b.count)
                 is LessonBlock.NumberedRule -> LNumberedRule(b.number, b.title, b.text)
                 is LessonBlock.PieceValueTable -> LPieceValueTable(b.rows)
@@ -222,9 +225,8 @@ fun LessonBoardBlock(block: LessonBlock, explorerViewModel: LearnViewModel) {
 }
 
 /**
- * Oznaka bloka sa tablom u levoj koloni (tablet pejzaz). Trenutna oznaka nosi
- * izgled izabranog reda (spec § 2: `accent` 12 % / 16 % preko `surface`, tekst
- * `accent`); ostale su obicna kartica. Strelica pokazuje gde je tabla.
+ * Oznaka bloka sa tablom u levoj koloni (tablet pejzaz): `surface`, a trenutna uz
+ * to `selectionTint` i `accent` tekst. Strelica pokazuje gde je tabla.
  */
 @Composable
 private fun LessonBoardMarker(block: LessonBlock, isActive: Boolean, modifier: Modifier = Modifier) {
@@ -237,9 +239,11 @@ private fun LessonBoardMarker(block: LessonBlock, isActive: Boolean, modifier: M
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .dsCard()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(DS.Radius.m))
+            .background(DS.surface)
             .then(if (isActive) Modifier.background(selectionTint) else Modifier)
-            .padding(horizontal = DS.Space.m, vertical = DS.Space.m),
+            .padding(DS.Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
@@ -251,12 +255,7 @@ private fun LessonBoardMarker(block: LessonBlock, isActive: Boolean, modifier: M
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = null,
-            tint = if (isActive) DS.accent else DS.inkMuted,
-            modifier = Modifier.size(18.dp)
-        )
+        DSIcon("desno", size = 18.dp, tint = if (isActive) DS.accent else DS.inkMuted)
     }
 }
 
@@ -357,45 +356,52 @@ private fun LessonPieceGlyph(piece: String) {
 
 @Composable
 fun LPieceRow(piece: String, name: String, count: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // Figura se crta iz `piece`; bez nje je red samo naziv i broj, a lekcija
-        // o figurama upravo trazi da se figura VIDI (iOS crta `PieceImageView`).
-        LessonPieceGlyph(piece)
-        // `name` dolazi iz JSON-a vec preveden — NE kroz `loc()`. Naziv je
-        // naslov pod-bloka (spec § 9: `Type.heading` bold `ink`, ne `accent`).
-        Text(text = name, style = Type.heading, fontWeight = FontWeight.Bold, color = DS.ink)
-        Spacer(Modifier.weight(1f))
-        // Meta (spec § 9): `Type.caption`, `inkMuted`, na `fill` cipu.
+    // `name` i `count` dolaze iz JSON-a vec prevedeni.
+    val title: @Composable () -> Unit = {
+        Text(text = name, style = Type.section, color = DS.ink, modifier = Modifier.semantics { heading() })
+    }
+    val chip: @Composable () -> Unit = {
         Text(
             text = pieceCountLabel(count),
             style = Type.caption,
             fontWeight = FontWeight.Medium,
             color = DS.inkMuted,
             modifier = Modifier
-                .clip(RoundedCornerShape(DS.Radius.s))
+                .clip(RoundedCornerShape(DS.Radius.m))
                 .background(DS.fill)
                 .padding(horizontal = DS.Space.s, vertical = 3.dp)
         )
     }
+    if (isLargeText()) {
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DS.Space.s)) {
+            LessonPieceGlyph(piece)
+            title()
+            chip()
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.m)
+        ) {
+            // Figura se crta iz `piece`; lekcija o figurama trazi da se figura VIDI.
+            LessonPieceGlyph(piece)
+            Box(modifier = Modifier.weight(1f)) { title() }
+            chip()
+        }
+    }
 }
 
-/**
- * Tabela vrednosti (spec § 9): zaglavlje, redovi 44 sa `line` razdelnikom,
- * vrednost `ink` medium desno, tabelarne cifre, ne `accent`. Kartica = `surface`
- * + `line` (spec § 3).
- */
+/** Tabela vrednosti: zaglavlje i redovi razdvojeni tankom linijom, bez kartice. */
 @Composable
 fun LPieceValueTable(rows: List<PieceValueRow>) {
-    Column(modifier = Modifier.fillMaxWidth().dsCard()) {
+    val large = isLargeText()
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m, vertical = DS.Space.s),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().padding(bottom = DS.Space.s),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(text = loc("Figura"), style = Type.caption, fontWeight = FontWeight.Medium, color = DS.inkMuted)
-            Spacer(Modifier.weight(1f))
             Text(text = loc("Vrednost"), style = Type.caption, fontWeight = FontWeight.Medium, color = DS.inkMuted)
         }
         for (r in rows) {
@@ -403,24 +409,35 @@ fun LPieceValueTable(rows: List<PieceValueRow>) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 44.dp)
-                    .padding(horizontal = DS.Space.m),
-                verticalAlignment = Alignment.CenterVertically
+                    .heightIn(min = 48.dp)
+                    .semantics(mergeDescendants = true) {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DS.Space.s)
             ) {
                 LessonPieceGlyph(r.piece)
-                Text(text = r.name, style = Type.body, color = DS.ink)
-                Spacer(Modifier.weight(1f))
                 // `valueLabel` je vec preveden (stize iz JSON-a na tom jeziku), ali
                 // ga nijedna isporucena lekcija ne zadaje — pa se u praksi UVEK ide
                 // na `valueUnitLabel`.
-                Text(
-                    text = r.valueLabel ?: valueUnitLabel(r.value),
-                    style = Type.body.copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.Medium,
-                    color = DS.ink
-                )
+                val value: @Composable () -> Unit = {
+                    Text(
+                        text = r.valueLabel ?: valueUnitLabel(r.value),
+                        style = Type.body.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Medium,
+                        color = DS.ink
+                    )
+                }
+                if (large) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = r.name, style = Type.body, color = DS.ink)
+                        value()
+                    }
+                } else {
+                    Text(text = r.name, style = Type.body, color = DS.ink, modifier = Modifier.weight(1f))
+                    value()
+                }
             }
         }
+        HorizontalDivider(color = DS.line)
     }
 }
 
@@ -454,7 +471,7 @@ private fun LStaticBoard(fen: String, caption: String, interactive: Boolean) {
         }
         if (caption.isNotEmpty()) {
             Spacer(Modifier.height(DS.Space.s))
-            Text(text = caption, style = Type.caption, color = DS.inkMuted)
+            Text(text = caption, style = Type.footnote, color = DS.inkMuted)
         }
         if (interactive) {
             // Interaktivna tabla u lekciji jos ne postoji ni na iOS-u. Umesto
