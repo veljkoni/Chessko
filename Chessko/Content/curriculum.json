@@ -29,7 +29,7 @@
     },
     {
       "id": "tactics",
-      "title": { "sr": "Taktika", "en": "Tactics", "fr": "La tactique", "de": "Taktik", "it": "La tattica", "ru": "Тактика", "zh-Hans": "战术", "hi": "रणनीति" },
+      "title": { "sr": "Taktika", "en": "Tactics", "fr": "La tactique", "de": "Taktik", "it": "La tattica", "ru": "Тактика", "zh-Hans": "战术", "hi": "टैक्टिक्स" },
       "steps": [
         { "id": "tactics-lesson", "type": "lesson", "lessonId": "tactics" },
         { "id": "tactics-practice", "type": "practice", "themes": ["fork", "pin", "skewer"], "count": 5, "ratingRange": [600, 1200] },
