@@ -64,6 +64,8 @@ import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locPlural
 import com.veljkoni.chessko.logic.locF
+import com.veljkoni.chessko.models.ChessPiece
+import com.veljkoni.chessko.models.PieceColor
 import com.veljkoni.chessko.models.Chapter
 import com.veljkoni.chessko.models.CurriculumStep
 import com.veljkoni.chessko.models.PieceType
@@ -119,11 +121,8 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
     // ovde samo cita naslov, da red koraka ne pise golo „Lekcija".
     val lessonRepo = remember { LessonRepository(context) }
 
-    // Naslov poglavlja stize iz JSON-a vec preveden -- NE kroz loc().
-    val lang = Loc.fileLanguageCode().substringBefore('-')
-    // Naslov LEKCIJE trazi PUN kod fajla (npr. "zh-Hans"), ne skraceni oblik
-    // iznad -- isti razlog kao u `LessonDetailView`: skraceno "zh" bi dalo
-    // engleski naslov kineskom korisniku.
+    // Naslovi poglavlja i lekcija stizu iz JSON-a vec prevedeni -- NE kroz loc().
+    // Pun kod ("zh-Hans"): skraceno "zh" bi kineskom korisniku dalo engleski naslov.
     val fileLang = Loc.fileLanguageCode()
 
     // Cita `store.snapshot`, pa se scena i lista same prekrste kad se korak zavrsi
@@ -169,9 +168,12 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
         derivedStateOf { sceneHeight > 0 && scroll.value >= sceneHeight - topInsetPx }
     }
     // Svetle ikone statusne trake samo dok je iza njih scena. Kad ode (skrol, korak,
-    // drugi tab), prate temu, odnosno vracaju se na zatecene.
+    // drugi tab), prate temu.
     if (topInset > 0.dp) {
-        StatusBarAppearance(lightBackground = sceneScrolledAway && !LocalChesskoColors.current.isDark)
+        SystemBarAppearance(
+            lightBackground = sceneScrolledAway && !LocalChesskoColors.current.isDark,
+            statusBarOnly = true
+        )
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -206,7 +208,7 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
                 if (nextId == null) PathComplete()
                 curriculum.chapters.forEachIndexed { index, chapter ->
                     ChapterSection(
-                        title = chapter.title[lang] ?: chapter.title["en"] ?: chapter.id,
+                        title = chapterTitle(chapter, fileLang),
                         steps = chapter.steps,
                         states = states,
                         done = done(chapter),
@@ -227,6 +229,11 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
         }
     }
 }
+
+/** Pun kod jezika, pa osnovni, pa engleski (iOS: `PathView.title(of:)`). */
+private fun chapterTitle(chapter: Chapter, language: String): String =
+    listOf(language, language.substringBefore('-'), "en")
+        .firstNotNullOfOrNull { chapter.title[it]?.ifEmpty { null } } ?: chapter.id
 
 /** Najveca sirina kolone Puta (tablet, kolona do 720, centrirana). */
 private val PathMaxColumnWidth = 720.dp
@@ -368,22 +375,14 @@ private fun DrawScope.drawSceneBackdrop(floorHeight: Float) {
  */
 @Composable
 private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp) {
-    val name = when (figure.type) {
-        PieceType.PAWN -> "pawn"
-        PieceType.KNIGHT -> "knight"
-        PieceType.BISHOP -> "bishop"
-        PieceType.ROOK -> "rook"
-        PieceType.QUEEN -> "queen"
-        PieceType.KING -> "king"
-    }
+    val file = getAssetName(ChessPiece(figure.type, PieceColor.WHITE), PieceStyle.GLASS) + ".svg"
     // Bitmapa, a ne `AsyncImage`: ista slika daje figuru, sjaj i odraz.
     val context = LocalContext.current
     val pixels = with(LocalDensity.current) { size.roundToPx() }
     val state = figure.state
     val glowRadius = with(LocalDensity.current) { 9.dp.toPx() }
     var glow by remember { mutableStateOf<SceneGlow?>(null) }
-    val image by produceState<ImageBitmap?>(null, name, pixels, state) {
-        val file = "piece_white_${name}_glass.svg"
+    val image by produceState<ImageBitmap?>(null, file, pixels, state) {
         val request = ImageRequest.Builder(context).data("file:///android_asset/pieces/$file").size(pixels)
             .allowHardware(false).build()   // hardverska bitmapa ne da svoju siluetu za sjaj
         val result = context.imageLoader.execute(request)
@@ -395,7 +394,9 @@ private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp) {
         value = bitmap?.asImageBitmap()
     }
     Column {
-        Canvas(modifier = Modifier.size(size)) {
+        // `required`: na uskom telefonu je figura za 2 dp sira od svoje kolone, pa bi je
+        // `size` stisnuo i odvojio od poda, a sjaj je crtan za punu velicinu.
+        Canvas(modifier = Modifier.requiredSize(size)) {
             val bitmap = image ?: return@Canvas
             when (state) {
                 FigureState.EARNED -> drawFigure(bitmap, colorFilter = EarnedLight)
@@ -408,7 +409,7 @@ private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp) {
         }
         Canvas(
             modifier = Modifier
-                .size(width = size, height = floorHeight)
+                .requiredSize(width = size, height = floorHeight)
                 .graphicsLayer {
                     alpha = if (state == FigureState.LOCKED) 0.05f else 0.28f
                     // Bez zasebnog sloja bi `DstIn` izbrisao i pod ispod odraza.
@@ -491,13 +492,19 @@ private fun ChapterSection(
     val isCurrent = steps.any { it.id == nextId }
     val isOpen = isCurrent || (done > 0 && isOpened)
 
+    val current = loc("Trenutno poglavlje")
+    val locked = loc("Zaključano")
+
     when {
         isCurrent -> ChapterHeader(
             title = title,
             trailing = locF("%d od %d", done, total),
             trailingColor = DS.warning,
             trailingWeight = FontWeight.SemiBold,
-            modifier = Modifier.semantics(mergeDescendants = true) { heading() }
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                heading()
+                stateDescription = current
+            }
         )
         done > 0 -> ChapterHeader(
             title = title,
@@ -508,15 +515,13 @@ private fun ChapterSection(
                 onClick = onToggle
             )
         )
-        else -> {
-            val locked = loc("Zaključano")
-            ChapterHeader(
-                title = title,
-                titleColor = DS.inkMuted,
-                trailing = locPlural("%d koraka", total),
-                modifier = Modifier.semantics(mergeDescendants = true) { stateDescription = locked }
-            )
-        }
+        else -> ChapterHeader(
+            title = title,
+            titleColor = DS.inkMuted,
+            trailing = locPlural("%d koraka", total),
+            // Poglavlje bez koraka nije zakljucano, samo je prazno.
+            modifier = Modifier.semantics(mergeDescendants = true) { if (total > 0) stateDescription = locked }
+        )
     }
 
     if (isOpen) {

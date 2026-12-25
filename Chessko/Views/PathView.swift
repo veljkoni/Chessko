@@ -20,6 +20,8 @@ struct PathView: View {
 
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Zavrsena poglavlja koja su otvorena dodirom (za ponavljanje koraka).
     @State private var openedChapters: Set<String> = []
@@ -50,17 +52,16 @@ struct PathView: View {
         guard let curriculum else { return nil }
         let all = curriculum.chapters.flatMap(\.steps)
         guard let i = all.firstIndex(where: { states[$0.id] == .available }) else { return nil }
-        return (i + 1, all[i])   // redni broj je 1-baziran, za „Korak %lld"
+        return (i + 1, all[i])   // redni broj je 1-baziran
     }
 
     private func doneCount(_ chapter: Chapter, _ states: [String: StepState]) -> Int {
         chapter.steps.filter { states[$0.id] == .completed }.count
     }
 
-    /// Naslovi poglavlja postoje samo na `sr` i `en`, a aplikacija ima 8 jezika.
-    /// Zato ekran pada nazad SAM, istim lancem koji `LessonRepository` koristi
-    /// za lekcije: trazeni jezik → en → sr. Prazan string je poslednja odbrana
-    /// od poglavlja bez ijednog naslova; bolje bezimeno nego „nil".
+    /// Naslovi poglavlja su u `curriculum.json` na svih 8 jezika (cuva ih test).
+    /// Ako neki ipak nedostaje, ekran pada nazad istim lancem koji
+    /// `LessonRepository` koristi za lekcije: trazeni jezik → en → sr.
     private func title(of chapter: Chapter) -> String {
         for candidate in [language, "en", "sr"] {
             if let t = chapter.title[candidate], !t.isEmpty { return t }
@@ -194,7 +195,8 @@ struct PathView: View {
                         // raziđu ako se napredak promeni usred iscrtavanja.
                         let states = states
                         VStack(spacing: 0) {
-                            scene(curriculum, states, topInset: topInset)
+                            scene(curriculum, states, topInset: sceneGoesUnderBars ? topInset : 0)
+                                .padding(.top, sceneGoesUnderBars ? 0 : topInset)
                                 .onGeometryChange(for: Bool.self) { proxy in
                                     proxy.frame(in: .global).maxY <= topInset
                                 } action: { sceneScrolledAway = $0 }
@@ -205,7 +207,7 @@ struct PathView: View {
                             .padding(.top, topInset)
                     }
                 }
-                // Scena ide ispod statusne trake.
+                // Scena ide ispod statusne trake (vidi `sceneGoesUnderBars`).
                 .ignoresSafeArea(.container, edges: .top)
                 .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
                 // Kad scena ode, lista ne prolazi kroz sat i bateriju.
@@ -213,12 +215,12 @@ struct PathView: View {
                     DS.ground
                         .frame(height: topInset)
                         .ignoresSafeArea(.container, edges: [.top, .horizontal])
-                        .opacity(sceneScrolledAway ? 1 : 0)
+                        .opacity(sceneScrolledAway || !sceneGoesUnderBars ? 1 : 0)
                         .allowsHitTesting(false)
                 }
             }
             .background(AppBackgroundView())
-            .background(LightStatusBar(active: sceneIsBehindBars).accessibilityHidden(true))
+            .background(LightStatusBar(active: sceneIsBehindStatusBar && colorScheme == .light).accessibilityHidden(true))
             .toolbar(.hidden, for: .navigationBar)
             // Traka je skrivena, ali naslov daje labelu dugmetu „nazad" na
             // ekranima koraka: „< Put" u `accent` (spec § 4), umesto sistemskog
@@ -233,7 +235,15 @@ struct PathView: View {
         .environment(viewModel)
     }
 
-    private var sceneIsBehindBars: Bool { curriculum != nil && !sceneScrolledAway }
+    /// Scena ide ispod statusne trake, osim u sirokom prozoru svetle teme: lebdeca traka
+    /// tabova preko nje posivi, pa se izabran tab ne cita (izmereno 3,4 : 1; crn bi dao
+    /// 4,3 : 1). Svetla boja ne pomaze jer je sistem mnozi sa podlogom. Tada scena pocinje
+    /// ispod traka i pri skrolu ne prolazi iza njih.
+    private var sceneGoesUnderBars: Bool { hSize == .compact || colorScheme == .dark }
+
+    private var sceneIsBehindStatusBar: Bool {
+        curriculum != nil && sceneGoesUnderBars && !sceneScrolledAway
+    }
 
     // MARK: - Scena
 
@@ -303,10 +313,11 @@ struct PathView: View {
                           trailingColor: DS.warning, trailingWeight: .semibold)
                 .padding(.bottom, -DS.Space.xs)
                 .accessibilityElement(children: .combine)
+                .accessibilityValue(Loc("Trenutno poglavlje"))
                 .accessibilityAddTraits(.isHeader)
         } else if done > 0 {
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
                     if isOpen { openedChapters.remove(chapter.id) } else { openedChapters.insert(chapter.id) }
                 }
             } label: {
@@ -321,8 +332,9 @@ struct PathView: View {
         } else {
             chapterHeader(chapter, trailing: LocPlural("%lld koraka", total), titleColor: DS.inkMuted)
                 .accessibilityElement(children: .combine)
-                .accessibilityValue(Loc("Zaključano"))
-                .accessibilityHint(Loc("Zaključano — završi prethodne korake"))
+                // Poglavlje bez koraka nije zakljucano, samo je prazno.
+                .accessibilityValue(total > 0 ? Loc("Zaključano") : "")
+                .accessibilityHint(total > 0 ? Loc("Zaključano — završi prethodne korake") : "")
         }
 
         if isOpen {
@@ -555,7 +567,8 @@ private struct PathScene: View {
             .font(.dsBody)
             .monospacedDigit()
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 6)
+            // Scena koja pocinje ispod traka (iPad, svetla tema) ima ivicu odmah iznad naslova.
+            .padding(.top, topInset > 0 || vSize == .compact ? 6 : DS.Space.l)
             .padding(.horizontal, sidePadding)
 
             Spacer(minLength: DS.Space.m)
@@ -568,7 +581,7 @@ private struct PathScene: View {
         .background { backdrop.ignoresSafeArea(.container, edges: .horizontal) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title). \(subtitle). \(goalText)")
-        .accessibilityValue(goalMet ? Loc("Cilj za danas ispunjen") : Loc("Cilj za danas nije ispunjen"))
+        .accessibilityValue(goalMet ? Loc("Cilj za danas je ispunjen") : Loc("Cilj za danas nije ispunjen"))
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -603,15 +616,7 @@ private struct PathScene: View {
 
     /// Uvek staklene figure iz aplikacije, bez obzira na izabran stil.
     private func image(_ figure: PathFigure) -> Image {
-        let name = switch figure.type {
-        case .pawn: "pawn"
-        case .knight: "knight"
-        case .bishop: "bishop"
-        case .rook: "rook"
-        case .queen: "queen"
-        case .king: "king"
-        }
-        return Image("piece_white_\(name)_glass").resizable()
+        Image(PieceImageView.assetName(ChessPiece(type: figure.type, color: .white), style: .glass)).resizable()
     }
 
     @ViewBuilder
@@ -665,8 +670,8 @@ private struct PathScene: View {
 /// Svetao sat i baterija dok je iza njih tamna scena; inace prate temu. SwiftUI to
 /// ume tek od iOS 27 (i samo sa korena aplikacije), a tema sadrzaja mora da ostane
 /// izabrana. Boju trake bira najvisi prozor, pa se dok je scena vidljiva drzi prazan
-/// prozor koji ne prima dodire. Kad ovaj ekran ode sa prozora (gurnut korak, drugi
-/// tab, promena jezika), ode i on.
+/// prozor koji ne prima dodire (samo u svetloj temi; u tamnoj je traka vec svetla).
+/// Kad ovaj ekran ode sa prozora (gurnut korak, drugi tab, promena jezika), ode i on.
 private struct LightStatusBar: UIViewRepresentable {
     let active: Bool
 
@@ -674,7 +679,7 @@ private struct LightStatusBar: UIViewRepresentable {
     func updateUIView(_ view: Anchor, context: Context) { view.active = active }
 
     final class Anchor: UIView {
-        private var overlay: UIWindow?
+        private var overlay: OverlayWindow?
         var active = false { didSet { refresh() } }
 
         override func didMoveToWindow() {
@@ -683,20 +688,27 @@ private struct LightStatusBar: UIViewRepresentable {
         }
 
         private func refresh() {
-            guard active, let scene = window?.windowScene else {
-                overlay?.isHidden = true
-                overlay = nil
-                return
-            }
-            guard overlay == nil else { return }
-            let new = UIWindow(windowScene: scene)
+            #if !targetEnvironment(macCatalyst)   // Mac nema statusnu traku
+            let scene = active ? window?.windowScene : nil
+            // I kad pogled predje u drugi prozor aplikacije, stari sloj mora da ode.
+            guard overlay?.windowScene !== scene else { return }
+            overlay?.isHidden = true
+            overlay = nil
+            guard let scene else { return }
+            let new = OverlayWindow(windowScene: scene)
             new.windowLevel = .normal + 1
             new.isUserInteractionEnabled = false
             new.accessibilityElementsHidden = true
             new.rootViewController = LightContentController()
-            new.isHidden = false   // ne postaje kljucni prozor
+            new.isHidden = false
             overlay = new
+            #endif
         }
+    }
+
+    /// Tastatura i citac ekrana ostaju na prozoru aplikacije.
+    private final class OverlayWindow: UIWindow {
+        override var canBecomeKey: Bool { false }
     }
 
     private final class LightContentController: UIViewController {

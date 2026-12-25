@@ -686,26 +686,19 @@ object Loc {
         // `loc()` — igrac je u sahu u vezbi mata. Kljuc ne postoji ni u iOS
         // katalogu, pa je ovde nov.
         "Šah — moraš da se braniš!" to mapOf("sr" to "Šah — moraš da se braniš!", "en" to "Check — you must defend!", "fr" to "Échec — vous devez vous défendre !", "de" to "Schach — du musst dich verteidigen!", "it" to "Scacco — devi difenderti!", "ru" to "Шах — нужно защищаться!", "zh-Hans" to "将军 — 必须应将！", "hi" to "शह — आपको बचाव करना होगा!"),
-        // Faza 6b, Task 4: ekran Ucenja vise ne zna koliko lekcija postoji —
-        // spisak dolazi iz `assets/lessons/`. Stari kljuc je tvrdio „4 lekcije"
-        // i sa sestom lekcijom bi lagao; broj je zato izbacen iz recenice, a ne
-        // interpolovan (srpska mnozina „4 lekcije"/„6 lekcija" ne poklapa se ni
-        // sa jednim drugim jezikom u katalogu).
-        "Od osnova do završnice" to mapOf("sr" to "Od osnova do završnice", "en" to "From the basics to the endgame", "fr" to "Des bases jusqu’à la finale", "de" to "Von den Grundlagen bis zum Endspiel", "it" to "Dalle basi al finale", "ru" to "От основ до эндшпиля", "zh-Hans" to "从基础到残局", "hi" to "मूल बातों से अंत खेल तक"),
         // Vidi se samo ako lekcija postoji u spisku a ne moze da se ucita ni na
         // jednom jeziku iz lanca (jezik -> en -> sr) — npr. pokvaren JSON.
         "Lekcija nije dostupna." to mapOf("sr" to "Lekcija nije dostupna.", "en" to "This lesson is not available.", "fr" to "Cette leçon n’est pas disponible.", "de" to "Diese Lektion ist nicht verfügbar.", "it" to "Questa lezione non è disponibile.", "ru" to "Этот урок недоступен.", "zh-Hans" to "该课程不可用。", "hi" to "यह पाठ उपलब्ध नहीं है।"),
         "Neispravan FEN u zadatku" to mapOf("sr" to "Neispravan FEN u zadatku", "en" to "Invalid FEN in puzzle", "fr" to "FEN invalide dans le problème", "de" to "Ungültiges FEN in der Aufgabe", "it" to "FEN non valido nel problema", "ru" to "Неверный FEN в задаче", "zh-Hans" to "谜题中的 FEN 无效", "hi" to "पहेली में अमान्य FEN"),
 
-        // Faza 6c, Task 5: treci tab je Put (PathView.kt) umesto Ucenja.
+        // Ekran Put (PathView.kt).
         "Put" to mapOf("sr" to "Put", "en" to "Path", "fr" to "Parcours", "de" to "Pfad", "it" to "Percorso", "ru" to "Путь", "zh-Hans" to "路径", "hi" to "पथ"),
         "Prikaži korake" to mapOf("sr" to "Prikaži korake", "en" to "Show steps", "fr" to "Afficher les étapes", "de" to "Schritte anzeigen", "it" to "Mostra i passi", "ru" to "Показать шаги", "zh-Hans" to "显示步骤", "hi" to "चरण दिखाओ"),
+        "Trenutno poglavlje" to mapOf("sr" to "Trenutno poglavlje", "en" to "Current chapter", "fr" to "Chapitre en cours", "de" to "Aktuelles Kapitel", "it" to "Capitolo in corso", "ru" to "Текущая глава", "zh-Hans" to "当前章节", "hi" to "वर्तमान अध्याय"),
         "Sakrij korake" to mapOf("sr" to "Sakrij korake", "en" to "Hide steps", "fr" to "Masquer les étapes", "de" to "Schritte ausblenden", "it" to "Nascondi i passi", "ru" to "Скрыть шаги", "zh-Hans" to "隐藏步骤", "hi" to "चरण छिपाओ"),
         "Tvoj put" to mapOf("sr" to "Tvoj put", "en" to "Your path", "fr" to "Ton parcours", "de" to "Dein Pfad", "it" to "Il tuo percorso", "ru" to "Твой путь", "zh-Hans" to "你的路径", "hi" to "तुम्हारा पथ"),
         "Protiv računara" to mapOf("sr" to "Protiv računara", "en" to "Against the computer", "fr" to "Contre l'ordinateur", "de" to "Gegen den Computer", "it" to "Contro il computer", "ru" to "Против компьютера", "zh-Hans" to "对阵电脑", "hi" to "कंप्यूटर के विरुद्ध"),
         "%d od %d" to mapOf("sr" to "%d od %d", "en" to "%d of %d", "fr" to "%d sur %d", "de" to "%d von %d", "it" to "%d di %d", "ru" to "%d из %d", "zh-Hans" to "%d / %d", "hi" to "%d / %d"),
-        // Task 7 (dizajn § 8): dugme „Nastavi: Vežba · 5".
-        // Task 7 (dizajn § 8): prevodi preuzeti iz iOS kataloga.
         "Nastavi, korak %d, %s" to mapOf("sr" to "Nastavi, korak %d, %s", "en" to "Continue, step %d, %s", "fr" to "Continuer, étape %d, %s", "de" to "Weiter, Schritt %d, %s", "it" to "Continua, passo %d, %s", "ru" to "Продолжить, шаг %d, %s", "zh-Hans" to "继续，第 %d 步，%s", "hi" to "जारी रखें, चरण %d, %s"),
         "Ceo put je pređen!" to mapOf("sr" to "Ceo put je pređen!", "en" to "The whole path is complete!", "fr" to "Tout le parcours est terminé !", "de" to "Der ganze Pfad ist geschafft!", "it" to "Tutto il percorso è completato!", "ru" to "Весь путь пройден!", "zh-Hans" to "整条路径已完成！", "hi" to "पूरा पथ पूरा हुआ!"),
         // Task 8 (dizajn § 9): lekcija — tabela vrednosti, kolicina figura, oznaka istrazivaca.
@@ -714,19 +707,15 @@ object Loc {
         "Figura" to mapOf("sr" to "Figura", "en" to "Piece", "fr" to "Pièce", "de" to "Figur", "it" to "Pezzo", "ru" to "Фигура", "zh-Hans" to "棋子", "hi" to "मोहरा"),
         "Vrednost" to mapOf("sr" to "Vrednost", "en" to "Value", "fr" to "Valeur", "de" to "Wert", "it" to "Valore", "ru" to "Ценность", "zh-Hans" to "价值", "hi" to "मूल्य"),
         "Istraživač figura" to mapOf("sr" to "Istraživač figura", "en" to "Piece explorer", "fr" to "Explorateur de pièces", "de" to "Figuren-Explorer", "it" to "Esploratore dei pezzi", "ru" to "Исследование фигур", "zh-Hans" to "棋子探索", "hi" to "मोहरा अन्वेषक"),
-        "Korak %d" to mapOf("sr" to "Korak %d", "en" to "Step %d", "fr" to "Étape %d", "de" to "Schritt %d", "it" to "Passo %d", "ru" to "Шаг %d", "zh-Hans" to "第 %d 步", "hi" to "चरण %d"),
         "Zaključano" to mapOf("sr" to "Zaključano", "en" to "Locked", "fr" to "Verrouillé", "de" to "Gesperrt", "it" to "Bloccato", "ru" to "Заблокировано", "zh-Hans" to "已锁定", "hi" to "बंद"),
         "Završeno" to mapOf("sr" to "Završeno", "en" to "Completed", "fr" to "Terminé", "de" to "Abgeschlossen", "it" to "Completato", "ru" to "Завершено", "zh-Hans" to "已完成", "hi" to "पूर्ण"),
-        // Faza 7, Task 1: zamenio "Niz: %d dana" (mnozina se lomila na sr/en/ru
-        // za streak 1). Broj i oznaka su sada dva odvojena Text-a u
-        // PathHeader() -- prevodi prepisani doslovno iz Chessko/Localizable.xcstrings.
         "Cilj za danas je ispunjen" to mapOf("sr" to "Cilj za danas je ispunjen", "en" to "Today's goal met", "fr" to "Objectif du jour atteint", "de" to "Tagesziel erreicht", "it" to "Obiettivo di oggi raggiunto", "ru" to "Цель на сегодня выполнена", "zh-Hans" to "今日目标已完成", "hi" to "आज का लक्ष्य पूरा"),
         "Cilj za danas nije ispunjen" to mapOf("sr" to "Cilj za danas nije ispunjen", "en" to "Today's goal not met yet", "fr" to "Objectif du jour non atteint", "de" to "Tagesziel noch nicht erreicht", "it" to "Obiettivo di oggi non ancora raggiunto", "ru" to "Цель на сегодня ещё не выполнена", "zh-Hans" to "今日目标尚未完成", "hi" to "आज का लक्ष्य अभी पूरा नहीं हुआ"),
         "Završi korak" to mapOf("sr" to "Završi korak", "en" to "Finish step", "fr" to "Terminer l'étape", "de" to "Schritt abschließen", "it" to "Completa il passo", "ru" to "Завершить шаг", "zh-Hans" to "完成此步", "hi" to "चरण पूरा करें"),
         "Korak je završen" to mapOf("sr" to "Korak je završen", "en" to "Step completed", "fr" to "Étape terminée", "de" to "Schritt abgeschlossen", "it" to "Passo completato", "ru" to "Шаг завершён", "zh-Hans" to "此步已完成", "hi" to "चरण पूरा हो गया"),
         "Vežba" to mapOf("sr" to "Vežba", "en" to "Practice", "fr" to "Entraînement", "de" to "Übung", "it" to "Esercizio", "ru" to "Практика", "zh-Hans" to "练习", "hi" to "अभ्यास"),
         "Test" to mapOf("sr" to "Test", "en" to "Test", "fr" to "Test", "de" to "Test", "it" to "Test", "ru" to "Тест", "zh-Hans" to "测验", "hi" to "परीक्षा"),
-        // Faza 6c, Task 6: pokretac koraka `practice`/`test` (StepPracticeView.kt).
+        // Pokretac koraka `practice`/`test` (StepPracticeView.kt).
         "Zadatak %d od %d" to mapOf("sr" to "Zadatak %d od %d", "en" to "Puzzle %d of %d", "fr" to "Problème %d sur %d", "de" to "Aufgabe %d von %d", "it" to "Problema %d di %d", "ru" to "Задача %d из %d", "zh-Hans" to "第 %d 题，共 %d 题", "hi" to "पहेली %d / %d"),
         "Test mora biti rešen bez greške" to mapOf("sr" to "Test mora biti rešen bez greške", "en" to "The test must be solved without mistakes", "fr" to "Le test doit être réussi sans erreur", "de" to "Der Test muss fehlerfrei gelöst werden", "it" to "Il test va superato senza errori", "ru" to "Тест нужно пройти без ошибок", "zh-Hans" to "测验必须零失误通过", "hi" to "परीक्षा बिना गलती के पूरी करनी होगी"),
         "Nazad na Put" to mapOf("sr" to "Nazad na Put", "en" to "Back to the path", "fr" to "Retour au parcours", "de" to "Zurück zum Pfad", "it" to "Torna al percorso", "ru" to "Назад к пути", "zh-Hans" to "返回路径", "hi" to "पथ पर वापस"),
@@ -736,10 +725,8 @@ object Loc {
         "Greška — test kreće ispočetka" to mapOf("sr" to "Greška — test kreće ispočetka", "en" to "Mistake — the test restarts", "fr" to "Erreur — le test recommence", "de" to "Fehler — der Test beginnt von vorn", "it" to "Errore — il test ricomincia", "ru" to "Ошибка — тест начинается заново", "zh-Hans" to "失误 — 测验重新开始", "hi" to "गलती — परीक्षा फिर से शुरू"),
         "Partija" to mapOf("sr" to "Partija", "en" to "Game", "fr" to "Partie", "de" to "Partie", "it" to "Partita", "ru" to "Партия", "zh-Hans" to "对局", "hi" to "बाज़ी"),
         "Lekcija" to mapOf("sr" to "Lekcija", "en" to "Lesson", "fr" to "Leçon", "de" to "Lektion", "it" to "Lezione", "ru" to "Урок", "zh-Hans" to "课程", "hi" to "पाठ"),
-        // Faza 6c, Task 7: pokretac koraka `game` (StepGameView.kt).
+        // Pokretac koraka `game` (StepGameView.kt).
         "Korak se završava kad partija dođe do kraja." to mapOf("sr" to "Korak se završava kad partija dođe do kraja.", "en" to "The step is completed once the game reaches its end.", "fr" to "L'étape se termine lorsque la partie arrive à son terme.", "de" to "Der Schritt gilt als abgeschlossen, sobald die Partie zu Ende ist.", "it" to "Il passo si completa quando la partita arriva alla fine.", "ru" to "Шаг завершается, когда партия доходит до конца.", "zh-Hans" to "对局下到结束时，此步即完成。", "hi" to "बाज़ी के अंत तक पहुँचने पर यह चरण पूरा हो जाता है।"),
-        // Nije u brief-ovom spisku kljuceva, ali je uslov „gotovo" (tacka 2)
-        // trazi bas ovaj tekst za korak bez rute (routeFor(step) == null).
         "Uskoro" to mapOf("sr" to "Uskoro", "en" to "Coming soon", "fr" to "Bientôt", "de" to "Demnächst", "it" to "Prossimamente", "ru" to "Скоро", "zh-Hans" to "即将推出", "hi" to "जल्द आ रहा है"),
 
         // Faza 6e, Task 5: ekran analize partije (`AnalysisView.kt`). Prevodi

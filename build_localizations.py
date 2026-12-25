@@ -489,13 +489,13 @@ add("Prikazuje ocenu pozicije u realnom vremenu pored table", "Shows real-time p
 # "Nastavi" vec postoji gore (dijalog "Napustiti partiju?") i namerno se
 # ne duplira — isti smisao, isti kljuc.
 add("Put", "Path", "Parcours", "Pfad", "Percorso", "Путь", "路径", "पथ")
-add("Korak %lld", "Step %lld", "Étape %lld", "Schritt %lld", "Passo %lld", "Шаг %lld", "第 %lld 步", "चरण %lld")
 add("Vežba", "Practice", "Entraînement", "Übung", "Esercizio", "Практика", "练习", "अभ्यास")
 add("Partija", "Game", "Partie", "Partie", "Partita", "Партия", "对局", "बाज़ी")
 add("Test", "Test", "Test", "Test", "Test", "Тест", "测验", "परीक्षा")
 add("Vežba · %lld", "Practice · %lld", "Entraînement · %lld", "Übung · %lld", "Esercizio · %lld", "Практика · %lld", "练习 · %lld", "अभ्यास · %lld")
 add("Test · %lld", "Test · %lld", "Test · %lld", "Test · %lld", "Test · %lld", "Тест · %lld", "测验 · %lld", "परीक्षा · %lld")
-add("Cilj za danas ispunjen", "Today's goal met", "Objectif du jour atteint", "Tagesziel erreicht", "Obiettivo di oggi raggiunto", "Цель на сегодня выполнена", "今日目标已完成", "आज का लक्ष्य पूरा")
+add("Trenutno poglavlje", "Current chapter", "Chapitre en cours", "Aktuelles Kapitel", "Capitolo in corso", "Текущая глава", "当前章节", "वर्तमान अध्याय")
+add("Cilj za danas je ispunjen", "Today's goal met", "Objectif du jour atteint", "Tagesziel erreicht", "Obiettivo di oggi raggiunto", "Цель на сегодня выполнена", "今日目标已完成", "आज का लक्ष्य पूरा")
 add("Cilj za danas nije ispunjen", "Today's goal not met yet", "Objectif du jour non atteint", "Tagesziel noch nicht erreicht", "Obiettivo di oggi non ancora raggiunto", "Цель на сегодня ещё не выполнена", "今日目标尚未完成", "आज का लक्ष्य अभी पूरा नहीं हुआ")
 add("Ceo put je pređen!", "The whole path is complete!", "Tout le parcours est terminé !", "Der ganze Pfad ist geschafft!", "Tutto il percorso è completato!", "Весь путь пройден!", "整条路径已完成！", "पूरा पथ पूरा हुआ!")
 add("Put nije dostupan", "Path unavailable", "Parcours indisponible", "Pfad nicht verfügbar", "Percorso non disponibile", "Путь недоступен", "路径不可用", "पथ उपलब्ध नहीं")

@@ -53,7 +53,8 @@ struct PieceImageView: View {
         styleOverride ?? PieceStyle(rawValue: pieceStyle) ?? .defaultStyle
     }
 
-    private var assetName: String {
+    /// Jedino mesto koje sklapa ime SVG figure; koristi ga i scena na ekranu Put.
+    static func assetName(_ piece: ChessPiece, style: PieceStyle) -> String {
         let color = piece.color == .white ? "white" : "black"
         let type: String = switch piece.type {
         case .king:   "king"
@@ -70,7 +71,7 @@ struct PieceImageView: View {
     }
 
     var body: some View {
-        let image = Image(assetName)
+        let image = Image(Self.assetName(piece, style: style))
             .resizable()
             .interpolation(.high)
             .scaledToFit()

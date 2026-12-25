@@ -109,6 +109,7 @@ class MainActivity : ComponentActivity() {
             val appLanguage = remember(settingsManager.languageCode) { Loc.getLanguage() }
 
             ChesskoTheme(darkTheme = isDark, languageCode = appLanguage) {
+                ThemeSystemBars()
                 var languageKey by remember { mutableStateOf(settingsManager.languageCode) }
                 // Igra preko interneta: izvan `key(languageKey)` i `rememberSaveable`, da rotacija,
                 // promena teme i promena jezika ne sakriju ekran dok `OnlineViewModel.uiOpen` ostaje

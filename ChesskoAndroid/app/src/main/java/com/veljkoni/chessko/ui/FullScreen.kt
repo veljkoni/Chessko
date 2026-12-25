@@ -3,7 +3,10 @@ package com.veljkoni.chessko.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,6 +33,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.view.WindowCompat
 import com.veljkoni.chessko.ui.theme.DS
+import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 
 // MARK: - Celoekranska odredista (spec § 4)
 //
@@ -53,7 +58,7 @@ import com.veljkoni.chessko.ui.theme.DS
 //     TROSE, pa `TopAppBar` unutar sadrzaja ne dodaje statusnu traku drugi put);
 //     podloga ide ivica-do-ivice ispod sistemskih traka.
 //   * Ikone sistemskih traka se biraju po svetlini podloge (svetla podloga →
-//     tamne ikone) dok je odrediste otvoreno, i vracaju se na zatecene posle.
+//     tamne ikone) dok je odrediste otvoreno; posle opet prate izabranu temu.
 //     Bez toga crna podloga sata u svetloj temi nosi crne (nevidljive) ikone.
 //
 // Za kasnije taskove (6 Analiza, 9 Sat, 10 Podesavanja): ekran se ne pravi
@@ -186,41 +191,50 @@ private fun FullScreenFrame(
     }
 }
 
-/** Ikone statusne i navigacione trake prate podlogu odredista; vraca zatecene pri zatvaranju. */
+/**
+ * Ikone sistemskih traka za podlogu koja ne prati temu, dok je ovo u kompoziciji; posle opet
+ * prate temu (`ThemeSystemBars`). Vraca se TRENUTNA tema, ne zateceno stanje: tema se menja
+ * i dok su Podesavanja otvorena. `statusBarOnly` je za ekran cija podloga ide samo ispod statusne.
+ */
 @Composable
-private fun SystemBarAppearance(lightBackground: Boolean) {
+internal fun SystemBarAppearance(lightBackground: Boolean, statusBarOnly: Boolean = false) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view, lightBackground) {
-        val window = view.context.findActivity()?.window
-        if (window == null) {
-            onDispose { }
-        } else {
-            val controller = WindowCompat.getInsetsController(window, view)
-            val previousStatus = controller.isAppearanceLightStatusBars
-            val previousNav = controller.isAppearanceLightNavigationBars
-            controller.isAppearanceLightStatusBars = lightBackground
-            controller.isAppearanceLightNavigationBars = lightBackground
-            onDispose {
-                controller.isAppearanceLightStatusBars = previousStatus
-                controller.isAppearanceLightNavigationBars = previousNav
-            }
+    val lightTheme = !LocalChesskoColors.current.isDark
+    // Tema je i kljuc: `ThemeSystemBars` pri njenoj promeni upise svoje, pa ovo mora ponovo.
+    DisposableEffect(view, lightBackground, lightTheme, statusBarOnly) {
+        val controller = view.context.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
+        fun set(light: Boolean) {
+            controller?.isAppearanceLightStatusBars = light
+            if (!statusBarOnly) controller?.isAppearanceLightNavigationBars = light
         }
+        set(lightBackground)
+        onDispose { set(lightTheme) }
     }
 }
 
-/** Samo ikone statusne trake, dok je u kompoziciji; posle vraca zatecene. Za ekran cija podloga ide ispod nje. */
+/**
+ * Sistemske trake po temi izabranoj U APLIKACIJI, ne po temi telefona. Stoji pre svih ekrana
+ * u kompoziciji, pa ekran sa svojom podlogom (`SystemBarAppearance`) upisuje posle ovoga.
+ * `enableEdgeToEdge` uz ikone bira i zavesu iza dugmadi na starijim Androidima.
+ */
 @Composable
-internal fun StatusBarAppearance(lightBackground: Boolean) {
+internal fun ThemeSystemBars() {
     val view = LocalView.current
     if (view.isInEditMode) return
-    DisposableEffect(view, lightBackground) {
-        val controller = view.context.findActivity()?.window?.let { WindowCompat.getInsetsController(it, view) }
-        val previous = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = lightBackground
-        onDispose { if (previous != null) controller.isAppearanceLightStatusBars = previous }
+    val isDark = LocalChesskoColors.current.isDark
+    DisposableEffect(view, isDark) {
+        (view.context.findActivity() as? ComponentActivity)?.enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.Transparent.toArgb(), Color.Transparent.toArgb()) { isDark },
+            navigationBarStyle = SystemBarStyle.auto(LightNavigationScrim, DarkNavigationScrim) { isDark }
+        )
+        onDispose { }
     }
 }
+
+// Podrazumevane zavese `enableEdgeToEdge`-a (tamo su privatne).
+private val LightNavigationScrim = Color(0xE6FFFFFF).toArgb()
+private val DarkNavigationScrim = Color(0x801B1B1B).toArgb()
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
