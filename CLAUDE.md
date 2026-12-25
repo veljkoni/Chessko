@@ -3884,3 +3884,11 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   `puzzles.sqlite` `Stored`, dozvole `VIBRATE` + `INTERNET`. Napravljen sa AGP **9.5.3** iz radnog stabla (nekomitovana
   izmena Android Studija). Bundle nepotpisan, potpis radi vlasnik. Ide na zatvoreni test kao prvo izdanje novog
   14-dnevnog perioda.
+
+- **2026-12-25** — Plan „Chessko 3" (novi izgled, analiza koja objašnjava, „Moje greške", protivnici nalik ljudima) je
+  predložen vlasniku, nije odobren. Nacrtana tri vizuelna pravca (A Veče, B Klub, C Dijagram; Igra, Zadaci, Put,
+  Analiza u obe teme), tri predloga ikone i set ikonica: `chessko-dizajn-snimci/pravci-chessko-3/` (izvor u `izvor/`).
+  To su slike, ne kod: „Moje greške", „Savet", bolji potez sa razlogom i protivnik „Stojan" još ne postoje u aplikaciji.
+  Kod aplikacije nije menjan. **Vlasnik je istog dana izabrao pravac A**, sa policom figura iz pravca B na ekranu Put.
+  Nacrtani su svi ekrani 2.7 (`pravci-chessko-3/izabran-A/`) i napisan spec `docs/superpowers/specs/2026-12-25-izgled-vece-design.md`,
+  odobren istog dana; izvedba na grani `v2/izgled-vece`.
