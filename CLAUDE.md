@@ -47,7 +47,8 @@ swift test              # ceo skup
 swift test --filter Perft
 ```
 
-Pokriveno (**199 testova**, stanje posle talasa ispravki partije na vreme 2026-11-21 — `OnlineProtocolTests` 11 → **17**, `OnlineMachineTests` 41 → 68 → **71**; **196** pre talasa ispravki; **163** posle igre preko interneta 2026-11-15; bilo 111 posle dizajnerskog pregleda 2026-10): 7 perft testova za svih 6
+Pokriveno (**230 testova** posle izgleda „Veče", 2026-12-25; Android JVM **276**, instrumentisani **72**; ispod je
+ranije stanje: **199 testova**, stanje posle talasa ispravki partije na vreme 2026-11-21 — `OnlineProtocolTests` 11 → **17**, `OnlineMachineTests` 41 → 68 → **71**; **196** pre talasa ispravki; **163** posle igre preko interneta 2026-11-15; bilo 111 posle dizajnerskog pregleda 2026-10): 7 perft testova za svih 6
 standardnih pozicija (uključujući početnu do dubine 5, 4.865.609 čvorova, ~75–85s), 4 testa prava
 rokade (uzimanje topa na sva 4 ugla, i partija bez topa koja i dalje nosi zastarelo pravo),
 14 testova `PuzzleRepository`-ja (uključujući dva koja prolaze **celu** bazu — vidi ispod),
@@ -124,6 +125,37 @@ sistemski — **bez ijedne nove Gradle zavisnosti**).
   uzorkovanja. Radi na mašini sa dovoljno RAM-a; nije strimujuće po opsegu.
 
 ## Dizajn sistem
+
+> **Od 2.7 („Veče", grana `v2/izgled-vece`) važi ovaj odeljak; sve ispod njega o paleti, tipografiji i
+> kontrastu je istorija.** Spec: `docs/superpowers/specs/2026-12-25-izgled-vece-design.md`.
+>
+> | Token | Svetla | Tamna |
+> |---|---|---|
+> | `ground` / `surface` | `#EDF0F6` / `#FFFFFF` | `#0B1022` / `#151C34` |
+> | `fill` / `line` | `#E1E6F0` / `#D6DCE8` | `#1E2740` / `#232C46` |
+> | `ink` / `inkMuted` | `#121A33` / `#5E6780` | `#EEF1F7` / `#8B93A7` |
+> | `accent` / `onAccent` | `#2E4A8A` / `#FFFFFF` | `#8FAEF0` / `#0B1022` |
+> | `success` / `warning` / `danger` | `#28704A` / `#865F21` / `#B3261E` | `#6FCF97` / `#E0B252` / `#F2857A` |
+>
+> Svi tekstualni parovi prelaze AA; `ContrastTest` više nema spisak izuzetaka.
+> - **Slova:** naslovi, imena i veliki brojevi su serif, jedan rez, bez bold-a: Fraunces (sr en fr de it), Literata
+>   (ru), sistemski serif (zh, hi); sat ima `Fraunces-VeceCifre` (samo cifre iste širine, jer Fraunces nema `tnum`).
+>   iOS `Font.dsScreen/dsTitle/dsSection/dsNumber/dsSerif`, Android `Type.screen/title/section/number/serif`.
+> - **Ikonice** su svoje (`ui.*` / `ic_ui_*`), crtaju se kroz `DSIcon(ime)`. Na Androidu ime mora biti u mapi
+>   `dsIcons` (`GameComponents.kt`), inače aplikacija pada pri crtanju: tako se igra preko interneta nije otvarala;
+>   čuva `IconSetTest`. Izvor i skripte: `design/vece/`.
+> - **Traka tabova:** iOS `ChesskoTabBar` (uzak prozor, puna, ispod sadržaja), sistemska u širokom; Android 56 dp.
+>   Zatamni se samo dok je dijalog otvoren u **izabranom** tabu (`openDialogs` po `appTab`).
+> - **Tabla do ivica** na telefonu. Tema Klasična ima boje koje prate svetlu/tamnu (`#E4E9F3/#7E8FB8`,
+>   `#B9C3DB/#5A6C9A`), ostalih pet se ne menja. Poslednji potez `#E0B252` 55 %. Podrazumevan stil figura je
+>   **Staklene** (`PieceStyle.defaultStyle`); ko je birao, zadržava izbor. I lekcijske table prate temu i stil.
+> - **`BoardSizing.portrait`:** prvo popuštaju razmaci (`tight`), pa tabla (najmanje 200); puna širina uz skrol samo
+>   uz uvećan tekst. Visina sadržaja se meri PRE `padding`-a, inače izbor rasporeda osciluje.
+> - **Put:** scena sa policom od šest figura (jedna po poglavlju) ide ispod statusne trake; iOS za svetle ikonice trake
+>   koristi dodatni `UIWindow`, Android `SystemBarAppearance`.
+> - `AnalysisView(opensBoard:)`: samo ekran Igra ume da pokaže poziciju iz pregleda; korak i igra preko interneta
+>   prosleđuju `false`, pa tu nema „Pogledaj na tabli".
+> - Verzija u „O aplikaciji" se čita iz bundle-a / paketa.
 
 Od Faze 1 sve boje, tipografija i razmaci idu kroz `Chessko/Views/DesignSystem.swift`
 (`enum DS`). Pravac je „Tiho i precizno" iz spec 5.6: neutralne podloge, **jedan
@@ -1174,6 +1206,15 @@ Stari spisak ispod je stanje pre toga (149 JVM + 55 instrumentisanih) i ostaje k
 > zaobilazni hak sa zakucavanjem korena. Screenshot: `adb exec-out screencap -p > …`.
 
 ## Poznata ograničenja / TODO kandidati
+
+- **Posle izgleda „Veče" (2026-12-25), odloženo ili zatečeno:**
+  - Posle „Prikaži rešenje" dnevni zadatak i dalje kaže da je rešen (zatečeno).
+  - Android: brojevi poteza kreću od 1 posle ponovnog otvaranja pa „Vrati" (istorija bez notacija, zatečeno).
+  - Oko 41 % zadataka ima opšti naslov „Pronađi najbolji potez" (tema nije motiv ni mat).
+  - Kome je starija verzija obrisan stil prepisala u `classic`, ostaje na Klasičnom (ne razlikuje se od pravog izbora).
+  - iOS nema prevlačenje figura (samo dodir): pokret preko table menja temu/stil. Android ima prevlačenje.
+  - Prevodi naslova poglavlja (fr de it ru zh hi) nisu provereni kod izvornih govornika. Neiskorišćeni ključevi
+    rečnika (~207 Android, 16 iOS) su ostavljeni. Neke provere rasporeda čitaju izvor, ne ponašanje.
 
 - **Partija na vreme (2026-11-21), odloženo:**
   - Poziv koji stigne dok igrač **nije u lobiju** (npr. još gleda ekran završene partije) mašina stanja tiho odbacuje, a
@@ -3892,3 +3933,10 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   Kod aplikacije nije menjan. **Vlasnik je istog dana izabrao pravac A**, sa policom figura iz pravca B na ekranu Put.
   Nacrtani su svi ekrani 2.7 (`pravci-chessko-3/izabran-A/`) i napisan spec `docs/superpowers/specs/2026-12-25-izgled-vece-design.md`,
   odobren istog dana; izvedba na grani `v2/izgled-vece`.
+  **Izvedeno istog dana** (Taskovi 0–10, `384eb38`…): novi izgled na obe platforme, opis u „Dizajn sistem". Provera:
+  Android emulator (telefon, 360×640 sa tri dugmeta, tekst 2×, tablet, pejzaž, sr/de/ru/hi/zh, obe teme, partija preko
+  interneta protiv lokalnog servera do mata) i iPhone simulator **pravim dodirima** kroz XCUITest projekat van repoa
+  (Xcode MCP tog dana nije video nijedan simulator). Emulator je našao pad koji testovi nisu: ikonica `kopiraj` van
+  mape. Usput: Android „nazad" iz vežbe/partije u Putu vraća na listu, meni „+" pita pre napuštanja partije.
+  `swift test` 230, JVM 276, instrumentisani 72/72 (na `a9d7ad5`, pre kruga ispravki iz završnog pregleda). Nije provereno:
+  pravi telefoni, VoiceOver/TalkBack uživo. Nije spojeno u `main` ni poslato; verzije nisu podignute.
