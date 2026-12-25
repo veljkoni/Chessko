@@ -125,7 +125,7 @@ class BoardSizingTest {
             assertEquals(BoardSizing.GameChrome.TIGHT, g.chrome)
             // Staje, i popusta samo koliko mora: nista visine ne ostaje neiskorisceno.
             assertEquals(space, g.side + g.chrome.contentHeight, 0.001f)
-            assertTrue("tabla ${g.side}", g.side >= 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
+            assertTrue("tabla ${g.side}", g.side >= BoardSizing.GAME_MIN_BOARD_SIDE)
         }
     }
 
@@ -145,7 +145,7 @@ class BoardSizingTest {
             val space = space(640f, navigation)
             val g = game(360f, space, measured = measured, inset = inset)
             assertEquals("navigacija $navigation, inset $inset", space, g.side + g.chrome.spacing + measured, 0.001f)
-            assertTrue("tabla ${g.side}", g.side >= 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
+            assertTrue("tabla ${g.side}", g.side >= BoardSizing.GAME_MIN_BOARD_SIDE)
         }
     }
 
@@ -155,13 +155,22 @@ class BoardSizingTest {
     }
 
     @Test
-    fun gameAtDefaultTextSizeNeverHidesTheActions() {
-        // Isti prostor bez uvecanog teksta: tabla popusta i ispod praga, nikad ispod nule.
-        val measured = 300f
-        val g = game(360f, 512f, measured = measured)
-        assertEquals(512f, g.side + g.chrome.spacing + measured, 0.001f)
-        assertTrue("tabla ${g.side}", g.side < 360f * BoardSizing.GAME_MIN_BOARD_SHARE)
-        assertEquals(0f, game(360f, 200f).side, 0f)
+    fun gameAtDefaultTextSizeKeepsTheActionsBelowTheShare() {
+        // Izmedju 200 i 55 % sirine: uvecan tekst skroluje, obican smanjuje tablu.
+        val measured = 550f - BoardSizing.GameChrome.TIGHT.spacing - 205f
+        assertEquals(205f, game(393f, 550f, measured = measured).side, 0.001f)
+        assertEquals(393f, game(393f, 550f, measured = measured, enlarged = true).side, 0f)
+    }
+
+    @Test
+    fun gameInALowWindowScrollsWithTheFullBoard() {
+        // Podeljen ekran, 412 × 440: ceo prostor ekrana, i prozor sa trakama.
+        assertEquals(412f, game(412f, 440f).side, 0f)
+        assertEquals(412f, game(412f, space(440f, navigation = 24f)).side, 0f)
+        // Granica: 200 jos staje, ispod toga ekran skroluje.
+        val chrome = BoardSizing.GameChrome.TIGHT.contentHeight
+        assertEquals(200f, game(412f, chrome + 200f).side, 0.001f)
+        assertEquals(412f, game(412f, chrome + 199f).side, 0f)
     }
 
     @Test

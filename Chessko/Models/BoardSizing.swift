@@ -122,13 +122,17 @@ enum BoardSizing {
     /// ostaje puna, a ekran skroluje.
     static let gameMinBoardShare: CGFloat = 0.55
 
+    /// Najmanja tabla na ekranu Igra, uz bilo koji tekst. U niskom prozoru u kom ne staje
+    /// ni ovolika, tabla ostaje puna, a ekran skroluje.
+    static let gameMinBoardSide: CGFloat = 200
+
     /// Tabla na ekranu Igra u portretu. Red akcija mora da stane bez skrolovanja, pa
     /// prvo popuštaju razmaci (`tight`), a tek onda tabla, i to samo koliko mora.
     /// `measuredBlocks` je izmerena visina sadržaja BEZ razmaka (0 dok nije izmerena);
     /// važi kad je veća od računate — dvoredna poruka, veći tekst, viša slova. Razmaci su
     /// izostavljeni iz merenja da izbor `regular`/`tight` ne bi menjao ono što se meri.
     /// `enlargedText`: tekst veći od podrazumevanog. Pri običnoj veličini tabla se smanjuje
-    /// koliko god treba, pa se akcije uvek vide.
+    /// do `gameMinBoardSide`, da se akcije vide.
     static func gamePortrait(
         width: CGFloat,
         height: CGFloat,
@@ -142,8 +146,9 @@ enum BoardSizing {
         let blocks = max(GameChrome.blocks, measuredBlocks)
         let fitsRegular = height - GameChrome.regular.spacing - blocks >= full
         let chrome = fitsRegular ? GameChrome.regular : .tight
-        let left = max(0, height - chrome.spacing - blocks)
-        let scrolls = enlargedText && left < full * gameMinBoardShare
+        let left = height - chrome.spacing - blocks
+        let scrolls = left < gameMinBoardSide
+            || (enlargedText && left < full * gameMinBoardShare)
         let side = scrolls ? full : min(full, left)
         return GamePortrait(side: side, chrome: chrome)
     }

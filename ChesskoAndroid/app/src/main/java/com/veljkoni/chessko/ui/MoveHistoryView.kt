@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.veljkoni.chessko.logic.ReviewPosition
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.models.MoveClass
 import com.veljkoni.chessko.ui.theme.DS
@@ -61,8 +62,7 @@ fun MoveHistoryView(
     onSelectMove: (Int) -> Unit = {}
 ) {
     val rowCount = (notations.size + 1) / 2
-    val currentPly = if (selectedMoveIndex != null && selectedMoveIndex > 0) selectedMoveIndex - 1 else notations.size - 1
-    val currentRow by rememberUpdatedState((currentPly / 2).coerceIn(0, maxOf(0, rowCount - 1)))
+    val currentRow by rememberUpdatedState(ReviewPosition.listRow(selectedMoveIndex, notations.size))
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = currentRow)
     var positioned by remember { mutableStateOf(false) }
 

@@ -126,12 +126,28 @@ private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFl
     #expect(game(375, 595, measured: 420, enlarged: true).side == 375)
 }
 
-@Test func gameAtDefaultTextSizeNeverHidesTheActions() {
-    // Isti prostor bez uvećanog teksta: tabla popušta i ispod praga, nikad ispod nule.
-    let g = game(375, 595, measured: 420)
-    #expect(g.side + g.chrome.spacing + 420 == 595)
-    #expect(g.side < 375 * BoardSizing.gameMinBoardShare)
-    #expect(game(375, 200).side == 0)
+@Test func gameAtDefaultTextSizeKeepsTheActionsBelowTheShare() {
+    // Između 200 i 55 % širine: uvećan tekst skroluje, običan smanjuje tablu.
+    let measured = 595 - BoardSizing.GameChrome.tight.spacing - 203
+    #expect(game(375, 595, measured: measured).side == 203)
+    #expect(game(375, 595, measured: measured, enlarged: true).side == 375)
+}
+
+@Test func gameInALowWindowScrollsWithTheFullBoard() {
+    #expect(game(412, 440).side == 412)
+    // Granica: 200 još staje, ispod toga ekran skroluje.
+    let chrome = BoardSizing.GameChrome.tight.contentHeight
+    #expect(game(412, chrome + 200).side == 200)
+    #expect(game(412, chrome + 199).side == 412)
+}
+
+@Test func gameTwoLineStatusOnTheShortestPhoneDoesNotScroll() {
+    // 360 × 640, traka 56, navigacija 48 (Android): isti prostor, iste akcije na ekranu.
+    let measured = BoardSizing.GameChrome.blocks + 27
+    let space: CGFloat = 640 - 24 - 56 - 48
+    let g = game(360, space, measured: measured)
+    #expect(g.side >= BoardSizing.gameMinBoardSide)
+    #expect(g.side + g.chrome.spacing + measured == space)
 }
 
 @Test func gameEvalBarNarrowsTheBoardOnUsualPhone() {

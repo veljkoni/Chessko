@@ -15,4 +15,13 @@ object ReviewPosition {
 
     /** Obrnuto: potez izabran u listi (1 = prvi zapisan) kao pozicija u istoriji. */
     fun toHistory(selected: Int, total: Int, notations: Int): Int = selected + (total - notations)
+
+    /**
+     * Red liste koji treba da se vidi (od 0): izabran potez, prvi red kad je izabrana
+     * pozicija pre njih (0), poslednji u zivoj partiji (`null`).
+     */
+    fun listRow(selected: Int?, notations: Int): Int {
+        val ply = (selected ?: notations) - 1
+        return ply.coerceIn(0, maxOf(0, notations - 1)) / 2
+    }
 }

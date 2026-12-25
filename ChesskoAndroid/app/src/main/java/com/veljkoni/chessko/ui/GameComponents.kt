@@ -431,9 +431,11 @@ fun MoveRibbon(
 ) {
     val current = selectedMoveIndex ?: notations.size
     val listName = loc("Potezi")
+    // `null`: pozicija nije pocetna, a njen potez nije na spisku (delimicne notacije).
     val currentLabel = when {
         notations.isEmpty() -> loc("Potezi će se pojaviti ovde")
-        current !in 1..notations.size -> loc("Početna pozicija")
+        !canStepBackward -> loc("Početna pozicija")
+        current !in 1..notations.size -> null
         else -> {
             val ply = current - 1
             "${ply / 2 + 1}${if (ply % 2 == 0) "." else "…"} ${notations[ply]}"
@@ -454,7 +456,7 @@ fun MoveRibbon(
                     .heightIn(min = 48.dp)
                     .clickable(enabled = notations.isNotEmpty(), role = Role.Button, onClick = onOpenList)
                     .clearAndSetSemantics {
-                        contentDescription = "$listName, $currentLabel"
+                        contentDescription = listOfNotNull(listName, currentLabel).joinToString(", ")
                         if (notations.isNotEmpty()) role = Role.Button
                     }
                     .padding(horizontal = DS.Space.s),
@@ -462,7 +464,7 @@ fun MoveRibbon(
             ) {
                 if (notations.isEmpty()) {
                     Text(
-                        text = currentLabel,
+                        text = loc("Potezi će se pojaviti ovde"),
                         color = DS.inkMuted,
                         style = Type.moves,
                         maxLines = 1,

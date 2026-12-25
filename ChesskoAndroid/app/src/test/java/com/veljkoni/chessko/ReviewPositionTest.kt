@@ -36,6 +36,15 @@ class ReviewPositionTest {
         for (position in 0..4) assertEquals(0, ReviewPosition.toNotation(position, total = 4, notations = 0))
     }
 
+    @Test
+    fun listOpensAtTheSelectedMove() {
+        assertEquals(3, ReviewPosition.listRow(selected = null, notations = 8)) // ziva partija
+        assertEquals(0, ReviewPosition.listRow(selected = 0, notations = 8))    // pocetna pozicija
+        assertEquals(0, ReviewPosition.listRow(selected = 2, notations = 8))
+        assertEquals(1, ReviewPosition.listRow(selected = 3, notations = 8))
+        assertEquals(0, ReviewPosition.listRow(selected = null, notations = 0))
+    }
+
     /** Provera IZVORA: komponente su Compose, a model je `AndroidViewModel`. */
     @Test
     fun arrowsFollowTheHistoryNotTheNotations() {

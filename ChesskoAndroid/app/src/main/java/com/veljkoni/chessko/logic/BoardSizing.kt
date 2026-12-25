@@ -147,6 +147,12 @@ object BoardSizing {
     const val GAME_MIN_BOARD_SHARE = 0.55f
 
     /**
+     * Najmanja tabla na ekranu Igra, uz bilo koji tekst. U niskom prozoru (podeljen
+     * ekran) u kom ne staje ni ovolika, tabla ostaje puna, a ekran skroluje.
+     */
+    const val GAME_MIN_BOARD_SIDE = 200f
+
+    /**
      * Tabla na ekranu Igra u portretu. Red akcija mora da stane bez skrolovanja, pa prvo
      * popustaju razmaci (`TIGHT`), a tek onda tabla, i to samo koliko mora.
      *
@@ -154,7 +160,7 @@ object BoardSizing {
      *   vazi kad je veca od racunate — dvoredna poruka, veci tekst, visa slova. Razmaci
      *   su izostavljeni iz merenja da izbor `REGULAR`/`TIGHT` ne bi menjao ono sto se meri.
      * @param enlargedText tekst veci od podrazumevanog. Pri obicnoj velicini tabla se
-     *   smanjuje koliko god treba, pa se akcije uvek vide.
+     *   smanjuje do `GAME_MIN_BOARD_SIDE`, da se akcije vide.
      */
     fun gamePortrait(
         width: Float,
@@ -168,8 +174,9 @@ object BoardSizing {
         val blocks = maxOf(GameChrome.BLOCKS, measuredBlocks)
         val fitsRegular = height - GameChrome.REGULAR.spacing - blocks >= full
         val chrome = if (fitsRegular) GameChrome.REGULAR else GameChrome.TIGHT
-        val left = maxOf(0f, height - chrome.spacing - blocks)
-        val scrolls = enlargedText && left < full * GAME_MIN_BOARD_SHARE
+        val left = height - chrome.spacing - blocks
+        val scrolls = left < GAME_MIN_BOARD_SIDE ||
+            (enlargedText && left < full * GAME_MIN_BOARD_SHARE)
         val side = if (scrolls) full else minOf(full, left)
         return GamePortrait(side, chrome)
     }
