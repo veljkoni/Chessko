@@ -143,7 +143,8 @@ struct GameView: View {
     private func boardSide(for size: CGSize, isLandscape: Bool) -> CGFloat {
         BoardSizing.boardSide(width: size.width, height: size.height,
                               isTablet: isTablet, isLandscape: isLandscape,
-                              phoneHeightReserve: isLandscape ? DS.Space.s * 2 : 0)
+                              phoneHeightReserve: isLandscape ? DS.Space.s * 2 : 0,
+                              phoneSideInset: evalBarWidth / 2)
     }
 
     private var evalBarWidth: CGFloat { showEvalBar ? EvalBarView.width + DS.Space.xs : 0 }
@@ -156,7 +157,10 @@ struct GameView: View {
         let side = boardSide(for: size, isLandscape: false)
         let topPadding = DS.Space.xs
         let bottomPadding = DS.Space.l
-        let tabBarClearance: CGFloat = 24   // isto kao `safeAreaPadding` ispod
+        let tabBarClearance = FloatingTabBar.clearance(hSize)
+        // Telefon: tabla (i eval traka) ide do ivica, ostalo ima umetak. Tablet:
+        // umetak ostaje na celoj koloni.
+        let childInset = isTablet ? 0 : DS.Space.s
         let listHeight = max(
             Self.minMoveListHeight,
             size.height - portraitFixedHeight - DS.Space.m - topPadding - bottomPadding - tabBarClearance
@@ -166,21 +170,27 @@ struct GameView: View {
             VStack(spacing: DS.Space.m) {
                 VStack(spacing: DS.Space.m) {
                     opponentCard
+                        .padding(.horizontal, childInset)
                     boardRow(side: side)
-                    playerCard
-                    actionBar(compact: size.width < 360)
-                    if viewModel.totalReviewMoves > 0 {
-                        reviewControlsView
+                        .environment(\.boardIsFullBleed, side + evalBarWidth >= size.width)
+                    Group {
+                        playerCard
+                        actionBar(compact: size.width < 360)
+                        if viewModel.totalReviewMoves > 0 {
+                            reviewControlsView
+                        }
                     }
+                    .padding(.horizontal, childInset)
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { portraitFixedHeight = $0 }
 
                 moveList
                     .frame(height: listHeight)
+                    .padding(.horizontal, childInset)
             }
             .frame(maxWidth: side + evalBarWidth)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, DS.Space.s)
+            .padding(.horizontal, isTablet ? DS.Space.s : 0)
             .padding(.top, topPadding)
             .padding(.bottom, bottomPadding)
         }

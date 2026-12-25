@@ -22,8 +22,9 @@ class BoardSizingTest {
 
     private fun side(
         w: Float, h: Float, tablet: Boolean = true, landscape: Boolean,
-        top: Float = 0f, bottom: Float = 0f, rail: Float = 0f, phoneReserve: Float = 0f
-    ) = BoardSizing.boardSide(w, h, tablet, landscape, top, bottom, rail, phoneReserve)
+        top: Float = 0f, bottom: Float = 0f, rail: Float = 0f, phoneReserve: Float = 0f,
+        inset: Float = 0f
+    ) = BoardSizing.boardSide(w, h, tablet, landscape, top, bottom, rail, phoneReserve, inset)
 
     @Test
     fun pixelTabletPortraitIs760AndLandscapeIs664() {
@@ -43,18 +44,33 @@ class BoardSizingTest {
         assertEquals(688f, side(1194f, 834f, landscape = true, top = 98f), 0f)
     }
 
+    // Izgled „Vece": tabla na telefonu u portretu ide od ivice do ivice.
     @Test
-    fun phoneNeverExceeds560AndLandscapeStaysBoundByHeight() {
-        assertEquals(379f, side(411f, 891f, tablet = false, landscape = false), 0f)
+    fun phonePortraitBoardIsAsWideAsTheScreen() {
+        assertEquals(393f, side(393f, 852f, tablet = false, landscape = false), 0f)
+        assertEquals(440f, side(440f, 956f, tablet = false, landscape = false), 0f)
         assertEquals(BoardSizing.PHONE_MAX_SIDE, side(700f, 1000f, tablet = false, landscape = false), 0f)
-        // Bez granice po visini formula iz spec-a bi dala 560 na ekranu visokom ~360.
+    }
+
+    @Test
+    fun phoneSideInsetNarrowsTheBoardForTheEvalBar() {
+        // Eval traka 12 (traka + razmak): pozivalac prosledjuje 6 po strani.
+        assertEquals(381f, side(393f, 852f, tablet = false, landscape = false, inset = 6f), 0f)
+        // Tablet inset ne koristi: traku vec nosi `EVAL_BAR_RESERVE`.
+        assertEquals(760f, side(800f, 1280f, landscape = false, top = 88f, bottom = 80f, inset = 6f), 0f)
+    }
+
+    @Test
+    fun phoneLandscapeStaysBoundByHeight() {
+        // Bez granice po visini tabla bi dobila 560 na ekranu visokom 390.
+        assertEquals(374f, side(844f, 390f, tablet = false, landscape = true, phoneReserve = 16f), 0f)
         assertEquals(360f, side(891f, 360f, tablet = false, landscape = true), 0f)
     }
 
     @Test
     fun stepPhoneReserveKeepsOldGuard() {
         assertEquals(328f, side(375f, 548f, tablet = false, landscape = false, phoneReserve = 220f), 0f)
-        assertEquals(379f, side(411f, 800f, tablet = false, landscape = false, phoneReserve = 220f), 0f)
+        assertEquals(411f, side(411f, 800f, tablet = false, landscape = false, phoneReserve = 220f), 0f)
     }
 
     @Test

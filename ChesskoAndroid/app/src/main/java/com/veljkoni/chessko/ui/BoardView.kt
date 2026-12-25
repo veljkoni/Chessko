@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -137,6 +138,11 @@ fun BoardView(
      * tu granicu povukao ranije, Android je nije imao.
      */
     allowsStyleSwipe: Boolean = true,
+    /**
+     * Tabla od ivice do ivice ekrana (telefon u portretu): obican kvadrat, bez
+     * zaobljenih uglova i okvira — inace bi uz ivicu ekrana ostala pruga.
+     */
+    fullBleed: Boolean = false,
     onTap: (Position) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -172,12 +178,16 @@ fun BoardView(
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(if (fullBleed) RectangleShape else RoundedCornerShape(6.dp))
             .background(Color(0xFF17234F))
             // spec § 5/§ 11 (P3): okvir table 1 dp u boji tamnog polja aktivne teme
             // (svetlo polje i `ground` su 1,09 : 1 — uglovi bi se gubili). `border`
             // crta posle sadrzaja, pa ide preko ivicnih polja kao na iOS-u.
-            .border(1.dp, boardTheme.darkColor(LocalChesskoColors.current.isDark), RoundedCornerShape(6.dp))
+            .then(
+                if (fullBleed) Modifier else Modifier.border(
+                    1.dp, boardTheme.darkColor(LocalChesskoColors.current.isDark), RoundedCornerShape(6.dp)
+                )
+            )
     ) {
         val squareSize = maxWidth / 8
         val squareSizePx = with(LocalDensity.current) { squareSize.toPx() }

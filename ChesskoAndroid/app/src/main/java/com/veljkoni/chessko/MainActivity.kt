@@ -784,7 +784,7 @@ class MainActivity : ComponentActivity() {
                                         )
                                     )
                                 }
-                                val board: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { boardSize ->
+                                val board: @Composable (androidx.compose.ui.unit.Dp, Boolean) -> Unit = { boardSize, fullBleed ->
                                     Row(
                                         horizontalArrangement = Arrangement.Center,
                                         verticalAlignment = Alignment.Top
@@ -810,6 +810,7 @@ class MainActivity : ComponentActivity() {
                                             showCoordinates = settingsManager.showCoordinates,
                                             showLastMoveHighlight = settingsManager.showLastMoveHighlight,
                                             showLegalMoves = settingsManager.showLegalMoves,
+                                            fullBleed = fullBleed,
                                             onTap = { pos -> gameViewModel.tap(pos) },
                                             modifier = Modifier.size(boardSize)
                                         )
@@ -844,8 +845,8 @@ class MainActivity : ComponentActivity() {
                                             .fillMaxSize()
                                             .padding(if (isTablet) 0.dp else DS.Space.s)
                                     ) {
-                                        val boardSize = gameBoardSide(maxWidth, maxHeight, isTablet, isLandscape = true)
                                         val evalWidth = if (gameViewModel.showEvalBar) GameEvalBarWidth + GameEvalBarSpacing else 0.dp
+                                        val boardSize = gameBoardSide(maxWidth, maxHeight, isTablet, isLandscape = true, evalWidth)
                                         val panelWidth = (maxWidth - inset * 2 - boardSize - evalWidth - gap)
                                             .coerceAtMost(GameLandscapePanelWidth)
                                             .coerceAtLeast(0.dp)
@@ -854,7 +855,7 @@ class MainActivity : ComponentActivity() {
                                             horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
                                             verticalAlignment = Alignment.Top
                                         ) {
-                                            board(boardSize)
+                                            board(boardSize, false)
                                             // Lista dobija ostatak visine panela (do dna table); kad
                                             // gornji deo ne staje (nizak telefon, traka pregleda),
                                             // panel skroluje umesto da sece.
@@ -896,11 +897,13 @@ class MainActivity : ComponentActivity() {
                                         val viewportHeight = maxHeight
                                         val density = LocalDensity.current
                                         var fixedHeightPx by remember { mutableIntStateOf(0) }
-                                        val boardSize = gameBoardSide(maxWidth, maxHeight, isTablet, isLandscape = false)
+                                        val evalWidth = if (gameViewModel.showEvalBar) GameEvalBarWidth + GameEvalBarSpacing else 0.dp
+                                        // Telefon: tabla (i eval traka) ide od ivice do ivice.
+                                        val boardSize = gameBoardSide(maxWidth, maxHeight, isTablet, isLandscape = false, evalWidth)
+                                        val fullBleed = boardSize + evalWidth >= maxWidth - 0.5.dp
                                         // spec § 13: kolona siroka kao tabla (+ eval traka), centrirana —
                                         // kartice, akcije i lista poteza u njoj (na tabletu su isle celom
                                         // sirinom, 776 dp). Na telefonu je granica sira od ekrana.
-                                        val evalWidth = if (gameViewModel.showEvalBar) GameEvalBarWidth + GameEvalBarSpacing else 0.dp
                                         val columnMax = boardSize + evalWidth + DS.Space.m * 2
                                         val fixedHeight = with(density) { fixedHeightPx.toDp() }
                                         val listHeight = (viewportHeight - fixedHeight - DS.Space.m * 2)
@@ -923,7 +926,7 @@ class MainActivity : ComponentActivity() {
                                             ) {
                                                 Box(modifier = Modifier.padding(horizontal = DS.Space.l)) { header() }
                                                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m)) { opponentCard() }
-                                                board(boardSize)
+                                                board(boardSize, fullBleed)
                                                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m)) { playerCard() }
                                                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m)) { actionBar(compactActions) }
                                                 if (gameViewModel.totalReviewMoves > 0) {
@@ -1065,11 +1068,16 @@ val GameMinMoveListHeight = MoveRowHeight * 3 + 8.dp
 /**
  * Strana table na ekranu Igra — zajednicka funkcija `boardSide` (spec § 13,
  * `logic/BoardSizing`); raspored cita samo ovaj broj. Telefon: portret
- * `sirina − 2·Space.l` do 560, pejzaz visina (prostor je vec umanjen za `Space.s`);
+ * sirina (manje eval traka) do 560, pejzaz visina (prostor je vec umanjen za `Space.s`);
  * tablet do 800.
  */
-fun gameBoardSide(availableWidth: Dp, availableHeight: Dp, isTablet: Boolean, isLandscape: Boolean): Dp =
-    boardSide(availableWidth, availableHeight, isTablet, isLandscape)
+fun gameBoardSide(
+    availableWidth: Dp,
+    availableHeight: Dp,
+    isTablet: Boolean,
+    isLandscape: Boolean,
+    evalWidth: Dp
+): Dp = boardSide(availableWidth, availableHeight, isTablet, isLandscape, phoneSideInset = evalWidth / 2)
 
 @Composable
 private fun NewGameOptionRow(

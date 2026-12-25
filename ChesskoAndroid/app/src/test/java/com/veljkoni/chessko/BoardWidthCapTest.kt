@@ -77,6 +77,23 @@ class BoardWidthCapTest {
     }
 
     /**
+     * Izgled „Vece": na telefonu u portretu tabla ide od ivice do ivice, pa svaki
+     * ekran sa tablom mora tablu da o tome obavesti (`fullBleed` — bez uglova i
+     * okvira), a ekran Igra da eval traku oduzme kroz `phoneSideInset`.
+     */
+    @Test
+    fun everyPlayerBoardGoesEdgeToEdgeOnPhones() {
+        val screens = playerScreens + "src/main/java/com/veljkoni/chessko/ui/OnlineGameView.kt"
+        for (path in screens) {
+            assertTrue("$path mora da prosledi fullBleed tabli", "fullBleed = fullBleed" in read(path))
+        }
+        assertTrue(
+            "ekran Igra mora da oduzme eval traku kroz phoneSideInset",
+            "phoneSideInset = evalWidth / 2" in read("src/main/java/com/veljkoni/chessko/MainActivity.kt")
+        )
+    }
+
+    /**
      * Lekcija (spec § 9/§ 13). Do Task-a 11 je ovde stajao
      * `lessonBoardsUseTheTemporaryCap` (privremena konstanta = `DS.maxBoardSide`);
      * pre njega `lessonBoardsAreNotCapped`, oboren snimcima 87/95/110/119 (tabla do

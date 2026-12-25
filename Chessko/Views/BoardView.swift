@@ -1,5 +1,19 @@
 import SwiftUI
 
+// MARK: - Tabla do ivice
+
+private struct BoardFullBleedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Postavlja ga ekran koji tablu raširi do ivica (vidi `BoardView`).
+    var boardIsFullBleed: Bool {
+        get { self[BoardFullBleedKey.self] }
+        set { self[BoardFullBleedKey.self] = newValue }
+    }
+}
+
 // MARK: - Board View
 //
 // Presents the chessboard. Decoupled from any ViewModel — callers pass
@@ -20,6 +34,10 @@ struct BoardView: View {
     /// scrolling lesson must not swallow vertical drags — the page has to scroll.
     var allowsStyleSwipe: Bool = true
     let onTap: (Position) -> Void
+
+    /// Tabla od ivice do ivice ekrana (telefon u portretu): običan kvadrat, bez
+    /// zaobljenih uglova, okvira i senke — inače bi uz ivicu ekrana ostala pruga.
+    @Environment(\.boardIsFullBleed) private var isFullBleed
 
     @AppStorage("boardTheme") private var boardTheme: String = "classic"
     @AppStorage("pieceStyle") private var pieceStyle: String = PieceStyle.defaultStyle.rawValue
@@ -130,15 +148,16 @@ struct BoardView: View {
             .rotationEffect(.degrees(isFlipped ? 180 : 0))
         }
         .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .clipShape(RoundedRectangle(cornerRadius: isFullBleed ? 0 : 6))
         // spec § 5/§ 11 (P3): okvir table 1 pt u boji tamnog polja aktivne teme —
         // svetlo polje i `ground` su 1,09 : 1, pa bi se uglovi table gubili.
         .overlay(
             RoundedRectangle(cornerRadius: 6)
                 .strokeBorder((BoardTheme(rawValue: boardTheme) ?? .classic).darkSquareColor, lineWidth: 1)
+                .opacity(isFullBleed ? 0 : 1)
                 .allowsHitTesting(false)
         )
-        .shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4)
+        .shadow(color: .black.opacity(isFullBleed ? 0 : 0.35), radius: 8, x: 0, y: 4)
         .gesture(
             DragGesture(minimumDistance: 30)
                 .onEnded { value in

@@ -18,6 +18,8 @@ import SwiftUI
 
 struct PathView: View {
 
+    @Environment(\.horizontalSizeClass) private var hSize
+
     /// Model istrazivaca figura. Ne koristi ga ovaj ekran nego
     /// `LessonPieceExplorer` duboko u rendereru lekcije; podignut je u
     /// `ContentView`-u da se ne pravi tokom animacije prelaska taba, pa ovde
@@ -200,7 +202,7 @@ struct PathView: View {
                     .frame(maxWidth: Self.maxColumnWidth)
                     .frame(maxWidth: .infinity)
                 }
-                .safeAreaPadding(.bottom, 24)
+                .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
             }
             .toolbar(.hidden, for: .navigationBar)
             // Traka je skrivena, ali naslov daje labelu dugmetu „nazad" na

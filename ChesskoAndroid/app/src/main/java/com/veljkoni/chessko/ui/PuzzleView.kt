@@ -2,6 +2,7 @@ package com.veljkoni.chessko.ui
 
 import com.veljkoni.chessko.ui.theme.ButtonShape
 import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
+import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.Loc
 import com.veljkoni.chessko.logic.loc
 
@@ -67,6 +68,7 @@ fun PuzzleView(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
         val side = puzzleBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
+        val screenWidth = maxWidth
 
         if (isLandscape) {
             // Tablet (spec § 13): tabla + panel 400 centrirani kao par, vrhovi
@@ -104,12 +106,16 @@ fun PuzzleView(
                 }
             }
         } else {
+            // Telefon: tabla ide od ivice do ivice, pa umetak nose ostali elementi.
+            // Tablet: umetak ostaje na celoj koloni (spec § 13).
+            val bleed = !isTablet
+            val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = DS.Space.l)
+                    .padding(horizontal = if (bleed) 0.dp else DS.Space.l)
             ) {
-                Box(modifier = Modifier.padding(vertical = DS.Space.s)) { PuzzleHeaderRow(viewModel) }
+                Box(modifier = childPad.padding(vertical = DS.Space.s)) { PuzzleHeaderRow(viewModel) }
                 if (busy) {
                     // Stanje celog ekrana (ucitavanje / greska) — tu centriranje
                     // jeste namera: nema sadrzaja koji bi se citao od vrha.
@@ -126,18 +132,19 @@ fun PuzzleView(
                             .padding(top = DS.Space.s, bottom = DS.Space.l),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // spec § 13: kolona siroka kao tabla, centrirana (na
-                        // telefonu je to ionako cela sirina).
+                        // spec § 13: kolona siroka kao tabla, centrirana.
                         Column(
-                            modifier = Modifier.widthIn(max = side).fillMaxWidth(),
+                            modifier = Modifier
+                                .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
+                                .fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(DS.Space.m),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            PuzzleTagsRow(viewModel)
-                            PuzzleInstruction(viewModel)
-                            PuzzleBoard(viewModel, Modifier.size(side))
+                            Box(modifier = childPad) { PuzzleTagsRow(viewModel) }
+                            Box(modifier = childPad) { PuzzleInstruction(viewModel) }
+                            PuzzleBoard(viewModel, Modifier.size(side), fullBleed = side >= screenWidth - 0.5.dp)
                             Spacer(modifier = Modifier.height(DS.Space.l - DS.Space.m))
-                            PuzzleActionsRow(viewModel)
+                            Box(modifier = childPad) { PuzzleActionsRow(viewModel) }
                         }
                     }
                 }
@@ -155,7 +162,7 @@ internal fun puzzleBoardSide(width: Dp, height: Dp, isTablet: Boolean, isLandsca
         phoneHeightReserve = if (isLandscape) DS.Space.l * 2 else 0.dp)
 
 @Composable
-private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier) {
+private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier, fullBleed: Boolean = false) {
     val context = LocalContext.current
     val settings = remember { SettingsManager.getInstance(context) }
     val activeTheme = remember(settings.boardTheme) {
@@ -176,6 +183,7 @@ private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier) {
         showCoordinates = settings.showCoordinates,
         showLastMoveHighlight = settings.showLastMoveHighlight,
         showLegalMoves = settings.showLegalMoves,
+        fullBleed = fullBleed,
         onTap = { pos -> viewModel.tap(pos) },
         modifier = modifier
     )

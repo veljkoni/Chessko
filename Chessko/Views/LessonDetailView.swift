@@ -67,6 +67,9 @@ struct LessonDetailView: View {
                     // teksta (640) je na tabletu ionako uža.
                     let boardCap = BoardSizing.boardSide(width: geo.size.width, height: geo.size.height,
                                                          isTablet: isTablet, isLandscape: false)
+                    // Telefon u portretu: table izlaze iz umetka kolone i idu do
+                    // ivica ekrana.
+                    let bleed = !isTablet && geo.size.width < geo.size.height
                     // Jedna kolona: tekst do 640 (spec § 9), centrirana.
                     ScrollView(.vertical, showsIndicators: true) {
                         content(boardMode: .inline)
@@ -75,8 +78,9 @@ struct LessonDetailView: View {
                             .frame(width: geo.size.width)
                             .padding(.bottom, 40)
                     }
-                    .safeAreaPadding(.bottom, 24)
+                    .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
                     .environment(\.lessonBoardMaxSide, boardCap)
+                    .environment(\.lessonBoardBleed, bleed ? DS.Space.l : 0)
                 }
             }
         }
@@ -212,7 +216,7 @@ struct LessonDetailView: View {
             .environment(\.lessonBoardMaxSide, boardCol)
         }
         .frame(maxWidth: .infinity)
-        .safeAreaPadding(.bottom, 24)
+        .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
     }
 
     // MARK: - Lesson Header

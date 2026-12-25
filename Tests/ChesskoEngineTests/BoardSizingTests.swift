@@ -13,10 +13,10 @@ import Foundation
 
 private func side(_ w: CGFloat, _ h: CGFloat, tablet: Bool = true, landscape: Bool,
                   top: CGFloat = 0, bottom: CGFloat = 0, rail: CGFloat = 0,
-                  phoneReserve: CGFloat = 0) -> CGFloat {
+                  phoneReserve: CGFloat = 0, inset: CGFloat = 0) -> CGFloat {
     BoardSizing.boardSide(width: w, height: h, isTablet: tablet, isLandscape: landscape,
                           chromeTop: top, chromeBottom: bottom, railWidth: rail,
-                          phoneHeightReserve: phoneReserve)
+                          phoneHeightReserve: phoneReserve, phoneSideInset: inset)
 }
 
 @Test func pixelTabletPortraitIs760() {
@@ -37,21 +37,29 @@ private func side(_ w: CGFloat, _ h: CGFloat, tablet: Bool = true, landscape: Bo
     #expect(side(1194, 834, landscape: true, top: 98) == 688)
 }
 
-@Test func phoneNeverExceeds560() {
-    // iPhone 16 Pro Max (440 pt) portret, i širok „telefonski" prozor.
-    #expect(side(440, 956, tablet: false, landscape: false) == 408)
+// Izgled „Veče": tabla na telefonu u portretu ide od ivice do ivice.
+@Test func phonePortraitBoardIsAsWideAsTheScreen() {
+    #expect(side(393, 852, tablet: false, landscape: false) == 393)
+    #expect(side(440, 956, tablet: false, landscape: false) == 440)
     #expect(side(700, 1000, tablet: false, landscape: false) == BoardSizing.phoneMaxSide)
 }
 
+@Test func phoneSideInsetNarrowsTheBoardForTheEvalBar() {
+    // Eval traka 12 (traka + razmak): pozivalac prosleđuje 6 po strani.
+    #expect(side(393, 852, tablet: false, landscape: false, inset: 6) == 381)
+    // Tablet inset ne koristi: traku već nosi `evalBarReserve`.
+    #expect(side(800, 1280, landscape: false, top: 88, bottom: 80, inset: 6) == 760)
+}
+
 @Test func phoneLandscapeStaysBoundByHeight() {
-    // Bez granice po visini formula iz spec-a bi dala 560 na ekranu visokom 390.
+    // Bez granice po visini tabla bi dobila 560 na ekranu visokom 390.
     #expect(side(844, 390, tablet: false, landscape: true, phoneReserve: 16) == 374)
 }
 
 @Test func phoneReserveKeepsOldStepGuard() {
     // Koraci Puta: zatečena rezerva 220 po visini i u portretu.
     #expect(side(375, 548, tablet: false, landscape: false, phoneReserve: 220) == 328)
-    #expect(side(390, 760, tablet: false, landscape: false, phoneReserve: 220) == 358)
+    #expect(side(390, 760, tablet: false, landscape: false, phoneReserve: 220) == 390)
 }
 
 @Test func tabletNeverExceeds800AndNeverGoesNegative() {

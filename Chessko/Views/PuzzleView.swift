@@ -71,10 +71,10 @@ struct PuzzleView: View {
                             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                         } else {
                             ScrollView {
-                                puzzleContent(boardSide: side)
+                                puzzleContent(boardSide: side, width: geo.size.width)
                             }
                             .scrollBounceBehavior(.basedOnSize)
-                            .safeAreaPadding(.bottom, 24)
+                            .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
                             .frame(width: geo.size.width, height: geo.size.height)
                         }
                     }
@@ -304,25 +304,32 @@ struct PuzzleView: View {
 
     /// spec § 7: od vrha — tagovi → uputstvo → tabla → radnja (`Space.l`).
     /// Ništa nije centrirano po visini, ništa nije prikovano za dno.
-    private func puzzleContent(boardSide side: CGFloat) -> some View {
-        VStack(spacing: DS.Space.m) {
-            if let puzzle = viewModel.currentPuzzle {
-                puzzleHeader(puzzle: puzzle)
-            }
+    private func puzzleContent(boardSide side: CGFloat, width: CGFloat) -> some View {
+        // Telefon u portretu: tabla ide do ivica, ostalo ima umetak. Tablet: kolona
+        // široka kao tabla (spec § 13).
+        let childInset = isTablet ? 0 : DS.Space.l
 
-            instructionBox
+        return VStack(spacing: DS.Space.m) {
+            Group {
+                if let puzzle = viewModel.currentPuzzle {
+                    puzzleHeader(puzzle: puzzle)
+                }
+
+                instructionBox
+            }
+            .padding(.horizontal, childInset)
 
             board(side: side)
+                .environment(\.boardIsFullBleed, side >= width)
                 .frame(maxWidth: .infinity)
 
             actionButtons
                 .padding(.top, DS.Space.l - DS.Space.m)
+                .padding(.horizontal, childInset)
         }
-        // spec § 13: kolona široka kao tabla, centrirana (na telefonu je to
-        // ionako cela širina minus `Space.l`).
-        .frame(maxWidth: side)
+        .frame(maxWidth: isTablet ? side : BoardSizing.phoneMaxSide)
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, DS.Space.l)
+        .padding(.horizontal, isTablet ? DS.Space.l : 0)
         .padding(.top, DS.Space.l)
         .padding(.bottom, DS.Space.l)
     }

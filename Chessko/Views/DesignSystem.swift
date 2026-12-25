@@ -190,6 +190,8 @@ extension Font {
     /// Najsitniji tekst (11 pt = `caption2`) — Android `Type.label`. Labela ispod
     /// ikone, segmenti, oznaka „FIDE" (spec § 0 skala).
     static var dsLabel: Font { .appFont(.caption2) }
+    /// Natpis u traci tabova: 11,5 semibold.
+    static var dsTabLabel: Font { .system(size: scaledSize(11.5, relativeTo: .caption2), weight: .semibold) }
     /// Naslov pod-bloka BOLD (spec § 3). `dsHeading` je semibold. Naslovi SEKCIJA
     /// su `dsSection` (serif).
     static var dsSectionHeading: Font { .appFont(.headline).weight(.bold) }

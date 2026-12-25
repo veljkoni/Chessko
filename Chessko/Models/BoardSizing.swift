@@ -43,6 +43,9 @@ enum BoardSizing {
     ///     koji nije tabla (zatečena logika ekrana, „telefon — bez promene"): u
     ///     pejzažu je tabla uvek ograničena visinom, u portretu samo ako je
     ///     rezerva > 0 (koraci Puta, 220).
+    ///   - phoneSideInset: samo telefon — koliko se sa SVAKE strane table čuva za
+    ///     sadržaj pored nje. Bez eval trake je 0 (tabla od ivice do ivice); sa njom
+    ///     pozivalac prosleđuje polovinu širine trake i razmaka.
     static func boardSide(
         width: CGFloat,
         height: CGFloat,
@@ -51,12 +54,13 @@ enum BoardSizing {
         chromeTop: CGFloat = 0,
         chromeBottom: CGFloat = 0,
         railWidth: CGFloat = 0,
-        phoneHeightReserve: CGFloat = 0
+        phoneHeightReserve: CGFloat = 0,
+        phoneSideInset: CGFloat = 0
     ) -> CGFloat {
         if !isTablet {
-            var s = width - 2 * spaceL
+            var s = width - 2 * phoneSideInset
             if isLandscape || phoneHeightReserve > 0 {
-                // Spec piše samo `min(w − 2·Space.l, 560)`; telefon u pejzažu bi tako
+                // Spec piše samo `min(w, 560)`; telefon u pejzažu bi tako
                 // dobio 560 na visini ~390 i prelio se. „Bez promene" = zatečena
                 // granica po visini.
                 s = min(s, height - chromeTop - chromeBottom - phoneHeightReserve)

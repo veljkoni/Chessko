@@ -29,14 +29,16 @@ fun boardSide(
     isTablet: Boolean,
     isLandscape: Boolean,
     chromeTop: Dp = 0.dp,
-    phoneHeightReserve: Dp = 0.dp
+    phoneHeightReserve: Dp = 0.dp,
+    phoneSideInset: Dp = 0.dp
 ): Dp = BoardSizing.boardSide(
     width = width.value,
     height = height.value,
     isTablet = isTablet,
     isLandscape = isLandscape,
     chromeTop = chromeTop.value,
-    phoneHeightReserve = phoneHeightReserve.value
+    phoneHeightReserve = phoneHeightReserve.value,
+    phoneSideInset = phoneSideInset.value
 ).dp
 
 /** Panel uz tablu u pejzazu na tabletu (Igra, Zadaci, koraci). */

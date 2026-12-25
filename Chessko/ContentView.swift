@@ -12,6 +12,7 @@ struct ContentView: View {
     /// takve partije nema (pravi GameViewModel, motor i vezu).
     @State private var showOnlineAtLaunch = OnlineViewModel.hasStoredGame
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var hSize
 
     @AppStorage("appColorScheme") private var colorSchemePref: String = "system"
 
@@ -23,48 +24,39 @@ struct ContentView: View {
         }
     }
 
-    /// Izabran tab — potreban da bi ikona birala pun oblik (izabran) ili obris
-    /// (neizabran), spec § 10. Sistemska traka sama puni SVAKI simbol
-    /// (`symbolVariant(.fill)`), pa bez ovoga obris nikad ne bi bio vidljiv.
     @State private var selectedTab: AppTab = .game
 
-    private enum AppTab: Hashable { case game, puzzles, path }
-
-    // Neizabran tab (`inkMuted`) se podesava jednom, u `ChesskoApp.init`.
+    // Neizabran tab sistemske trake (`inkMuted`) se podesava jednom, u `ChesskoApp.init`.
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            GameView(viewModel: gameViewModel, localization: localization)
-                .tabItem {
-                    // Sopstveni skakac (spec § 10) — vektor iz asset kataloga, template.
-                    // TODO(design § 10): pravi SF custom symbol (`chessko.knight` iz
-                    // SF Symbols aplikacije) umesto SVG slike; ime asseta je vec isto.
-                    Label {
-                        Text("Igra")
-                    } icon: {
-                        Image(selectedTab == .game ? "chessko.knight.fill" : "chessko.knight")
-                            .renderingMode(.template)
-                    }
-                }
-                .tag(AppTab.game)
+        // Uzak prozor (telefon): sopstvena puna traka ispod sadržaja — sistemska
+        // na novom iOS-u lebdi preko njega. Širok prozor: sistemska traka.
+        // `TabView` je u oba slučaja isti pogled na istom mestu, pa prelaz (Split
+        // View, veliki iPhone u pejzažu) čuva izabran tab i stanje svakog taba.
+        let compact = hSize == .compact
+        let barVisibility: Visibility = compact ? .hidden : .automatic
 
-            PuzzleView(viewModel: puzzleViewModel)
-                .tabItem {
-                    Label("Zadaci", systemImage: selectedTab == .puzzles ? "puzzlepiece.fill" : "puzzlepiece")
-                        .environment(\.symbolVariants, .none)
-                }
-                .tag(AppTab.puzzles)
+        VStack(spacing: 0) {
+            TabView(selection: $selectedTab) {
+                GameView(viewModel: gameViewModel, localization: localization)
+                    .toolbar(barVisibility, for: .tabBar)
+                    .tabItem { tabItemLabel(.game) }
+                    .tag(AppTab.game)
 
-            PathView(viewModel: learnViewModel)
-                .tabItem {
-                    // Dostupan od iOS 17 (SF Symbols 5) — provereno u
-                    // `name_availability.plist`; cilj je iOS 18.
-                    Label("Put", systemImage: selectedTab == .path
-                          ? "point.topleft.down.to.point.bottomright.curvepath.fill"
-                          : "point.topleft.down.to.point.bottomright.curvepath")
-                        .environment(\.symbolVariants, .none)
-                }
-                .tag(AppTab.path)
+                PuzzleView(viewModel: puzzleViewModel)
+                    .toolbar(barVisibility, for: .tabBar)
+                    .tabItem { tabItemLabel(.puzzles) }
+                    .tag(AppTab.puzzles)
+
+                PathView(viewModel: learnViewModel)
+                    .toolbar(barVisibility, for: .tabBar)
+                    .tabItem { tabItemLabel(.path) }
+                    .tag(AppTab.path)
+            }
+
+            if compact {
+                ChesskoTabBar(selection: $selectedTab)
+            }
         }
         .tint(DS.accent)
         .fullScreenCover(isPresented: $showOnlineAtLaunch) {
@@ -82,6 +74,92 @@ struct ContentView: View {
         // re-resolves against the newly selected .lproj bundle.
         .id(localization.refreshID)
         .environment(\.locale, localization.locale)
+    }
+}
+
+private extension ContentView {
+    /// Stavka sistemske trake (širok prozor) — iste ikonice kao `ChesskoTabBar`.
+    func tabItemLabel(_ tab: AppTab) -> some View {
+        Label {
+            Text(tab.title)
+        } icon: {
+            Image(tab.icon(selected: selectedTab == tab)).renderingMode(.template)
+        }
+    }
+}
+
+// MARK: - Tabovi
+
+enum AppTab: Hashable, CaseIterable {
+    case game, puzzles, path
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .game: return "Igra"
+        case .puzzles: return "Zadaci"
+        case .path: return "Put"
+        }
+    }
+
+    /// Samo „Igra" ima i pun oblik; ostala dva pri izboru menjaju samo boju.
+    func icon(selected: Bool) -> String {
+        switch self {
+        case .game: return selected ? "ui.igra_fill" : "ui.igra"
+        case .puzzles: return "ui.zadaci"
+        case .path: return "ui.put"
+        }
+    }
+}
+
+/// Puna traka tabova za uzak prozor: podloga `ground`, bez indikatora, izabran
+/// `accent`, ostali `inkMuted`. Stoji ISPOD sadržaja, ne preko njega.
+struct ChesskoTabBar: View {
+    @Binding var selection: AppTab
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(AppTab.allCases, id: \.self) { tab in
+                let selected = tab == selection
+                Button {
+                    selection = tab
+                } label: {
+                    VStack(spacing: DS.Space.xs) {
+                        Image(tab.icon(selected: selected))
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 24, height: 24)
+                            .accessibilityHidden(true)
+                        Text(tab.title)
+                            .font(.dsTabLabel)
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(selected ? DS.accent : DS.inkMuted)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected] : [])
+                .accessibilityShowsLargeContentViewer {
+                    Image(tab.icon(selected: selected)).renderingMode(.template)
+                    Text(tab.title)
+                }
+            }
+        }
+        // Kao sistemska traka: natpisi ne rastu preko ove granice, a veći prikaz
+        // daje „large content viewer".
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .background(DS.ground.ignoresSafeArea(edges: .bottom))
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isTabBar)
+    }
+}
+
+/// Koliko sadržaj taba mora da ostavi dole zbog LEBDEĆE sistemske trake: samo u
+/// širokom prozoru. U uskom je traka puna i stoji ispod sadržaja.
+enum FloatingTabBar {
+    static func clearance(_ hSize: UserInterfaceSizeClass?) -> CGFloat {
+        hSize == .compact ? 0 : 24
     }
 }
 

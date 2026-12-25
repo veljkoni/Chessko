@@ -81,8 +81,13 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
         val side = stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = DS.Space.l)) {
-            StepHeader(title = stepTitle(step), onClose = onClose)
+        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
+        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
+        val bleed = !isTablet && !isLandscape
+        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
+        val fullBleed = side >= maxWidth - 0.5.dp
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = if (bleed) 0.dp else DS.Space.l)) {
+            Box(modifier = childPad) { StepHeader(title = stepTitle(step), onClose = onClose) }
 
             when (viewModel.phase) {
                 PuzzlePhase.LOADING -> Box(
@@ -133,6 +138,7 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                             showCoordinates = settings.showCoordinates,
                             showLastMoveHighlight = settings.showLastMoveHighlight,
                             showLegalMoves = settings.showLegalMoves,
+                            fullBleed = fullBleed,
                             onTap = { pos -> viewModel.tap(pos) },
                             modifier = Modifier.size(side)
                         )
@@ -179,15 +185,19 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Column(
-                                modifier = Modifier.widthIn(max = side).fillMaxWidth(),
+                                modifier = Modifier
+                                    .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
+                                    .fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(DS.Space.m),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                progressHeader()
+                                Box(modifier = childPad) { progressHeader() }
                                 // Isti uputni okvir kao Zadaci (spec § 7).
-                                PuzzleInstruction(viewModel)
+                                Box(modifier = childPad) { PuzzleInstruction(viewModel) }
                                 board()
-                                StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
+                                Box(modifier = childPad) {
+                                    StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
+                                }
                             }
                         }
                     }

@@ -144,7 +144,12 @@ fun LessonDetailView(
                 // portretnom pravilu (telefon do 560, tablet do 800); kolona teksta
                 // (640) je na tabletu ionako uza.
                 val boardCap = boardSide(maxWidth, maxHeight, isTablet, isLandscape = false)
-                CompositionLocalProvider(LocalLessonBoardMaxSide provides boardCap) {
+                // Telefon u portretu: table izlaze iz umetka kolone i idu do ivica.
+                val bleed = !isTablet && maxHeight > maxWidth
+                CompositionLocalProvider(
+                    LocalLessonBoardMaxSide provides boardCap,
+                    LocalLessonBoardBleed provides if (bleed) DS.Space.l else 0.dp
+                ) {
                 // Jedna kolona: tekst do 640 (spec § 9 „Tablet: tekst u koloni do
                 // 640"), centrirana; na telefonu granica nije dostizna.
                 Column(

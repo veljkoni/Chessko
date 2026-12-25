@@ -167,24 +167,31 @@ struct StepGameView: View {
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             } else {
+                // Telefon u portretu: tabla ide do ivica, ostalo ima umetak.
+                // Tablet i pejzaž: kolona široka kao tabla (spec § 13).
+                let bleed = !isTablet && !isLandscape
                 ScrollView {
                     // spec § 7: sadržaj od vrha (`Space.l` ispod zaglavlja), iste
                     // komponente kao Igra — kartica protivnika, tabla, kartica igrača
                     // („Na potezu" umesto posebnog reda „Tvoj potez"), pa napomena.
-                    // § 13: kolona široka kao tabla, centrirana.
                     VStack(spacing: DS.Space.m) {
                         opponentCard(viewModel)
+                            .padding(.horizontal, bleed ? DS.Space.l : 0)
                         board(viewModel, side: side)
-                        playerCard(viewModel)
-                        footer(viewModel)
+                            .environment(\.boardIsFullBleed, side >= geo.size.width)
+                        Group {
+                            playerCard(viewModel)
+                            footer(viewModel)
+                        }
+                        .padding(.horizontal, bleed ? DS.Space.l : 0)
                     }
-                    .frame(maxWidth: side)
+                    .frame(maxWidth: bleed ? BoardSizing.phoneMaxSide : side)
                     .frame(maxWidth: .infinity)
-                    .padding(.horizontal, DS.Space.l)
+                    .padding(.horizontal, bleed ? 0 : DS.Space.l)
                     .padding(.vertical, DS.Space.l)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .safeAreaPadding(.bottom, 24)
+                .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
                 .frame(width: geo.size.width, height: geo.size.height)
             }
         }

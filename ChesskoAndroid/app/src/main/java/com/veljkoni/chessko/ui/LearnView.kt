@@ -502,8 +502,10 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                 // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
+                fullBleed = LocalLessonBoardBleed.current > 0.dp,
                 onTap = { viewModel.tap(it) },
-                modifier = Modifier.widthIn(max = LocalLessonBoardMaxSide.current).fillMaxWidth()
+                modifier = Modifier.lessonBoardBleed()
+                    .widthIn(max = LocalLessonBoardMaxSide.current).fillMaxWidth()
             )
         }
 
@@ -556,6 +558,10 @@ fun PieceExplorer(viewModel: LearnViewModel) {
 
 @Composable
 private fun Modifier.exerciseCard(border: Color): Modifier {
+    // Kad tabla ide do ivica ekrana (telefon u portretu) nema kartice: tabla ne
+    // moze da izadje iz nje a da okvir ne ostane presecen. Ishod i tada nose boja
+    // statusa i kvacica u zaglavlju.
+    if (LocalLessonBoardBleed.current > 0.dp) return this.fillMaxWidth()
     val shape = RoundedCornerShape(DS.Radius.m)
     return this
         .fillMaxWidth()
@@ -631,11 +637,15 @@ private fun ExerciseHeader(
 
 /** Lekcijska tabla u kartici: granica iz `LocalLessonBoardMaxSide` (spec § 13), centrirana. */
 @Composable
-private fun exerciseBoardModifier(): Modifier = Modifier
-    .widthIn(max = LocalLessonBoardMaxSide.current)
-    .fillMaxWidth()
-    .aspectRatio(1f)
-    .clip(RoundedCornerShape(DS.Radius.s))
+private fun exerciseBoardModifier(): Modifier {
+    val bleed = LocalLessonBoardBleed.current > 0.dp
+    return Modifier
+        .lessonBoardBleed()
+        .widthIn(max = LocalLessonBoardMaxSide.current)
+        .fillMaxWidth()
+        .aspectRatio(1f)
+        .then(if (bleed) Modifier else Modifier.clip(RoundedCornerShape(DS.Radius.s)))
+}
 
 @Composable
 private fun ExerciseFooter(status: String, statusColor: Color, onReset: () -> Unit) {
@@ -694,6 +704,7 @@ fun OpeningExerciseCard(line: OpeningLine) {
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
                 onTap = { state.tap(it, soundManager, hapticManager, scope) },
+                fullBleed = LocalLessonBoardBleed.current > 0.dp,
                 modifier = exerciseBoardModifier()
             )
         }
@@ -750,6 +761,7 @@ fun MateExerciseCard(
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
                 onTap = { state.tap(it, soundManager, hapticManager, scope) },
+                fullBleed = LocalLessonBoardBleed.current > 0.dp,
                 modifier = exerciseBoardModifier()
             )
         }
@@ -828,6 +840,7 @@ fun MatePuzzleCard(
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
                 onTap = { state.tap(it, soundManager, hapticManager, scope) },
+                fullBleed = LocalLessonBoardBleed.current > 0.dp,
                 modifier = exerciseBoardModifier()
             )
         }

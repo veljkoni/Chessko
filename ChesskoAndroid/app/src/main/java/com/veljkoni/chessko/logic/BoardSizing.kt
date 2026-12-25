@@ -49,6 +49,9 @@ object BoardSizing {
      * @param phoneHeightReserve samo telefon — visina koju ekran cuva za sadrzaj
      *   koji nije tabla (zatecena logika ekrana, „telefon — bez promene"): u pejzazu
      *   je tabla uvek ogranicena visinom, u portretu samo ako je rezerva > 0.
+     * @param phoneSideInset samo telefon — koliko se sa SVAKE strane table cuva za
+     *   sadrzaj pored nje. Bez eval trake je 0 (tabla od ivice do ivice); sa njom
+     *   pozivalac prosledjuje polovinu sirine trake i razmaka.
      */
     fun boardSide(
         width: Float,
@@ -58,12 +61,13 @@ object BoardSizing {
         chromeTop: Float = 0f,
         chromeBottom: Float = 0f,
         railWidth: Float = 0f,
-        phoneHeightReserve: Float = 0f
+        phoneHeightReserve: Float = 0f,
+        phoneSideInset: Float = 0f
     ): Float {
         if (!isTablet) {
-            var s = width - 2 * SPACE_L
+            var s = width - 2 * phoneSideInset
             if (isLandscape || phoneHeightReserve > 0f) {
-                // Spec pise samo `min(w − 2·Space.l, 560)`; telefon u pejzazu bi tako
+                // Spec pise samo `min(w, 560)`; telefon u pejzazu bi tako
                 // dobio 560 na visini ~410 i prelio se. „Bez promene" = zatecena
                 // granica po visini.
                 s = minOf(s, height - chromeTop - chromeBottom - phoneHeightReserve)

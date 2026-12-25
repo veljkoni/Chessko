@@ -289,6 +289,14 @@ object Type {
         lineHeight = 15.sp
     )
 
+    /** Natpis u donjoj traci i rail-u: 11,5 semibold (iOS `dsTabLabel`). */
+    val tab: TextStyle = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.5.sp,
+        lineHeight = 15.sp
+    )
+
     /**
      * Potezi i rejting: sistemski font sa tabularnim ciframa. Apple `footnote`.
      */

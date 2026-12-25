@@ -1,10 +1,5 @@
 package com.veljkoni.chessko.ui
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Route
-import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -15,11 +10,10 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.R
 import com.veljkoni.chessko.logic.loc
@@ -32,13 +26,10 @@ import com.veljkoni.chessko.ui.theme.Type
 // prozora, `NavigationRail` od 840 dp (M3 „expanded"). Isti spisak tabova i iste
 // boje za oba — jedno mesto istine.
 //
-// Ikone (§ 10): Igra = sopstveni skakac (`res/drawable/ic_tab_igra*.xml`, iz
-// materijala dizajnera), Zadaci = `extension`, Put = `route`. Oba Material
-// simbola postoje u `material-icons-extended` koji je vec na classpath-u
-// (`Icons.Rounded.*` = pun oblik, `Icons.Outlined.*` = obris), pa vektor `route`
-// nije trebalo uvoziti rucno.
-// Stanja: izabran = pun oblik `accent` na `fill` indikatoru (7,08 / 5,69),
-// neizabran = obris `inkMuted`.
+// Ikone: `res/drawable/ic_ui_*` (jedan set na obe platforme). Samo Igra ima i
+// pun oblik; ostala dva pri izboru menjaju samo boju. Stanja: izabran `accent`,
+// neizabran `inkMuted`, BEZ indikatora iza ikone. Izabranost cita citac ekrana
+// iz `selected` same stavke.
 
 /** Prag za `NavigationRail` (M3 window size class *expanded*). */
 const val NAVIGATION_RAIL_MIN_WIDTH_DP = 840
@@ -58,11 +49,13 @@ private fun ChesskoTab.label(): String = when (this) {
 }
 
 @Composable
-private fun ChesskoTab.icon(selected: Boolean): Painter = when (this) {
-    ChesskoTab.GAME -> painterResource(if (selected) R.drawable.ic_tab_igra_fill else R.drawable.ic_tab_igra)
-    ChesskoTab.PUZZLES -> rememberVectorPainter(if (selected) Icons.Rounded.Extension else Icons.Outlined.Extension)
-    ChesskoTab.PATH -> rememberVectorPainter(if (selected) Icons.Rounded.Route else Icons.Outlined.Route)
-}
+private fun ChesskoTab.icon(selected: Boolean): Painter = painterResource(
+    when (this) {
+        ChesskoTab.GAME -> if (selected) R.drawable.ic_ui_igra_fill else R.drawable.ic_ui_igra
+        ChesskoTab.PUZZLES -> R.drawable.ic_ui_zadaci
+        ChesskoTab.PATH -> R.drawable.ic_ui_put
+    }
+)
 
 /** Donja traka. Inseti navigacione trake (rucka za gestove) ulaze u visinu trake — spec § 4. */
 @Composable
@@ -79,17 +72,11 @@ fun ChesskoNavigationBar(selected: ChesskoTab, onSelect: (ChesskoTab) -> Unit) {
                 onClick = { onSelect(tab) },
                 // Labela ispod nosi znacenje — ikona je dekorativna.
                 icon = { Icon(painter = tab.icon(isSelected), contentDescription = null) },
-                label = {
-                    Text(
-                        text = tab.label(),
-                        style = Type.label,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    )
-                },
+                label = { Text(text = tab.label(), style = Type.tab) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = DS.accent,
                     selectedTextColor = DS.accent,
-                    indicatorColor = DS.fill,
+                    indicatorColor = Color.Transparent,
                     unselectedIconColor = DS.inkMuted,
                     unselectedTextColor = DS.inkMuted
                 )
@@ -108,17 +95,11 @@ fun ChesskoNavigationRail(selected: ChesskoTab, onSelect: (ChesskoTab) -> Unit) 
                 selected = isSelected,
                 onClick = { onSelect(tab) },
                 icon = { Icon(painter = tab.icon(isSelected), contentDescription = null) },
-                label = {
-                    Text(
-                        text = tab.label(),
-                        style = Type.label,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    )
-                },
+                label = { Text(text = tab.label(), style = Type.tab) },
                 colors = NavigationRailItemDefaults.colors(
                     selectedIconColor = DS.accent,
                     selectedTextColor = DS.accent,
-                    indicatorColor = DS.fill,
+                    indicatorColor = Color.Transparent,
                     unselectedIconColor = DS.inkMuted,
                     unselectedTextColor = DS.inkMuted
                 )

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Square
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import com.veljkoni.chessko.logic.locF
@@ -129,6 +130,30 @@ internal val LessonBodyStyle = Type.body.copy(lineHeight = 22.5.sp)
  * tabla nosi i da je `LessonDetailView` racuna iz `boardSide`.
  */
 internal val LocalLessonBoardMaxSide = staticCompositionLocalOf { DS.maxBoardSide }
+
+/**
+ * Koliko tabla izlazi iz umetka kolone sa svake strane (telefon u portretu: od
+ * ivice do ivice). 0 = tabla ostaje u koloni.
+ */
+internal val LocalLessonBoardBleed = staticCompositionLocalOf { 0.dp }
+
+/** Siri element za `LocalLessonBoardBleed` sa svake strane, a koloni prijavljuje njenu sirinu. */
+@Composable
+internal fun Modifier.lessonBoardBleed(): Modifier {
+    val inset = LocalLessonBoardBleed.current
+    if (inset == 0.dp) return this
+    return layout { measurable, constraints ->
+        if (!constraints.hasBoundedWidth) {
+            val placeable = measurable.measure(constraints)
+            return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+        val width = constraints.maxWidth + inset.roundToPx() * 2
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = width))
+        layout(constraints.maxWidth, placeable.height) {
+            placeable.place((constraints.maxWidth - placeable.width) / 2, 0)
+        }
+    }
+}
 
 /**
  * Razmak IZNAD bloka (spec § 9 „Ritam"): `Space.xl` iznad i ispod razdelnika,
@@ -420,8 +445,10 @@ private fun LStaticBoard(fen: String, caption: String, interactive: Boolean) {
                     // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                     // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                     allowsStyleSwipe = false,
+                    fullBleed = LocalLessonBoardBleed.current > 0.dp,
                     onTap = {},
-                    modifier = Modifier.widthIn(max = LocalLessonBoardMaxSide.current).fillMaxWidth().aspectRatio(1f)
+                    modifier = Modifier.lessonBoardBleed()
+                        .widthIn(max = LocalLessonBoardMaxSide.current).fillMaxWidth().aspectRatio(1f)
                 )
             }
         }

@@ -2,7 +2,9 @@ package com.veljkoni.chessko.ui
 
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import com.veljkoni.chessko.logic.BoardSizing
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -124,8 +126,10 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
     }
 
     FullScreenDestination(onDismiss = requestClose) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = DS.Space.l)) {
-            StepHeader(title = loc("Igraj preko interneta"), onClose = requestClose)
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) {
+                StepHeader(title = loc("Igraj preko interneta"), onClose = requestClose)
+            }
             if (showsBoard) {
                 OnlineGameContent(
                     vm = vm,
@@ -135,7 +139,7 @@ fun OnlineGameDestination(onDismiss: () -> Unit) {
                     onClose = closeNow
                 )
             } else {
-                OnlineLobbyView(vm = vm, modifier = Modifier.weight(1f))
+                OnlineLobbyView(vm = vm, modifier = Modifier.weight(1f).padding(horizontal = DS.Space.l))
             }
         }
         if (game.showPromotion && showsBoard) PromotionOverlay(game)
@@ -233,7 +237,13 @@ private fun OnlineGameContent(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
-        val side = stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
+        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
+        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
+        val bleed = !isTablet && !isLandscape
+        val inset = if (bleed) 0.dp else DS.Space.l
+        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
+        val side = stepBoardSide(maxWidth - inset * 2, maxHeight, isTablet, isLandscape)
+        val fullBleed = side >= maxWidth - 0.5.dp
         val board: @Composable () -> Unit = {
             BoardView(
                 board = game.gameState.board,
@@ -247,6 +257,7 @@ private fun OnlineGameContent(
                 showCoordinates = settings.showCoordinates,
                 showLastMoveHighlight = settings.showLastMoveHighlight,
                 showLegalMoves = settings.showLegalMoves,
+                fullBleed = fullBleed,
                 onTap = { pos -> if (interactive) game.tap(pos) },
                 modifier = Modifier
                     .size(side)
@@ -262,7 +273,7 @@ private fun OnlineGameContent(
         }
         if (isTablet && isLandscape) {
             Row(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(horizontal = inset),
                 horizontalArrangement = Arrangement.spacedBy(DS.Space.xl, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top
             ) {
@@ -285,18 +296,20 @@ private fun OnlineGameContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = DS.Space.l),
+                    .padding(horizontal = inset, vertical = DS.Space.l),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Column(
-                    modifier = Modifier.widthIn(max = side).fillMaxWidth(),
+                    modifier = Modifier
+                        .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(DS.Space.m),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    FriendCard(vm, game, activeStyle)
+                    Box(modifier = childPad) { FriendCard(vm, game, activeStyle) }
                     board()
-                    MyCard(vm, game, activeStyle)
-                    footer()
+                    Box(modifier = childPad) { MyCard(vm, game, activeStyle) }
+                    Box(modifier = childPad) { footer() }
                 }
             }
         }

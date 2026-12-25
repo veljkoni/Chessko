@@ -32,11 +32,37 @@ extension EnvironmentValues {
     }
 }
 
+/// Koliko tabla izlazi iz umetka kolone sa svake strane (telefon u portretu:
+/// od ivice do ivice). 0 = tabla ostaje u koloni.
+private struct LessonBoardBleedKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    var lessonBoardBleed: CGFloat {
+        get { self[LessonBoardBleedKey.self] }
+        set { self[LessonBoardBleedKey.self] = newValue }
+    }
+}
+
 /// Primena granice — svaka lekcijska tabla je nosi.
 private struct LessonBoardCap: ViewModifier {
     @Environment(\.lessonBoardMaxSide) private var maxSide
+    @Environment(\.lessonBoardBleed) private var bleed
+    /// Table vežbi i statične table seku i senku (`rounded`); istraživač ne.
+    var rounded = false
+
     func body(content: Content) -> some View {
-        content.frame(maxWidth: maxSide)
+        Group {
+            if rounded && bleed == 0 {
+                content.clipShape(RoundedRectangle(cornerRadius: 6))
+            } else {
+                content
+            }
+        }
+        .environment(\.boardIsFullBleed, bleed > 0)
+        .frame(maxWidth: maxSide)
+        .padding(.horizontal, -bleed)
     }
 }
 
@@ -331,9 +357,8 @@ struct LessonStaticBoard: View {
                     onTap:            { _ in }
                 )
                 .aspectRatio(1, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
                 .allowsHitTesting(false)
-                .modifier(LessonBoardCap())
+                .modifier(LessonBoardCap(rounded: true))
                 .frame(maxWidth: .infinity)
             } else {
                 LessonBlockError(message: "Neispravan FEN: \(fen)")
@@ -775,23 +800,32 @@ private struct ExerciseFooter<Leading: View>: View {
     }
 }
 
+/// Kartica vežbe. Kad tabla ide do ivica ekrana (telefon u portretu) nema kartice:
+/// tabla ne može da izađe iz nje a da okvir ne ostane presečen. Ishod i tada nose
+/// boja statusa i kvačica u zaglavlju.
+private struct ExerciseCard: ViewModifier {
+    let border: Color
+    @Environment(\.lessonBoardBleed) private var bleed
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
+        content
+            .padding(bleed > 0 ? 0 : DS.Space.m)
+            .background(bleed > 0 ? Color.clear : DS.surface, in: shape)
+            .overlay(shape.strokeBorder(border, lineWidth: 1).opacity(bleed > 0 ? 0 : 1))
+    }
+}
+
 private extension View {
     func exerciseCard(border: Color) -> some View {
-        self
-            .padding(DS.Space.m)
-            .background(DS.surface, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous)
-                    .strokeBorder(border, lineWidth: 1)
-            )
+        modifier(ExerciseCard(border: border))
     }
 
     /// Lekcijska tabla u kartici: privremena granica, centrirana.
     func lessonBoardFrame() -> some View {
         self
             .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .modifier(LessonBoardCap())
+            .modifier(LessonBoardCap(rounded: true))
             .frame(maxWidth: .infinity)
     }
 }

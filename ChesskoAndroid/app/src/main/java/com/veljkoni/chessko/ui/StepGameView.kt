@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.GameDifficulty
 import com.veljkoni.chessko.logic.ProgressStore
 import com.veljkoni.chessko.logic.SettingsManager
@@ -132,8 +133,13 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
         val side = stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = DS.Space.l)) {
-            StepHeader(title = loc("Partija"), onClose = onClose) {
+        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
+        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
+        val bleed = !isTablet && !isLandscape
+        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
+        val fullBleed = side >= maxWidth - 0.5.dp
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = if (bleed) 0.dp else DS.Space.l)) {
+            Box(modifier = childPad) { StepHeader(title = loc("Partija"), onClose = onClose) {
                 IconButton(
                     onClick = { viewModel.undo() },
                     enabled = viewModel.canUndo,
@@ -161,7 +167,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                         )
                     }
                 }
-            }
+            } }
 
             val board: @Composable () -> Unit = {
                 BoardView(
@@ -176,6 +182,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                     showCoordinates = settings.showCoordinates,
                     showLastMoveHighlight = settings.showLastMoveHighlight,
                     showLegalMoves = settings.showLegalMoves,
+                    fullBleed = fullBleed,
                     onTap = { pos -> viewModel.tap(pos) },
                     modifier = Modifier.size(side)
                 )
@@ -224,14 +231,16 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Column(
-                        modifier = Modifier.widthIn(max = side).fillMaxWidth(),
+                        modifier = Modifier
+                            .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
+                            .fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(DS.Space.m),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        StepOpponentCard(viewModel, activeStyle)
+                        Box(modifier = childPad) { StepOpponentCard(viewModel, activeStyle) }
                         board()
-                        StepPlayerCard(viewModel, activeStyle)
-                        footer()
+                        Box(modifier = childPad) { StepPlayerCard(viewModel, activeStyle) }
+                        Box(modifier = childPad) { footer() }
                     }
                 }
             }
