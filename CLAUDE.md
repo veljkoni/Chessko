@@ -4010,7 +4010,7 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   dodirima na simulatoru (iPhone, iPad za analizu) i emulatoru (i 360×640 sa uvećanim tekstom). Nije provereno: pravi
   telefoni, čitači ekrana. Greške iz partija starijih od poslednjih 200 ne mogu pojedinačno da se obrišu. Snimci za prodavnicu 2.7 više ne odgovaraju aplikaciji.
 
-- **2026-12-25** — Grana `v2/ux-protivnici` (posle 2.8, nije spojena): novi izbor protivnika, „Nova igra", protivnik u
+- **2026-12-25** — Grana `v2/ux-protivnici` (posle 2.8, istog dana spojena u `main` i poslata na GitHub, nije objavljena u prodavnicama): novi izbor protivnika, „Nova igra", protivnik u
   Podešavanjima i čitljive koordinate (primedbe vlasnika sa njegovih uređaja). Uklonjena sva upozorenja pri gradnji u Xcode-u
   27.3; podešavanja projekta dopunjena vrednostima iz Xcode-ovog šablona (`LastUpgradeCheck` 2730). Da li Xcode još nudi
   „Update to recommended settings" nije provereno (vidi se samo u njegovom prozoru).
