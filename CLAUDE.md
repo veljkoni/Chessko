@@ -3939,4 +3939,9 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   (Xcode MCP tog dana nije video nijedan simulator). Emulator je našao pad koji testovi nisu: ikonica `kopiraj` van
   mape. Usput: Android „nazad" iz vežbe/partije u Putu vraća na listu, meni „+" pita pre napuštanja partije.
   `swift test` 230, JVM 276, instrumentisani 72/72 (na `a9d7ad5`, pre kruga ispravki iz završnog pregleda). Nije provereno:
-  pravi telefoni, VoiceOver/TalkBack uživo. Nije spojeno u `main` ni poslato; verzije nisu podignute.
+  pravi telefoni, VoiceOver/TalkBack uživo. Istog dana, po odobrenju vlasnika, spojeno u `main` i poslato na GitHub.
+
+- **2026-12-25** — Android **2.7 (10)** pripremljen (izgled „Veče"). JVM 276/276 iz XML-a; `bundleRelease` +
+  `packageReleaseUniversalApk`: versionCode 10 / versionName 2.7, nije `debuggable`, `puzzles.sqlite` `Stored`, dozvole
+  `VIBRATE` + `INTERNET`. Bundle nepotpisan (`app/build/outputs/bundle/release/`), potpis radi vlasnik. Release APK nije
+  pokretan na emulatoru, samo debug istog koda. iOS verzija u projektu je i dalje 1.2 (2); podešava je vlasnik pri arhiviranju.
