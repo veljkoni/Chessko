@@ -353,7 +353,7 @@ struct LessonStaticBoard: View {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /// Interaktivni „sandbox" iz lekcije 1. Spec § 9 „Čipovi figura": izabrani
-/// `accent` + `onAccent` (8,53 / 6,71), ostali `fill` + `ink` (14,47 / 13,08) —
+/// `accent` + `onAccent` (8,53 / 8,53), ostali `fill` + `ink` (13,74 / 13,08) —
 /// ranije sistemske sive (labele 3,0 ✕). Kartica čipova je obična kartica sa
 /// `Space.m` unutra.
 struct LessonPieceExplorer: View {
@@ -541,7 +541,7 @@ struct L_Bullet: View {
 
 /// Kutija (pravilo, upozorenje, info, citat) — spec § 9: boja kutije 10 % preko
 /// `surface`, `Radius.m`, bez ivice; naslov `body` bold `ink` (bio 12 u boji
-/// kutije), ikona u boji kutije (pravilo: `warning` 4,99 / 7,05). Uslovi
+/// kutije), ikona u boji kutije (pravilo: `warning` 4,99 / 7,13). Uslovi
 /// razdvojeni sa „ · " (rokada) se crtaju kao lista sa tačkama.
 struct L_Box: View {
     let icon: String

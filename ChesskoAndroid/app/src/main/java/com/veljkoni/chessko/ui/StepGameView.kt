@@ -125,7 +125,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
         BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
     }
     val activeStyle = remember(settings.pieceStyle) {
-        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.CLASSIC
+        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     }
 
     val isTablet = isTabletWindow()

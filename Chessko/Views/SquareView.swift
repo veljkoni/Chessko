@@ -87,7 +87,7 @@ struct SquareView: View {
 
             // Last-move highlight
             if isLastMove && showLastMoveHighlight && !isInCheck {
-                Color.yellow.opacity(0.40)
+                Color(hex: "#E0B252").opacity(0.55)
             }
 
             // Selection highlight with Cyan glow

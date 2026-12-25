@@ -228,7 +228,7 @@ final class GameViewModel {
             "showLastMoveHighlight": true,
             "showLegalMoves": true,
             "autoPromoteToQueen": false,
-            "pieceStyle": "classic",
+            "pieceStyle": PieceStyle.defaultStyle.rawValue,
             "rotateBoardInLocalPlay": true,
             "showEvalBar": false
         ])
@@ -238,15 +238,15 @@ final class GameViewModel {
     }
 
     /// Teme Polarna/Smaragd/Pesak/Sajber i stilovi Neonski/Drvene/Metalne/Ravne/Tanke su obrisani
-    /// (odluka vlasnika, spec § 11/§ 12). Sačuvana vrednost koja više ne postoji prepisuje se na
-    /// `classic` — crtanje bi i bez toga palo na `.classic` (`?? .classic`), ali mreža u
-    /// Podešavanjima poredi sirov string, pa nijedna pločica ne bi bila izabrana. Idempotentno.
+    /// (odluka vlasnika, spec § 11/§ 12). Obrisana TEMA se prepisuje na `classic` (mreža u
+    /// Podešavanjima poredi sirov string). Obrisan STIL se briše: važi `PieceStyle.defaultStyle`,
+    /// a aplikacija ne upisuje vrednost koja bi posle izgledala kao korisnikov izbor. Idempotentno.
     static func migrateRemovedAppearance(_ defaults: UserDefaults = .standard) {
         if let raw = defaults.string(forKey: "boardTheme"), BoardTheme(rawValue: raw) == nil {
             defaults.set(BoardTheme.classic.rawValue, forKey: "boardTheme")
         }
         if let raw = defaults.string(forKey: "pieceStyle"), PieceStyle(rawValue: raw) == nil {
-            defaults.set(PieceStyle.classic.rawValue, forKey: "pieceStyle")
+            defaults.removeObject(forKey: "pieceStyle")
         }
     }
 

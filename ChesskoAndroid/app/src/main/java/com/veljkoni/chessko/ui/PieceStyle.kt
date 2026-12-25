@@ -18,8 +18,11 @@ enum class PieceStyle(
     REZ("rez", "Rez", "rez");
 
     companion object {
-        /** Obrisan (`neon`, `wood`, `metal`, `flat`, `simpleThin`) ili nepoznat stil → `classic`. */
+        /** Stil za onoga ko ga nije birao. Jedino mesto — nigde literal. */
+        val defaultStyle: PieceStyle = GLASS
+
+        /** Bez sacuvanog, obrisan (`neon`, `wood`, `metal`, `flat`, `simpleThin`) ili nepoznat → [defaultStyle]. */
         fun sanitizedRaw(raw: String?): String =
-            entries.firstOrNull { it.rawValue == raw }?.rawValue ?: CLASSIC.rawValue
+            entries.firstOrNull { it.rawValue == raw }?.rawValue ?: defaultStyle.rawValue
     }
 }

@@ -56,14 +56,14 @@ struct TimeControlPreset: Identifiable, Hashable {
 /// Pravilo „fiksna površina dobija fiksne članove": ni jedan `DS.*` token na traci —
 /// `DS.ink` svetle teme na `#1E293B` bi dao 1,19 : 1. Mereno (Android
 /// `ContrastTest.clockControlBarIsReadableOverFixedHalves`): ink na traci 12,93,
-/// accent 5,63, onAccent na accent 6,71, ink na krugu 8,87, inkMuted na krugu 3,26.
+/// accent 6,60, onAccent na accent 8,53, ink na krugu 8,87, inkMuted na krugu 3,26.
 private enum ClockBar {
     static let background = Color(hex: "#1E293B")
     static let well       = Color.white.opacity(0.12)
-    static let accent     = Color(hex: "#7EA0E8") // DarkColors.accent
+    static let accent     = Color(hex: "#8FAEF0") // DarkColors.accent
     static let ink        = Color(hex: "#EEF1F7") // DarkColors.ink
     static let inkMuted   = Color(hex: "#8B93A7") // DarkColors.inkMuted
-    static let onAccent   = Color(hex: "#161A22") // DarkColors.onAccent
+    static let onAccent   = Color(hex: "#0B1022") // DarkColors.onAccent
 }
 
 struct ChessClockView: View {
@@ -294,7 +294,7 @@ struct ChessClockView: View {
                         .foregroundStyle(ClockBar.accent)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
-                        // 12 %: akcent trake na sopstvenom tintu 4,58 (Android isto).
+                        // 12 %: akcent trake na sopstvenom tintu 5,23 (Android isto).
                         .background(ClockBar.accent.opacity(0.12), in: Capsule())
                     }
                     .accessibilityLabel(Loc("Vremenska kontrola"))
@@ -318,7 +318,7 @@ struct ChessClockView: View {
                 } label: {
                     Image(systemName: isPaused ? "play.fill" : "pause.fill")
                         .font(.title)
-                        // Fiksni par trake: tamni `onAccent` na svetlom akcentu (6,71).
+                        // Fiksni par trake: tamni `onAccent` na svetlom akcentu (8,53).
                         .foregroundStyle(ClockBar.onAccent)
                         .frame(width: 56, height: 56)
                         .background(ClockBar.accent, in: Circle())

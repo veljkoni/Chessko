@@ -191,13 +191,15 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 
-                // Preload all 12 default piece assets
+                // Preload all 12 assets of the active piece style
                 LaunchedEffect(Unit) {
                     val pieces = listOf("pawn", "knight", "bishop", "rook", "queen", "king")
                     val colors = listOf("white", "black")
+                    val suffix = (PieceStyle.values().find { it.rawValue == settingsManager.pieceStyle }
+                        ?: PieceStyle.defaultStyle).assetSuffix?.let { "_$it" } ?: ""
                     for (color in colors) {
                         for (piece in pieces) {
-                            val assetPath = "file:///android_asset/pieces/piece_${color}_${piece}.svg"
+                            val assetPath = "file:///android_asset/pieces/piece_${color}_${piece}$suffix.svg"
                             val request = ImageRequest.Builder(context)
                                 .data(assetPath)
                                 .build()
@@ -710,7 +712,7 @@ class MainActivity : ComponentActivity() {
                                     BoardTheme.values().find { it.rawValue == settingsManager.boardTheme } ?: BoardTheme.CLASSIC
                                 }
                                 val activeStyle = remember(settingsManager.pieceStyle) {
-                                    PieceStyle.values().find { it.rawValue == settingsManager.pieceStyle } ?: PieceStyle.CLASSIC
+                                    PieceStyle.values().find { it.rawValue == settingsManager.pieceStyle } ?: PieceStyle.defaultStyle
                                 }
 
                                 val topColor = if (gameViewModel.isFlipped) PieceColor.WHITE else PieceColor.BLACK

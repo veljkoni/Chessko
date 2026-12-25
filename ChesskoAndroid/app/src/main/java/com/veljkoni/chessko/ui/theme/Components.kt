@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 /**
  * Kartica = `DS.surface` + ivica 1 dp `DS.line`, u obe teme (spec § 3).
  *
- * `line` nad `ground` je 1,16 / 1,32 — ivica je DEKORATIVNA (spec to kaze
+ * `line` nad `ground` je 1,21 / 1,37 — ivica je DEKORATIVNA (spec to kaze
  * izricito: kartica se prepoznaje po sadrzaju). Raniji komentari u
  * `SettingsView.kt` su ivicu uklonili zbog istog broja; spec je tu presudu
  * obrnuo, pa ivica postoji i nije zamisljena da prelazi 3:1.

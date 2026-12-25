@@ -42,7 +42,7 @@ data class ChesskoColors(
     /**
      * Tekst i ikone NA `accent` podlozi. MORA biti adaptivan: `accent` menja
      * svetlinu izmedju tema, pa bela na TAMNOJ varijanti (svetloplavi
-     * `#7EA0E8`) daje 2,6:1 — ispod AA (CLAUDE.md, Faza 2 changelog).
+     * `#8FAEF0`) pada ispod AA.
      * Cuva ga `ContrastTest.plainWhiteWouldFailOnTheDarkAccent`.
      */
     val onAccent: Color,
@@ -52,27 +52,27 @@ data class ChesskoColors(
 
 val LightColors = ChesskoColors(
     accent   = Color(0xFF2E4A8A),
-    ground   = Color(0xFFF2F3F7),
+    ground   = Color(0xFFEDF0F6),
     surface  = Color(0xFFFFFFFF),
-    navBar   = Color(0xFFFFFFFF),
-    fill     = Color(0xFFE7EAF1),
-    line     = Color(0xFFDFE3EC),
-    ink      = Color(0xFF161A22),
-    inkMuted = Color(0xFF5E6573),
-    success  = Color(0xFF2F7D4F),
+    navBar   = Color(0xFFEDF0F6),
+    fill     = Color(0xFFE1E6F0),
+    line     = Color(0xFFD6DCE8),
+    ink      = Color(0xFF121A33),
+    inkMuted = Color(0xFF5E6780),
+    success  = Color(0xFF28704A),
     warning  = Color(0xFF865F21),
     danger   = Color(0xFFB3261E),
     scrim    = Color(0x8C000000),
     onScrim  = Color(0xFFFFFFFF),
-    inkFixed = Color(0xFF161A22),
+    inkFixed = Color(0xFF121A33),
     onAccent = Color(0xFFFFFFFF)
 )
 
 val DarkColors = ChesskoColors(
-    accent   = Color(0xFF7EA0E8),
-    ground   = Color(0xFF0E1428),
-    surface  = Color(0xFF161D33),
-    navBar   = Color(0xFF131A2E),
+    accent   = Color(0xFF8FAEF0),
+    ground   = Color(0xFF0B1022),
+    surface  = Color(0xFF151C34),
+    navBar   = Color(0xFF0B1022),
     fill     = Color(0xFF1E2740),
     line     = Color(0xFF232C46),
     ink      = Color(0xFFEEF1F7),
@@ -82,8 +82,8 @@ val DarkColors = ChesskoColors(
     danger   = Color(0xFFF2857A),
     scrim    = Color(0x8C000000),
     onScrim  = Color(0xFFFFFFFF),
-    inkFixed = Color(0xFF161A22),
-    onAccent = Color(0xFF161A22),
+    inkFixed = Color(0xFF121A33),
+    onAccent = Color(0xFF0B1022),
     isDark   = true
 )
 

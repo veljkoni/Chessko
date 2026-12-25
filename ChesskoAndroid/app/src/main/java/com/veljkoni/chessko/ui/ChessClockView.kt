@@ -79,7 +79,7 @@ val ClockBarBackground = Color(0xFF1E293B)
  */
 val ClockBarWell = Color.White.copy(alpha = 0.12f)
 
-/** Akcent NA fiksno tamnoj traci: 5,629 prema podlozi (svetla varijanta bi dala 1,716). */
+/** Akcent NA fiksno tamnoj traci: 6,60 prema podlozi (svetla varijanta bi dala 1,72). */
 val ClockBarAccent = DarkColors.accent
 
 data class TimeControlPreset(
@@ -435,10 +435,10 @@ fun ControlBar(
     //
     // Zato se ovde vraca zatecena fiksna `#1E293B` i CEO sadrzaj trake cita `DarkColors`
     // (fiksna paleta, jer je ovo trajno tamna povrsina — ne `DS.*`, koji bi u svetloj
-    // temi dao `DS.ink` `#161A22` na `#1E293B`, tj. 1,19:1). Mereno, ista formula kao
+    // temi dao `DS.ink` `#121A33` na `#1E293B`, tj. oko 1,2:1). Mereno, ista formula kao
     // `ContrastTest`, isto u obe teme:
     //   traka prema beloj polovini: 14,629 (aktivna) / 11,652 (mirna) / 11,205 (istek)
-    //   `DarkColors.ink` na traci 12,929; `DarkColors.accent` 5,629
+    //   `DarkColors.ink` na traci 12,93; `DarkColors.accent` 6,60
     // Sav prema CRNOJ polovini iznad ostaje nevidljiv (1,281 / 1,050) — to nije uveo
     // ovaj prelaz, isto je bilo i pre grane; upisano u „Poznata ogranicenja".
     Row(
@@ -477,7 +477,7 @@ fun ControlBar(
                     modifier = Modifier
                         .clip(CapsuleShape)
                         // 0,12 a ne 0,15: nad fiksnom trakom akcent na sopstvenom
-                        // @15% tintu daje 4,339 (ispod AA), na @12% daje 4,583.
+                        // @12% tintu daje 5,23.
                         // 0,12 je uz to i iOS vrednost (`ChessClockView.swift:278`).
                         .background(ClockBarAccent.copy(alpha = 0.12f))
                         .clickable { onPresetClick() }
@@ -487,7 +487,7 @@ fun ControlBar(
                     // `ClockBarAccent` (=`DarkColors.accent`) na sopstvenom @12% cipu:
                     // isti par kao tekst odmah desno, vec izmeren i pokriven u
                     // `ContrastTest.clockControlBarIsReadableOverFixedHalves`
-                    // (4,583 — "akcent trake na sopstvenom @12% cipu").
+                    // ("akcent trake na sopstvenom @12% cipu").
                     Icon(
                         imageVector = Icons.Default.Timer,
                         contentDescription = loc("Vremenska kontrola"),
@@ -544,8 +544,8 @@ fun ControlBar(
             ) {
                 // `DarkColors.onAccent` (fiksno, NE `DS.onAccent` — taj prati temu
                 // preko `DS.accent`, dok je krug ovde uvek `ClockBarAccent` =
-                // `DarkColors.accent`) na `ClockBarAccent`: 6,71:1. Bela bi ovde
-                // pala na 2,60:1 — `DarkColors.accent` je svetloplav, ne taman.
+                // `DarkColors.accent`) na `ClockBarAccent`: 8,53:1. Bela bi ovde
+                // pala na 2,22:1 — `DarkColors.accent` je svetloplav, ne taman.
                 // Isto kao `ℹ️` pre ove izmene: `▶️`/`⏸️` su bili pun-kolor emoji
                 // glifovi, pa je zatecen `color = DS.onAccent` bio mrtav — Skia
                 // ignorise `color=` za takve glifove. Nov par, vidi
@@ -716,7 +716,7 @@ fun PresetChooserDialog(
                                     if (preset.isOfficial) {
                                         Spacer(modifier = Modifier.width(6.dp))
                                         // Spec § 14: ★ (zvanicni FIDE format) u `inkMuted`
-                                        // (5,86 / 5,43 na `surface`), sakrivena od citaca
+                                        // (5,63 / 5,47 na `surface`), sakrivena od citaca
                                         // ekrana — podnaslov ispod to vec kaze recima
                                         // („Zvanicni svetski blic", „Turniri kandidata / FIDE").
                                         Icon(
@@ -835,7 +835,7 @@ fun InfoDialog(onDismiss: () -> Unit) {
 /**
  * Spec § 14: naslov kategorije (`Type.heading` bold `ink`), redovi u `surface` grupi
  * sa `line` razdelnikom; vrednost (`Type.heading`, neprelomni razmak oko „+") IZNAD
- * opisa (`Type.body` `ink`, 17,43 / 14,76). iOS: `ChessClockInfoView.categorySection`.
+ * opisa (`Type.body` `ink`, 17,20 / 14,88). iOS: `ChessClockInfoView.categorySection`.
  */
 @Composable
 fun InfoCategorySection(

@@ -162,7 +162,7 @@ private fun PuzzleBoard(viewModel: PuzzleViewModel, modifier: Modifier) {
         BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
     }
     val activeStyle = remember(settings.pieceStyle) {
-        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.CLASSIC
+        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     }
     BoardView(
         board = viewModel.gameState.board,

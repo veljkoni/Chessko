@@ -4,6 +4,7 @@ import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.DSCardGroup
 import com.veljkoni.chessko.ui.theme.DSRowDivider
 import com.veljkoni.chessko.ui.theme.DSSectionHeader
+import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 import com.veljkoni.chessko.ui.theme.dsCard
 
 import com.veljkoni.chessko.logic.locPercent
@@ -268,6 +269,8 @@ fun SettingsView(
                         modifier = Modifier.padding(DS.Space.l)
                     ) { theme ->
                         val isSelected = settings.boardTheme == theme.rawValue
+                        // Pregled Klasicne prati temu aplikacije, kao i sama tabla.
+                        val isDark = LocalChesskoColors.current.isDark
                         SettingsTile(
                             label = loc(theme.label),
                             isSelected = isSelected,
@@ -284,12 +287,12 @@ fun SettingsView(
                                     )
                             ) {
                                 Row(modifier = Modifier.weight(1f)) {
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.lightColor))
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.darkColor))
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.lightColor(isDark)))
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.darkColor(isDark)))
                                 }
                                 Row(modifier = Modifier.weight(1f)) {
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.darkColor))
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.lightColor))
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.darkColor(isDark)))
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().background(theme.lightColor(isDark)))
                                 }
                             }
                         }

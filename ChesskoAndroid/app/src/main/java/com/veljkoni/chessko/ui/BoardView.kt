@@ -1,5 +1,6 @@
 package com.veljkoni.chessko.ui
 
+import com.veljkoni.chessko.ui.theme.LocalChesskoColors
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -176,7 +177,7 @@ fun BoardView(
             // spec § 5/§ 11 (P3): okvir table 1 dp u boji tamnog polja aktivne teme
             // (svetlo polje i `ground` su 1,09 : 1 — uglovi bi se gubili). `border`
             // crta posle sadrzaja, pa ide preko ivicnih polja kao na iOS-u.
-            .border(1.dp, boardTheme.darkColor, RoundedCornerShape(6.dp))
+            .border(1.dp, boardTheme.darkColor(LocalChesskoColors.current.isDark), RoundedCornerShape(6.dp))
     ) {
         val squareSize = maxWidth / 8
         val squareSizePx = with(LocalDensity.current) { squareSize.toPx() }
@@ -505,7 +506,8 @@ fun SquareView(
     modifier: Modifier = Modifier
 ) {
     // Determine square base background
-    val baseModifier = Modifier.background(if (isLight) boardTheme.lightColor else boardTheme.darkColor)
+    val isDark = LocalChesskoColors.current.isDark
+    val baseModifier = Modifier.background(if (isLight) boardTheme.lightColor(isDark) else boardTheme.darkColor(isDark))
 
     val animPercent = remember { Animatable(0f) }
     LaunchedEffect(lastMove) {
@@ -572,7 +574,7 @@ fun SquareView(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Yellow.copy(alpha = 0.40f))
+                    .background(Color(0xFFE0B252).copy(alpha = 0.55f))
             )
         }
 
@@ -680,7 +682,7 @@ fun SquareView(
 
         // Coordinates
         if (showCoordinates) {
-            val labelColor = if (isLight) boardTheme.darkColor else boardTheme.lightColor
+            val labelColor = if (isLight) boardTheme.darkColor(isDark) else boardTheme.lightColor(isDark)
             
             // File letter (a-h)
             if (isBottomEdge) {

@@ -6,7 +6,7 @@ enum PieceStyle: String, CaseIterable, Identifiable, Sendable {
     // Redosled = redosled u mreži Podešavanja i u prečici prevlačenjem (spec § 12 + odluka
     // vlasnika: Neonski/Drvene/Metalne/Ravne/Tanke su obrisani, Reljef i Rez dodati na kraj).
     // Sačuvana obrisana vrednost (`neon`, `wood`, `metal`, `flat`, `simpleThin`) se pri startu
-    // prepisuje na `classic` — `GameViewModel.migrateRemovedAppearance()`.
+    // BRIŠE, pa važi podrazumevani stil — `GameViewModel.migrateRemovedAppearance()`.
     case classic
     case gameroom
     case glass
@@ -14,6 +14,10 @@ enum PieceStyle: String, CaseIterable, Identifiable, Sendable {
     case rez
 
     var id: String { rawValue }
+
+    /// Stil za onoga ko ga nije birao. Jedino mesto — nigde literal. Ne upisuje se u
+    /// `UserDefaults` (samo `register(defaults:)`), da upisana vrednost uvek znači izbor.
+    static let defaultStyle: PieceStyle = .glass
 
     var label: String {
         switch self {
@@ -43,10 +47,10 @@ struct PieceImageView: View {
     let piece: ChessPiece
     var styleOverride: PieceStyle? = nil
 
-    @AppStorage("pieceStyle") private var pieceStyle: String = "classic"
+    @AppStorage("pieceStyle") private var pieceStyle: String = PieceStyle.defaultStyle.rawValue
 
     private var style: PieceStyle {
-        styleOverride ?? PieceStyle(rawValue: pieceStyle) ?? .classic
+        styleOverride ?? PieceStyle(rawValue: pieceStyle) ?? .defaultStyle
     }
 
     private var assetName: String {

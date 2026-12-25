@@ -407,8 +407,7 @@ private fun LStaticBoard(fen: String, caption: String, interactive: Boolean) {
             // Pokvaren FEN u sadrzaju mora da se VIDI, ne da ostavi prazninu.
             Text(text = "⚠︎ $fen", style = Type.body, color = DS.danger)
         } else {
-            // `BoardTheme.CLASSIC`/`PieceStyle.CLASSIC` — lekcijska tabla namerno
-            // NE prati korisnikovu temu (isto kao kartice vezbi u `LearnView.kt`).
+            // Tema i stil iz podesavanja, kao na iOS-u (isto i kartice vezbi u `LearnView.kt`).
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 BoardView(
                     board = state.board,
@@ -416,8 +415,8 @@ private fun LStaticBoard(fen: String, caption: String, interactive: Boolean) {
                     selectedPosition = null,
                     legalMoves = emptyList(),
                     lastMove = null,
-                    boardTheme = BoardTheme.CLASSIC,
-                    pieceStyle = PieceStyle.CLASSIC,
+                    boardTheme = lessonBoardTheme(),
+                    pieceStyle = lessonPieceStyle(),
                     // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                     // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                     allowsStyleSwipe = false,

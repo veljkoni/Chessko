@@ -226,7 +226,7 @@ private fun OnlineGameContent(
         BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
     }
     val activeStyle = remember(settings.pieceStyle) {
-        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.CLASSIC
+        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     }
     val isTablet = isTabletWindow()
     val interactive = game.onlineCanMove && game.onlineResult == null && !game.isGameOver

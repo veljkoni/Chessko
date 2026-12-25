@@ -1,12 +1,14 @@
 package com.veljkoni.chessko
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.veljkoni.chessko.ui.ClockBarAccent
 import com.veljkoni.chessko.ui.ClockBarBackground
 import com.veljkoni.chessko.ui.ClockBarWell
 import com.veljkoni.chessko.ui.theme.ChesskoColors
 import com.veljkoni.chessko.ui.theme.DarkColors
 import com.veljkoni.chessko.ui.theme.LightColors
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -79,16 +81,11 @@ class ContrastTest {
         //
         // Task 3 (`LearnView.kt`) dodaje STVARNE potrosace za sva cetiri para u ovoj
         // petlji odjednom: `OpeningExerciseCard`/`MateExerciseCard`/`MatePuzzleCard`
-        // i `PieceExplorer`-ov grid + info panel sede na `DS.surface` (birano bas
-        // zato sto ovde, za razliku od `DS.fill`, ni `success` ni `inkMuted` nisu
-        // sub-AA ni u jednoj temi -- vidi `knownSubAAPairsDoNotGetWorse`, gde su oba
-        // sub-AA SAMO nad `fill`/`ground`). `ink/surface` nosi naslove kartica i
-        // odabranu/neodabranu figuru u pikeru; `inkMuted/surface` nosi hint tekst i
-        // status „u toku"; `success/surface` i `danger/surface` nose status
-        // „reseno"/„pogresan potez" u sve tri kartice -- boja koja NOSI ZNACENJE.
-        // Ove kartice nemaju ni Card ni Surface izmedju sebe i `DS.ground` (isto
-        // stablo kao lekcijski blokovi iznad), pa je `DS.surface` bas ono sto stoji
-        // ISPOD teksta, ne priblizna procena.
+        // i `PieceExplorer`-ov grid + info panel sede na `DS.surface`. `ink/surface`
+        // nosi naslove kartica i odabranu/neodabranu figuru u pikeru;
+        // `inkMuted/surface` nosi hint tekst i status „u toku"; `success/surface` i
+        // `danger/surface` nose status „reseno"/„pogresan potez" u sve tri kartice --
+        // boja koja NOSI ZNACENJE.
         //
         // Faza 8, Task 2 dodaje jos potrosaca `success/surface`, `danger/surface` i
         // `inkMuted/surface` -- status dijalog kraja partije (`MainActivity.kt`),
@@ -130,7 +127,7 @@ class ContrastTest {
 
     /**
      * Dokaz da je `onAccent` NEOPHODAN: fiksna bela pada u tamnoj temi (accent
-     * je tu svetloplav, `#7EA0E8` — vidi CLAUDE.md, Faza 2 changelog: 2,6:1).
+     * je tu svetloplav, `#8FAEF0`; na njemu bela daje 2,22:1).
      * Ako ovaj test ikad prestane da vazi, `onAccent` se sme ukloniti — do tada ne.
      */
     @Test
@@ -140,49 +137,44 @@ class ContrastTest {
             r < 4.5)
     }
 
-    /**
-     * JEDAN PAR JE I DALJE ISPOD AA U SVETLOJ TEMI: `success/fill` (4,184348841952418).
-     * Ima pravog potrosaca samo kao IKONU — kvacicu resenosti u `PuzzleView.kt`
-     * (`Icons.Default.CheckCircle`) — gde je WCAG prag 3:1 (SC 1.4.11), vidi
-     * `puzzleSolvedCheckmarkIsReadableOnDateRow`. Prag ispod (4,5) je za TEKST.
-     *
-     * Do dizajnerskog pregleda (Task 2, spec § 2) ovde je bilo SEST parova. Spec je
-     * promenio dve vrednosti u svetloj temi — `inkMuted` `#6B7280 → #5E6573` i
-     * `warning` `#B07D2B → #865F21` (iOS isto, isti commit) — i preostalih pet je
-     * presao AA; sada ih tvrdi `designReviewTokensLiftFormerSubAAPairsAboveAA` ispod,
-     * na pragu 4,5 umesto pina „ne pogorsava se".
-     *
-     * Prag nosi PUNU preciznost stvarno izmerenu OVIM testom na JVM-u (float32 kanali,
-     * pa nezavisan double racun daje drugaciju vrednost na 8. decimali).
-     * Prag se NE spusta da bi test prosao; tvrdi se da se stanje ne POGORSAVA.
-     */
+    /** Tacne vrednosti iz spec tabele „Vece" — da se dokument i paleta ne raziđu tiho. */
     @Test
-    fun knownSubAAPairsDoNotGetWorse() {
-        check("svetla success/fill", LightColors, { it.success }, { it.fill }, 4.184348841952418)
+    fun tokensMatchTheVeceSpecTable() {
+        fun hex(c: Color) = "#%06X".format(c.toArgb() and 0xFFFFFF)
+        fun tokens(p: ChesskoColors) = listOf(
+            p.ground, p.surface, p.fill, p.line, p.ink, p.inkMuted,
+            p.accent, p.onAccent, p.success, p.warning, p.danger
+        ).map(::hex)
+        assertEquals(
+            listOf("#EDF0F6", "#FFFFFF", "#E1E6F0", "#D6DCE8", "#121A33", "#5E6780",
+                "#2E4A8A", "#FFFFFF", "#28704A", "#865F21", "#B3261E"),
+            tokens(LightColors)
+        )
+        assertEquals(
+            listOf("#0B1022", "#151C34", "#1E2740", "#232C46", "#EEF1F7", "#8B93A7",
+                "#8FAEF0", "#0B1022", "#6FCF97", "#E0B252", "#F2857A"),
+            tokens(DarkColors)
+        )
+        // Traka tabova je iste boje kao ekran.
+        assertEquals(LightColors.ground, LightColors.navBar)
+        assertEquals(DarkColors.ground, DarkColors.navBar)
     }
 
-    /**
-     * Dizajnerski pregled, spec § 2: pet parova koji su do tada bili pinovani kao
-     * sub-AA u svetloj temi (stare vrednosti u zagradi) sada prelaze 4,5:1.
-     * Ocekivano po spec tabeli: inkMuted/ground 5,28 (4,36), inkMuted/fill 4,86 (4,01),
-     * warning/surface 5,72 (3,61), warning/fill 4,75 (3,00), warning/ground 5,16 (3,26).
-     * Uz njih i „bela na warning" (puna oznaka, 5,72) i `inkMuted/surface` (5,86).
-     * Tamna tema je nepromenjena i vec je prelazila prag.
-     */
+    /** Svih sest tekstualnih boja nad sve tri podloge, obe teme. Izuzetaka nema. */
     @Test
-    fun designReviewTokensLiftFormerSubAAPairsAboveAA() {
-        for ((label, p) in listOf("svetla" to LightColors, "tamna" to DarkColors)) {
-            check("$label inkMuted/ground", p, { it.inkMuted }, { it.ground }, 4.5)
-            check("$label inkMuted/fill", p, { it.inkMuted }, { it.fill }, 4.5)
-            check("$label warning/surface", p, { it.warning }, { it.surface }, 4.5)
-            check("$label warning/fill", p, { it.warning }, { it.fill }, 4.5)
-            check("$label warning/ground", p, { it.warning }, { it.ground }, 4.5)
+    fun everyTextColorMeetsAAOnEveryBackground() {
+        for ((theme, p) in listOf("svetla" to LightColors, "tamna" to DarkColors)) {
+            val texts = listOf(
+                "ink" to p.ink, "inkMuted" to p.inkMuted, "accent" to p.accent,
+                "success" to p.success, "warning" to p.warning, "danger" to p.danger
+            )
+            val backgrounds = listOf("ground" to p.ground, "surface" to p.surface, "fill" to p.fill)
+            for ((fgName, fg) in texts) {
+                for ((bgName, bg) in backgrounds) {
+                    checkPair("$theme $fgName/$bgName", fg, bg, 4.5)
+                }
+            }
         }
-        checkPair("svetla bela na warning (puna oznaka)", Color.White, LightColors.warning, 4.5)
-        // Tacne vrednosti iz spec tabele (zaokruzene na dve decimale) — da tabela u
-        // dokumentu i paleta u kodu ne mogu tiho da se raziđu.
-        checkPair("svetla inkMuted/ground ~5,28", LightColors.inkMuted, LightColors.ground, 5.27)
-        checkPair("svetla warning/surface ~5,72", LightColors.warning, LightColors.surface, 5.71)
     }
 
     /**
@@ -191,12 +183,7 @@ class ContrastTest {
      * tint `DS.success`, na podlozi `DS.fill` (cela `DateNavigationRow` ima
      * `.background(DS.fill)`).
      *
-     * `success/fill` u SVETLOJ temi (4,18) je vec pinovan u
-     * `knownSubAAPairsDoNotGetWorse`, ali kao granica za TEKST (prag 4,5, koji
-     * ta vrednost ne dostize). Ikona je graficki objekat — WCAG-ov prag je
-     * 3:1 (SC 1.4.11) — pa 4,18 ovde vise nego dovoljno. TAMNA tema (7,78) do
-     * ovog taska nije imala NIJEDNU tvrdnju ni u jednom testu; test ispod je
-     * prvi koji je meri.
+     * Ikona je graficki objekat — WCAG-ov prag je 3:1 (SC 1.4.11), ne 4,5.
      */
     @Test
     fun puzzleSolvedCheckmarkIsReadableOnDateRow() {
@@ -260,7 +247,7 @@ class ContrastTest {
      *    kojim se nad `fill` sme povuci ivica ili nacrtati kontrola (palac
      *    prekidaca, ivica prekidaca);
      *  - `line` nad `fill` NE prelazi prag i nikad nece, jer su to dve susedne
-     *    vrednosti iste palete (`#DFE3EC` / `#E7EAF1`, odnosno `#232C46` /
+     *    vrednosti iste palete (`#D6DCE8` / `#E1E6F0`, odnosno `#232C46` /
      *    `#1E2740`). Zato se `DS.line` ne sme koristiti kao granica NAD `DS.fill`
      *    — zbog toga je Task 4 ove faze uklonio ivicu sa cetiri kartice u
      *    Podesavanjima (odvajanje sada nosi `surface`/`ground` razlika, vidi
@@ -307,47 +294,11 @@ class ContrastTest {
      * 0.1f)`) preko `DS.ground` (`LessonDetailView`-ov skrol nema Card ni
      * Surface iza sebe — sedi direktno na `DS.ground` iz `MainActivity`-jevog
      * Box-a, linija ~641), i TAJ kompozit je stvarni piksel iza teksta.
-     *
-     * IZMERENO (ne procenjeno), isti `over()`/`contrast()` put kao ostatak fajla,
-     * kompozit = `boja @10%` preko `ground`. Ove cetiri brojke su Faza 9, Task 1
-     * ISPRAVIO na prave — stara verzija ovog pasusa je nosila prosne vrednosti koje
-     * NIKAD nisu bile assertovane nijednim testom (`checkPair`/`check` ispod meri
-     * `ink`/naslov protiv istog kompozita, ne SAM `warning`/`danger` protiv sopstvenog
-     * kompozita), pa je razlika prosla neprimecena dok `ContrastTest.
-     * lessonBoxIconTintOnItsOwnTintMeetsNonTextThreshold` (Faza 9, Task 1) nije prvi
-     * put stvarno assertovala TAJ par i dobila drugaciji broj. Prva vrednost ispod
-     * (svetla warning) je bukvalno pinovana u tom testu; ostale tri su izmerene istom
-     * probom, ali NISU pinovane na tacnu vrednost (samo `>= 3.0`) jer prolaze sa
-     * velikom marginom:
-     *
-     *   warning na warning@10% tintu: 2,9361847662648937 (svetla, STARI `#B07D2B`; od spec § 2 ~4,52)   7,836767547933033 (tamna)
-     *   danger  na danger@10% tintu : 5,045202115823989  (svetla)   6,3852190528998   (tamna)
-     *
-     * Sve cetiri su i dalje GORE od merenja protiv golog `ground`-a ispod (svetla
-     * warning 3,26 -> 2,94, svetla danger 5,89 -> 5,05, tamna warning 9,27 -> 7,84,
-     * tamna danger 7,32 -> 6,39) — providnost dosledno pomera kompozit KA semantickoj
-     * boji, nikad od nje. Test ispod je zato DONJA GRANICA merenja, ne tacna vrednost
-     * stvarnog piksela; gde tacna vrednost i dalje prelazi 4,5 (sve osim svetle
-     * `warning`, vec poznat slucaj ispod) marza je dovoljna da razlika ne menja ishod.
-     *
-     * `danger/surface` (oba testa u `textOnBackgroundsMeetsAA`) NIJE isti par
-     * kao `danger/ground` ovde — ne preklapa se, samo je slucajno vec
-     * pokriven drugom podlogom pre ovog taska.
-     *
-     * `warning/ground` u SVETLOJ temi pada ispod 4,5 (3,26 protiv golog
-     * `ground`-a, 2,94 protiv stvarnog kompozita) — ista klasa ogranicenja kao
-     * `warning/surface` (vec u `knownSubAAPairsDoNotGetWorse` ispod), pa ide
-     * tamo umesto ovde. Prag se ne pomera; vidi „Poznata ogranicenja" u
-     * CLAUDE.md.
      */
     @Test
     fun lessonBoxStylesMeetAA() {
-        // Faza 8, Task 3 dodaje jos potrosaca za `tamna warning/ground`: isti
-        // tri `Icons.Default.Warning` iz `knownSubAAPairsDoNotGetWorse` (svetla
-        // varijanta) imaju istu podlogu u OBE teme — samo je tamna vrednost
-        // (9,27) vec bila iznad AA praga, pa je ovaj test (ne onaj) njeno mesto.
+        // `warning/ground` nose i tri `Icons.Default.Warning` upozorenja (Faza 8).
         check("tamna warning/ground", DarkColors, { it.warning }, { it.ground }, 4.5)
-        // Od spec § 2 (`warning` svetle `#865F21`) i svetla varijanta prelazi AA (5,16).
         check("svetla warning/ground", LightColors, { it.warning }, { it.ground }, 4.5)
         // `danger/ground` (svetla i tamna) dobija stvarnog potrosaca u Fazi 8,
         // Task 3: `Icons.Default.Flag` ("Predaj partiju") u `StepGameView.kt`
@@ -357,15 +308,8 @@ class ContrastTest {
         check("svetla danger/ground", LightColors, { it.danger }, { it.ground }, 4.5)
         check("tamna danger/ground", DarkColors, { it.danger }, { it.ground }, 4.5)
 
-        // TELO kutije, dodato u talasu ispravki pred spajanje. Tvrdnje iznad mere samo
-        // NASLOV (obojen bojom stila); telo nosi ceo tekst i nijedan test ga do sada
-        // nije merio — a bas ono je bilo pogresno: prvi prelaz je zateceni `White@0,85`
-        // preslikao na `inkMuted`, pa je u svetloj temi palo na 3,72–3,94 nad sopstvenim
-        // tintom, ispod AA. Sada je `DS.ink` (`LearnView.LBox`), sto nad sva tri tinta
-        // daje 13,40–14,19 u svetloj i 13,67–14,06 u tamnoj temi.
-        //
-        // Ovde se meri STVARAN kompozit (`boja@10%` preko `ground`), ne priblizenje nad
-        // golim `ground`-om — kutija svoju podlogu sama crta.
+        // TELO i naslov kutije su `DS.ink` (`LearnView.LBox`). Meri se STVARAN kompozit
+        // (`boja@10%` preko podloge kutije), ne priblizenje nad golom podlogom.
         for ((label, p) in listOf("svetla" to LightColors, "tamna" to DarkColors)) {
             for ((styleName, styleColor) in listOf(
                 "INFO/null" to p.accent, "RULE" to p.warning, "WARNING" to p.danger
@@ -411,8 +355,8 @@ class ContrastTest {
         // `Icons.Default.Info` dugmeta (sedi direktno na traci, bez kruga iza sebe).
         checkPair("DarkColors.ink na traci", DarkColors.ink, bar, 4.5)
         checkPair("akcent trake na traci", ClockBarAccent, bar, 4.5)
-        // Cip vremenske kontrole crta akcent na SOPSTVENOM tintu preko trake. Na @15%
-        // je to 4,339 — ispod AA; na @12% (iOS vrednost) 4,583.
+        // Cip vremenske kontrole crta akcent na SOPSTVENOM tintu preko trake i
+        // zato ostaje @12% (iOS vrednost), 5,23.
         // Faza 8, Task 1: isti par je i tint `⏱️` -> `Icons.Default.Timer` ikone u
         // istom cipu (crta se u istoj boji kao tekst do sebe).
         checkPair("akcent trake na sopstvenom @12%% cipu",
@@ -466,7 +410,7 @@ class ContrastTest {
      * `Pause`). Krug je `ClockBarAccent` (= `DarkColors.accent`, FIKSNO — ne
      * `DS.accent`, koji bi ovde bio pogresan jer krug ne prati temu). Tint je zato
      * `DarkColors.onAccent`, ne adaptivni `DS.onAccent`: ta dva se ovde slucajno
-     * poklapaju brojcano (oba `#161A22`), ali `DS.onAccent` bi bio POGRESAN IZBOR —
+     * poklapaju brojcano (oba `#0B1022`), ali `DS.onAccent` bi bio POGRESAN IZBOR —
      * prati `DS.accent`, koji se menja sa temom, dok se krug ovde NE menja.
      */
     @Test
@@ -505,7 +449,7 @@ class ContrastTest {
     /**
      * Faza 6d-2, Task 4, Deo A. Cetiri kartice u Podesavanjima (jezik, statistika,
      * tezina, o aplikaciji) su izgubile `.border(1.dp, DS.line, ...)` — nijedan par u
-     * paleti ne daje vidljivu ivicu (`line/fill` 1,067, `line/surface` 1,285, oba
+     * paleti ne daje vidljivu ivicu (`line/fill` 1,10, `line/surface` 1,38, oba
      * daleko ispod WCAG-ovog ne-tekstualnog praga 3:1). Odvajanje od `DS.ground`
      * sada nosi ISKLJUCIVO `surface`/`ground` razlika u boji — isto sto iOS dobija
      * besplatno od nativne grouped liste.
@@ -530,8 +474,8 @@ class ContrastTest {
      * `LPieceValueTable`, isto direktno na `DS.ground`) i `LearnView.kt:482`
      * (naslov info panela u `PieceExplorer`-u, na `DS.surface`).
      *
-     * Bezbedno je izmereno pre ove tvrdnje (nije popravka): 8,53/6,43 (surface),
-     * 7,69/7,03 (ground) — sve daleko iznad AA praga 4,5. Test svejedno postoji da
+     * Bezbedno je izmereno pre ove tvrdnje (nije popravka): 8,53/7,60 (surface),
+     * 7,47/8,53 (ground) — sve daleko iznad AA praga 4,5. Test svejedno postoji da
      * moze da PADNE ako se `accent` ikad promeni.
      */
     @Test
@@ -556,23 +500,6 @@ class ContrastTest {
      * Ikona sedi na ISTOM kompozitu kao naslov i telo (`color.copy(alpha=0.1f)`
      * preko `DS.ground` — `LessonDetailView`-ov skrol nema Card ni Surface iza
      * sebe), ali je graficki objekat: WCAG prag je 3:1 (SC 1.4.11), ne 4,5.
-     *
-     * IZMERENO OVIM testom (isti `over`/`contrast` put kao ostatak fajla, ne
-     * procenjeno): `RULE` (warning) u SVETLOJ temi je padao NA 2,9361847662648937 —
-     * [ISTORIJA: od dizajnerskog pregleda (spec § 2, `warning` `#865F21`) par prelazi
-     * 3:1, pa je pin zamenjen pragom 3,0; tekst ispod opisuje stanje pre toga] —
-     * ispod 3:1, ista klasa granicnog slucaja kao `warning/surface` i
-     * `warning/ground` vec pinovani u `knownSubAAPairsDoNotGetWorse`. Doc-komentar
-     * iznad `lessonBoxStylesMeetAA` je do ovog testa nosio drugaciju prozu
-     * vrednost za ISTI par ("2,941624") — nikad assertovanu nijednim testom, pa
-     * je greska prosla neprimecena. OVAJ test je prvi koji tu tvrdnju stvarno
-     * assertuje; doc-komentar iznad je ispravljen na ovu, merodavnu vrednost u
-     * istom commit-u. Prag se ne podize da bi test prosao — tvrdi se da se NE
-     * POGORSAVA, isti obrazac kao
-     * `knownSubAAPairsDoNotGetWorse`. Popravka bi znacila razlaz sa iOS
-     * paletom, koja ima ISTI par (`DS.warning` na `DS.warning.opacity(0.1)`).
-     * Sva ostala cetiri clana (INFO/WARNING u obe teme, RULE u tamnoj) prelaze
-     * 3:1 sa velikom marginom.
      */
     @Test
     fun lessonBoxIconTintOnItsOwnTintMeetsNonTextThreshold() {
@@ -585,16 +512,13 @@ class ContrastTest {
         }
         checkPair("tamna LBox ikona (RULE) na warning@10%% tintu",
             DarkColors.warning, over(DarkColors.warning, 0.1f, DarkColors.surface), 3.0)
-        // Svetla RULE: do dizajnerskog pregleda PINOVANO ispod praga (2,936). Spec § 2
-        // menja `warning` svetle teme na `#865F21`, pa par prelazi 3:1 (~4,52 nad
-        // ground-tintom; nova kutija nad `surface` iz § 9 daje ~4,99).
         checkPair("svetla LBox ikona (RULE) na warning@10%% tintu",
             LightColors.warning, over(LightColors.warning, 0.1f, LightColors.surface), 3.0)
-        // Spec § 2 navodi „ikona u kutiji pravila 4,99 / 7,05" — tacno ova dva para
-        // (nova kutija nad `surface`); prag 4,9 / 7,0 hvata svako pogorsanje.
-        checkPair("svetla RULE ikona (spec § 2: 4,99)",
+        // „Ikona u kutiji pravila": 4,99 / 7,13 (kutija nad `surface`); prag 4,9 / 7,0
+        // hvata svako pogorsanje.
+        checkPair("svetla RULE ikona (4,99)",
             LightColors.warning, over(LightColors.warning, 0.1f, LightColors.surface), 4.9)
-        checkPair("tamna RULE ikona (spec § 2: 7,05)",
+        checkPair("tamna RULE ikona (7,13)",
             DarkColors.warning, over(DarkColors.warning, 0.1f, DarkColors.surface), 7.0)
     }
 

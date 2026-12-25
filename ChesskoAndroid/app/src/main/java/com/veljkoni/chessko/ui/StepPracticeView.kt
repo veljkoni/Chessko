@@ -118,7 +118,7 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                         BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
                     }
                     val activeStyle = remember(settings.pieceStyle) {
-                        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.CLASSIC
+                        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
                     }
                     val board: @Composable () -> Unit = {
                         BoardView(

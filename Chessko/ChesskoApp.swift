@@ -24,13 +24,13 @@ struct ChesskoApp: App {
         // Serif za naslove i cifre sata, pre prvog ekrana.
         FontRegistry.registerAll()
 
-        // Neizabran tab: obris u `inkMuted` (5,86 / 5,62 na navBar), spec § 10.
+        // Neizabran tab: obris u `inkMuted`, spec § 10.
         // Izabran ide kroz `.tint(DS.accent)` u `ContentView`. Staklena traka
         // ostaje (§ 4). Proxy izgleda se postavlja jednom, pri pokretanju
         // aplikacije, pre nego sto nastane prvi `UITabBar`.
         UITabBar.appearance().unselectedItemTintColor = UIColor(DS.inkMuted)
 
-        // Obrisane teme/stilovi (spec § 11/§ 12) → `classic`, pre prvog ekrana koji čita
+        // Obrisane teme/stilovi (spec § 11/§ 12), pre prvog ekrana koji čita
         // `@AppStorage("boardTheme")`/`("pieceStyle")`.
         GameViewModel.migrateRemovedAppearance()
     }

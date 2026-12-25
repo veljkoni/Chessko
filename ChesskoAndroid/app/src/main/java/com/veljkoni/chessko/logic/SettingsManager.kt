@@ -33,8 +33,9 @@ class SettingsManager private constructor(context: Context) {
         private set
     var colorScheme by mutableStateOf(prefs.getString("colorScheme", "system") ?: "system")
         private set
-    // Obrisana tema/stil (spec § 11/§ 12) ili nepoznata vrednost → `classic`, i prepisuje se u
-    // prefs (vidi `init` ispod), da mreža u Podešavanjima pokaže izabranu pločicu.
+    // Obrisana tema (spec § 11/§ 12) ili nepoznata vrednost → `classic` i prepisuje se u prefs
+    // (vidi `init` ispod), da mreža u Podešavanjima pokaže izabranu pločicu. Obrisan stil se
+    // iz prefs briše i važi `PieceStyle.defaultStyle`.
     var boardTheme by mutableStateOf(BoardTheme.sanitizedRaw(prefs.getString("boardTheme", "classic")))
         private set
     var showCoordinates by mutableStateOf(prefs.getBoolean("showCoordinates", true))
@@ -45,7 +46,7 @@ class SettingsManager private constructor(context: Context) {
         private set
     var autoPromoteToQueen by mutableStateOf(prefs.getBoolean("autoPromoteToQueen", false))
         private set
-    var pieceStyle by mutableStateOf(PieceStyle.sanitizedRaw(prefs.getString("pieceStyle", "classic")))
+    var pieceStyle by mutableStateOf(PieceStyle.sanitizedRaw(prefs.getString("pieceStyle", null)))
         private set
     var rotateBoardInLocalPlay by mutableStateOf(prefs.getBoolean("rotateBoardInLocalPlay", true))
         private set
@@ -61,14 +62,15 @@ class SettingsManager private constructor(context: Context) {
         private set
 
     init {
-        // Prepisuje obrisanu temu/stil u prefs jednom (idempotentno; bez upisa kad je vrednost ispravna).
+        // Jednom (idempotentno): obrisana tema se prepisuje, obrisan stil se BRISE — upisan
+        // podrazumevani stil bi posle izgledao kao korisnikov izbor.
         val edit = prefs.edit()
         var changed = false
         if (prefs.contains("boardTheme") && prefs.getString("boardTheme", null) != boardTheme) {
             edit.putString("boardTheme", boardTheme); changed = true
         }
         if (prefs.contains("pieceStyle") && prefs.getString("pieceStyle", null) != pieceStyle) {
-            edit.putString("pieceStyle", pieceStyle); changed = true
+            edit.remove("pieceStyle"); changed = true
         }
         if (changed) edit.apply()
     }

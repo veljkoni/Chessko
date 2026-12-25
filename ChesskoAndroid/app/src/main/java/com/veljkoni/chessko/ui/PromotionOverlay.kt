@@ -67,7 +67,7 @@ fun PromotionOverlay(viewModel: GameViewModel) {
     val context = LocalContext.current
     val settings = remember { SettingsManager.getInstance(context) }
     val activeStyle = remember(settings.pieceStyle) {
-        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.CLASSIC
+        PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
     }
 
     // Boja pesaka koji se promoviše: potez jos nije primenjen (showPromotion

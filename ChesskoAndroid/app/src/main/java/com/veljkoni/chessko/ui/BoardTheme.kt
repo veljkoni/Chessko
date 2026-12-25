@@ -10,15 +10,27 @@ import androidx.compose.ui.graphics.Color
 enum class BoardTheme(
     val rawValue: String,
     val label: String,
-    val lightColor: Color,
-    val darkColor: Color
+    private val light: Color,
+    private val dark: Color,
+    /** Polja u tamnoj temi aplikacije; razlikuju se samo kod Klasicne. */
+    private val lightInDarkTheme: Color = light,
+    private val darkInDarkTheme: Color = dark
 ) {
-    CLASSIC("classic", "Klasična", Color(0xFFE9EBDE), Color(0xFF8592AF)),
+    CLASSIC(
+        "classic", "Klasična", Color(0xFFE4E9F3), Color(0xFF7E8FB8),
+        lightInDarkTheme = Color(0xFFB9C3DB), darkInDarkTheme = Color(0xFF5A6C9A)
+    ),
     FOREST("forest", "Šumska", Color(0xFFECECD7), Color(0xFF739552)),
     WOOD("wood", "Drvo", Color(0xFFF0D9B5), Color(0xFFB58863)),
     CHARCOAL("charcoal", "Ugalj", Color(0xFFE8E8E8), Color(0xFF646464)),
     SAGE("sage", "Žalfija", Color(0xFFE7EAE5), Color(0xFF87927F)),
     CLAY("clay", "Glina", Color(0xFFEEEAE8), Color(0xFF9A8A87));
+
+    /** Boja svetlog polja; `isDark` = tamna tema aplikacije. */
+    fun lightColor(isDark: Boolean): Color = if (isDark) lightInDarkTheme else light
+
+    /** Boja tamnog polja; `isDark` = tamna tema aplikacije. */
+    fun darkColor(isDark: Boolean): Color = if (isDark) darkInDarkTheme else dark
 
     companion object {
         /**

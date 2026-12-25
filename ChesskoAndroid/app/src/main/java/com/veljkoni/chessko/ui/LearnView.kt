@@ -1,5 +1,6 @@
 package com.veljkoni.chessko.ui
 
+import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.logic.loc
 import com.veljkoni.chessko.logic.locF
 
@@ -316,7 +317,7 @@ class MateExerciseState(
  * Kutija (pravilo, upozorenje, info, citat) — spec § 9: boja kutije 10 % preko
  * `surface` (ne preko `ground`), `Radius.m`, BEZ ivice; naslov `Type.body` bold
  * `ink` (bio 12 u boji kutije), ikona u boji kutije (pravilo: `warning`
- * 4,99 / 7,05), telo `ink`.
+ * 4,99 / 7,13), telo `ink`.
  *
  * Tekst sa „ · " razdvojenim uslovima (kutija „Uslovi za rokadu", svih 8 jezika)
  * crta se kao lista sa tackama — spec § 9 „Uslovi (rokada) kao lista sa tackama".
@@ -361,7 +362,7 @@ fun LPara(text: String) {
     Text(
         // Podebljanje iz JSON-a (`**ovako**`) — vidi `mdBold` u LessonRenderer.kt.
         text = mdBold(text),
-        // Telo lekcije (spec § 9): `Type.body` 15, prored 1,5, `ink` (15,72 / 16,15).
+        // Telo lekcije (spec § 9): `Type.body` 15, prored 1,5, `ink` (15,06 / 16,70).
         color = DS.ink,
         style = LessonBodyStyle,
         modifier = Modifier.fillMaxWidth()
@@ -390,7 +391,7 @@ fun LBullet(icon: LessonGlyph, title: String, text: String, color: Color) {
 
 /**
  * Naslov sekcije (spec § 9): serif `Type.section` `ink` + ikona/glif `inkMuted`
- * (5,28 / 5,94). NIJE `accent` — u akcentu su naslovi izgledali kao linkovi.
+ * (4,93 / 6,14). NIJE `accent` — u akcentu su naslovi izgledali kao linkovi.
  */
 @Composable
 fun LSectionHeader(icon: LessonGlyph, title: String) {
@@ -430,10 +431,25 @@ fun LNumberedRule(number: Int, title: String, text: String) {
 // Istrazivac figura: birac figura + sandbox tabla + info kartica + scenario
 // dugmad (rokada/en passant/promocija).
 //
-// Spec § 9 „Cipovi figura": izabrani `accent` + `onAccent` (8,53 / 6,71), ostali
-// `fill` + `ink` (14,47 / 13,08). Kartica cipova je obicna kartica (`surface` +
+// Spec § 9 „Cipovi figura": izabrani `accent` + `onAccent` (8,53 / 8,53), ostali
+// `fill` + `ink` (13,74 / 13,08). Kartica cipova je obicna kartica (`surface` +
 // `line`) sa `Space.m` unutra — ranije `LazyVerticalGrid` sa zakucanom visinom
 // 110 dp, koja je ostavljala prazno dno.
+// Lekcijska tabla i figure prate korisnikova podesavanja, kao na iOS-u (`BoardView` tamo
+// sam cita `boardTheme`/`pieceStyle`). Prevlacenjem se ne menjaju (`allowsStyleSwipe = false`).
+
+@Composable
+internal fun lessonBoardTheme(): BoardTheme {
+    val settings = SettingsManager.getInstance(LocalContext.current)
+    return BoardTheme.values().find { it.rawValue == settings.boardTheme } ?: BoardTheme.CLASSIC
+}
+
+@Composable
+internal fun lessonPieceStyle(): PieceStyle {
+    val settings = SettingsManager.getInstance(LocalContext.current)
+    return PieceStyle.values().find { it.rawValue == settings.pieceStyle } ?: PieceStyle.defaultStyle
+}
+
 @Composable
 fun PieceExplorer(viewModel: LearnViewModel) {
     val piecesList = listOf(PieceType.PAWN, PieceType.KNIGHT, PieceType.BISHOP, PieceType.ROOK, PieceType.QUEEN, PieceType.KING)
@@ -458,7 +474,7 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            val pieceAsset = getAssetName(ChessPiece(piece, PieceColor.WHITE), PieceStyle.CLASSIC)
+                            val pieceAsset = getAssetName(ChessPiece(piece, PieceColor.WHITE), lessonPieceStyle())
                             AsyncImage(
                                 model = "file:///android_asset/pieces/$pieceAsset.svg",
                                 contentDescription = null,
@@ -481,8 +497,8 @@ fun PieceExplorer(viewModel: LearnViewModel) {
                 selectedPosition = viewModel.selectedPosition,
                 legalMoves = viewModel.legalMoves,
                 lastMove = null,
-                boardTheme = BoardTheme.CLASSIC,
-                pieceStyle = PieceStyle.CLASSIC,
+                boardTheme = lessonBoardTheme(),
+                pieceStyle = lessonPieceStyle(),
                 // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
@@ -672,8 +688,8 @@ fun OpeningExerciseCard(line: OpeningLine) {
                 selectedPosition = state.selectedPosition,
                 legalMoves = state.legalMovesForSelected,
                 lastMove = state.lastMove,
-                boardTheme = BoardTheme.CLASSIC,
-                pieceStyle = PieceStyle.CLASSIC,
+                boardTheme = lessonBoardTheme(),
+                pieceStyle = lessonPieceStyle(),
                 // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
@@ -728,8 +744,8 @@ fun MateExerciseCard(
                 selectedPosition = state.selectedPosition,
                 legalMoves = state.legalMovesForSelected,
                 lastMove = state.lastMove,
-                boardTheme = BoardTheme.CLASSIC,
-                pieceStyle = PieceStyle.CLASSIC,
+                boardTheme = lessonBoardTheme(),
+                pieceStyle = lessonPieceStyle(),
                 // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,
@@ -806,8 +822,8 @@ fun MatePuzzleCard(
                 selectedPosition = state.selectedPosition,
                 legalMoves = state.legalMovesForSelected,
                 lastMove = state.lastMove,
-                boardTheme = BoardTheme.CLASSIC,
-                pieceStyle = PieceStyle.CLASSIC,
+                boardTheme = lessonBoardTheme(),
+                pieceStyle = lessonPieceStyle(),
                 // Lekcijska tabla ne menja globalno podešavanje — isti izuzetak i
                 // istih pet mesta kao iOS (`allowsStyleSwipe: false`).
                 allowsStyleSwipe = false,

@@ -25,18 +25,19 @@ enum DS {
 
     // MARK: Boje
 
-    static let accent   = Color.adaptive(light: "#2E4A8A", dark: "#7EA0E8")
-    static let ground   = Color.adaptive(light: "#F2F3F7", dark: "#0E1428")
-    static let surface  = Color.adaptive(light: "#FFFFFF", dark: "#161D33")
-    static let navBar   = Color.adaptive(light: "#FFFFFF", dark: "#131A2E")
-    static let fill     = Color.adaptive(light: "#E7EAF1", dark: "#1E2740")
-    static let line     = Color.adaptive(light: "#DFE3EC", dark: "#232C46")
-    static let ink      = Color.adaptive(light: "#161A22", dark: "#EEF1F7")
-    static let inkMuted = Color.adaptive(light: "#5E6573", dark: "#8B93A7")
+    static let accent   = Color.adaptive(light: "#2E4A8A", dark: "#8FAEF0")
+    static let ground   = Color.adaptive(light: "#EDF0F6", dark: "#0B1022")
+    static let surface  = Color.adaptive(light: "#FFFFFF", dark: "#151C34")
+    /// Traka tabova i navigacija su iste boje kao ekran.
+    static let navBar   = ground
+    static let fill     = Color.adaptive(light: "#E1E6F0", dark: "#1E2740")
+    static let line     = Color.adaptive(light: "#D6DCE8", dark: "#232C46")
+    static let ink      = Color.adaptive(light: "#121A33", dark: "#EEF1F7")
+    static let inkMuted = Color.adaptive(light: "#5E6780", dark: "#8B93A7")
 
     /// Semantičke boje — nose značenje, nisu ukras. Ostaju u boji i u
     /// dizajnu koji je inače neutralan.
-    static let success = Color.adaptive(light: "#2F7D4F", dark: "#6FCF97")
+    static let success = Color.adaptive(light: "#28704A", dark: "#6FCF97")
     static let warning = Color.adaptive(light: "#865F21", dark: "#E0B252")
     static let danger  = Color.adaptive(light: "#B3261E", dark: "#F2857A")
 
@@ -49,14 +50,13 @@ enum DS {
     /// Za površine koje same ne prate temu: beli taster na scrim-u, čip u boji
     /// upozorenja, i slično — tamo `DS.ink` ne valja jer bi u tamnoj temi
     /// postao skoro beo na svetloj podlozi. Vrednost je svetla varijanta `ink`-a.
-    static let inkFixed = Color(hex: "#161A22")
+    static let inkFixed = Color(hex: "#121A33")
 
     /// Tekst i ikone NA `DS.accent` podlozi. MORA da bude adaptivan, za razliku
     /// od `onScrim`-a: `accent` menja svetlinu izmedju tema (taman `#2E4A8A` u
-    /// svetloj, svetao `#7EA0E8` u tamnoj), pa nijedna fiksna boja teksta ne
-    /// radi u obe. Bela na tamnoj varijanti daje 8.5:1, ali na svetloj samo
-    /// 2.6:1 — ispod AA. Tamno mastilo na svetloj varijanti daje 6.7:1.
-    static let onAccent = Color.adaptive(light: "#FFFFFF", dark: "#161A22")
+    /// svetloj, svetao `#8FAEF0` u tamnoj), pa nijedna fiksna boja teksta ne
+    /// radi u obe — bela na svetlom akcentu pada ispod AA.
+    static let onAccent = Color.adaptive(light: "#FFFFFF", dark: "#0B1022")
 
     // MARK: Razmaci
 
@@ -198,7 +198,7 @@ extension Font {
 
 extension View {
     /// Kartica = `DS.surface` + ivica 1 pt `DS.line`, u obe teme (spec § 3).
-    /// `line` nad `ground` je 1,16 / 1,32 — ivica je dekorativna; kartica se
+    /// `line` nad `ground` je 1,21 / 1,37 — ivica je dekorativna; kartica se
     /// prepoznaje po sadržaju. `DS.fill` NIJE kartica.
     func dsCard(radius: CGFloat = DS.Radius.m) -> some View {
         self

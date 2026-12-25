@@ -29,7 +29,8 @@ enum BoardTheme: String, CaseIterable, Identifiable, Sendable {
 
     var lightSquareColor: Color {
         switch self {
-        case .classic:  return Color(hex: "#e9ebde")
+        // Jedina tema koja prati svetlu/tamnu temu; ostale su iste u obe.
+        case .classic:  return Color.adaptive(light: "#E4E9F3", dark: "#B9C3DB")
         case .forest:   return Color(hex: "#ececd7")
         case .wood:     return Color(hex: "#f0d9b5")
         case .charcoal: return Color(hex: "#e8e8e8")
@@ -40,7 +41,7 @@ enum BoardTheme: String, CaseIterable, Identifiable, Sendable {
 
     var darkSquareColor: Color {
         switch self {
-        case .classic:  return Color(hex: "#8592af")
+        case .classic:  return Color.adaptive(light: "#7E8FB8", dark: "#5A6C9A")
         case .forest:   return Color(hex: "#739552")
         case .wood:     return Color(hex: "#b58863")
         case .charcoal: return Color(hex: "#646464")
@@ -78,7 +79,7 @@ struct SettingsSheet: View {
     @AppStorage("showLastMoveHighlight") private var showLastMoveHighlight: Bool   = true
     @AppStorage("showLegalMoves")        private var showLegalMoves:        Bool   = true
     @AppStorage("autoPromoteToQueen")    private var autoPromoteToQueen:    Bool   = false
-    @AppStorage("pieceStyle")            private var pieceStyle:            String = "classic"
+    @AppStorage("pieceStyle")            private var pieceStyle:            String = PieceStyle.defaultStyle.rawValue
     @AppStorage("rotateBoardInLocalPlay") private var rotateBoardInLocalPlay: Bool   = true
     @AppStorage("swipeToChangeBoardTheme") private var swipeToChangeBoardTheme: Bool = true
     @AppStorage("swipeToChangePieceStyle") private var swipeToChangePieceStyle: Bool = true

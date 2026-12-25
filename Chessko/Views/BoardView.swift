@@ -22,7 +22,7 @@ struct BoardView: View {
     let onTap: (Position) -> Void
 
     @AppStorage("boardTheme") private var boardTheme: String = "classic"
-    @AppStorage("pieceStyle") private var pieceStyle: String = "classic"
+    @AppStorage("pieceStyle") private var pieceStyle: String = PieceStyle.defaultStyle.rawValue
     @AppStorage("swipeToChangeBoardTheme") private var swipeToChangeBoardTheme: Bool = true
     @AppStorage("swipeToChangePieceStyle") private var swipeToChangePieceStyle: Bool = true
 
@@ -172,7 +172,7 @@ struct BoardView: View {
 
     private func cyclePieceStyle(forward: Bool) {
         let allStyles = PieceStyle.allCases
-        let currentStyle = PieceStyle(rawValue: pieceStyle) ?? .classic
+        let currentStyle = PieceStyle(rawValue: pieceStyle) ?? .defaultStyle
         guard let currentIndex = allStyles.firstIndex(of: currentStyle) else { return }
         
         let nextIndex: Int
