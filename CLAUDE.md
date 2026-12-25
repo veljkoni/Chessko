@@ -4028,7 +4028,7 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   27.3; podešavanja projekta dopunjena vrednostima iz Xcode-ovog šablona (`LastUpgradeCheck` 2730). Da li Xcode još nudi
   „Update to recommended settings" nije provereno (vidi se samo u njegovom prozoru).
 
-- **2026-12-26** — Grana `v2/poznate-partije` (nije spojena ni poslata): „Poznate partije", 12 partija i 80 pitanja, vidi odeljak.
+- **2026-12-26** — Grana `v2/poznate-partije` (istog dana spojena u `main` i poslata na GitHub, nije objavljena u prodavnicama): „Poznate partije", 12 partija i 80 pitanja, vidi odeljak.
   `swift test` 256 (249 + 7 Perft, dva prolaza), Android JVM 296, instrumentisani 83, 0 padova. Prošetano dodirom na iPhone
   i iPad simulatoru i Android emulatoru (telefon, 720×1280 sa tekstom 1,3; tablet samo do prvog pitanja). Nije provereno:
   pravi telefoni, čitači ekrana, prevodi kod izvornih govornika.
