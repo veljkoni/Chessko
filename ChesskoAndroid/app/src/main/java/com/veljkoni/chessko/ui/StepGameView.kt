@@ -3,16 +3,9 @@ package com.veljkoni.chessko.ui
 import com.veljkoni.chessko.ui.theme.DialogShape
 import com.veljkoni.chessko.ui.theme.ButtonShape
 import android.app.Application
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
@@ -30,10 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.GameDifficulty
 import com.veljkoni.chessko.logic.ProgressStore
@@ -132,14 +128,25 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
     val isTablet = isTabletWindow()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
-        val side = stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
-        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
-        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
-        val bleed = !isTablet && !isLandscape
-        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
+        // Tabla se smanjuje samo koliko mora da dugme u podnozju stane bez
+        // skrolovanja. Telefon u pejzazu zadrzava rezervu po visini.
+        val blockHeights = remember { mutableStateMapOf<String, Int>() }
+        val measuredBlocks = with(LocalDensity.current) { blockHeights.values.sum().toDp() }
+        fun Modifier.measured(block: String) = onSizeChanged { blockHeights[block] = it.height }
+        val layout = BoardSizing.portrait(
+            maxWidth.value, maxHeight.value, isTablet,
+            regular = BoardSizing.StepGameChrome.REGULAR,
+            tight = BoardSizing.StepGameChrome.TIGHT,
+            measuredBlocks = measuredBlocks.value,
+            enlargedText = LocalDensity.current.fontScale > 1f
+        )
+        val gap = layout.chrome.gap.dp
+        val side = if (isLandscape) stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape) else layout.side.dp
         val fullBleed = side >= maxWidth - 0.5.dp
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = if (bleed) 0.dp else DS.Space.l)) {
-            Box(modifier = childPad) { StepHeader(title = loc("Partija"), onClose = onClose) {
+        val columnWidth = if (isTablet || isLandscape) side else maxWidth
+        val margin = if (isTablet || isLandscape) 0.dp else 20.dp
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) { StepHeader(title = loc("Partija"), onClose = onClose) {
                 IconButton(
                     onClick = { viewModel.undo() },
                     enabled = viewModel.canUndo,
@@ -150,21 +157,12 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                         disabledContentColor = DS.inkMuted
                     )
                 ) {
-                    // Ikona stoji SAMA, pa dobija opis. `AutoMirrored` zbog RTL-a.
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Undo,
-                        contentDescription = loc("Vrati potez"),
-                        modifier = Modifier.size(22.dp)
-                    )
+                    // Ikona stoji SAMA, pa dobija opis.
+                    DSIcon("vrati", size = 22.dp, contentDescription = loc("Vrati potez"))
                 }
                 if (viewModel.canResign) {
                     IconButton(onClick = { showResignConfirm = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Flag,
-                            contentDescription = loc("Predaj partiju"),
-                            tint = DS.danger,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        DSIcon("predaj", size = 22.dp, tint = DS.danger, contentDescription = loc("Predaj partiju"))
                     }
                 }
             } }
@@ -218,29 +216,28 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
                     }
                 }
             } else {
-                // spec § 7: sadrzaj od vrha, iste komponente kao Igra — red
-                // protivnika („Računar · Početnik"), tabla, red igraca („Na potezu"
-                // umesto posebnog reda „Tvoj potez"), pa napomena. § 13: kolona
-                // siroka kao tabla, centrirana.
+                // Iste komponente kao Igra: protivnik, tabla, ti, pa podnozje.
                 Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(top = DS.Space.l, bottom = DS.Space.l),
+                        .padding(vertical = gap),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Column(
-                        modifier = Modifier
-                            .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
-                            .fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(DS.Space.m),
+                        modifier = Modifier.width(columnWidth),
+                        verticalArrangement = Arrangement.spacedBy(gap),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(modifier = childPad) { StepOpponentCard(viewModel, activeStyle) }
+                        Box(modifier = Modifier.padding(horizontal = margin).measured("opponent")) {
+                            StepOpponentCard(viewModel, activeStyle)
+                        }
                         board()
-                        Box(modifier = childPad) { StepPlayerCard(viewModel, activeStyle) }
-                        Box(modifier = childPad) { footer() }
+                        Box(modifier = Modifier.padding(horizontal = margin).measured("player")) {
+                            StepPlayerCard(viewModel, activeStyle)
+                        }
+                        Box(modifier = Modifier.padding(horizontal = margin).measured("footer")) { footer() }
                     }
                 }
             }
@@ -334,6 +331,7 @@ private fun StepPlayerCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     )
 }
 
+/** Podnozje iste visine pre i posle kraja, da tabla ne skoci. */
 @Composable
 private fun StepGameFooter(
     viewModel: GameViewModel,
@@ -341,36 +339,39 @@ private fun StepGameFooter(
     onClose: () -> Unit,
     onAnalyze: () -> Unit
 ) {
-    if (isGameOver) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+    Column(
+        modifier = Modifier.fillMaxWidth().heightIn(min = BoardSizing.StepGameChrome.FOOTER_HEIGHT.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DS.Space.s)
+    ) {
+        if (isGameOver) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(DS.success))
-                Text(text = loc("Korak je završen"), color = DS.ink, fontWeight = FontWeight.SemiBold)
+                DSIcon("kvacica", size = 18.dp, tint = DS.success)
+                Text(text = loc("Korak je završen"), color = DS.ink, style = Type.footnote, fontWeight = FontWeight.SemiBold)
             }
-            // Korak je vec upisan kao zavrsen (vidi komentar na mestu poziva) --
-            // ovo dugme je cisto dodatna informacija, ne uslov za nastavak Puta.
-            AnalysisButton(viewModel = viewModel, onClick = onAnalyze)
-            Button(
-                shape = ButtonShape,
-                onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = DS.accent, contentColor = DS.onAccent)
-            ) {
-                Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Korak je vec upisan kao zavrsen (vidi komentar na mestu poziva) --
+                // analiza je dodatna informacija, ne uslov za nastavak Puta.
+                AnalysisButton(viewModel = viewModel, onClick = onAnalyze, modifier = Modifier.weight(1f))
+                Button(
+                    shape = ButtonShape,
+                    onClick = onClose,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    colors = dsPrimaryButtonColors()
+                ) {
+                    Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+                }
             }
+        } else {
+            // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
+            // POBEDI odustao bi od izgubljene partije umesto da je odigra.
+            Text(
+                text = loc("Korak se završava kad partija dođe do kraja."),
+                color = DS.inkMuted,
+                style = Type.caption,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
-    } else {
-        Text(
-            text = loc("Korak se završava kad partija dođe do kraja."),
-            color = DS.inkMuted,
-            // iOS: `.dsCaption` (`Chessko/Views/StepGameView.swift:290`).
-            style = Type.caption,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }

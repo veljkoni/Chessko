@@ -134,3 +134,15 @@ extension EvaluationLabel {
         return "\u{2212}" + LocalNumber.decimal(pawns, languageCode: languageCode)
     }
 }
+
+// MARK: - Naslov zadatka
+
+/// Tema koja ide u naslov zadatka: prvo mat u N poteza, pa prva poznata po redu iz
+/// zadatka. `nil` → ekran piše „Pronađi najbolji potez".
+func puzzleTitleTheme(themes: [String], known: Set<String>) -> String? {
+    for moves in 1...5 {
+        let mate = "mateIn\(moves)"
+        if known.contains(mate), themes.contains(mate) { return mate }
+    }
+    return themes.first { known.contains($0) }
+}

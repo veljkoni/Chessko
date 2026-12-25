@@ -35,6 +35,10 @@ struct StepPracticeView: View {
     /// Spec § 13: tablet = `regular` u obe ose.
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Izmerene visine delova oko table (za `BoardSizing.portrait`).
+    @State private var blockHeights: [Int: CGFloat] = [:]
+
     // MARK: - Body
 
     var body: some View {
@@ -42,18 +46,16 @@ struct StepPracticeView: View {
             AppBackgroundView()
 
             GeometryReader { geo in
-                let isLandscape = geo.size.width > geo.size.height
-                let side = boardSide(in: geo.size, isLandscape: isLandscape)
-                if isTablet && isLandscape {
-                    // spec § 13: korak vežbe u pejzažu na tabletu isto kao Zadaci —
-                    // tabla + panel 400 centrirani kao par, vrhovi poravnati.
+                if isTablet && geo.size.width > geo.size.height {
+                    // spec § 13: tabla + panel 400 centrirani kao par, vrhovi poravnati.
                     HStack(alignment: .top, spacing: DS.Space.xl) {
-                        board(side: side)
+                        board(side: boardSide(in: geo.size))
                             .padding(.vertical, DS.Space.xl)
                         ScrollView {
-                            VStack(spacing: DS.Space.m) {
+                            VStack(spacing: DS.Space.l) {
+                                heading
                                 progressHeader
-                                instructionBox
+                                stats
                                 footer
                             }
                             .padding(.vertical, DS.Space.xl)
@@ -63,31 +65,7 @@ struct StepPracticeView: View {
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                 } else {
-                    // Telefon u portretu: tabla ide do ivica, ostalo ima umetak.
-                    // Tablet i pejzaž: kolona široka kao tabla (spec § 13).
-                    let bleed = !isTablet && !isLandscape
-                    ScrollView {
-                        // spec § 7: sadržaj od vrha — `Space.l` ispod zaglavlja,
-                        // ništa centrirano po visini.
-                        VStack(spacing: DS.Space.m) {
-                            Group {
-                                progressHeader
-                                instructionBox
-                            }
-                            .padding(.horizontal, bleed ? DS.Space.l : 0)
-                            board(side: side)
-                                .environment(\.boardIsFullBleed, side >= geo.size.width)
-                            footer
-                                .padding(.horizontal, bleed ? DS.Space.l : 0)
-                        }
-                        .frame(maxWidth: bleed ? BoardSizing.phoneMaxSide : side)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, bleed ? 0 : DS.Space.l)
-                        .padding(.vertical, DS.Space.l)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
-                    .frame(width: geo.size.width, height: geo.size.height)
+                    column(size: geo.size)
                 }
             }
         }
@@ -104,21 +82,94 @@ struct StepPracticeView: View {
 
     // MARK: - Raspored
 
-    private var instructionBox: some View {
-        DSInstructionBox(
-            text: viewModel.statusMessage,
-            sideToMove: viewModel.phase.isSolving ? viewModel.playerColor : nil,
-            tone: viewModel.phase.instructionTone
+    /// Isti raspored kao Zadaci, uz napredak; tabla se smanjuje samo koliko mora da
+    /// dugme stane bez skrolovanja. Telefon u pejzažu zadržava rezervu po visini.
+    private func column(size: CGSize) -> some View {
+        let clearance = FloatingTabBar.clearance(hSize)
+        let p = BoardSizing.portrait(width: size.width, height: size.height - clearance,
+                                     isTablet: isTablet,
+                                     regular: BoardSizing.PuzzleChrome.step, tight: .stepTight,
+                                     measuredBlocks: blockHeights.values.reduce(0, +),
+                                     enlargedText: typeSize > .large)
+        let isLandscape = size.width > size.height
+        let side = isLandscape ? boardSide(in: size) : p.side
+        let chrome = p.chrome
+        let columnWidth = isTablet || isLandscape ? side : size.width
+        let inset: CGFloat = isTablet || isLandscape ? 0 : 20
+
+        return ScrollView {
+            VStack(spacing: 0) {
+                measured(0) { heading }
+                    .padding(.horizontal, inset)
+                    .padding(.top, chrome.titleTop)
+                measured(1) { progressHeader.padding(.top, DS.Space.s) }
+                    .padding(.horizontal, inset)
+                    .padding(.bottom, chrome.titleBottom)
+
+                board(side: side)
+                    .environment(\.boardIsFullBleed, side >= size.width)
+
+                measured(2) { stats }
+                    .padding(.horizontal, inset)
+                    .padding(.top, chrome.statsTop)
+                    .padding(.bottom, chrome.statsBottom)
+
+                measured(3) { footer }
+                    .padding(.horizontal, inset)
+                    .padding(.top, chrome.actionsTop)
+                    .padding(.bottom, chrome.actionsBottom)
+            }
+            .frame(width: columnWidth)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaPadding(.bottom, clearance)
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func measured(_ block: Int, @ViewBuilder content: () -> some View) -> some View {
+        content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+            blockHeights[block] = $0
+        }
+    }
+
+    private var heading: some View {
+        let side = viewModel.playerColor == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
+        let finished = DSPuzzleStatus(text: Loc("Korak je završen"), tone: .solved)
+        let status: DSPuzzleStatus
+        if isStepFinished {
+            status = finished
+        } else if viewModel.phase == .playing {
+            status = DSPuzzleStatus(text: side)
+        } else {
+            status = DSPuzzleStatus(text: viewModel.statusMessage, tone: viewModel.phase.instructionTone)
+        }
+        return DSPuzzleHeading(
+            title: viewModel.currentPuzzle.map { dsPuzzleTitle(themes: $0.themeList) }
+                ?? Loc("Pronađi najbolji potez"),
+            status: status,
+            reserved: [
+                DSPuzzleStatus(text: side),
+                DSPuzzleStatus(text: Loc("Pogrešno. Pokušaj ponovo."), tone: .wrong),
+                DSPuzzleStatus(text: Loc("Greška — test kreće ispočetka"), tone: .wrong),
+                finished,
+            ]
         )
     }
 
-    /// Strana table — zajednička funkcija `BoardSizing.boardSide` (spec § 13).
-    /// Na telefonu ostaje zatečena rezerva od 220 po visini: bez nje bi tabla u
-    /// pejzažu progutala ceo ekran i gurnula traku napretka i status van vidnog
-    /// polja (ista greška koja je u Fazi 1 četiri puta popravljana na ekranu Igra).
-    private func boardSide(in size: CGSize, isLandscape: Bool) -> CGFloat {
+    @ViewBuilder
+    private var stats: some View {
+        if let puzzle = viewModel.currentPuzzle {
+            DSPuzzleStats(rating: puzzle.rating, difficulty: puzzle.difficultyLabel,
+                          playerRating: StatsManager.shared.puzzleRating)
+        }
+    }
+
+    /// Strana table u pejzažu — zajednička funkcija `BoardSizing.boardSide` (spec § 13).
+    /// Na telefonu ostaje rezerva 220 po visini: bez nje bi tabla progutala ceo ekran.
+    private func boardSide(in size: CGSize) -> CGFloat {
         BoardSizing.boardSide(width: size.width, height: size.height,
-                              isTablet: isTablet, isLandscape: isLandscape,
+                              isTablet: isTablet, isLandscape: size.width > size.height,
                               phoneHeightReserve: BoardSizing.stepPhoneHeightReserve)
     }
 
@@ -168,10 +219,13 @@ struct StepPracticeView: View {
                 }
             }
 
-            if viewModel.stepRequiresFlawless && !isStepFinished {
+            if viewModel.stepRequiresFlawless {
+                // Ostaje i posle kraja (nevidljivo), da tabla ne skoči.
                 Text(Loc("Test mora biti rešen bez greške"))
                     .font(.dsCaption)
                     .foregroundStyle(DS.warning)
+                    .opacity(isStepFinished ? 0 : 1)
+                    .accessibilityHidden(isStepFinished)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,18 +252,10 @@ struct StepPracticeView: View {
         return !viewModel.stepFailed && progress.total > 0 && progress.solved >= progress.total
     }
 
-    @ViewBuilder
+    /// Dugme koraka: tek kad je korak gotov. Visina je stalna, da tabla ne skoči.
     private var footer: some View {
-        if isStepFinished {
-            VStack(spacing: DS.Space.m) {
-                HStack(spacing: DS.Space.s) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(DS.success)
-                    Text(Loc("Korak je završen"))
-                        .foregroundStyle(DS.ink)
-                }
-                .font(.dsHeading)
-
+        VStack {
+            if isStepFinished {
                 Button {
                     dismiss()
                 } label: {
@@ -217,8 +263,8 @@ struct StepPracticeView: View {
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
             }
-            .padding(.top, DS.Space.s)
         }
+        .frame(maxWidth: .infinity, minHeight: 46)
     }
 
     // MARK: - Naslov

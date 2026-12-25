@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,6 +39,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.style.TextAlign
+import com.veljkoni.chessko.logic.Loc
+import com.veljkoni.chessko.logic.locF
+import com.veljkoni.chessko.logic.puzzleTitleTheme
+import com.veljkoni.chessko.ui.theme.ButtonShape
+import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
 import coil.compose.AsyncImage
 import com.veljkoni.chessko.R
 import com.veljkoni.chessko.logic.EvaluationLabel
@@ -68,7 +74,7 @@ import kotlin.math.abs
 //  - `DSTurnHeader`     ko je na potezu, ispod table
 //  - `MoveRibbon`       red poteza; cela lista je `MoveHistoryView` / `MoveListSheet`
 //  - `GameActionBar`    Vrati · Predaj · Vise
-//  - `InstructionBox`   okvir uputstva (fill, bez ivice, sijalica)
+//  - `PuzzleHeading` / `PuzzleStats` / `PuzzleButton`  naslov, red ishoda, tezina i rejting, dugme
 //  - `MoveClassBadge`   oznaka klase poteza (★ ! ✓ ?! ? ??)
 //  - `selectionTint`    accent 12 % (svetla) / 16 % (tamna) — tekuca vezba u lekciji
 //  - dugmad i oblik dijaloga: `ui/theme/Components.kt`, dijalog: `DSDialogCard`
@@ -80,6 +86,10 @@ private val dsIcons: Map<String, Int> = mapOf(
     "desno" to R.drawable.ic_ui_desno,
     "dole" to R.drawable.ic_ui_dole,
     "igra_fill" to R.drawable.ic_ui_igra_fill,
+    "zatvori" to R.drawable.ic_ui_zatvori,
+    "oko" to R.drawable.ic_ui_oko,
+    "kalendar" to R.drawable.ic_ui_kalendar,
+    "info" to R.drawable.ic_ui_info,
     "kvacica" to R.drawable.ic_ui_kvacica,
     "levo" to R.drawable.ic_ui_levo,
     "nasumicno" to R.drawable.ic_ui_nasumicno,
@@ -610,20 +620,14 @@ private fun EvaluationChip(evaluation: Evaluation) {
     }
 }
 
-// ── Okvir uputstva ────────────────────────────────────────────────────────────
+// ── Zadaci i koraci ──────────────────────────────────────────────────────────
 
-/**
- * Ton okvira uputstva. Okvir ostaje isti (`fill`, tekst `ink`) — menja se samo
- * ikona i njena boja, da ishod (greska / reseno / resenje) bude vidljiv a da okvir
- * ne pocne da lici na dugme (spec § 3). Ikone na `fill`: `inkMuted` 4,86 / 4,81,
- * `danger` 5,43 / 5,93, `success` 4,18 / 7,78 (>= 3 : 1 za ikone), `warning`
- * 4,75 / 7,51. Isto kao iOS `DSInstructionTone`.
- */
-enum class InstructionTone(val icon: ImageVector) {
-    HINT(Icons.Outlined.Lightbulb),
-    WRONG(Icons.Filled.Cancel),
-    SOLVED(Icons.Filled.Verified),
-    SOLUTION(Icons.Filled.Visibility);
+/** Ikona ishoda iz nacrtanog seta (uputstvo je bez nje) i njena boja. iOS `DSInstructionTone`. */
+enum class InstructionTone(val icon: String?) {
+    HINT(null),
+    WRONG("zatvori"),
+    SOLVED("kvacica"),
+    SOLUTION("oko");
 
     val tint: Color
         @Composable get() = when (this) {
@@ -634,48 +638,132 @@ enum class InstructionTone(val icon: ImageVector) {
         }
 }
 
+/** Red ispod naslova zadatka: ko je na potezu, ili ishod. */
+data class PuzzleStatus(val text: String, val tone: InstructionTone = InstructionTone.HINT)
+
 /**
- * Okvir uputstva (spec § 7): `fill`, bez ivice, `Radius.m`; sijalica `inkMuted`
- * (4,86 / 4,81); tekst `Type.body` `ink` (14,47 / 13,08); uz krug strane na potezu.
- * Status — ne dugme i ne polje za unos.
+ * Teme koje mogu u naslov: matovi i motivi. Faza partije, duzina i ocena pozicije
+ * („Kratko", „Prednost") ne kazu sta se trazi, pa ne ulaze.
+ */
+private val puzzleTitleThemes = setOf(
+    "mateIn1", "mateIn2", "mateIn3", "mateIn4", "mateIn5", "mate", "fork", "pin", "skewer",
+    "sacrifice", "discoveredAttack", "deflection", "defensiveMove", "queensideAttack", "kingsideAttack"
+)
+
+/** Naslov zadatka po njegovim temama (spec, ekran 2). */
+fun puzzleTitle(themes: List<String>): String = when (puzzleTitleTheme(themes, puzzleTitleThemes)) {
+    "mateIn1" -> loc("Mat u jednom potezu")
+    "mateIn2" -> loc("Mat u dva poteza")
+    "mateIn3" -> loc("Mat u tri poteza")
+    "mateIn4" -> loc("Mat u četiri poteza")
+    "mateIn5" -> loc("Mat u pet poteza")
+    "mate" -> loc("Mat")
+    "fork" -> loc("Vilica")
+    "pin" -> loc("Vezivanje")
+    "skewer" -> loc("Nabijanje")
+    "sacrifice" -> loc("Žrtva")
+    "discoveredAttack" -> loc("Otkriveni napad")
+    "deflection" -> loc("Odvlačenje")
+    "defensiveMove" -> loc("Odbrana")
+    "queensideAttack" -> loc("Napad na damu")
+    "kingsideAttack" -> loc("Napad na kralja")
+    else -> loc("Pronađi najbolji potez")
+}
+
+/**
+ * Naslov (serif 33) i red ispod njega. `reserved` su svi redovi koje ekran moze da
+ * pokaze: crtaju se nevidljivo, pa visina (i tabla) ostaje ista kad se ishod promeni.
  */
 @Composable
-fun InstructionBox(
-    text: String,
-    modifier: Modifier = Modifier,
-    sideToMove: PieceColor? = null,
-    tone: InstructionTone = InstructionTone.HINT
+fun PuzzleHeading(
+    title: String,
+    status: PuzzleStatus,
+    reserved: List<PuzzleStatus>,
+    modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(DS.Radius.m))
-            .background(DS.fill)
-            .padding(DS.Space.m),
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.s),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(
-            imageVector = tone.icon,
-            contentDescription = null,
-            tint = tone.tint,
-            modifier = Modifier.size(20.dp)
+    val enlarged = LocalDensity.current.fontScale > 1f
+    val titleStyle = Type.screen
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        BasicText(
+            text = title,
+            style = titleStyle.copy(color = DS.ink),
+            // Duzi naslov se pri obicnoj velicini sabija, da tabla ne skace od zadatka do zadatka.
+            maxLines = if (enlarged) Int.MAX_VALUE else 1,
+            autoSize = if (enlarged) null else TextAutoSize.StepBased(
+                minFontSize = titleStyle.fontSize * 0.7f, maxFontSize = titleStyle.fontSize
+            ),
+            modifier = Modifier.semantics { heading() }
         )
-        Text(text = text, color = DS.ink, style = Type.body, modifier = Modifier.weight(1f))
-        if (sideToMove != null) {
-            val sideName = if (sideToMove == PieceColor.WHITE) loc("Beli") else loc("Crni")
-            Box(
-                modifier = Modifier
-                    .padding(top = 2.dp)
-                    .size(14.dp)
-                    .clip(CircleShape)
-                    // Krug je STRANA u igri, ne tema (CLAUDE.md, Dizajn sistem) — fiksno
-                    // belo/crno, uz `inkMuted` ivicu (4,86 / 4,81 na `fill`).
-                    .background(if (sideToMove == PieceColor.WHITE) Color.White else Color.Black)
-                    .border(1.dp, DS.inkMuted, CircleShape)
-                    .clearAndSetSemantics { contentDescription = "$sideName, ${loc("Na potezu")}" }
-            )
+        Box {
+            for (line in reserved) {
+                PuzzleStatusLine(line, Modifier.alpha(0f).clearAndSetSemantics {})
+            }
+            PuzzleStatusLine(status)
         }
+    }
+}
+
+@Composable
+private fun PuzzleStatusLine(status: PuzzleStatus, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        status.tone.icon?.let { DSIcon(it, size = 16.dp, tint = status.tone.tint) }
+        Text(
+            text = status.text,
+            color = if (status.tone == InstructionTone.HINT) DS.inkMuted else DS.ink,
+            style = Type.footnote
+        )
+    }
+}
+
+/** Tezina zadatka i rejting igraca: dva velika broja sa natpisom. */
+@Composable
+fun PuzzleStats(rating: Int, difficulty: String, playerRating: Int, modifier: Modifier = Modifier) {
+    val locale = localeForDateFormatting(Loc.getLanguage())
+    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DS.Space.m)) {
+        PuzzleStat(rating, locF("Težina, %s", difficulty.lowercase(locale)), Modifier.weight(1f))
+        PuzzleStat(playerRating, loc("Tvoj rejting"), Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun PuzzleStat(number: Int, label: String, modifier: Modifier) {
+    Column(modifier = modifier.semantics(mergeDescendants = true) {}) {
+        // `toString()`, ne lokalni format: „1503", ne „1.503".
+        Text(text = number.toString(), color = DS.ink, style = Type.number)
+        Text(text = label, color = DS.inkMuted, style = Type.footnote)
+    }
+}
+
+/** Kapsula sa ikonom i tekstom ispod table: primarna `accent`, sporedna `surface`. */
+@Composable
+fun PuzzleButton(
+    icon: String,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    primary: Boolean = false,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = ButtonShape,
+        colors = if (primary) dsPrimaryButtonColors() else ButtonDefaults.buttonColors(
+            containerColor = DS.surface,
+            contentColor = DS.ink,
+            disabledContainerColor = DS.surface,
+            disabledContentColor = DS.ink
+        ),
+        modifier = modifier.heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.38f)
+    ) {
+        // Dekorativna — tekst pored kaze isto.
+        DSIcon(icon, size = 20.dp)
+        Spacer(modifier = Modifier.width(DS.Space.s))
+        Text(text = label, style = Type.body, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
     }
 }
 

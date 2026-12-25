@@ -7,14 +7,9 @@ import com.veljkoni.chessko.logic.locF
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +26,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import com.veljkoni.chessko.logic.StatsManager
+import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
 import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.SettingsManager
 import com.veljkoni.chessko.models.CurriculumStep
@@ -80,14 +82,27 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
     val isTablet = isTabletWindow()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
-        val side = stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
-        // Telefon u portretu: tabla ide od ivice do ivice, pa umetak nose ostali
-        // elementi. Tablet i pejzaz: umetak ostaje na celoj koloni (spec § 13).
-        val bleed = !isTablet && !isLandscape
-        val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
+        // Isti raspored kao Zadaci, uz napredak; tabla se smanjuje samo koliko mora da
+        // dugme stane bez skrolovanja. Telefon u pejzazu zadrzava rezervu po visini.
+        val blockHeights = remember { mutableStateMapOf<String, Int>() }
+        val measuredBlocks = with(LocalDensity.current) { blockHeights.values.sum().toDp() }
+        fun Modifier.measured(block: String) = onSizeChanged { blockHeights[block] = it.height }
+        val layout = BoardSizing.portrait(
+            maxWidth.value, maxHeight.value, isTablet,
+            regular = BoardSizing.PuzzleChrome.STEP,
+            tight = BoardSizing.PuzzleChrome.STEP_TIGHT,
+            measuredBlocks = measuredBlocks.value,
+            enlargedText = LocalDensity.current.fontScale > 1f
+        )
+        val chrome = layout.chrome
+        val side = if (isLandscape) stepBoardSide(maxWidth, maxHeight, isTablet, isLandscape) else layout.side.dp
         val fullBleed = side >= maxWidth - 0.5.dp
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = if (bleed) 0.dp else DS.Space.l)) {
-            Box(modifier = childPad) { StepHeader(title = stepTitle(step), onClose = onClose) }
+        val columnWidth = if (isTablet || isLandscape) side else maxWidth
+        val margin = if (isTablet || isLandscape) 0.dp else 20.dp
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) {
+                StepHeader(title = stepTitle(step), onClose = onClose)
+            }
 
             when (viewModel.phase) {
                 PuzzlePhase.LOADING -> Box(
@@ -97,17 +112,12 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                     CircularProgressIndicator(color = DS.accent)
                 }
                 PuzzlePhase.NETWORK_ERROR -> Box(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = DS.Space.l),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         // Dekorativna: poruka o gresci stoji odmah ispod ikone.
-                        Icon(
-                            imageVector = Icons.Default.Warning,
-                            contentDescription = null,
-                            tint = DS.warning,
-                            modifier = Modifier.size(40.dp)
-                        )
+                        DSIcon("info", size = 40.dp, tint = DS.warning)
                         Spacer(modifier = Modifier.height(DS.Space.s))
                         Text(
                             text = viewModel.networkErrorMessage,
@@ -143,12 +153,24 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                             modifier = Modifier.size(side)
                         )
                     }
+                    val heading: @Composable () -> Unit = { StepPuzzleHeading(viewModel) }
                     val progressHeader: @Composable () -> Unit = {
                         ProgressHeader(
                             progress = viewModel.stepProgress,
                             requiresFlawless = viewModel.stepRequiresFlawless,
                             finished = isStepFinished(viewModel.stepProgress, viewModel.stepFailed)
                         )
+                    }
+                    val stats: @Composable () -> Unit = {
+                        viewModel.currentPuzzle?.let { puzzle ->
+                            val playerRating = remember(viewModel.phase, puzzle) {
+                                StatsManager.getInstance(context).puzzleRating
+                            }
+                            PuzzleStats(puzzle.rating, puzzle.difficultyLabel, playerRating)
+                        }
+                    }
+                    val footer: @Composable () -> Unit = {
+                        StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
                     }
                     if (isTablet && isLandscape) {
                         // spec § 13: korak vezbe u pejzazu na tabletu isto kao Zadaci —
@@ -165,39 +187,53 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
                                     .fillMaxHeight()
                                     .verticalScroll(rememberScrollState())
                                     .padding(vertical = DS.Space.xl),
-                                verticalArrangement = Arrangement.spacedBy(DS.Space.m)
+                                verticalArrangement = Arrangement.spacedBy(DS.Space.l)
                             ) {
+                                heading()
                                 progressHeader()
-                                PuzzleInstruction(viewModel)
-                                StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
+                                stats()
+                                footer()
                             }
                         }
                     } else {
-                        // spec § 7: sadrzaj od vrha (`Space.l` ispod zaglavlja) — ranije
-                        // je tabla bila centrirana u `weight(1f)` pa je iznad nje ostajalo
-                        // ~300 dp praznog. § 13: kolona siroka kao tabla, centrirana.
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .padding(top = DS.Space.l, bottom = DS.Space.l),
+                                .verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
-                                    .fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(DS.Space.m),
+                                modifier = Modifier.width(columnWidth),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Box(modifier = childPad) { progressHeader() }
-                                // Isti uputni okvir kao Zadaci (spec § 7).
-                                Box(modifier = childPad) { PuzzleInstruction(viewModel) }
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = chrome.titleTop.dp)
+                                        .padding(horizontal = margin)
+                                        .measured("title")
+                                ) { heading() }
+                                Box(
+                                    modifier = Modifier
+                                        .padding(bottom = chrome.titleBottom.dp)
+                                        .padding(horizontal = margin)
+                                        .measured("progress")
+                                        // Razmak iznad je deo mere (nije u `chrome.spacing`).
+                                        .padding(top = DS.Space.s)
+                                ) { progressHeader() }
                                 board()
-                                Box(modifier = childPad) {
-                                    StepFooter(progress = viewModel.stepProgress, stepFailed = viewModel.stepFailed, onClose = onClose)
-                                }
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = chrome.statsTop.dp, bottom = chrome.statsBottom.dp)
+                                        .padding(horizontal = margin)
+                                        .measured("stats")
+                                ) { stats() }
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = chrome.actionsTop.dp, bottom = chrome.actionsBottom.dp)
+                                        .padding(horizontal = margin)
+                                        .measured("actions")
+                                ) { footer() }
                             }
                         }
                     }
@@ -205,6 +241,27 @@ fun StepPracticeView(step: CurriculumStep, onClose: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun StepPuzzleHeading(viewModel: PuzzleViewModel) {
+    val side = PuzzleStatus(sideToMoveText(viewModel.playerColor))
+    val finished = PuzzleStatus(loc("Korak je završen"), InstructionTone.SOLVED)
+    val status = when {
+        isStepFinished(viewModel.stepProgress, viewModel.stepFailed) -> finished
+        viewModel.phase == PuzzlePhase.PLAYING -> side
+        else -> PuzzleStatus(viewModel.statusMessage, viewModel.phase.instructionTone())
+    }
+    PuzzleHeading(
+        title = viewModel.currentPuzzle?.let { puzzleTitle(it.themeList) } ?: loc("Pronađi najbolji potez"),
+        status = status,
+        reserved = listOf(
+            side,
+            PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG),
+            PuzzleStatus(loc("Greška — test kreće ispočetka"), InstructionTone.WRONG),
+            finished
+        )
+    )
 }
 
 /**
@@ -285,50 +342,40 @@ private fun ProgressHeader(progress: Pair<Int, Int>, requiresFlawless: Boolean, 
             }
         }
 
-        if (requiresFlawless && !finished) {
+        if (requiresFlawless) {
+            // Ostaje i posle kraja (nevidljivo), da tabla ne skoci.
             // spec § 7: tekst testa u `warning` direktno na `ground` — posle
             // promene tokena (§ 2) 5,16 / 9,27, preko AA, pa tonirana podloga
             // vise nije potrebna. Isto kao iOS.
             Text(
                 text = loc("Test mora biti rešen bez greške"),
                 color = DS.warning,
-                style = Type.caption
+                style = Type.caption,
+                modifier = if (finished) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier
             )
         }
     }
 }
 
 /**
- * Korak je gotov kad je resen SVAKI zadatak iz reda. Za `test` ovo je
- * dostizno samo bez greske — prva greska ga vrati na pocetak sa novim
- * zadacima, pa `stepSolved` krene od nule.
+ * Dugme koraka: tek kad je resen SVAKI zadatak iz reda. Za `test` ovo je dostizno
+ * samo bez greske — prva greska ga vrati na pocetak sa novim zadacima. Visina je
+ * stalna, da tabla ne skoci.
  */
 @Composable
 private fun StepFooter(progress: Pair<Int, Int>, stepFailed: Boolean, onClose: () -> Unit) {
-    // `!stepFailed` je drugi branik za isti slucaj koji `isPlayerTurn` vec
-    // gasi na izvoru: pao test NIJE zavrsen korak, ma koliko zadataka bilo
-    // reseno pre restarta. Bez ovoga bi ekran napisao "Korak je zavrsen" dok
-    // Put isti korak jos vodi kao nezavrsen.
-    if (!isStepFinished(progress, stepFailed)) return
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(
-                modifier = Modifier.size(8.dp).clip(CircleShape).background(DS.success)
-            )
-            Text(text = loc("Korak je završen"), color = DS.ink, fontWeight = FontWeight.SemiBold)
-        }
-        Button(
-            shape = ButtonShape,
-            onClick = onClose,
-            colors = ButtonDefaults.buttonColors(containerColor = DS.accent, contentColor = DS.onAccent),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) {
-            Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+    Box(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        // `!stepFailed` je drugi branik za isti slucaj koji `isPlayerTurn` vec gasi na
+        // izvoru: pao test NIJE zavrsen korak, ma koliko zadataka bilo reseno.
+        if (isStepFinished(progress, stepFailed)) {
+            Button(
+                shape = ButtonShape,
+                onClick = onClose,
+                colors = dsPrimaryButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            ) {
+                Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

@@ -12,6 +12,13 @@ import Foundation
 // `railWidth` ostaju 0. Parametri postoje da bi se tabela iz spec-a (zadata u
 // veličini PROZORA) mogla reprodukovati u testu.
 
+/// Ono što ekran sa tablom crta oko nje: razmaci (biraju se prema visini) i
+/// sadržaj pri običnoj veličini teksta.
+protocol BoardChrome: Equatable, Sendable {
+    var spacing: CGFloat { get }
+    var blocks: CGFloat { get }
+}
+
 enum BoardSizing {
     /// Telefon (i uzak prozor na tabletu): bez promene, do 560 (= `DS.maxBoardSide`).
     static let phoneMaxSide: CGFloat = 560
@@ -83,7 +90,7 @@ enum BoardSizing {
     /// Razmaci ekrana Igra u portretu, od vrha: traka sa „+" i podešavanjima,
     /// protivnik, tabla, ko je na potezu, red poteza, akcije. Ekran čita ove brojeve,
     /// pa je `contentHeight` stvarna visina svega osim table pri običnoj veličini teksta.
-    struct GameChrome: Equatable, Sendable {
+    struct GameChrome: BoardChrome {
         let bar: CGFloat
         let opponentTop: CGFloat
         let opponentBottom: CGFloat
@@ -95,6 +102,7 @@ enum BoardSizing {
         /// Sadržaj bez razmaka pri običnoj veličini teksta: red protivnika i naslov (po dva
         /// reda teksta, najviše 48), red poteza (dodir 44 i dve linije) i akcije (44).
         static let blocks: CGFloat = 48 + 48 + 46 + 44
+        var blocks: CGFloat { Self.blocks }
 
         static let regular = GameChrome(bar: 48, opponentTop: 2, opponentBottom: 14,
                                         turnTop: 16, turnBottom: 12,
@@ -141,16 +149,84 @@ enum BoardSizing {
         enlargedText: Bool,
         sideInset: CGFloat = 0
     ) -> GamePortrait {
+        let p = portrait(width: width, height: height, isTablet: isTablet,
+                         regular: GameChrome.regular, tight: .tight,
+                         measuredBlocks: measuredBlocks, enlargedText: enlargedText,
+                         sideInset: sideInset)
+        return GamePortrait(side: p.side, chrome: p.chrome)
+    }
+
+    // MARK: Ekran sa tablom u portretu
+
+    /// Zajednički račun za Igru, Zadatke i korake: sadržaj iznad i ispod table mora
+    /// da stane bez skrolovanja, pa prvo popuštaju razmaci (`tight`), a tek onda
+    /// tabla. Granice su `gameMinBoardSide` i, uz uvećan tekst, `gameMinBoardShare`.
+    static func portrait<C: BoardChrome>(
+        width: CGFloat,
+        height: CGFloat,
+        isTablet: Bool,
+        regular: C,
+        tight: C,
+        measuredBlocks: CGFloat,
+        enlargedText: Bool,
+        sideInset: CGFloat = 0
+    ) -> (side: CGFloat, chrome: C) {
         let full = boardSide(width: width, height: height, isTablet: isTablet,
                              isLandscape: false, phoneSideInset: sideInset)
-        let blocks = max(GameChrome.blocks, measuredBlocks)
-        let fitsRegular = height - GameChrome.regular.spacing - blocks >= full
-        let chrome = fitsRegular ? GameChrome.regular : .tight
-        let left = height - chrome.spacing - blocks
+        let fitsRegular = height - regular.spacing - max(regular.blocks, measuredBlocks) >= full
+        let chrome = fitsRegular ? regular : tight
+        let left = height - chrome.spacing - max(chrome.blocks, measuredBlocks)
         let scrolls = left < gameMinBoardSide
             || (enlargedText && left < full * gameMinBoardShare)
-        let side = scrolls ? full : min(full, left)
-        return GamePortrait(side: side, chrome: chrome)
+        return (scrolls ? full : min(full, left), chrome)
+    }
+
+    // MARK: Zadaci i koraci Puta u portretu
+
+    /// Od vrha: datum (samo tab Zadaci), naslov sa redom ispod, (korak: napredak),
+    /// tabla, težina i rejting, dugmad.
+    struct PuzzleChrome: BoardChrome {
+        /// Red sa datumom; 0 na koraku (tamo je sistemska navigaciona traka).
+        let bar: CGFloat
+        let barTop: CGFloat
+        let titleTop: CGFloat
+        let titleBottom: CGFloat
+        let statsTop: CGFloat
+        let statsBottom: CGFloat
+        let actionsTop: CGFloat
+        let actionsBottom: CGFloat
+        /// Naslov i red ispod njega, (napredak), dve cifre sa natpisom, dugme.
+        let blocks: CGFloat
+
+        var spacing: CGFloat {
+            bar + barTop + titleTop + titleBottom + statsTop + statsBottom + actionsTop + actionsBottom
+        }
+
+        static let puzzle = PuzzleChrome(bar: 44, barTop: 2, titleTop: 10, titleBottom: 18,
+                                         statsTop: 18, statsBottom: 16,
+                                         actionsTop: 15, actionsBottom: 8, blocks: 64 + 48 + 46)
+        static let puzzleTight = PuzzleChrome(bar: 44, barTop: 0, titleTop: 0, titleBottom: 8,
+                                              statsTop: 8, statsBottom: 4,
+                                              actionsTop: 4, actionsBottom: 4, blocks: 64 + 48 + 46)
+        static let step = PuzzleChrome(bar: 0, barTop: 0, titleTop: 8, titleBottom: 14,
+                                       statsTop: 14, statsBottom: 12,
+                                       actionsTop: 8, actionsBottom: 8, blocks: 64 + 44 + 48 + 46)
+        static let stepTight = PuzzleChrome(bar: 0, barTop: 0, titleTop: 0, titleBottom: 8,
+                                            statsTop: 8, statsBottom: 4,
+                                            actionsTop: 4, actionsBottom: 4, blocks: 64 + 44 + 48 + 46)
+    }
+
+    /// Partija u koraku: protivnik, tabla, ti, podnožje (poruka i dugme).
+    struct StepGameChrome: BoardChrome {
+        /// Razmak iznad i ispod svakog od tri reda.
+        let gap: CGFloat
+        /// Dva reda igrača (48) i podnožje (`footerHeight`).
+        var blocks: CGFloat { 48 + 48 + Self.footerHeight }
+        var spacing: CGFloat { gap * 5 }
+
+        static let footerHeight: CGFloat = 76
+        static let regular = StepGameChrome(gap: 12)
+        static let tight = StepGameChrome(gap: 4)
     }
 
     private static func clamp(_ s: CGFloat, max upper: CGFloat) -> CGFloat {

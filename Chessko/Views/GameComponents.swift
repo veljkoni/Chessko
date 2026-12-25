@@ -11,7 +11,7 @@ import SwiftUI
 //  - `DSPlayerRow`        red igrača / protivnika
 //  - `DSTurnHeader`       ko je na potezu, poslednji potez, uzete figure i procena
 //  - `MoveRibbon`         jedan red poteza sa strelicama za pregled
-//  - `DSInstructionBox`   okvir uputstva (fill, bez ivice, sijalica)
+//  - `DSPuzzleHeading` / `DSPuzzleStats`  naslov, red ishoda, težina i rejting (Zadaci i koraci)
 //  - `GameActionBar`      Vrati · Predaj · Više
 //  - `MoveClassBadge`     oznaka klase poteza (★ ! ✓ ?! ? ??)
 //  - `DSPrimaryButtonStyle` / `DSSecondaryButtonStyle` / `DSTextButtonStyle`
@@ -566,23 +566,18 @@ private struct EvaluationChip: View {
 
 // MARK: - Okvir uputstva
 
-/// Ton okvira uputstva. Okvir ostaje isti (`fill`, tekst `ink`) — menja se samo
-/// ikona i njena boja, da ishod (greška / rešeno / rešenje) bude vidljiv a da
-/// okvir ne počne da liči na dugme (spec § 3 „status nikad ne izgleda kao dugme").
-/// Ikone na `fill`: `inkMuted` 4,86 / 4,81, `danger` 5,43 / 5,93, `success`
-/// 4,18 / 7,78 (≥ 3 : 1 za ikone), `warning` 4,75 / 7,51.
-/// `problem` = zadatak/korak nije dostupan (Android tu crta zaseban ekran greške
-/// sa istom `Warning` ikonom u `warning`).
-enum DSInstructionTone: Equatable {
+enum DSInstructionTone: Hashable {
+    /// `problem` = zadatak ili korak nije dostupan.
     case hint, wrong, solved, solution, problem
 
-    var systemImage: String {
+    /// Ikona ishoda iz nacrtanog seta; uputstvo je bez nje.
+    var icon: String? {
         switch self {
-        case .hint:     return "lightbulb"
-        case .wrong:    return "xmark.circle.fill"
-        case .solved:   return "checkmark.seal.fill"
-        case .solution: return "eye.fill"
-        case .problem:  return "exclamationmark.triangle.fill"
+        case .hint:     return nil
+        case .wrong:    return "zatvori"
+        case .solved:   return "kvacica"
+        case .solution: return "oko"
+        case .problem:  return "info"
         }
     }
 
@@ -596,38 +591,123 @@ enum DSInstructionTone: Equatable {
     }
 }
 
-/// Okvir uputstva (spec § 7): `fill`, bez ivice, `Radius.m`; sijalica `inkMuted`
-/// (4,86 / 4,81); tekst `Type.body` `ink` (14,47 / 13,08); uz krug strane na
-/// potezu. Status — ne dugme i ne polje za unos.
-struct DSInstructionBox: View {
+// MARK: - Zadaci i koraci
+
+/// Red ispod naslova zadatka: ko je na potezu, ili ishod.
+struct DSPuzzleStatus: Hashable {
     let text: String
-    var sideToMove: PieceColor? = nil
     var tone: DSInstructionTone = .hint
+}
+
+/// Teme koje mogu u naslov: matovi i motivi. Faza partije, dužina i ocena pozicije
+/// („Kratko", „Prednost") ne kažu šta se traži, pa ne ulaze.
+private let puzzleTitleThemes: Set<String> = [
+    "mateIn1", "mateIn2", "mateIn3", "mateIn4", "mateIn5", "mate", "fork", "pin", "skewer",
+    "sacrifice", "discoveredAttack", "deflection", "defensiveMove", "queensideAttack", "kingsideAttack",
+]
+
+/// Naslov zadatka po njegovim temama (spec, ekran 2).
+func dsPuzzleTitle(themes: [String]) -> String {
+    switch puzzleTitleTheme(themes: themes, known: puzzleTitleThemes) {
+    case "mateIn1":          return Loc("Mat u jednom potezu")
+    case "mateIn2":          return Loc("Mat u dva poteza")
+    case "mateIn3":          return Loc("Mat u tri poteza")
+    case "mateIn4":          return Loc("Mat u četiri poteza")
+    case "mateIn5":          return Loc("Mat u pet poteza")
+    case "mate":             return Loc("Mat")
+    case "fork":             return Loc("Vilica")
+    case "pin":              return Loc("Vezivanje")
+    case "skewer":           return Loc("Nabijanje")
+    case "sacrifice":        return Loc("Žrtva")
+    case "discoveredAttack": return Loc("Otkriveni napad")
+    case "deflection":       return Loc("Odvlačenje")
+    case "defensiveMove":    return Loc("Odbrana")
+    case "queensideAttack":  return Loc("Napad na damu")
+    case "kingsideAttack":   return Loc("Napad na kralja")
+    default:                 return Loc("Pronađi najbolji potez")
+    }
+}
+
+/// Naslov (serif 33) i red ispod njega. `reserved` su svi redovi koje ekran može da
+/// pokaže: crtaju se nevidljivo, pa visina (i tabla) ostaje ista kad se ishod promeni.
+struct DSPuzzleHeading: View {
+    let title: String
+    let status: DSPuzzleStatus
+    let reserved: [DSPuzzleStatus]
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: DS.Space.s) {
-            Image(systemName: tone.systemImage)
-                .font(.dsBody)
-                .foregroundStyle(tone.iconColor)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.dsBody)
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title)
+                .font(.dsScreen)
                 .foregroundStyle(DS.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .animation(.default, value: text)
-            if let side = sideToMove {
-                Circle()
-                    .fill(side == .white ? Color.white : Color.black)
-                    .frame(width: 14, height: 14)
-                    .overlay(Circle().strokeBorder(DS.inkMuted, lineWidth: 1))
-                    .padding(.top, 2)
-                    .accessibilityLabel(side.srbAdjective.capitalized + ", " + Loc("Na potezu"))
+                // Duži naslov se pri običnoj veličini sabija, da tabla ne skače od zadatka do zadatka.
+                .lineLimit(typeSize > .large ? nil : 1)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+
+            ZStack(alignment: .topLeading) {
+                ForEach(reserved, id: \.self) { line($0).hidden() }
+                line(status)
             }
         }
-        .padding(DS.Space.m)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.m, style: .continuous))
+    }
+
+    private func line(_ status: DSPuzzleStatus) -> some View {
+        HStack(spacing: 6) {
+            if let icon = status.tone.icon {
+                DSIcon(icon, size: 16)
+                    .foregroundStyle(status.tone.iconColor)
+            }
+            Text(status.text)
+                .font(.dsFootnote)
+                .foregroundStyle(status.tone == .hint ? DS.inkMuted : DS.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Težina zadatka i rejting igrača: dva velika broja sa natpisom.
+struct DSPuzzleStats: View {
+    let rating: Int
+    let difficulty: String
+    let playerRating: Int
+
+    var body: some View {
+        HStack(alignment: .top, spacing: DS.Space.m) {
+            column(rating, LocF("Težina, %@",
+                                difficulty.lowercased(with: LocalizationManager.shared.locale)))
+            column(playerRating, Loc("Tvoj rejting"))
+        }
+    }
+
+    private func column(_ number: Int, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // `verbatim`: bez tačke hiljada („1503").
+            Text(verbatim: String(number))
+                .font(.dsNumber)
+                .foregroundStyle(DS.ink)
+            Text(label)
+                .font(.dsFootnote)
+                .foregroundStyle(DS.inkMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ikona i tekst u kapsuli (dugmad ispod table).
+struct DSButtonLabel: View {
+    let title: String
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: DS.Space.s) {
+            DSIcon(icon, size: 20)
+            Text(title)
+        }
     }
 }
 

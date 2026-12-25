@@ -1,55 +1,41 @@
 package com.veljkoni.chessko.ui
 
-import com.veljkoni.chessko.ui.theme.ButtonShape
-import com.veljkoni.chessko.ui.theme.dsPrimaryButtonColors
 import com.veljkoni.chessko.logic.BoardSizing
 import com.veljkoni.chessko.logic.Loc
-import com.veljkoni.chessko.logic.loc
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.veljkoni.chessko.logic.SettingsManager
+import com.veljkoni.chessko.logic.StatsManager
+import com.veljkoni.chessko.logic.loc
+import com.veljkoni.chessko.models.PieceColor
 import com.veljkoni.chessko.ui.theme.DS
 import com.veljkoni.chessko.ui.theme.Type
 import com.veljkoni.chessko.viewmodels.PuzzlePhase
 import com.veljkoni.chessko.viewmodels.PuzzleViewModel
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// spec § 7 (dizajnerski pregled): iOS raspored na obe platforme — zaglavlje sa
-// „‹ Danas ›", red tagova, okvir uputstva, tabla, jedna radnja. Sadrzaj od vrha:
-// nista centrirano po visini, nista prikovano za dno. „Pokušaj ponovo" je uklonjen
-// iz rešavanja; ostaje samo na ekranu greske pri ucitavanju (jedini izlaz iz tog
-// stanja).
+// Izgled „Vece" (spec, ekran 2): datum sa strelicama, naslov je tema zadatka, ko je
+// na potezu, tabla od ivice do ivice, tezina i rejting, jedna radnja. „Pokušaj ponovo"
+// je samo na ekranu greske pri ucitavanju (jedini izlaz iz tog stanja). iOS: isti
+// raspored u `PuzzleView.swift` (tamo datum otvara i kalendar).
 @Composable
 fun PuzzleView(
     viewModel: PuzzleViewModel,
@@ -67,12 +53,12 @@ fun PuzzleView(
     val isTablet = isTabletWindow()
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isLandscape = maxWidth > maxHeight
-        val side = puzzleBoardSide(maxWidth, maxHeight, isTablet, isLandscape)
         val screenWidth = maxWidth
 
         if (isLandscape) {
             // Tablet (spec § 13): tabla + panel 400 centrirani kao par, vrhovi
-            // poravnati, umetak `Space.xl`; telefon zatecen (`Space.l`, panel do kraja).
+            // poravnati, umetak `Space.xl`; telefon: tabla po visini, panel do kraja.
+            val side = puzzleBoardSide(maxWidth, maxHeight, isTablet, isLandscape = true)
             val inset = if (isTablet) DS.Space.xl else DS.Space.l
             Row(
                 modifier = Modifier
@@ -94,58 +80,85 @@ fun PuzzleView(
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState())
                         .padding(vertical = inset),
-                    verticalArrangement = Arrangement.spacedBy(DS.Space.m)
+                    verticalArrangement = Arrangement.spacedBy(DS.Space.l)
                 ) {
-                    PuzzleHeaderRow(viewModel)
+                    PuzzleDateRow(viewModel)
                     if (!busy) {
-                        PuzzleTagsRow(viewModel)
-                        PuzzleInstruction(viewModel)
-                        Spacer(modifier = Modifier.height(DS.Space.l - DS.Space.m))
+                        PuzzleTitle(viewModel)
+                        PuzzleNumbers(viewModel)
                         PuzzleActionsRow(viewModel)
                     }
                 }
             }
         } else {
-            // Telefon: tabla ide od ivice do ivice, pa umetak nose ostali elementi.
-            // Tablet: umetak ostaje na celoj koloni (spec § 13).
-            val bleed = !isTablet
-            val childPad = if (bleed) Modifier.padding(horizontal = DS.Space.l) else Modifier
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = if (bleed) 0.dp else DS.Space.l)
-            ) {
-                Box(modifier = childPad.padding(vertical = DS.Space.s)) { PuzzleHeaderRow(viewModel) }
-                if (busy) {
-                    // Stanje celog ekrana (ucitavanje / greska) — tu centriranje
-                    // jeste namera: nema sadrzaja koji bi se citao od vrha.
+            // Od vrha: datum, naslov, tabla, tezina i rejting, dugme. Tabla se smanjuje
+            // samo koliko mora da dugme stane bez skrolovanja (`BoardSizing.portrait`).
+            val blockHeights = remember { mutableStateMapOf<String, Int>() }
+            val measuredBlocks = with(LocalDensity.current) { blockHeights.values.sum().toDp() }
+            fun Modifier.measured(block: String) = onSizeChanged { blockHeights[block] = it.height }
+
+            val layout = BoardSizing.portrait(
+                maxWidth.value, maxHeight.value, isTablet,
+                regular = BoardSizing.PuzzleChrome.PUZZLE,
+                tight = BoardSizing.PuzzleChrome.PUZZLE_TIGHT,
+                measuredBlocks = measuredBlocks.value,
+                enlargedText = LocalDensity.current.fontScale > 1f
+            )
+            val side = layout.side.dp
+            val chrome = layout.chrome
+            // Tablet: kolona siroka kao tabla (spec § 13).
+            val columnWidth = if (isTablet) side else screenWidth
+            val margin = if (isTablet) 0.dp else 20.dp
+            val dateRow: @Composable () -> Unit = {
+                Box(modifier = Modifier.padding(top = chrome.barTop.dp)) {
+                    PuzzleDateRow(viewModel, Modifier.height(chrome.bar.dp))
+                }
+            }
+
+            if (busy) {
+                // Stanje celog ekrana (ucitavanje / greska) — tu centriranje jeste
+                // namera: nema sadrzaja koji bi se citao od vrha.
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(modifier = Modifier.width(columnWidth)) { dateRow() }
                     Box(
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) { PuzzleLoadState(viewModel) }
-                } else {
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = DS.Space.s, bottom = DS.Space.l),
+                        modifier = Modifier.width(columnWidth),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // spec § 13: kolona siroka kao tabla, centrirana.
-                        Column(
+                        dateRow()
+                        Box(
                             modifier = Modifier
-                                .widthIn(max = if (bleed) BoardSizing.PHONE_MAX_SIDE.dp else side)
-                                .fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(DS.Space.m),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Box(modifier = childPad) { PuzzleTagsRow(viewModel) }
-                            Box(modifier = childPad) { PuzzleInstruction(viewModel) }
-                            PuzzleBoard(viewModel, Modifier.size(side), fullBleed = side >= screenWidth - 0.5.dp)
-                            Spacer(modifier = Modifier.height(DS.Space.l - DS.Space.m))
-                            Box(modifier = childPad) { PuzzleActionsRow(viewModel) }
-                        }
+                                .padding(top = chrome.titleTop.dp, bottom = chrome.titleBottom.dp)
+                                .padding(horizontal = margin)
+                                .measured("title")
+                        ) { PuzzleTitle(viewModel) }
+                        PuzzleBoard(viewModel, Modifier.size(side), fullBleed = side >= screenWidth - 0.5.dp)
+                        Box(
+                            modifier = Modifier
+                                .padding(top = chrome.statsTop.dp, bottom = chrome.statsBottom.dp)
+                                .padding(horizontal = margin)
+                                .measured("stats")
+                        ) { PuzzleNumbers(viewModel) }
+                        Box(
+                            modifier = Modifier
+                                .padding(top = chrome.actionsTop.dp, bottom = chrome.actionsBottom.dp)
+                                .padding(horizontal = margin)
+                                .measured("actions")
+                        ) { PuzzleActionsRow(viewModel) }
                     }
                 }
             }
@@ -205,12 +218,7 @@ private fun PuzzleLoadState(viewModel: PuzzleViewModel) {
         modifier = Modifier.padding(DS.Space.xl)
     ) {
         // Dekorativna: naslov greske stoji odmah ispod ikone.
-        Icon(
-            imageVector = Icons.Default.Warning,
-            contentDescription = null,
-            tint = DS.warning,
-            modifier = Modifier.size(48.dp)
-        )
+        DSIcon("info", size = 48.dp, tint = DS.warning)
         Spacer(modifier = Modifier.height(DS.Space.s))
         Text(
             text = loc("Greška pri učitavanju zadatka"),
@@ -227,13 +235,12 @@ private fun PuzzleLoadState(viewModel: PuzzleViewModel) {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(DS.Space.l))
-        Button(
-            shape = ButtonShape,
+        PuzzleButton(
+            icon = "ponovo",
+            label = loc("Pokušaj ponovo"),
             onClick = { viewModel.loadDailyPuzzle() },
-            colors = dsPrimaryButtonColors()
-        ) {
-            Text(text = loc("Pokušaj ponovo"))
-        }
+            primary = true
+        )
     }
 }
 
@@ -259,199 +266,71 @@ internal fun localeForDateFormatting(languageCode: String): Locale =
         else -> Locale.forLanguageTag(languageCode)
     }
 
-/** Naslov u traci datuma: „Danas" / „Juče" / kratak datum u jeziku aplikacije (kao iOS `dateTitle`). */
+/** Naslov u traci datuma: „Danas, 25. decembar"; za starije dane samo datum (kao iOS `dateTitle`). */
 private fun puzzleDateTitle(date: LocalDate): String {
     val today = LocalDate.now()
+    val locale = localeForDateFormatting(Loc.getLanguage())
+    val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMMM")
+    val text = date.format(DateTimeFormatter.ofPattern(pattern, locale))
     return when (date) {
-        today -> loc("Danas")
-        today.minusDays(1) -> loc("Juče")
-        else -> {
-            val locale = localeForDateFormatting(Loc.getLanguage())
-            val pattern = android.text.format.DateFormat.getBestDateTimePattern(locale, "dMMM")
-            date.format(DateTimeFormatter.ofPattern(pattern, locale))
-        }
+        today -> loc("Danas") + ", " + text
+        today.minusDays(1) -> loc("Juče") + ", " + text
+        else -> text
     }
 }
 
 /**
- * Zaglavlje (spec § 7): naslov „Zadaci" levo, „‹ Danas ›" desno. Strelice su
- * ikone-dugmad 44 × 44 u `accent` (7,69 / 7,03 na `ground`); nedostupna strelica
- * (danas → desno) ostaje na mestu sa 38 %. U vezbovnom rezimu se traka datuma ne
- * prikazuje — tvrdila bi neistinu (zadatak nije zadatak dana za prikazani datum).
+ * „‹ Danas, 25. decembar ›": strelice i kalendar u `accent`; nedostupna strelica
+ * (danas → desno) ostaje na mestu sa 38 %. U vezbovnom rezimu red ostaje prazan —
+ * tvrdio bi neistinu (zadatak nije zadatak dana za prikazani datum).
  */
 @Composable
-fun PuzzleHeaderRow(viewModel: PuzzleViewModel) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 44.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = loc("Zadaci"),
-            color = DS.ink,
-            // spec § 4 (P3): naslov zaglavlja `Type.heading` semibold.
-            style = Type.heading,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f)
-        )
-        if (viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY) {
-            val loading = viewModel.phase == PuzzlePhase.LOADING
-            val canPrev = viewModel.canGoPrevious && !loading
-            val canNext = viewModel.canGoNext && !loading
-            IconButton(
-                onClick = { viewModel.goToPrevious() },
-                enabled = canPrev,
-                modifier = Modifier.size(44.dp).alpha(if (canPrev) 1f else 0.38f)
-            ) {
-                // Strelica stoji SAMA, pa joj treba opis.
-                Icon(
-                    imageVector = Icons.Default.ChevronLeft,
-                    contentDescription = loc("Prethodni dan"),
-                    tint = DS.accent
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.CalendarToday,
-                    contentDescription = null,
-                    tint = DS.inkMuted,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = puzzleDateTitle(viewModel.selectedDate),
-                    color = DS.ink,
-                    style = Type.caption,
-                    fontWeight = FontWeight.SemiBold
-                )
-                // Nije dekorativna: datum levo od nje ne kaze „reseno". Par
-                // `success/ground` 4,54 / 9,61 (>= 3 : 1 za ikonu).
-                if (viewModel.isSolved(viewModel.selectedDate)) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = loc("Rešeno"),
-                        tint = DS.success,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
-            }
-            IconButton(
-                onClick = { viewModel.goToNext() },
-                enabled = canNext,
-                modifier = Modifier.size(44.dp).alpha(if (canNext) 1f else 0.38f)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = loc("Sledeći dan"),
-                    // Ista boja u oba stanja — nedostupnost nosi 38 % (spec § 7),
-                    // ne promena boje.
-                    tint = DS.accent
-                )
-            }
-        }
-    }
-}
-
-/**
- * Red tagova (spec § 7): rejting (zvezdica `warning`, broj `ink`, bez tacke
- * hiljada — „1503"), tezina kao neutralan cip (`fill` + `ink` uz 1–3 crtice;
- * „Teško" nije greska, „Lako" nije uspeh) i do dve teme (`fill` + `inkMuted`).
- */
-@Composable
-fun PuzzleTagsRow(viewModel: PuzzleViewModel) {
-    val puzzle = viewModel.currentPuzzle ?: return
-    val themes = puzzle.themeList.map { localizePuzzleTheme(it) }.filter { it.isNotEmpty() }.take(2)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.s),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        PuzzleTag(modifier = Modifier.semantics(mergeDescendants = true) {}) {
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = null,
-                tint = DS.warning,
-                modifier = Modifier.size(12.dp)
-            )
-            Text(
-                // `toString()`, ne lokalni format: spec trazi „1503", ne „1.503".
-                text = puzzle.rating.toString(),
-                color = DS.ink,
-                style = Type.mono,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
-        val level = when {
-            puzzle.rating < 1200 -> 1
-            puzzle.rating < 1600 -> 2
-            else -> 3
-        }
-        PuzzleTag(modifier = Modifier.clearAndSetSemantics { contentDescription = puzzle.difficultyLabel }) {
-            Text(text = puzzle.difficultyLabel, color = DS.ink, style = Type.caption, fontWeight = FontWeight.Medium)
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                for (i in 0 until 3) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 8.dp, height = 3.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(if (i < level) DS.ink else DS.ink.copy(alpha = 0.2f))
-                    )
-                }
-            }
-        }
-        for (label in themes) {
-            PuzzleTag {
-                Text(text = label, color = DS.inkMuted, style = Type.caption)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PuzzleTag(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+fun PuzzleDateRow(viewModel: PuzzleViewModel, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(DS.Radius.s))
-            .background(DS.fill)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        horizontalArrangement = Arrangement.spacedBy(DS.Space.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content
-    )
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            // Ikona 22 u polju 48: ivica ikone je na 18, kao na slici.
+            .padding(horizontal = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (viewModel.mode != PuzzleViewModel.PuzzleMode.DAILY) return@Row
+        val loading = viewModel.phase == PuzzlePhase.LOADING
+        DateArrow("levo", loc("Prethodni dan"), viewModel.canGoPrevious && !loading) { viewModel.goToPrevious() }
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DS.Space.s, Alignment.CenterHorizontally)
+        ) {
+            DSIcon("kalendar", size = 20.dp, tint = DS.accent)
+            Text(
+                text = puzzleDateTitle(viewModel.selectedDate),
+                color = DS.ink,
+                style = Type.body,
+                fontWeight = FontWeight.SemiBold
+            )
+            // Nije dekorativna: datum levo od nje ne kaze „reseno".
+            if (viewModel.isSolved(viewModel.selectedDate)) {
+                DSIcon("kvacica", size = 16.dp, tint = DS.success, contentDescription = loc("Rešeno"))
+            }
+        }
+        DateArrow("desno", loc("Sledeći dan"), viewModel.canGoNext && !loading) { viewModel.goToNext() }
+    }
 }
 
-/** Teme zadatka — isti 21 kljuc kao iOS `localizeTheme`; nepoznata tema se ne prikazuje. */
-private fun localizePuzzleTheme(theme: String): String = when (theme) {
-    "opening" -> loc("Otvaranje")
-    "middlegame" -> loc("Srednja igra")
-    "endgame" -> loc("Završnica")
-    "mate" -> loc("Mat")
-    "mateIn1" -> loc("Mat u 1")
-    "mateIn2" -> loc("Mat u 2")
-    "mateIn3" -> loc("Mat u 3")
-    "fork" -> loc("Vilica")
-    "pin" -> loc("Vezivanje")
-    "skewer" -> loc("Nabijanje")
-    "sacrifice" -> loc("Žrtva")
-    "discoveredAttack" -> loc("Otkriveni napad")
-    "deflection" -> loc("Odvlačenje")
-    "advantage" -> loc("Prednost")
-    "crushing" -> loc("Odlučujuće")
-    "short" -> loc("Kratko")
-    "long" -> loc("Dugo")
-    "oneMove" -> loc("Jedan potez")
-    "defensiveMove" -> loc("Odbrana")
-    "queensideAttack" -> loc("Napad na damu")
-    "kingsideAttack" -> loc("Napad na kralja")
-    else -> ""
+@Composable
+private fun DateArrow(icon: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(48.dp).alpha(if (enabled) 1f else 0.38f)
+    ) {
+        // Strelica stoji SAMA, pa joj treba opis. Ista boja u oba stanja.
+        DSIcon(icon, size = 22.dp, tint = DS.accent, contentDescription = description)
+    }
 }
 
-/** Faza zadatka → ton okvira uputstva (deli se sa `StepPracticeView`). */
+/** Faza zadatka → ton reda ispod naslova (deli se sa `StepPracticeView`). */
 internal fun PuzzlePhase.instructionTone(): InstructionTone = when (this) {
     PuzzlePhase.WRONG_MOVE -> InstructionTone.WRONG
     PuzzlePhase.SOLVED -> InstructionTone.SOLVED
@@ -459,90 +338,82 @@ internal fun PuzzlePhase.instructionTone(): InstructionTone = when (this) {
     else -> InstructionTone.HINT
 }
 
-internal val PuzzlePhase.isSolving: Boolean
-    get() = this == PuzzlePhase.PLAYING || this == PuzzlePhase.WRONG_MOVE
+/** Ko je na potezu, ispod naslova dok zadatak traje. */
+internal fun sideToMoveText(color: PieceColor): String =
+    if (color == PieceColor.WHITE) loc("Beli je na potezu") else loc("Crni je na potezu")
 
-/** spec § 7: uputstvo je okvir (`InstructionBox`), ne dugme — bivse puno `accent` dugme. */
 @Composable
-fun PuzzleInstruction(viewModel: PuzzleViewModel) {
-    InstructionBox(
-        text = viewModel.statusMessage,
-        sideToMove = if (viewModel.phase.isSolving) viewModel.playerColor else null,
-        tone = viewModel.phase.instructionTone()
+private fun PuzzleTitle(viewModel: PuzzleViewModel) {
+    val puzzle = viewModel.currentPuzzle ?: return
+    val side = PuzzleStatus(sideToMoveText(viewModel.playerColor))
+    val done = PuzzleStatus(loc("Zadatak za danas je rešen!"), InstructionTone.SOLVED)
+    val daily = viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY
+    val status = when {
+        viewModel.phase == PuzzlePhase.PLAYING -> side
+        // Samo za DNEVNI zadatak: resen vezbovni ne oznacava dan resenim.
+        viewModel.phase == PuzzlePhase.SOLVED && daily && !viewModel.canGoNext -> done
+        else -> PuzzleStatus(viewModel.statusMessage, viewModel.phase.instructionTone())
+    }
+    PuzzleHeading(
+        title = puzzleTitle(puzzle.themeList),
+        status = status,
+        reserved = listOf(
+            side,
+            PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG),
+            PuzzleStatus(loc("Odlično! Zadatak rešen! 🎉"), InstructionTone.SOLVED),
+            done
+        )
     )
 }
 
+@Composable
+private fun PuzzleNumbers(viewModel: PuzzleViewModel) {
+    val puzzle = viewModel.currentPuzzle ?: return
+    val context = LocalContext.current
+    // Rejting se menja kad se zadatak resi; faza je okidac za ponovno citanje.
+    val playerRating = remember(viewModel.phase, puzzle) { StatsManager.getInstance(context).puzzleRating }
+    PuzzleStats(puzzle.rating, puzzle.difficultyLabel, playerRating)
+}
+
 /**
- * Jedna radnja (spec § 7). Tokom resavanja samo „Prikaži rešenje" (sporedno
- * dugme, `fill` + `ink`); „Pokušaj ponovo" je uklonjen. Posle resenja „Sledeći
- * zadatak" (primarno) i, za dnevni zadatak, „Sledeći dan" ili poruka da je
- * danasnji zadatak zavrsen — isto kao iOS.
+ * Jedan red: tokom resavanja „Prikaži rešenje", posle resenog „Sledeći zadatak"
+ * (primarno), uz „Sledeći dan" kod dnevnog. Visina je stalna, da tabla ne skace.
  */
 @Composable
 fun PuzzleActionsRow(viewModel: PuzzleViewModel) {
-    when (viewModel.phase) {
-        PuzzlePhase.PLAYING, PuzzlePhase.WRONG_MOVE -> {
-            // `isPlayerTurn` je NUZAN deo uslova: `showSolution()` je iznutra
-            // gejtovan na `!awaitingOpponent`, pa bi bez ovoga dugme tokom 600 ms
-            // cekanja na protivnicki odgovor izgledalo pritisno a ne bi radilo nista.
-            val enabled = viewModel.isPlayerTurn
-            Button(
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        when (viewModel.phase) {
+            PuzzlePhase.PLAYING, PuzzlePhase.WRONG_MOVE -> PuzzleButton(
+                icon = "oko",
+                label = loc("Prikaži rešenje"),
                 onClick = { viewModel.showSolution() },
-                enabled = enabled,
-                shape = ButtonShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = DS.fill,
-                    contentColor = DS.ink,
-                    disabledContainerColor = DS.fill,
-                    disabledContentColor = DS.ink
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .alpha(if (enabled) 1f else 0.38f)
-            ) {
-                // Dekorativna — tekst pored kaze isto.
-                Icon(imageVector = Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(DS.Space.s))
-                Text(text = loc("Prikaži rešenje"), style = Type.body, fontWeight = FontWeight.SemiBold)
-            }
-        }
-        PuzzlePhase.SOLVED -> Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(DS.Space.s)
-        ) {
-            Button(
-                shape = ButtonShape,
-                onClick = { viewModel.nextPuzzle() },
-                colors = dsPrimaryButtonColors(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            ) {
-                Text(text = loc("Sledeći zadatak"), style = Type.body, fontWeight = FontWeight.SemiBold)
-            }
-            // Vezano za DNEVNI zadatak: u vezbovnom rezimu bi „Sledeći dan" tiho
-            // izbacio korisnika iz vezbanja, a poruka o danasnjem zadatku bi lagala.
-            if (viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY) {
-                if (viewModel.canGoNext) {
-                    Button(
-                        shape = ButtonShape,
+                // `isPlayerTurn` je NUZAN: `showSolution()` je iznutra gejtovan na
+                // `!awaitingOpponent`, pa bi dugme izgledalo pritisno a ne bi radilo nista.
+                enabled = viewModel.isPlayerTurn,
+                modifier = Modifier.weight(1f)
+            )
+            PuzzlePhase.SOLVED -> {
+                // U vezbovnom rezimu bi „Sledeći dan" tiho izbacio korisnika iz vezbanja.
+                if (viewModel.mode == PuzzleViewModel.PuzzleMode.DAILY && viewModel.canGoNext) {
+                    PuzzleButton(
+                        icon = "desno",
+                        label = loc("Sledeći dan"),
                         onClick = { viewModel.goToNext() },
-                        colors = ButtonDefaults.buttonColors(containerColor = DS.fill, contentColor = DS.ink),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    ) {
-                        Text(text = loc("Sledeći dan"), style = Type.body, fontWeight = FontWeight.SemiBold)
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = DS.Space.m),
-                        horizontalArrangement = Arrangement.spacedBy(DS.Space.s, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(imageVector = Icons.Default.Star, contentDescription = null, tint = DS.warning, modifier = Modifier.size(18.dp))
-                        Text(text = loc("Zadatak za danas je rešen!"), color = DS.ink, style = Type.body, fontWeight = FontWeight.Medium)
-                    }
+                        modifier = Modifier.weight(1f)
+                    )
                 }
+                PuzzleButton(
+                    icon = "ponovo",
+                    label = loc("Sledeći zadatak"),
+                    onClick = { viewModel.nextPuzzle() },
+                    primary = true,
+                    modifier = Modifier.weight(1f)
+                )
             }
+            else -> Unit
         }
-        else -> Unit
     }
 }

@@ -94,14 +94,12 @@ fun canAnalyzeGame(viewModel: GameViewModel): Boolean =
     viewModel.isGameOver && viewModel.gameState.moveNotations.isNotEmpty()
 
 @Composable
-fun AnalysisButton(viewModel: GameViewModel, onClick: () -> Unit) {
+fun AnalysisButton(viewModel: GameViewModel, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
     if (!canAnalyzeGame(viewModel)) return
 
     Button(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = 48.dp),
         shape = ButtonShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = DS.accent,

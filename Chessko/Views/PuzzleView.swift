@@ -13,6 +13,9 @@ struct PuzzleView: View {
     @State private var bounceRight = 0
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Izmerene visine delova oko table (za `BoardSizing.portrait`).
+    @State private var blockHeights: [PuzzleBlock: CGFloat] = [:]
 
     /// Spec § 13: tablet = `regular` u obe ose.
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
@@ -23,132 +26,15 @@ struct PuzzleView: View {
                 AppBackgroundView()
 
                 GeometryReader { geo in
-                    let isLandscape = geo.size.width > geo.size.height
-                    let side = boardSide(in: geo.size, isLandscape: isLandscape)
-
-                    if case .loading = viewModel.phase {
-                        VStack {
-                            Spacer()
-                            loadingView
-                            Spacer()
-                        }
-                        .frame(width: geo.size.width, height: geo.size.height)
-                    } else if case .unavailable(let msg) = viewModel.phase {
-                        VStack {
-                            Spacer()
-                            errorView(message: msg)
-                            Spacer()
-                        }
-                        .frame(width: geo.size.width, height: geo.size.height)
+                    if geo.size.width > geo.size.height {
+                        landscape(size: geo.size)
                     } else {
-                        if isLandscape {
-                            // spec § 7: od vrha — tabla levo, desno tagovi →
-                            // uputstvo → radnja; ništa centrirano po visini.
-                            // Tablet (spec § 13): tabla + panel 400 centrirani kao
-                            // par, vrhovi poravnati, umetak `Space.xl`.
-                            let inset = isTablet ? DS.Space.xl : DS.Space.l
-                            HStack(alignment: .top, spacing: DS.Space.xl) {
-                                // Telefon: `side` je visina − 2 × `Space.l`; isti umetak
-                                // gore i dole kao Android pejzaž.
-                                board(side: side)
-                                    .padding(.vertical, inset)
-
-                                ScrollView {
-                                    VStack(alignment: .leading, spacing: DS.Space.m) {
-                                        if let puzzle = viewModel.currentPuzzle {
-                                            puzzleHeader(puzzle: puzzle)
-                                        }
-                                        instructionBox
-                                        actionButtons
-                                            .padding(.top, DS.Space.xs)
-                                    }
-                                    .padding(.vertical, inset)
-                                }
-                                .scrollBounceBehavior(.basedOnSize)
-                                .frame(maxWidth: isTablet ? BoardSizing.tabletPanelWidth : .infinity)
-                            }
-                            .padding(.horizontal, inset)
-                            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-                        } else {
-                            ScrollView {
-                                puzzleContent(boardSide: side, width: geo.size.width)
-                            }
-                            .scrollBounceBehavior(.basedOnSize)
-                            .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
-                            .frame(width: geo.size.width, height: geo.size.height)
-                        }
+                        portrait(size: geo.size)
                     }
                 }
             }
-            .navigationTitle(Loc("Zadaci"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(DS.ground, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    // spec § 7: „‹ Danas ›" — strelice kao ikone-dugmad 44 × 44 u
-                    // `accent`; nedostupna strelica (danas → desno) ostaje na
-                    // mestu sa 38 %.
-                    let loading = viewModel.phase == .loading
-                    let canPrev = viewModel.canGoPrevious && !loading
-                    let canNext = viewModel.canGoNext && !loading
-                    HStack(spacing: 0) {
-                        Button {
-                            viewModel.goToPrevious()
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.dsBody.weight(.semibold))
-                                .foregroundStyle(DS.accent)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                                .opacity(canPrev ? 1 : 0.38)
-                                .symbolEffect(.bounce, value: bounceLeft)
-                        }
-                        .buttonStyle(DSPressableButtonStyle())
-                        .disabled(!canPrev)
-                        .accessibilityLabel(Loc("Prethodni dan"))
-
-                        Button {
-                            calendarDate = viewModel.selectedDate
-                            showCalendar = true
-                        } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "calendar")
-                                    .font(.dsCaption)
-                                    .foregroundStyle(DS.inkMuted)
-                                    .symbolEffect(.bounce, value: bounceCalendar)
-                                Text(dateTitle)
-                                    .font(.dsCaption.weight(.semibold))
-                                    .foregroundStyle(DS.ink)
-                                if viewModel.isSolved(viewModel.selectedDate) {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .font(.dsCaption)
-                                        .foregroundStyle(DS.success)
-                                        .symbolEffect(.bounce, value: bounceCheckmark)
-                                        .accessibilityLabel(Loc("Rešeno"))
-                                }
-                            }
-                            .frame(minHeight: 44)
-                        }
-                        .disabled(loading)
-
-                        Button {
-                            viewModel.goToNext()
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.dsBody.weight(.semibold))
-                                .foregroundStyle(DS.accent)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                                .opacity(canNext ? 1 : 0.38)
-                                .symbolEffect(.bounce, value: bounceRight)
-                        }
-                        .buttonStyle(DSPressableButtonStyle())
-                        .disabled(!canNext)
-                        .accessibilityLabel(Loc("Sledeći dan"))
-                    }
-                }
-            }
+            // Datum i strelice su u samom ekranu (spec, ekran 2), bez sistemske trake.
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showCalendar) {
                 calendarSheet
             }
@@ -274,16 +160,193 @@ struct PuzzleView: View {
         )
     }
 
-    // MARK: - Main Content
+    // MARK: - Raspored
 
-    /// Strana table — zajednička funkcija `BoardSizing.boardSide` (spec § 13).
-    /// Telefon: portret širina, pejzaž visina − 2·`Space.l` (zatečeno), do 560;
-    /// tablet do 800.
-    private func boardSide(in size: CGSize, isLandscape: Bool) -> CGFloat {
-        BoardSizing.boardSide(width: size.width, height: size.height,
-                              isTablet: isTablet, isLandscape: isLandscape,
-                              phoneHeightReserve: isLandscape ? DS.Space.l * 2 : 0)
+    /// Od vrha: datum, naslov, tabla, težina i rejting, dugme. Tabla se smanjuje samo
+    /// koliko mora da dugme stane bez skrolovanja (`BoardSizing.portrait`).
+    private func portrait(size: CGSize) -> some View {
+        let clearance = FloatingTabBar.clearance(hSize)
+        let p = BoardSizing.portrait(width: size.width, height: size.height - clearance,
+                                     isTablet: isTablet,
+                                     regular: BoardSizing.PuzzleChrome.puzzle, tight: .puzzleTight,
+                                     measuredBlocks: blockHeights.values.reduce(0, +),
+                                     enlargedText: typeSize > .large)
+        let chrome = p.chrome
+        let columnWidth = isTablet ? p.side : size.width
+        let inset: CGFloat = isTablet ? 0 : 20
+
+        return Group {
+            if viewModel.currentPuzzle == nil || isBusy {
+                VStack(spacing: 0) {
+                    dateRow
+                        .frame(height: chrome.bar)
+                        .padding(.top, chrome.barTop)
+                        .frame(width: columnWidth)
+                    Spacer()
+                    busyContent
+                    Spacer()
+                }
+                .frame(width: size.width, height: size.height)
+            } else if let puzzle = viewModel.currentPuzzle {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        dateRow
+                            .frame(height: chrome.bar)
+                            .padding(.top, chrome.barTop)
+
+                        measured(.heading) { heading(puzzle) }
+                            .padding(.horizontal, inset)
+                            .padding(.top, chrome.titleTop)
+                            .padding(.bottom, chrome.titleBottom)
+
+                        board(side: p.side)
+                            .environment(\.boardIsFullBleed, p.side >= size.width)
+
+                        measured(.stats) { stats(puzzle) }
+                            .padding(.horizontal, inset)
+                            .padding(.top, chrome.statsTop)
+                            .padding(.bottom, chrome.statsBottom)
+
+                        measured(.actions) { actionButtons }
+                            .padding(.horizontal, inset)
+                            .padding(.top, chrome.actionsTop)
+                            .padding(.bottom, chrome.actionsBottom)
+                    }
+                    .frame(width: columnWidth)
+                    .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaPadding(.bottom, clearance)
+                .frame(width: size.width, height: size.height)
+            }
+        }
     }
+
+    /// Tabla levo, desno datum, naslov, rejting i dugme. Telefon: tabla po visini;
+    /// tablet: tabla i panel 400 centrirani kao par, vrhovi poravnati.
+    private func landscape(size: CGSize) -> some View {
+        let side = BoardSizing.boardSide(width: size.width, height: size.height,
+                                         isTablet: isTablet, isLandscape: true,
+                                         phoneHeightReserve: DS.Space.l * 2)
+        let inset = isTablet ? DS.Space.xl : DS.Space.l
+
+        return HStack(alignment: .top, spacing: DS.Space.xl) {
+            if let puzzle = viewModel.currentPuzzle, !isBusy {
+                board(side: side)
+                    .padding(.vertical, inset)
+
+                ScrollView {
+                    VStack(spacing: DS.Space.l) {
+                        dateRow
+                        heading(puzzle)
+                        stats(puzzle)
+                        actionButtons
+                    }
+                    .padding(.vertical, inset)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxWidth: isTablet ? BoardSizing.tabletPanelWidth : .infinity)
+            } else {
+                VStack(spacing: DS.Space.l) {
+                    dateRow
+                    Spacer()
+                    busyContent
+                    Spacer()
+                }
+                .padding(.vertical, inset)
+                .frame(maxWidth: BoardSizing.tabletPanelWidth)
+            }
+        }
+        .padding(.horizontal, inset)
+        .frame(width: size.width, height: size.height, alignment: .top)
+    }
+
+    private func measured(_ block: PuzzleBlock, @ViewBuilder content: () -> some View) -> some View {
+        content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+            blockHeights[block] = $0
+        }
+    }
+
+    private var isBusy: Bool {
+        switch viewModel.phase {
+        case .loading, .unavailable: return true
+        default: return false
+        }
+    }
+
+    @ViewBuilder
+    private var busyContent: some View {
+        if case .unavailable(let message) = viewModel.phase {
+            errorView(message: message)
+        } else {
+            loadingView
+        }
+    }
+
+    // MARK: - Datum
+
+    /// „‹ Danas, 25. decembar ›": strelice i kalendar u `accent`; nedostupna strelica
+    /// ostaje na mestu sa 38 %.
+    private var dateRow: some View {
+        let loading = viewModel.phase == .loading
+        let canPrev = viewModel.canGoPrevious && !loading
+        let canNext = viewModel.canGoNext && !loading
+        return HStack(spacing: 0) {
+            arrowButton("levo", label: Loc("Prethodni dan"), enabled: canPrev, bounce: bounceLeft) {
+                viewModel.goToPrevious()
+            }
+
+            Button {
+                calendarDate = viewModel.selectedDate
+                showCalendar = true
+            } label: {
+                HStack(spacing: DS.Space.s) {
+                    DSIcon("kalendar", size: 20)
+                        .foregroundStyle(DS.accent)
+                        .modifier(DSBounce(trigger: bounceCalendar))
+                    Text(dateTitle)
+                        .font(.dsBody.weight(.semibold))
+                        .foregroundStyle(DS.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if viewModel.isSolved(viewModel.selectedDate) {
+                        DSIcon("kvacica", size: 16)
+                            .foregroundStyle(DS.success)
+                            .modifier(DSBounce(trigger: bounceCheckmark))
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(DSPressableButtonStyle())
+            .disabled(loading)
+            // Kvačica je crtež; „rešeno" čitač dobija kao vrednost dugmeta sa datumom.
+            .accessibilityValue(viewModel.isSolved(viewModel.selectedDate) ? Loc("Rešeno") : "")
+
+            arrowButton("desno", label: Loc("Sledeći dan"), enabled: canNext, bounce: bounceRight) {
+                viewModel.goToNext()
+            }
+        }
+        // Ikona 22 u polju 44: ivica ikone je na 18, kao na slici.
+        .padding(.horizontal, 7)
+    }
+
+    private func arrowButton(_ icon: String, label: String, enabled: Bool, bounce: Int,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            DSIcon(icon, size: 22)
+                .foregroundStyle(DS.accent)
+                .modifier(DSBounce(trigger: bounce))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                .opacity(enabled ? 1 : 0.38)
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    // MARK: - Tabla i podaci
 
     private func board(side: CGFloat) -> some View {
         BoardView(
@@ -302,139 +365,74 @@ struct PuzzleView: View {
         .frame(width: side, height: side)
     }
 
-    /// spec § 7: od vrha — tagovi → uputstvo → tabla → radnja (`Space.l`).
-    /// Ništa nije centrirano po visini, ništa nije prikovano za dno.
-    private func puzzleContent(boardSide side: CGFloat, width: CGFloat) -> some View {
-        // Telefon u portretu: tabla ide do ivica, ostalo ima umetak. Tablet: kolona
-        // široka kao tabla (spec § 13).
-        let childInset = isTablet ? 0 : DS.Space.l
-
-        return VStack(spacing: DS.Space.m) {
-            Group {
-                if let puzzle = viewModel.currentPuzzle {
-                    puzzleHeader(puzzle: puzzle)
-                }
-
-                instructionBox
-            }
-            .padding(.horizontal, childInset)
-
-            board(side: side)
-                .environment(\.boardIsFullBleed, side >= width)
-                .frame(maxWidth: .infinity)
-
-            actionButtons
-                .padding(.top, DS.Space.l - DS.Space.m)
-                .padding(.horizontal, childInset)
+    private func heading(_ puzzle: ChessPuzzle) -> some View {
+        let side = viewModel.playerColor == .white ? Loc("Beli je na potezu") : Loc("Crni je na potezu")
+        let done = DSPuzzleStatus(text: Loc("Zadatak za danas je rešen!"), tone: .solved)
+        let status: DSPuzzleStatus
+        if viewModel.phase == .playing {
+            status = DSPuzzleStatus(text: side)
+        } else if viewModel.phase == .solved, viewModel.mode == .daily, !viewModel.canGoNext {
+            // Samo za DNEVNI zadatak: rešen vežbovni ne označava dan rešenim.
+            status = done
+        } else {
+            status = DSPuzzleStatus(text: viewModel.statusMessage, tone: viewModel.phase.instructionTone)
         }
-        .frame(maxWidth: isTablet ? side : BoardSizing.phoneMaxSide)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, isTablet ? DS.Space.l : 0)
-        .padding(.top, DS.Space.l)
-        .padding(.bottom, DS.Space.l)
-    }
-
-    // MARK: - Puzzle Header
-
-    /// Red tagova (spec § 7): rejting (zvezdica `warning`, broj `ink`, bez
-    /// tačke hiljada), teme (`fill` + `inkMuted`) i težina kao neutralan čip
-    /// (`fill` + `ink` uz 1–3 crtice — „Teško" nije greška, „Lako" nije uspeh).
-    private func puzzleHeader(puzzle: ChessPuzzle) -> some View {
-        let themes = Array(puzzle.themeList.map(localizeTheme).filter { !$0.isEmpty }.prefix(2))
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DS.Space.s) {
-                HStack(spacing: DS.Space.xs) {
-                    Image(systemName: "star.fill")
-                        .font(.dsCaption)
-                        .foregroundStyle(DS.warning)
-                        .accessibilityHidden(true)
-                    // `verbatim`: interpolacija u `Text` ide kroz lokalni format
-                    // i daje „1.503" — spec traži „1503".
-                    Text(verbatim: String(puzzle.rating))
-                        .font(.dsMono.weight(.semibold))
-                        .foregroundStyle(DS.ink)
-                }
-                .modifier(PuzzleTagStyle())
-                .accessibilityElement(children: .combine)
-
-                DifficultyChip(label: puzzle.difficultyLabel, level: difficultyLevel(puzzle.rating))
-
-                ForEach(Array(themes.enumerated()), id: \.offset) { _, label in
-                    Text(label)
-                        .font(.dsCaption)
-                        .foregroundStyle(DS.inkMuted)
-                        .modifier(PuzzleTagStyle())
-                }
-            }
-        }
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-    }
-
-    // MARK: - Uputstvo
-
-    /// spec § 7: uputstvo je okvir (`DSInstructionBox`), ne dugme ni polje.
-    private var instructionBox: some View {
-        DSInstructionBox(
-            text: viewModel.statusMessage,
-            sideToMove: viewModel.phase.isSolving ? viewModel.playerColor : nil,
-            tone: viewModel.phase.instructionTone
+        return DSPuzzleHeading(
+            title: dsPuzzleTitle(themes: puzzle.themeList),
+            status: status,
+            reserved: [
+                DSPuzzleStatus(text: side),
+                DSPuzzleStatus(text: Loc("Pogrešno. Pokušaj ponovo."), tone: .wrong),
+                DSPuzzleStatus(text: Loc("Odlično! Zadatak rešen! 🎉"), tone: .solved),
+                done,
+            ]
         )
     }
 
-    // MARK: - Action Buttons
+    private func stats(_ puzzle: ChessPuzzle) -> some View {
+        DSPuzzleStats(rating: puzzle.rating, difficulty: puzzle.difficultyLabel,
+                      playerRating: StatsManager.shared.puzzleRating)
+    }
 
-    /// spec § 7: jedna radnja. Tokom rešavanja samo „Prikaži rešenje"
-    /// (sporedno dugme); posle rešenja „Sledeći zadatak" (primarno).
-    @ViewBuilder
+    // MARK: - Dugmad
+
+    /// Jedan red: tokom rešavanja „Prikaži rešenje", posle rešenog „Sledeći zadatak"
+    /// (primarno), uz „Sledeći dan" kod dnevnog. Visina je stalna, da tabla ne skače.
     private var actionButtons: some View {
-        switch viewModel.phase {
-        case .playing, .wrongMove:
-            Button {
-                viewModel.showSolution()
-            } label: {
-                Label(Loc("Prikaži rešenje"), systemImage: "eye")
-            }
-            .buttonStyle(DSSecondaryButtonStyle())
+        HStack(spacing: 10) {
+            switch viewModel.phase {
+            case .playing, .wrongMove:
+                Button {
+                    viewModel.showSolution()
+                } label: {
+                    DSButtonLabel(title: Loc("Prikaži rešenje"), icon: "oko")
+                }
+                .buttonStyle(DSSecondaryButtonStyle())
 
-        case .solved:
-            VStack(spacing: DS.Space.s) {
+            case .solved:
+                // U `.practice` režimu „Sledeći dan" bi korisnika tiho izbacio iz
+                // vežbanja u tuđi datum.
+                if viewModel.mode == .daily && viewModel.canGoNext {
+                    Button {
+                        viewModel.goToNext()
+                    } label: {
+                        DSButtonLabel(title: Loc("Sledeći dan"), icon: "desno")
+                    }
+                    .buttonStyle(DSSecondaryButtonStyle())
+                }
+
                 Button {
                     viewModel.nextPuzzle()
                 } label: {
-                    Label(Loc("Sledeći zadatak"), systemImage: "arrow.triangle.2.circlepath")
+                    DSButtonLabel(title: Loc("Sledeći zadatak"), icon: "ponovo")
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
 
-                // Sve ispod je vezano za DNEVNI zadatak. U `.practice` rezimu
-                // "Sledeći dan" bi korisnika tiho izbacio iz vezbanja u tudji
-                // datum, a poruka "Zadatak za danas je rešen!" bi lagala —
-                // resen vezbovni zadatak ne oznacava dan resenim (kvacica u
-                // toolbaru bi na istom ekranu tvrdila suprotno).
-                if viewModel.mode == .daily {
-                    if viewModel.canGoNext {
-                        Button {
-                            viewModel.goToNext()
-                        } label: {
-                            Label(Loc("Sledeći dan"), systemImage: "chevron.right")
-                        }
-                        .buttonStyle(DSSecondaryButtonStyle())
-                    } else {
-                        HStack(spacing: DS.Space.s) {
-                            Image(systemName: "star.fill")
-                                .foregroundStyle(DS.warning)
-                            Text(Loc("Zadatak za danas je rešen!"))
-                                .font(.dsBody.weight(.medium))
-                                .foregroundStyle(DS.ink)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, DS.Space.m)
-                    }
-                }
+            default:
+                EmptyView()
             }
-
-        default:
-            EmptyView()
         }
+        .frame(maxWidth: .infinity, minHeight: 46)
     }
 
     // MARK: - Loading / Error
@@ -452,47 +450,44 @@ struct PuzzleView: View {
 
     private func errorView(message: String) -> some View {
         VStack(spacing: 20) {
-            Image(systemName: "exclamationmark.triangle")
-                .font(.system(size: 48))
-                .foregroundStyle(DS.inkMuted)
+            DSIcon("info", size: 48)
+                .foregroundStyle(DS.warning)
             Text(message)
                 .foregroundStyle(DS.ink)
                 .font(.dsBody)
                 .multilineTextAlignment(.center)
+            // Jedini izlaz iz stanja greške pri učitavanju.
             Button {
                 viewModel.loadDailyPuzzle()
             } label: {
-                // Ostaje: jedini izlaz iz stanja greške pri učitavanju (spec § 7
-                // uklanja „Pokušaj ponovo" samo iz rešavanja).
-                Label(Loc("Pokušaj ponovo"), systemImage: "arrow.clockwise")
-                    .font(.dsBody.weight(.medium))
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(DS.accent) // spec § 3: primarno dugme `accent` + `onAccent`
-                    .foregroundStyle(DS.onAccent)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.m)) // spec § 3: nigde „stadion"
+                DSButtonLabel(title: Loc("Pokušaj ponovo"), icon: "ponovo")
             }
+            .buttonStyle(DSPrimaryButtonStyle())
         }
         .padding(32)
     }
 
     // MARK: - Helpers
 
+    /// „Danas, 25. decembar"; za starije dane samo datum.
     private var dateTitle: String {
         let cal   = Calendar.current
         let today = cal.startOfDay(for: Date())
         let sel   = viewModel.selectedDate
 
+        let f = DateFormatter()
+        let code = LocalizationManager.shared.effectiveCode
+        // Goli „sr" daje ćirilicu, a aplikacija je na latinici (isto kao Android).
+        f.locale = code == "sr" ? Locale(identifier: "sr_Latn") : LocalizationManager.shared.locale
+        f.setLocalizedDateFormatFromTemplate("dMMMM")
+        let date = f.string(from: sel)
+
         if sel == today {
-            return Loc("Danas")
+            return Loc("Danas") + ", " + date
         } else if sel == cal.date(byAdding: .day, value: -1, to: today) {
-            return Loc("Juče")
-        } else {
-            let f = DateFormatter()
-            f.locale = LocalizationManager.shared.locale
-            f.setLocalizedDateFormatFromTemplate("dMMM")
-            return f.string(from: sel)
+            return Loc("Juče") + ", " + date
         }
+        return date
     }
 
     private func dayNumber(_ date: Date) -> String {
@@ -515,96 +510,30 @@ struct PuzzleView: View {
         }
         return dates
     }
-
-    /// 1–3 crtice uz težinu — isti pragovi kao `ChessPuzzle.difficultyLabel`.
-    private func difficultyLevel(_ rating: Int) -> Int {
-        switch rating {
-        case ..<1200: return 1
-        case 1200..<1600: return 2
-        default: return 3
-        }
-    }
-
-    private func localizeTheme(_ theme: String) -> String {
-        switch theme {
-        case "opening":          return Loc("Otvaranje")
-        case "middlegame":       return Loc("Srednja igra")
-        case "endgame":          return Loc("Završnica")
-        case "mate":             return Loc("Mat")
-        case "mateIn1":          return Loc("Mat u 1")
-        case "mateIn2":          return Loc("Mat u 2")
-        case "mateIn3":          return Loc("Mat u 3")
-        case "fork":             return Loc("Vilica")
-        case "pin":              return Loc("Vezivanje")
-        case "skewer":           return Loc("Nabijanje")
-        case "sacrifice":        return Loc("Žrtva")
-        case "discoveredAttack": return Loc("Otkriveni napad")
-        case "deflection":       return Loc("Odvlačenje")
-        case "advantage":        return Loc("Prednost")
-        case "crushing":         return Loc("Odlučujuće")
-        case "short":            return Loc("Kratko")
-        case "long":             return Loc("Dugo")
-        case "oneMove":          return Loc("Jedan potez")
-        case "defensiveMove":    return Loc("Odbrana")
-        case "queensideAttack":  return Loc("Napad na damu")
-        case "kingsideAttack":   return Loc("Napad na kralja")
-        // Nepoznata tema se ne prikazuje — bolje nista nego sirov kljuc
-        // tipa "backRankMate". Mapa namerno pokriva 21 od 73 teme koliko ih
-        // baza ima: empirijski provereno da od 20 000 isporucenih zadataka
-        // nijedan ne ostaje bez ijednog cipa, a samo 184 dobijaju jedan
-        // umesto dva. Prosirivanje mape nema merljivu korist.
-        default:                 return ""
-        }
-    }
 }
 
-// MARK: - Tagovi
+/// Delovi ekrana čija se visina meri (sve osim datuma, table i razmaka).
+private enum PuzzleBlock: Hashable {
+    case heading, stats, actions
+}
 
-/// Čip u redu tagova: `fill`, `Radius.s`, bez ivice (spec § 7 „tagovi u tokenima").
-private struct PuzzleTagStyle: ViewModifier {
+/// Skok ikone u nizu koji posle rešenog dnevnog zadatka vodi ka datumu.
+private struct DSBounce: ViewModifier {
+    let trigger: Int
+
     func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(DS.fill, in: RoundedRectangle(cornerRadius: DS.Radius.s, style: .continuous))
-    }
-}
-
-/// Težina kao neutralan čip: `fill` + `ink` uz 1–3 crtice (spec § 7).
-private struct DifficultyChip: View {
-    let label: String
-    let level: Int
-
-    var body: some View {
-        HStack(spacing: DS.Space.s) {
-            Text(label)
-                .font(.dsCaption.weight(.medium))
-                .foregroundStyle(DS.ink)
-            HStack(spacing: 2) {
-                ForEach(0..<3, id: \.self) { i in
-                    Capsule()
-                        .fill(i < level ? DS.ink : DS.ink.opacity(0.2))
-                        .frame(width: 8, height: 3)
-                }
-            }
-            .accessibilityHidden(true)
+        content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { view, scale in
+            view.scaleEffect(scale)
+        } keyframes: { _ in
+            SpringKeyframe(CGFloat(1.35), duration: 0.18)
+            SpringKeyframe(CGFloat(1), duration: 0.24)
         }
-        .modifier(PuzzleTagStyle())
-        .accessibilityElement(children: .combine)
     }
 }
 
-// MARK: - Faza → okvir uputstva (deli se sa `StepPracticeView`)
+// MARK: - Faza → red ispod naslova (deli se sa `StepPracticeView`)
 
 extension PuzzlePhase {
-    /// Igrač je na potezu u zadatku (krug strane se prikazuje samo tad).
-    var isSolving: Bool {
-        switch self {
-        case .playing, .wrongMove: return true
-        default: return false
-        }
-    }
-
     var instructionTone: DSInstructionTone {
         switch self {
         case .wrongMove:       return .wrong

@@ -122,3 +122,14 @@ private func pluralBasesInSource() throws -> Set<String> {
         #expect(titleFace(languageCode: lang) == .systemSerif, "\(lang)")
     }
 }
+
+// MARK: - Naslov zadatka (izgled „Veče", ekran 2)
+
+@Test func puzzleTitlePrefersMateThenTheFirstKnownTheme() {
+    let known: Set<String> = ["mateIn1", "mateIn2", "sacrifice", "fork", "pin"]
+    #expect(puzzleTitleTheme(themes: ["sacrifice", "mateIn2"], known: known) == "mateIn2")
+    #expect(puzzleTitleTheme(themes: ["fork", "short"], known: known) == "fork")
+    #expect(puzzleTitleTheme(themes: ["advantage", "pin", "fork"], known: known) == "pin")
+    #expect(puzzleTitleTheme(themes: ["xyz"], known: known) == nil)
+    #expect(puzzleTitleTheme(themes: [], known: known) == nil)
+}

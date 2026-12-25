@@ -160,3 +160,41 @@ private func game(_ w: CGFloat, _ h: CGFloat, measured: CGFloat = 0, inset: CGFl
     #expect(g.side == 794)
     #expect(g.chrome == .regular)
 }
+
+// MARK: - Zadaci i koraci, telefon u portretu (izgled „Veče")
+
+private func column<C: BoardChrome>(_ regular: C, _ tight: C, width: CGFloat, height: CGFloat,
+                                    measured: CGFloat = 0) -> (side: CGFloat, chrome: C) {
+    BoardSizing.portrait(width: width, height: height, isTablet: false, regular: regular, tight: tight,
+                         measuredBlocks: measured, enlargedText: false)
+}
+
+@Test func puzzleOnShortPhoneKeepsTheSolutionButtonOnScreen() {
+    // 375 × 667: status 20, tabovi 52.
+    let space: CGFloat = 667 - 20 - 52
+    let p = column(BoardSizing.PuzzleChrome.puzzle, .puzzleTight, width: 375, height: space)
+    #expect(p.chrome == .puzzleTight)
+    #expect(p.side + p.chrome.spacing + p.chrome.blocks <= space)
+    #expect(p.side > 375 * 0.9)
+}
+
+@Test func puzzleOnUsualPhoneKeepsTheFullWidthBoard() {
+    let p = column(BoardSizing.PuzzleChrome.puzzle, .puzzleTight, width: 393, height: 852 - 59 - 52 - 34)
+    #expect(p.side == 393)
+    #expect(p.chrome == .puzzle)
+}
+
+@Test func practiceStepOnShortPhoneKeepsTheActionsOnScreen() {
+    // Korak ima i sistemsku navigacionu traku (44).
+    let space: CGFloat = 667 - 20 - 44 - 52
+    let p = column(BoardSizing.PuzzleChrome.step, .stepTight, width: 375, height: space)
+    #expect(p.side + p.chrome.spacing + p.chrome.blocks <= space)
+    #expect(p.side > 375 * 0.8)
+}
+
+@Test func gameStepOnShortPhoneKeepsTheFooterOnScreen() {
+    let space: CGFloat = 667 - 20 - 44 - 52
+    let g = column(BoardSizing.StepGameChrome.regular, .tight, width: 375, height: space)
+    #expect(g.side + g.chrome.spacing + g.chrome.blocks <= space)
+    #expect(g.side > 375 * 0.85)
+}

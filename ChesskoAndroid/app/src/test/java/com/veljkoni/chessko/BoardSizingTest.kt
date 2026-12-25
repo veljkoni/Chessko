@@ -184,4 +184,50 @@ class BoardSizingTest {
         assertEquals(760f, g.side, 0f)
         assertEquals(BoardSizing.GameChrome.REGULAR, g.chrome)
     }
+
+    // ── Zadaci i koraci, telefon u portretu (izgled „Vece") ─────────────────────
+
+    private fun <C : BoardSizing.BoardChrome> column(regular: C, tight: C, w: Float, h: Float) =
+        BoardSizing.portrait(
+            w, h, isTablet = false, regular = regular, tight = tight, measuredBlocks = 0f, enlargedText = false
+        )
+
+    private fun assertFits(space: Float, side: Float, chrome: BoardSizing.BoardChrome) {
+        assertTrue("tabla $side", side >= BoardSizing.GAME_MIN_BOARD_SIDE)
+        assertTrue("$side + ${chrome.spacing} + ${chrome.blocks} > $space", side + chrome.spacing + chrome.blocks <= space + 0.001f)
+    }
+
+    @Test
+    fun puzzleOnShortPhoneKeepsTheSolutionButtonOnScreen() {
+        for (navigation in listOf(24f, 48f)) {
+            val space = space(640f, navigation)
+            val p = column(BoardSizing.PuzzleChrome.PUZZLE, BoardSizing.PuzzleChrome.PUZZLE_TIGHT, 360f, space)
+            assertFits(space, p.side, p.chrome)
+        }
+    }
+
+    @Test
+    fun puzzleOnUsualPhoneKeepsTheFullWidthBoard() {
+        val p = column(BoardSizing.PuzzleChrome.PUZZLE, BoardSizing.PuzzleChrome.PUZZLE_TIGHT, 393f, space(852f, 24f))
+        assertEquals(393f, p.side, 0f)
+    }
+
+    @Test
+    fun practiceStepOnShortPhoneKeepsTheActionsOnScreen() {
+        // Zaglavlje koraka (56) je deo ekrana iznad table, u `spacing`.
+        for (navigation in listOf(24f, 48f)) {
+            val space = space(640f, navigation)
+            val p = column(BoardSizing.PuzzleChrome.STEP, BoardSizing.PuzzleChrome.STEP_TIGHT, 360f, space)
+            assertFits(space, p.side, p.chrome)
+        }
+    }
+
+    @Test
+    fun gameStepOnShortPhoneKeepsTheFooterOnScreen() {
+        for (navigation in listOf(24f, 48f)) {
+            val space = space(640f, navigation)
+            val g = column(BoardSizing.StepGameChrome.REGULAR, BoardSizing.StepGameChrome.TIGHT, 360f, space)
+            assertFits(space, g.side, g.chrome)
+        }
+    }
 }

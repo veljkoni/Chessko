@@ -110,9 +110,11 @@ object BoardSizing {
         val turnBottom: Float,
         val actionsTop: Float,
         val actionsBottom: Float
-    ) {
+    ) : BoardChrome {
+        override val blocks: Float get() = BLOCKS
+
         /** Zbir razmaka i trake, bez sadrzaja. */
-        val spacing: Float
+        override val spacing: Float
             get() = bar + opponentTop + opponentBottom + turnTop + turnBottom + actionsTop + actionsBottom
 
         /** Visina svega osim table pri obicnoj velicini teksta. */
@@ -170,14 +172,89 @@ object BoardSizing {
         enlargedText: Boolean,
         sideInset: Float = 0f
     ): GamePortrait {
+        val p = portrait(
+            width, height, isTablet, GameChrome.REGULAR, GameChrome.TIGHT, measuredBlocks, enlargedText, sideInset
+        )
+        return GamePortrait(p.side, p.chrome)
+    }
+
+    // ── Ekran sa tablom u portretu ──────────────────────────────────────────────
+
+    /**
+     * Ono sto ekran sa tablom crta oko nje: razmaci (biraju se prema visini) i sadrzaj
+     * pri obicnoj velicini teksta.
+     */
+    interface BoardChrome {
+        val spacing: Float
+        val blocks: Float
+    }
+
+    data class Portrait<C : BoardChrome>(val side: Float, val chrome: C)
+
+    /**
+     * Zajednicki racun za Igru, Zadatke i korake: sadrzaj iznad i ispod table mora da
+     * stane bez skrolovanja, pa prvo popustaju razmaci (`tight`), a tek onda tabla.
+     * Granice su `GAME_MIN_BOARD_SIDE` i, uz uvecan tekst, `GAME_MIN_BOARD_SHARE`.
+     */
+    fun <C : BoardChrome> portrait(
+        width: Float,
+        height: Float,
+        isTablet: Boolean,
+        regular: C,
+        tight: C,
+        measuredBlocks: Float,
+        enlargedText: Boolean,
+        sideInset: Float = 0f
+    ): Portrait<C> {
         val full = boardSide(width, height, isTablet, isLandscape = false, phoneSideInset = sideInset)
-        val blocks = maxOf(GameChrome.BLOCKS, measuredBlocks)
-        val fitsRegular = height - GameChrome.REGULAR.spacing - blocks >= full
-        val chrome = if (fitsRegular) GameChrome.REGULAR else GameChrome.TIGHT
-        val left = height - chrome.spacing - blocks
+        val fitsRegular = height - regular.spacing - maxOf(regular.blocks, measuredBlocks) >= full
+        val chrome = if (fitsRegular) regular else tight
+        val left = height - chrome.spacing - maxOf(chrome.blocks, measuredBlocks)
         val scrolls = left < GAME_MIN_BOARD_SIDE ||
             (enlargedText && left < full * GAME_MIN_BOARD_SHARE)
-        val side = if (scrolls) full else minOf(full, left)
-        return GamePortrait(side, chrome)
+        return Portrait(if (scrolls) full else minOf(full, left), chrome)
+    }
+
+    /**
+     * Zadaci i koraci Puta, od vrha: datum (na koraku zaglavlje), naslov sa redom ispod,
+     * (korak: napredak), tabla, tezina i rejting, dugmad.
+     */
+    data class PuzzleChrome(
+        val bar: Float,
+        val barTop: Float,
+        val titleTop: Float,
+        val titleBottom: Float,
+        val statsTop: Float,
+        val statsBottom: Float,
+        val actionsTop: Float,
+        val actionsBottom: Float,
+        override val blocks: Float
+    ) : BoardChrome {
+        override val spacing: Float
+            get() = bar + barTop + titleTop + titleBottom + statsTop + statsBottom + actionsTop + actionsBottom
+
+        companion object {
+            /** Naslov i red ispod njega, dve cifre sa natpisom, dugme. */
+            private const val PUZZLE_BLOCKS = 66f + 50f + 48f
+            private const val STEP_BLOCKS = PUZZLE_BLOCKS + 46f
+
+            val PUZZLE = PuzzleChrome(48f, 2f, 10f, 18f, 18f, 16f, 15f, 8f, PUZZLE_BLOCKS)
+            val PUZZLE_TIGHT = PuzzleChrome(48f, 0f, 0f, 8f, 8f, 4f, 4f, 4f, PUZZLE_BLOCKS)
+            val STEP = PuzzleChrome(56f, 0f, 8f, 14f, 14f, 12f, 8f, 8f, STEP_BLOCKS)
+            val STEP_TIGHT = PuzzleChrome(56f, 0f, 0f, 6f, 6f, 4f, 4f, 4f, STEP_BLOCKS)
+        }
+    }
+
+    /** Partija u koraku: zaglavlje, protivnik, tabla, ti, podnozje (poruka i dugme). */
+    data class StepGameChrome(val gap: Float) : BoardChrome {
+        override val blocks: Float get() = 48f + 48f + FOOTER_HEIGHT
+        override val spacing: Float get() = HEADER_HEIGHT + gap * 5
+
+        companion object {
+            const val HEADER_HEIGHT = 56f
+            const val FOOTER_HEIGHT = 80f
+            val REGULAR = StepGameChrome(12f)
+            val TIGHT = StepGameChrome(2f)
+        }
     }
 }

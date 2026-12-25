@@ -78,7 +78,8 @@ struct MoveHistoryView: View {
 
     private func scrollToCurrent(_ proxy: ScrollViewProxy, animated: Bool) {
         let ply: Int
-        if let sel = selectedMoveIndex, sel > 0 { ply = sel - 1 } else { ply = notations.count - 1 }
+        // 0 = početna pozicija: lista ide na prvi red, ne na poslednji potez.
+        if let sel = selectedMoveIndex { ply = max(sel - 1, 0) } else { ply = notations.count - 1 }
         guard ply >= 0 else { return }
         let target = ply / 2
         if animated {

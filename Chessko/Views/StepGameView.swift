@@ -50,6 +50,10 @@ struct StepGameView: View {
     /// Spec § 13: tablet = `regular` u obe ose.
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Izmerene visine redova oko table (za `BoardSizing.portrait`).
+    @State private var blockHeights: [Int: CGFloat] = [:]
+
     // MARK: - Body
 
     var body: some View {
@@ -73,17 +77,19 @@ struct StepGameView: View {
                     Button {
                         showResignConfirm = true
                     } label: {
-                        Image(systemName: "flag.fill")
+                        DSIcon("predaj", size: 22)
                             .foregroundStyle(DS.danger)
                     }
+                    .accessibilityLabel(Loc("Predaj partiju"))
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     viewModel?.undo()
                 } label: {
-                    Image(systemName: "arrow.uturn.backward")
+                    DSIcon("vrati", size: 22)
                 }
+                .accessibilityLabel(Loc("Vrati potez"))
                 // `canUndo` je `false` kad je partija gotova, pa zavrsen korak
                 // ne moze da se „odvrti" nazad u nezavrsenu partiju.
                 .disabled(!(viewModel?.canUndo ?? false))
@@ -147,12 +153,11 @@ struct StepGameView: View {
     private func content(_ viewModel: GameViewModel) -> some View {
         GeometryReader { geo in
             let isLandscape = geo.size.width > geo.size.height
-            let side = boardSide(in: geo.size, isLandscape: isLandscape)
             if isTablet && isLandscape {
                 // spec § 13: tabla + panel 400 centrirani kao par, vrhovi
                 // poravnati (isti raspored kao Igra i Zadaci na tabletu).
                 HStack(alignment: .top, spacing: DS.Space.xl) {
-                    board(viewModel, side: side)
+                    board(viewModel, side: boardSide(in: geo.size))
                         .padding(.vertical, DS.Space.xl)
                     ScrollView {
                         VStack(spacing: DS.Space.m) {
@@ -167,42 +172,57 @@ struct StepGameView: View {
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             } else {
-                // Telefon u portretu: tabla ide do ivica, ostalo ima umetak.
-                // Tablet i pejzaž: kolona široka kao tabla (spec § 13).
-                let bleed = !isTablet && !isLandscape
-                ScrollView {
-                    // spec § 7: sadržaj od vrha (`Space.l` ispod zaglavlja), iste
-                    // komponente kao Igra — kartica protivnika, tabla, kartica igrača
-                    // („Na potezu" umesto posebnog reda „Tvoj potez"), pa napomena.
-                    VStack(spacing: DS.Space.m) {
-                        opponentCard(viewModel)
-                            .padding(.horizontal, bleed ? DS.Space.l : 0)
-                        board(viewModel, side: side)
-                            .environment(\.boardIsFullBleed, side >= geo.size.width)
-                        Group {
-                            playerCard(viewModel)
-                            footer(viewModel)
-                        }
-                        .padding(.horizontal, bleed ? DS.Space.l : 0)
-                    }
-                    .frame(maxWidth: bleed ? BoardSizing.phoneMaxSide : side)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, bleed ? 0 : DS.Space.l)
-                    .padding(.vertical, DS.Space.l)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .safeAreaPadding(.bottom, FloatingTabBar.clearance(hSize))
-                .frame(width: geo.size.width, height: geo.size.height)
+                column(viewModel, size: geo.size)
             }
         }
     }
 
-    /// Strana table — zajednička funkcija `BoardSizing.boardSide` (spec § 13).
-    /// Na telefonu zatečena rezerva 220 po visini (bez nje bi tabla u pejzažu
-    /// progutala ceo ekran).
-    private func boardSide(in size: CGSize, isLandscape: Bool) -> CGFloat {
+    /// Protivnik, tabla, ti, podnožje; tabla se smanjuje samo koliko mora da dugme
+    /// u podnožju stane bez skrolovanja. Telefon u pejzažu zadržava rezervu po visini.
+    private func column(_ viewModel: GameViewModel, size: CGSize) -> some View {
+        let clearance = FloatingTabBar.clearance(hSize)
+        let p = BoardSizing.portrait(width: size.width, height: size.height - clearance,
+                                     isTablet: isTablet,
+                                     regular: BoardSizing.StepGameChrome.regular, tight: .tight,
+                                     measuredBlocks: blockHeights.values.reduce(0, +),
+                                     enlargedText: typeSize > .large)
+        let isLandscape = size.width > size.height
+        let side = isLandscape ? boardSide(in: size) : p.side
+        let gap = p.chrome.gap
+        let columnWidth = isTablet || isLandscape ? side : size.width
+        let inset: CGFloat = isTablet || isLandscape ? 0 : 20
+
+        return ScrollView {
+            VStack(spacing: gap) {
+                measured(0) { opponentCard(viewModel) }
+                    .padding(.horizontal, inset)
+                board(viewModel, side: side)
+                    .environment(\.boardIsFullBleed, side >= size.width)
+                measured(1) { playerCard(viewModel) }
+                    .padding(.horizontal, inset)
+                measured(2) { footer(viewModel) }
+                    .padding(.horizontal, inset)
+            }
+            .frame(width: columnWidth)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, gap)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaPadding(.bottom, clearance)
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func measured(_ block: Int, @ViewBuilder content: () -> some View) -> some View {
+        content().onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+            blockHeights[block] = $0
+        }
+    }
+
+    /// Strana table u pejzažu — zajednička funkcija `BoardSizing.boardSide` (spec § 13).
+    /// Na telefonu zatečena rezerva 220 po visini.
+    private func boardSide(in size: CGSize) -> CGFloat {
         BoardSizing.boardSide(width: size.width, height: size.height,
-                              isTablet: isTablet, isLandscape: isLandscape,
+                              isTablet: isTablet, isLandscape: size.width > size.height,
                               phoneHeightReserve: BoardSizing.stepPhoneHeightReserve)
     }
 
@@ -286,17 +306,17 @@ struct StepGameView: View {
 
     // MARK: - Zavrsetak koraka
 
-    @ViewBuilder
+    /// Podnožje iste visine pre i posle kraja, da tabla ne skoči.
     private func footer(_ viewModel: GameViewModel) -> some View {
-        if viewModel.isGameOver {
-            VStack(spacing: DS.Space.m) {
+        VStack(spacing: DS.Space.s) {
+            if viewModel.isGameOver {
                 HStack(spacing: DS.Space.s) {
-                    Image(systemName: "checkmark.circle.fill")
+                    DSIcon("kvacica", size: 18)
                         .foregroundStyle(DS.success)
                     Text(Loc("Korak je završen"))
+                        .font(.dsFootnote.weight(.semibold))
                         .foregroundStyle(DS.ink)
                 }
-                .font(.dsHeading)
 
                 Button {
                     dismiss()
@@ -304,17 +324,16 @@ struct StepGameView: View {
                     Text(Loc("Nazad na Put"))
                 }
                 .buttonStyle(DSPrimaryButtonStyle())
+            } else {
+                // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
+                // POBEDI odustao bi od izgubljene partije umesto da je odigra.
+                Text(Loc("Korak se završava kad partija dođe do kraja."))
+                    .font(.dsCaption)
+                    .foregroundStyle(DS.inkMuted)
+                    .multilineTextAlignment(.center)
             }
-            .padding(.top, DS.Space.s)
-        } else {
-            // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
-            // POBEDI odustao bi od izgubljene partije umesto da je odigra.
-            Text(Loc("Korak se završava kad partija dođe do kraja."))
-                .font(.dsCaption)
-                .foregroundStyle(DS.inkMuted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
         }
+        .frame(maxWidth: .infinity, minHeight: BoardSizing.StepGameChrome.footerHeight, alignment: .top)
     }
 
     // MARK: - Promocija
