@@ -42,23 +42,25 @@ struct GreatGameView: View {
         // Iznad table naslov, ispod tekst u nekoliko redova i dugmad; ostatak uzima tabla.
         let side = max(200, min(size.width, isTablet ? BoardSizing.tabletMaxSide : BoardSizing.phoneMaxSide, size.height - (isTablet ? 330 : 296)))
         let inset: CGFloat = side >= size.width || !isTablet ? 20 : 0
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                heading.padding(.horizontal, inset)
-                board(side: side)
-                    .environment(\.boardIsFullBleed, side >= size.width)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                message.padding(.horizontal, inset)
-                if isTablet { Color.clear.frame(height: DS.Space.xl) } else { Spacer(minLength: DS.Space.m) }
-                actions.padding(.horizontal, inset)
+        return VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    heading.padding(.horizontal, inset)
+                    board(side: side)
+                        .environment(\.boardIsFullBleed, side >= size.width)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                    message.padding(.horizontal, inset)
+                    if isTablet { actions.padding(.horizontal, inset).padding(.top, DS.Space.xl) }
+                }
+                .frame(width: isTablet ? side : size.width)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, DS.Space.m)
             }
-            .frame(width: isTablet ? side : size.width)
-            .frame(minHeight: size.height - DS.Space.m, alignment: .top)
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, DS.Space.m)
+            .scrollBounceBehavior(.basedOnSize)
+            // Telefon: dugmad su van skrola, pa se „Počni" vidi i uz dug ili uvećan tekst.
+            if !isTablet { actions.padding(.horizontal, inset).padding(.vertical, DS.Space.s) }
         }
-        .scrollBounceBehavior(.basedOnSize)
     }
 
     private func landscape(_ size: CGSize) -> some View {
@@ -95,6 +97,23 @@ struct GreatGameView: View {
             onTap: { viewModel.tap($0) }
         )
         .frame(width: side, height: side)
+        .overlay { if viewModel.phase == .intro { startOverlay } }
+    }
+
+    /// Pre početka tabla je korica: zatamnjena, sa dugmetom. Dodir bilo gde na njoj pokreće partiju.
+    private var startOverlay: some View {
+        Button { viewModel.begin() } label: {
+            ZStack {
+                Color.black.opacity(0.4)
+                DSIcon("pusti", size: 34)
+                    .foregroundStyle(DS.onAccent)
+                    .frame(width: 76, height: 76)
+                    .background(DS.accent, in: Circle())
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true) // isto radi i dugme „Počni"
     }
 
     // MARK: - Naslov
@@ -114,11 +133,12 @@ struct GreatGameView: View {
             case .finished:
                 progress
                 title(LocF("Pogođeno iz prve: %lld od %lld", viewModel.hits, viewModel.total), font: .dsTitle)
+            case .playing:
+                progress
+                title(Loc("Gledaj partiju"), font: .dsTitle)
             default:
                 progress
                 title(LocF("Šta bi odigrao %@?", text.master), font: .dsTitle)
-                    // Dok se potezi sami igraju, pitanje čeka svoj red.
-                    .opacity(viewModel.phase == .playing ? 0.35 : 1)
             }
         }
         .frame(maxWidth: .infinity, minHeight: 66, alignment: .bottomLeading)
@@ -150,10 +170,16 @@ struct GreatGameView: View {
 
     // MARK: - Tekst ispod table
 
+    private var side: String {
+        viewModel.isFlipped ? Loc("Igraš crnim figurama.") : Loc("Igraš belim figurama.")
+    }
+
     private var status: (text: String, tone: DSInstructionTone)? {
         switch viewModel.phase {
+        case .intro:
+            return (side + " " + Loc("Partija se igra sama. Kad tabla stane, odigraj potez umesto majstora."), .hint)
         case .asking:
-            return viewModel.hinted ? (Loc("Igra označena figura."), .hint) : nil
+            return (viewModel.hinted ? Loc("Igra označena figura.") : Loc("Ti si na potezu"), .hint)
         case .wrong: return (Loc("Pogrešno. Pokušaj ponovo."), .wrong)
         case .solved:
             return viewModel.foundAlternative
@@ -197,7 +223,7 @@ struct GreatGameView: View {
         case .review: return viewModel.reviewNote
         case .playing: return viewModel.moveLabel
         case .asking where !viewModel.hinted:
-            return viewModel.moveLabel.map { LocF("Poslednji potez: %@", $0) }
+            return side + (viewModel.moveLabel.map { "\n" + LocF("Poslednji potez: %@", $0) } ?? "")
         default: return nil
         }
     }

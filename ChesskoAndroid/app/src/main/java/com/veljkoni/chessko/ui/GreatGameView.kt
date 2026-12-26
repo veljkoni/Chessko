@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -92,28 +93,24 @@ fun GreatGameView(game: GreatGame, onOpen: (GreatGame) -> Unit, onClose: () -> U
                     .coerceAtLeast(200.dp)
                 val fullBleed = side >= maxWidth - 0.5.dp
                 val margin = if (isTablet) 0.dp else 20.dp
-                Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                val actions: @Composable () -> Unit = { Actions(viewModel, library, onOpen, onClose) }
+                Column(modifier = Modifier.fillMaxSize()) {
                     Column(
-                        modifier = Modifier
-                            .width(if (isTablet) side else width)
-                            .heightIn(min = height)
-                            .padding(bottom = DS.Space.m),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        // Telefon: dugmad stoje na dnu, ma koliko teksta bilo.
-                        verticalArrangement = if (isTablet) Arrangement.spacedBy(DS.Space.xl) else Arrangement.SpaceBetween
+                        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            modifier = Modifier.width(if (isTablet) side else width).padding(bottom = DS.Space.m),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
                             Heading(viewModel, Modifier.padding(horizontal = margin))
                             GameBoard(viewModel, fullBleed, Modifier.padding(vertical = 14.dp).size(side))
                             Message(viewModel, Modifier.padding(horizontal = margin))
-                        }
-                        Box(modifier = Modifier.padding(horizontal = margin)) {
-                            Actions(viewModel, library, onOpen, onClose)
+                            if (isTablet) Box(Modifier.padding(top = DS.Space.xl)) { actions() }
                         }
                     }
+                    // Telefon: dugmad su van skrola, pa se „Pocni" vidi i uz dug ili uvecan tekst.
+                    if (!isTablet) Box(Modifier.padding(horizontal = margin, vertical = DS.Space.s)) { actions() }
                 }
             }
         }
@@ -121,7 +118,7 @@ fun GreatGameView(game: GreatGame, onOpen: (GreatGame) -> Unit, onClose: () -> U
 }
 
 @Composable
-private fun GameBoard(viewModel: GreatGameViewModel, fullBleed: Boolean, modifier: Modifier) {
+private fun GameBoard(viewModel: GreatGameViewModel, fullBleed: Boolean, modifier: Modifier) = Box(modifier) {
     AnalysisBoard(
         state = viewModel.state,
         isFlipped = viewModel.isFlipped,
@@ -130,8 +127,24 @@ private fun GameBoard(viewModel: GreatGameViewModel, fullBleed: Boolean, modifie
         legalMoves = viewModel.legalMoves,
         fullBleed = fullBleed,
         onTap = viewModel::tap,
-        modifier = modifier
+        modifier = Modifier.fillMaxSize()
     )
+    // Pre pocetka tabla je korica: zatamnjena, sa dugmetom. Dodir bilo gde na njoj pokrece partiju.
+    // Citacu ekrana isto nudi dugme „Pocni".
+    if (viewModel.phase == GreatGamePhase.INTRO) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.4f))
+                .clickable { viewModel.begin() }
+                .clearAndSetSemantics { },
+            contentAlignment = Alignment.Center
+        ) {
+            Box(Modifier.size(76.dp).clip(CircleShape).background(DS.accent), contentAlignment = Alignment.Center) {
+                DSIcon("pusti", size = 34.dp, tint = DS.onAccent)
+            }
+        }
+    }
 }
 
 // MARK: - Naslov
@@ -159,21 +172,21 @@ private fun Heading(viewModel: GreatGameViewModel, modifier: Modifier = Modifier
                 Progress(viewModel)
                 Title(locF("Pogođeno iz prve: %d od %d", viewModel.hits, viewModel.total), Type.title)
             }
+            GreatGamePhase.PLAYING -> {
+                Progress(viewModel)
+                Title(loc("Gledaj partiju"), Type.title)
+            }
             else -> {
                 Progress(viewModel)
-                // Dok se potezi sami igraju, pitanje ceka svoj red.
-                Title(
-                    locF("Šta bi odigrao %s?", text.master), Type.title,
-                    Modifier.alpha(if (viewModel.phase == GreatGamePhase.PLAYING) 0.35f else 1f)
-                )
+                Title(locF("Šta bi odigrao %s?", text.master), Type.title)
             }
         }
     }
 }
 
 @Composable
-private fun Title(text: String, style: TextStyle, modifier: Modifier = Modifier) =
-    Text(text = text, color = DS.ink, style = style, modifier = modifier.semantics { heading() })
+private fun Title(text: String, style: TextStyle) =
+    Text(text = text, color = DS.ink, style = style, modifier = Modifier.semantics { heading() })
 
 /** Jedna crtica po pitanju: zelena iz prve, zlatna uz pomoc, plava tekuca. */
 @Composable
@@ -200,8 +213,12 @@ private fun Progress(viewModel: GreatGameViewModel) {
 private fun Message(viewModel: GreatGameViewModel, modifier: Modifier = Modifier) {
     val phase = viewModel.phase
     val move = locMove(viewModel.notation)
+    val side = if (viewModel.isFlipped) loc("Igraš crnim figurama.") else loc("Igraš belim figurama.")
     val status = when (phase) {
-        GreatGamePhase.ASKING -> if (viewModel.hinted) PuzzleStatus(loc("Igra označena figura.")) else null
+        GreatGamePhase.INTRO ->
+            PuzzleStatus("$side ${loc("Partija se igra sama. Kad tabla stane, odigraj potez umesto majstora.")}")
+        GreatGamePhase.ASKING ->
+            PuzzleStatus(if (viewModel.hinted) loc("Igra označena figura.") else loc("Ti si na potezu"))
         GreatGamePhase.WRONG -> PuzzleStatus(loc("Pogrešno. Pokušaj ponovo."), InstructionTone.WRONG)
         GreatGamePhase.SOLVED -> PuzzleStatus(
             if (viewModel.foundAlternative) locF("I to je dobar potez. U partiji je odigrano %s.", move)
@@ -218,7 +235,8 @@ private fun Message(viewModel: GreatGameViewModel, modifier: Modifier = Modifier
         GreatGamePhase.REVIEW -> viewModel.reviewNote
         GreatGamePhase.PLAYING -> viewModel.moveLabel
         GreatGamePhase.ASKING ->
-            if (viewModel.hinted) null else viewModel.moveLabel?.let { locF("Poslednji potez: %s", it) }
+            if (viewModel.hinted) null
+            else side + (viewModel.moveLabel?.let { "\n" + locF("Poslednji potez: %s", it) } ?: "")
         else -> null
     }
     Column(

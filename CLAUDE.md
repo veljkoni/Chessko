@@ -752,6 +752,8 @@ Spec: `docs/superpowers/specs/2026-12-26-poznate-partije-design.md`. Ulaz je na 
 - `GreatGame` (model), `GreatGameLibrary` (najbolji rezultat: iOS `chessko.greatGames`, Android `chessko_great_games`),
   `GreatGameViewModel` (faze), `GreatGamesView` (galerija), `GreatGameView`: isti nazivi na obe platforme.
 - Ne ulazi u statistiku ni dnevni cilj; prekinuta partija se ne pamti.
+- **Pre početka je tabla korica** (zatamnjena, sa dugmetom; dodir bilo gde na njoj pokreće partiju) i piše šta se radi. Vlasnik je
+  na prvoj verziji pokušavao da pomera figure i nije znao da treba „Počni". Na telefonu su dugmad van skrola.
 - iOS galerija: `BoardThumbnail` traži `.layoutPriority(1)`, inače se u kartici sa kratkim naslovom skupi.
 
 ## Koordinate na tabli (od 2.8)
@@ -4032,3 +4034,6 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   `swift test` 256 (249 + 7 Perft, dva prolaza), Android JVM 296, instrumentisani 83, 0 padova. Prošetano dodirom na iPhone
   i iPad simulatoru i Android emulatoru (telefon, 720×1280 sa tekstom 1,3; tablet samo do prvog pitanja). Nije provereno:
   pravi telefoni, čitači ekrana, prevodi kod izvornih govornika.
+
+- **2026-12-26** — Grana `v2/poznate-partije-pocetak`: jasniji početak poznate partije (vidi odeljak), „Gledaj partiju" dok se
+  potezi sami igraju, „Ti si na potezu" kad tabla stane. `swift test` 249 bez Perft-a, JVM 296, instrumentisani 83.
