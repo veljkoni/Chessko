@@ -1954,6 +1954,9 @@ Stari spisak ispod je stanje pre toga (149 JVM + 55 instrumentisanih) i ostaje k
 
 Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
 
+### 0. Odloženo odlukom vlasnika
+- [ ] **Vidžet za početni ekran telefona** (iOS i Android) — ideja iz plana „Chessko 3"; 2026-12-26 odlučeno da se za sada ne radi.
+
 ### 1. Gameplay funkcije
 - [x] **Izbor figure pri promociji** — `promotionMove`/`showPromotion` u VM;
       `promotionOverlay` u GameView sa 4 figure (D/T/L/S); `confirmPromotion(_:)` i
