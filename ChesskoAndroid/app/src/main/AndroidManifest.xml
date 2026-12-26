@@ -21,8 +21,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Chessko">
+        <!-- Rotacija, promena velicine prozora i sistemska tema ne prave ekran iznova: Compose
+             ih sam isprati, a partija, zadatak, korak i otvoren ekran ostaju gde su bili. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.Chessko"

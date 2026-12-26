@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import coil.Coil
 import coil.ImageLoader
 import coil.decode.SvgDecoder
-import coil.request.ImageRequest
 import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.logic.ReviewPosition
 import com.veljkoni.chessko.logic.SettingsManager
@@ -68,6 +67,10 @@ class MainActivity : ComponentActivity() {
         OnlineViewModel.existing()
             ?: if (OnlineViewModel.hasStoredGame(this)) OnlineViewModel.get(application) else null
 
+    private companion object {
+        var imageLoaderReady = false
+    }
+
     override fun onStop() {
         super.onStop()
         // Rotacija/tema/jezik prave aktivnost iznova ali aplikacija ostaje na ekranu:
@@ -83,13 +86,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // Configure global Coil ImageLoader to support SVGs
-        val globalLoader = ImageLoader.Builder(applicationContext)
-            .components {
-                add(SvgDecoder.Factory())
-            }
-            .build()
-        Coil.setImageLoader(globalLoader)
+        // Jednom po procesu: nov ucitavac bi pri svakom pravljenju ekrana bacio vec ucitane figure.
+        if (!imageLoaderReady) {
+            imageLoaderReady = true
+            Coil.setImageLoader(ImageLoader.Builder(applicationContext).components { add(SvgDecoder.Factory()) }.build())
+        }
 
         // Initialize Stockfish engine in the background
         StockfishEngine.start(applicationContext, "nn-1c0000000000.nnue", "nn-37f18f62d772.nnue")
@@ -118,6 +119,9 @@ class MainActivity : ComponentActivity() {
                 // true (veza bez vidljivog ekrana). Odmah otvorena samo ako postoji sacuvana partija
                 // (cita se iz SharedPreferences, `OnlineViewModel` se NE pravi pri pokretanju).
                 var showOnline by rememberSaveable { mutableStateOf(OnlineViewModel.hasStoredGame(context)) }
+
+                // Iznad `key(languageKey)`: promena jezika ne sme da vrati na Igru.
+                var activeTab by rememberSaveable { mutableStateOf(0) }
 
                 key(languageKey) {
                 // spec § 4: Analiza, Podesavanja i Sat se otvaraju PREKO celog prozora
@@ -169,23 +173,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 
-                // Preload all 12 assets of the active piece style
-                LaunchedEffect(Unit) {
-                    val pieces = listOf("pawn", "knight", "bishop", "rook", "queen", "king")
-                    val colors = listOf("white", "black")
-                    val suffix = (PieceStyle.values().find { it.rawValue == settingsManager.pieceStyle }
-                        ?: PieceStyle.defaultStyle).assetSuffix?.let { "_$it" } ?: ""
-                    for (color in colors) {
-                        for (piece in pieces) {
-                            val assetPath = "file:///android_asset/pieces/piece_${color}_${piece}$suffix.svg"
-                            val request = ImageRequest.Builder(context)
-                                .data(assetPath)
-                                .build()
-                            globalLoader.enqueue(request)
-                        }
-                    }
-                }
-
                 // `PuzzleViewModel` vise ne ucitava dnevni zadatak sam iz svog `init`-a
                 // (Faza 6c, Task 7 -- zatvara isti rizik koji je Task 6 zaobisao parametrom
                 // `autoLoadDaily`). Mora se pokrenuti eksplicitno, TACNO JEDNOM za zivotni
@@ -198,8 +185,6 @@ class MainActivity : ComponentActivity() {
                 // namerno odvojeno: on samo osvezava kes (kvacica, iskljuceni zadaci), ne
                 // dira zadatak u toku.
                 LaunchedEffect(Unit) { puzzleViewModel.loadDailyPuzzle() }
-
-                var activeTab by remember { mutableStateOf(0) }
 
                 // „Nova partija" / promena protivnika: uz potvrdu ako je partija u toku
                 // (isti uslov kao iOS `handleNewGameSelection`).

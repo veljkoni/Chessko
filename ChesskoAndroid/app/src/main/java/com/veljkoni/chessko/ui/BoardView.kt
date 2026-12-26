@@ -8,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +31,6 @@ import com.veljkoni.chessko.logic.HapticManager
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Brush
@@ -49,13 +47,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-import coil.ImageLoader
-import coil.compose.AsyncImage
-import coil.decode.SvgDecoder
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.util.lerp
+import android.util.Log
+import androidx.core.graphics.drawable.toBitmap
+import coil.imageLoader
+import coil.memory.MemoryCache
+import coil.request.ErrorResult
+import coil.request.ImageRequest
+import com.veljkoni.chessko.logic.BoardSlide
+import kotlinx.coroutines.launch
 import com.veljkoni.chessko.models.*
 
 /**
@@ -174,6 +185,23 @@ fun BoardView(
     var dragStartPos by remember { mutableStateOf<Position?>(null) }
     var dragTouchOffset by remember { mutableStateOf(Offset.Zero) }
 
+    // Klizanje se racuna iz razlike dve table, u istoj kompoziciji u kojoj stigne nova: da se
+    // ceka `LaunchedEffect`, figura bi jedan kadar stajala na cilju pa skocila nazad.
+    val slideMemory = remember { SlideMemory(board) }
+    val slide = remember(board) {
+        val dropped = slideMemory.dropped
+        BoardSlide.between(slideMemory.board, board, lastMove)
+            // Prevucena figura je vec stigla prstom.
+            ?.takeUnless { dropped != null && it.from == dropped.first && it.to == dropped.second }
+            .also { slideMemory.board = board; slideMemory.dropped = null }
+    }
+    val slideProgress = remember(slide) { Animatable(if (slide == null) 1f else 0f) }
+    LaunchedEffect(slideProgress) {
+        if (slide != null) slideProgress.animateTo(1f, tween(durationMillis = 200, easing = FastOutSlowInEasing))
+    }
+    // Kompozicija sazna samo pocetak i kraj; vrednost po kadru cita iskljucivo crtanje.
+    val sliding by remember(slideProgress) { derivedStateOf { slideProgress.value < 1f } }
+
     BoxWithConstraints(
         modifier = modifier
             .aspectRatio(1f)
@@ -194,6 +222,7 @@ fun BoardView(
     ) {
         val squareSize = maxWidth / 8
         val squareSizePx = with(LocalDensity.current) { squareSize.toPx() }
+        val images = rememberPieceImages(pieceStyle, (squareSizePx * (1 - 2 * PIECE_INSET_FRACTION)).roundToInt())
 
         Box(
             modifier = Modifier
@@ -219,6 +248,7 @@ fun BoardView(
                         // troši `down` (tako Compose radi tap), a taj tap i dalje
                         // mora da radi — isto kao sa `detectDragGestures`.
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        slideMemory.dropped = null
 
                         val startDisplayCol = (down.position.x / squareSizePx).toInt().coerceIn(0, 7)
                         val startDisplayRow = (down.position.y / squareSizePx).toInt().coerceIn(0, 7)
@@ -410,6 +440,7 @@ fun BoardView(
                                 val endCol = if (isFlipped) 7 - endDisplayCol else endDisplayCol
                                 val targetPos = Position(endRow, endCol)
                                 if (targetPos != startPos) {
+                                    slideMemory.dropped = startPos to targetPos
                                     onTap(targetPos)
                                 }
                             }
@@ -428,7 +459,8 @@ fun BoardView(
                     for (displayCol in 0..7) {
                         val boardCol = if (isFlipped) 7 - displayCol else displayCol
                         val pos = Position(boardRow, boardCol)
-                        val piece = board[boardRow][boardCol]
+                        val isSlideTarget = sliding && slide?.to == pos
+                        val piece = if (isSlideTarget) slide?.captured else board[boardRow][boardCol]
                         val isSelected = selectedPosition == pos
                         val isLegal = legalMoves.any { it.to == pos }
                         val isLast = lastMove != null && (lastMove.from == pos || lastMove.to == pos)
@@ -452,49 +484,103 @@ fun BoardView(
                             isFlipped = isFlipped,
                             boardTheme = boardTheme,
                             pieceStyle = pieceStyle,
+                            images = images,
                             showCoordinates = showCoordinates,
                             showLastMoveHighlight = showLastMoveHighlight,
                             showLegalMoves = showLegalMoves,
-                            lastMove = lastMove,
                             squareSize = squareSize,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .then(if (interactive) Modifier.clickable { onTap(pos) } else Modifier)
+                                .then(
+                                    // Bez talasa pod prstom: dodir vec potvrdjuje boja izabranog polja,
+                                    // a talas je ostajao kao siva mrlja preko oznake poteza (iOS ga nema).
+                                    if (interactive) Modifier.clickable(interactionSource = null, indication = null) { onTap(pos) }
+                                    else Modifier
+                                )
                         )
                     }
                 }
             }
         }
 
+        // Figura u pokretu je iznad cele table. U svom polju bi je prekrila polja koja se crtaju
+        // kasnije, pa je potez navise izgledao kao da figura nestane i iskoci na cilju.
+        if (sliding && slide != null) {
+            Box(
+                modifier = Modifier
+                    .size(squareSize)
+                    .graphicsLayer {
+                        val col = lerp(slide.from.col.toFloat(), slide.to.col.toFloat(), slideProgress.value)
+                        val row = lerp(slide.from.row.toFloat(), slide.to.row.toFloat(), slideProgress.value)
+                        translationX = (if (isFlipped) 7 - col else col) * squareSizePx
+                        translationY = (if (isFlipped) 7 - row else row) * squareSizePx
+                    }
+                    .drawBehind { drawPiece(images[getAssetName(slide.piece, pieceStyle)]) }
+                    .testTag("board.slide")
+            )
+        }
+
         if (arrows.isNotEmpty()) BoardArrowsLayer(arrows, isFlipped)
 
         // Floating Piece Overlay during Drag & Drop
-        if (draggedPiece != null) {
-            val p = draggedPiece!!
-            val assetName = getAssetName(p, pieceStyle)
-
-            AsyncImage(
-                model = "file:///android_asset/pieces/$assetName.svg",
-                contentDescription = null,
+        draggedPiece?.let { dragged ->
+            Box(
                 modifier = Modifier
                     .size(squareSize)
-                    .offset {
-                        IntOffset(
-                            (dragTouchOffset.x - squareSizePx / 2).roundToInt(),
-                            (dragTouchOffset.y - squareSizePx / 2).roundToInt()
-                        )
-                    }
-                    .scale(1.18f)
                     .graphicsLayer {
-                        shadowElevation = 8.dp.toPx()
+                        translationX = dragTouchOffset.x - squareSizePx / 2
+                        translationY = dragTouchOffset.y - squareSizePx / 2
+                        scaleX = 1.3f
+                        scaleY = 1.3f
                     }
+                    .drawBehind { drawPiece(images[getAssetName(dragged, pieceStyle)]) }
                     // Za `BoardDragSurvivesBoardChangeTest` (izdanje 2.4).
                     .testTag("board.dragOverlay")
             )
         }
         }
     }
+}
+
+/** Prethodna tabla i poslednje spustanje prstom. Obicna polja: promena ne sme da pokrene kompoziciju. */
+private class SlideMemory(var board: List<List<ChessPiece?>>) {
+    var dropped: Pair<Position, Position>? = null
+}
+
+/**
+ * Svih 12 figura stila kao gotove slike, u tacnoj velicini na polju. Zajednicke su za celu tablu,
+ * pa se figura na novom polju nacrta u istom kadru; `AsyncImage` po polju ju je ucitavao iznova.
+ */
+@Composable
+private fun rememberPieceImages(style: PieceStyle, pixels: Int): Map<String, ImageBitmap> {
+    val context = LocalContext.current
+    fun key(asset: String) = MemoryCache.Key("board/$asset/$pixels")
+    val assets = remember(style) {
+        PieceColor.entries.flatMap { color -> PieceType.entries.map { getAssetName(ChessPiece(it, color), style) } }
+    }
+    val images = remember(style, pixels) {
+        mutableStateMapOf<String, ImageBitmap>().apply {
+            for (asset in assets) context.imageLoader.memoryCache?.get(key(asset))?.let { put(asset, it.bitmap.asImageBitmap()) }
+        }
+    }
+    LaunchedEffect(images) {
+        if (pixels <= 0) return@LaunchedEffect
+        for (asset in assets) if (asset !in images) launch {
+            val request = ImageRequest.Builder(context).data("file:///android_asset/pieces/$asset.svg")
+                .size(pixels).memoryCacheKey(key(asset)).build()
+            val result = context.imageLoader.execute(request)
+            if (result is ErrorResult) Log.w("BoardView", "Figura $asset nije ucitana", result.throwable)
+            result.drawable?.toBitmap()?.let { images[asset] = it.asImageBitmap() }
+        }
+    }
+    return images
+}
+
+/** Slika je vec u velicini za ekran, pa se crta bez skaliranja, na sredini. */
+private fun DrawScope.drawPiece(image: ImageBitmap?) {
+    if (image == null) return
+    drawImage(image, topLeft = Offset(((size.width - image.width) / 2).roundToInt().toFloat(), ((size.height - image.height) / 2).roundToInt().toFloat()))
 }
 
 /** Strelica na tabli, u koordinatama table. iOS: `BoardArrow` (`Views/BoardArrows.swift`). */
@@ -549,44 +635,28 @@ fun SquareView(
     isFlipped: Boolean,
     boardTheme: BoardTheme,
     pieceStyle: PieceStyle,
+    images: Map<String, ImageBitmap>,
     showCoordinates: Boolean,
     showLastMoveHighlight: Boolean,
     showLegalMoves: Boolean,
-    lastMove: ChessMove?,
     squareSize: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier
 ) {
-    // Determine square base background
     val isDark = LocalChesskoColors.current.isDark
-    val baseModifier = Modifier.background(if (isLight) boardTheme.lightColor(isDark) else boardTheme.darkColor(isDark))
+    val squareColor = if (isLight) boardTheme.lightColor(isDark) else boardTheme.darkColor(isDark)
 
-    val animPercent = remember { Animatable(0f) }
-    LaunchedEffect(lastMove) {
-        if (lastMove != null && lastMove.to == position) {
-            animPercent.snapTo(0f)
-            animPercent.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
-            )
-        } else {
-            animPercent.snapTo(1f)
-        }
-    }
-
-    // Selection pulse animation
-    val selectionTransition = rememberInfiniteTransition(label = "selectionPulse")
-    val selectionScale by selectionTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.07f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(700, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "selectionScale"
+    // Pulsiranje postoji SAMO na polju kome treba. Ranije je svako od 64 polja vrtelo dve
+    // beskonacne animacije, i kad se na tabli nista ne desava.
+    val selectionScale = if (isSelected) pulse(1f, 1.07f, 700, FastOutSlowInEasing) else null
+    val checkAlpha = if (isInCheck && !isMated) pulse(0.40f, 0.85f, 650, LinearEasing) else null
+    val hint = animateFloatAsState(
+        targetValue = if (isLegalMove && showLegalMoves) 1f else 0f,
+        animationSpec = tween(180),
+        label = "hint"
     )
 
     // Prvo stigne potez koji matira, pa kralj pada.
-    val fall by animateFloatAsState(
+    val fall = animateFloatAsState(
         targetValue = if (isMated) 1f else 0f,
         animationSpec = if (isMated) {
             keyframes { durationMillis = 1150; 0f at 400 using FastOutLinearInEasing; 1f at 800; 0.93f at 930; 1f at 1150 }
@@ -594,165 +664,69 @@ fun SquareView(
         label = "fall"
     )
 
-    // Check pulse animation
-    val checkTransition = rememberInfiniteTransition(label = "checkPulse")
-    val checkAlpha by checkTransition.animateFloat(
-        initialValue = 0.40f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(650, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "checkAlpha"
-    )
-
+    val showsLastMove = isLastMove && showLastMoveHighlight && !isInCheck
+    // Vrednosti animacija se citaju u crtanju, pa kadar ne sastavlja polje iznova.
     Box(
         modifier = modifier
-            .then(baseModifier)
             .aspectRatio(1f)
-    ) {
-        if (isMated) {
-            Box(modifier = Modifier.fillMaxSize().background(Color(0xFFEF4444).copy(alpha = 0.42f * fall)))
-        }
-
-        // King in Check Red Aura
-        if (isInCheck && !isMated) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
+            .drawBehind {
+                drawRect(squareColor)
+                if (isMated) drawRect(CheckRed.copy(alpha = 0.42f * fall.value))
+                checkAlpha?.value?.let { alpha ->
+                    drawRect(
                         Brush.radialGradient(
-                            colors = listOf(
-                                Color(0xFFEF4444).copy(alpha = checkAlpha),
-                                Color(0xFFDC2626).copy(alpha = checkAlpha * 0.5f),
-                                Color.Transparent
-                            )
+                            listOf(CheckRed.copy(alpha = alpha), Color(0xFFDC2626).copy(alpha = alpha * 0.5f), Color.Transparent)
                         )
                     )
-                    .border(2.dp, Color(0xFFEF4444).copy(alpha = checkAlpha))
-            )
-        }
-
-        // Last-move highlight
-        if (isLastMove && showLastMoveHighlight && !isInCheck) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFFE0B252).copy(alpha = 0.55f))
-            )
-        }
-
-        // Selection highlight
-        if (isSelected) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFF00D2FF).copy(alpha = 0.28f))
-                    .border(1.5.dp, Color(0xFF00D2FF).copy(alpha = 0.75f))
-            )
-        }
-
-        // Animated Legal Move Indicators
-        val dotAlpha by animateFloatAsState(
-            targetValue = if (isLegalMove && showLegalMoves) 1f else 0f,
-            animationSpec = tween(180),
-            label = "dotAlpha"
-        )
-        val dotScale by animateFloatAsState(
-            targetValue = if (isLegalMove && showLegalMoves) 1f else 0.4f,
-            animationSpec = tween(180),
-            label = "dotScale"
-        )
-
-        if (dotAlpha > 0f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = dotAlpha
-                        scaleX = dotScale
-                        scaleY = dotScale
-                    }
-            ) {
-                if (piece != null) {
-                    // Capture ring
-                    Canvas(modifier = Modifier.fillMaxSize().padding(1.dp)) {
-                        val strokeWidth = size.width * 0.08f
+                    drawInnerBorder(CheckRed.copy(alpha = alpha), 2.dp.toPx())
+                }
+                if (showsLastMove) drawRect(Color(0xFFE0B252).copy(alpha = 0.55f))
+                if (isSelected) {
+                    drawRect(HintCyan.copy(alpha = 0.28f))
+                    drawInnerBorder(HintCyan.copy(alpha = 0.75f), 1.5.dp.toPx())
+                }
+                if (hint.value > 0f) scale(lerp(0.4f, 1f, hint.value)) {
+                    if (piece != null) {
+                        // Prsten uzimanja
+                        val inset = 1.dp.toPx()
                         drawRect(
-                            color = Color(0xFF00D2FF).copy(alpha = 0.65f),
-                            style = Stroke(width = strokeWidth)
+                            HintCyan.copy(alpha = 0.65f * hint.value),
+                            topLeft = Offset(inset, inset), size = Size(size.width - 2 * inset, size.height - 2 * inset),
+                            style = Stroke((size.width - 2 * inset) * 0.08f)
                         )
+                    } else {
+                        // Tacka na praznom polju; 0,55 je iOS vrednost (`SquareView.swift`).
+                        drawCircle(HintCyan.copy(alpha = 0.55f * hint.value), radius = size.width * 0.14f)
                     }
-                } else {
-                    // Empty-square dot
-                    // 0,55 je iOS vrednost (`SquareView.swift:182`). Android je nosio 0,45 —
-                    // isti pomak od -0,10 koji je imao i prsten iznad. Plan faze 6d-2 je oba
-                    // broja zamenio mestima i zato je trazio popravku samo jednog; drugi je
-                    // ispravljen posto je izvrsilac razliku prijavio umesto da je precuti.
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize(0.28f)
-                            .clip(CircleShape)
-                            .background(Color(0xFF00D2FF).copy(alpha = 0.55f))
-                            .align(Alignment.Center)
-                    )
                 }
             }
-        }
-
-        // Render piece
+    ) {
         if (piece != null && !hidePiece) {
-            val assetName = getAssetName(piece, pieceStyle)
-
-            val translationX: androidx.compose.ui.unit.Dp
-            val translationY: androidx.compose.ui.unit.Dp
-
-            if (lastMove != null && lastMove.to == position && animPercent.value < 1f) {
-                val dx = if (isFlipped) {
-                    (lastMove.to.col - lastMove.from.col) * squareSize.value
-                } else {
-                    (lastMove.from.col - lastMove.to.col) * squareSize.value
-                }
-                val dy = if (isFlipped) {
-                    (lastMove.to.row - lastMove.from.row) * squareSize.value
-                } else {
-                    (lastMove.from.row - lastMove.to.row) * squareSize.value
-                }
-                translationX = (dx * (1f - animPercent.value)).dp
-                translationY = (dy * (1f - animPercent.value)).dp
-            } else {
-                translationX = 0.dp
-                translationY = 0.dp
-            }
-
             // Razmak oko figure je deo polja, ne fiksan broj: iOS `SquareView.swift` crta
-            // figuru sa `.padding(geo.size.width * 0.05)`, dakle na 90 % polja. Raniji fiksni
-            // `6.dp` je na telefonu (polje ~51 dp) davao ~76 % i figure su bile vidljivo manje.
-            val imageModifier = Modifier
-                .fillMaxSize()
-                .padding(squareSize * PIECE_INSET_FRACTION)
-                .offset(x = translationX, y = translationY)
-                .graphicsLayer {
-                    rotationZ = 84f * fall
-                    this.translationY = size.height * 0.12f * fall
-                }
-                .scale(if (isSelected) selectionScale else 1.0f)
-                // Za `BoardDragSurvivesBoardChangeTest`: polazno polje mora ponovo da
-                // crta figuru kad prevlačenje prekine promena table.
-                .testTag("board.piece.${position.row}.${position.col}")
-
-            AsyncImage(
-                model = "file:///android_asset/pieces/$assetName.svg",
-                contentDescription = null,
-                modifier = imageModifier
+            // figuru sa `.padding(geo.size.width * 0.05)`, dakle na 90 % polja.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(squareSize * PIECE_INSET_FRACTION)
+                    .graphicsLayer {
+                        rotationZ = 84f * fall.value
+                        translationY = size.height * 0.12f * fall.value
+                        val scale = selectionScale?.value ?: 1f
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .drawBehind { drawPiece(images[getAssetName(piece, pieceStyle)]) }
+                    // Za `BoardDragSurvivesBoardChangeTest`: polazno polje mora ponovo da
+                    // crta figuru kad prevlačenje prekine promena table.
+                    .testTag("board.piece.${position.row}.${position.col}")
             )
         }
 
         // Coordinates
         if (showCoordinates) {
             // Zlatno polje poslednjeg poteza je svetlije od tamnog polja ispod njega.
-            val square = if (isLight) boardTheme.lightColor(isDark) else boardTheme.darkColor(isDark)
-            val highlighted = isLastMove && showLastMoveHighlight && !isInCheck
+            val square = squareColor
+            val highlighted = showsLastMove
             val labelColor = if (!highlighted && BoardCoordinateStyle.prefersWhite(square.luminance())) Color.White
                 else Color(BoardCoordinateStyle.DARK_INK)
             // Prati polje, ne velicinu teksta u sistemu: oznaka je deo table.
@@ -798,6 +772,23 @@ fun SquareView(
         }
     }
 }
+
+private val CheckRed = Color(0xFFEF4444)
+private val HintCyan = Color(0xFF00D2FF)
+
+@Composable
+private fun pulse(from: Float, to: Float, millis: Int, easing: Easing): State<Float> =
+    rememberInfiniteTransition(label = "pulse").animateFloat(
+        initialValue = from,
+        targetValue = to,
+        animationSpec = infiniteRepeatable(tween(millis, easing = easing), RepeatMode.Reverse),
+        label = "pulse"
+    )
+
+/** Ivica cela unutar polja, kao `Modifier.border`. */
+private fun DrawScope.drawInnerBorder(color: Color, width: Float) = drawRect(
+    color, topLeft = Offset(width / 2, width / 2), size = Size(size.width - width, size.height - width), style = Stroke(width)
+)
 
 fun getAssetName(piece: ChessPiece, style: PieceStyle): String {
     val color = if (piece.color == PieceColor.WHITE) "white" else "black"

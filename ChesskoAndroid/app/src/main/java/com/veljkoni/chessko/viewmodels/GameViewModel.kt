@@ -13,6 +13,7 @@ import com.veljkoni.chessko.models.*
 import com.veljkoni.chessko.online.OnlineResult
 import com.veljkoni.chessko.online.replayUci
 import kotlinx.coroutines.Job
+import java.util.IdentityHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -963,22 +964,6 @@ class GameViewModel(
                 json.put("lastMove", moveJson)
             }
             
-            val historyArray = JSONArray()
-            for (entry in history) {
-                val entryJson = JSONObject()
-                entryJson.put("fen", entry.first.fen)
-                entry.second?.let {
-                    val mJson = JSONObject()
-                    mJson.put("fromRow", it.from.row)
-                    mJson.put("fromCol", it.from.col)
-                    mJson.put("toRow", it.to.row)
-                    mJson.put("toCol", it.to.col)
-                    entryJson.put("lastMove", mJson)
-                }
-                historyArray.put(entryJson)
-            }
-            json.put("history", historyArray)
-
             val notationsArray = JSONArray()
             for (notation in gameState.moveNotations) {
                 notationsArray.put(notation)
@@ -987,11 +972,36 @@ class GameViewModel(
             if (gameMode == GameMode.ONLINE) json.put("onlineMoves", JSONArray(onlineMoves))
             
             val prefs = getApplication<Application>().getSharedPreferences("chessko_save", Context.MODE_PRIVATE)
-            prefs.edit().putString(saveKey, json.toString()).apply()
+            // Istorija se dodaje kao gotov tekst (vidi `savedHistory`).
+            val text = json.toString().dropLast(1) + ",\"history\":" + savedHistory() + "}"
+            prefs.edit().putString(saveKey, text).apply()
             Log.d("GameViewModel", "Game saved successfully!")
         } catch (e: Exception) {
             Log.e("GameViewModel", "Failed to save game state", e)
         }
+    }
+
+    private var historyEntryTexts = IdentityHashMap<Pair<GameState, ChessMove?>, String>()
+
+    /**
+     * Istorija kao JSON niz. Cuva se posle svakog poteza, na glavnoj niti, a stari unosi se ne menjaju:
+     * svaki se zato prevodi u tekst samo jednom. Bez toga je potez u dugoj partiji kasnio ceo kadar.
+     */
+    private fun savedHistory(): String {
+        val texts = IdentityHashMap<Pair<GameState, ChessMove?>, String>(history.size * 2)
+        val array = history.joinToString(",", "[", "]") { entry ->
+            val text = historyEntryTexts[entry] ?: JSONObject().apply {
+                put("fen", entry.first.fen)
+                entry.second?.let {
+                    put("lastMove", JSONObject().put("fromRow", it.from.row).put("fromCol", it.from.col)
+                        .put("toRow", it.to.row).put("toCol", it.to.col))
+                }
+            }.toString()
+            texts[entry] = text
+            text
+        }
+        historyEntryTexts = texts   // vraceni potezi ispadaju
+        return array
     }
 
     /** Zapis cuva samo polja, pa se vrsta promocije prepoznaje po tabli posle poteza. */

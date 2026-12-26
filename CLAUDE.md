@@ -770,6 +770,18 @@ Spec: `docs/superpowers/specs/2026-12-26-poznate-partije-design.md`. Ulaz je na 
 `BoardCoordinateStyle` na obe platforme: veličina je 23 % polja (11–18), a boja tamna ili bela, šta ima veći kontrast (na svim
 temama ≥ 4,5 : 1, čuva `BoardCoordinateStyleTest`). Slovo ima obrub u boji polja jer dodiruje postolje figure. Ranije 9 pt.
 
+## Animacija poteza i rotacija na Androidu (od 2026-12-26)
+
+- **Figura u pokretu se crta u sloju iznad cele table** (`BoardSlide` + `board.slide` u `BoardView.kt`), kao iOS. Dok se crtala u
+  ciljnom polju, prekrivala su je kasnija polja, pa je usred poteza nestajala. Vrednosti animacija se čitaju **samo u crtanju**
+  (`drawBehind`/`graphicsLayer`), ne u kompoziciji; pulsiranje postoji samo na izabranom polju i kralju u šahu. Slike svih 12
+  figura drži tabla (`rememberPieceImages`), ne `AsyncImage` po polju. Vraćanje poteza i figura spuštena prstom ne klize.
+- `GameViewModel.save()` radi na glavnoj niti: stari unosi istorije se prevode u tekst samo jednom (`savedHistory`).
+- **Rotacija, veličina prozora i sistemska tema ne prave ekran iznova** (`configChanges`), a `activeTab` je `rememberSaveable` iznad
+  `key(languageKey)`. Novo stanje ekrana i dalje ne preživi promenu jezika ni gašenje procesa ako je samo `remember`.
+- **Pre merenja animacija na emulatoru proveriti `animator_duration_scale`**: bio je 0, pa se seckanje nije videlo. Sa vrednošću 10
+  potez traje 2 s i može da se snimi kadar po kadar.
+
 ## Mat na tabli (od 2.8)
 
 Konfeta više nema (vlasnik: previše). Matiran kralj se obori na bok (`SquareView.isMated`, obe platforme; 0,4 s posle poteza),
@@ -4052,3 +4064,7 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
 
 - **2026-12-26** — Grana `v2/duzi-put`: mehanizam drugog dela i poglavlje 7 „Matni napadi" (lekcije „Mat na poslednjem redu" i
   „Ugušeni mat" na 8 jezika, svaki mat proveren da je jedinstven). `swift test` 249 bez Perft-a, JVM 296, instrumentisani 83.
+
+- **2026-12-26** — Android (ista grana, primedbe vlasnika): rotacija više ne vraća na Igru, a kretanje figura je popravljeno (vidi
+  „Animacija poteza i rotacija na Androidu"). Emulator: procesor u mirovanju 11 % → 0 %, čuvanje u partiji od 120 poluteza 3,4 → 1,9 ms.
+  JVM 302, instrumentisani 85 (84 u punom prolazu, pa nov test posebno). Na pravom telefonu nije mereno.
