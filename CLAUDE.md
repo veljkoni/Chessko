@@ -4073,7 +4073,7 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   „Animacija poteza i rotacija na Androidu"). Emulator: procesor u mirovanju 11 % → 0 %, čuvanje u partiji od 120 poluteza 3,4 → 1,9 ms.
   JVM 302, instrumentisani 85 (84 u punom prolazu, pa nov test posebno). Na pravom telefonu nije mereno.
 
-- **2026-12-26** — Duži Put, poglavlja 8–12 (grana `v2/duzi-put-poglavlja`): deset novih lekcija na 8 jezika, 35 koraka, i nov
+- **2026-12-26** — Duži Put, poglavlja 8–12 (grana `v2/duzi-put`, istog dana spojena u `main` i poslata na GitHub, nije objavljena u prodavnicama; vlasnik probao): deset novih lekcija na 8 jezika, 35 koraka, i nov
   uslov „završnica mora da se dobije". Put sada ima 12 poglavlja i 59 koraka.
   JVM 302, instrumentisani 86, 0 padova. Prošetano na iPhone simulatoru i Android telefonu; pobeda u završnici (upis koraka)
   isprobana na Androidu, na iOS-u samo predaja i ponovni pokušaj. Tekstove na stranim jezicima nije čitao izvorni govornik.
