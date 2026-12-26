@@ -345,6 +345,16 @@ struct PathView: View {
 
     private static let partOneKey = "part-1"
 
+    /// PRIVREMENO, za probu: u debug verziji drugi deo moze da se otvori i pre reda. Ukloniti pre spajanja.
+    private func isOpenForTrial(_ steps: [CurriculumStep]) -> Bool {
+        #if DEBUG
+        let part2 = Set(curriculum?.chapters.filter { $0.part > 1 }.flatMap(\.steps).map(\.id) ?? [])
+        return steps.contains { part2.contains($0.id) }
+        #else
+        return false
+        #endif
+    }
+
     private func toggle(_ key: String) {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
             if openedChapters.contains(key) { openedChapters.remove(key) } else { openedChapters.insert(key) }
@@ -370,7 +380,7 @@ struct PathView: View {
         let done = doneCount(chapter, states)
         let total = chapter.steps.count
         let isCurrent = next.map { n in chapter.steps.contains { $0.id == n.step.id } } ?? false
-        let isOpen = isCurrent || (done > 0 && openedChapters.contains(chapter.id))
+        let isOpen = isCurrent || ((done > 0 || isOpenForTrial(chapter.steps)) && openedChapters.contains(chapter.id))
 
         if isCurrent {
             chapterHeader(title(of: chapter), trailing: LocF("%lld od %lld", done, total),
@@ -379,7 +389,7 @@ struct PathView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(Loc("Trenutno poglavlje"))
                 .accessibilityAddTraits(.isHeader)
-        } else if done > 0 {
+        } else if done > 0 || isOpenForTrial(chapter.steps) {
             Button {
                 toggle(chapter.id)
             } label: {
@@ -465,7 +475,7 @@ struct PathView: View {
     /// `number` (redni broj na celom Putu) ima samo trenutni korak: on nosi „Nastavi".
     @ViewBuilder
     private func stepRow(_ step: CurriculumStep, state: StepState, number: Int?) -> some View {
-        if state != .locked, let route = route(for: step) {
+        if state != .locked || isOpenForTrial([step]), let route = route(for: step) {
             NavigationLink(value: route) {
                 stepLabel(step, state: state, number: number, runnable: true)
             }
