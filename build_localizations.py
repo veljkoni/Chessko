@@ -201,7 +201,7 @@ add("Probod", "Skewer", "Enfilade", "Spieß", "Infilata", "Сквозной уд
 add("Žrtva", "Sacrifice", "Sacrifice", "Opfer", "Sacrificio", "Жертва", "弃子", "बलिदान")
 add("Otkriveni napad", "Discovered attack", "Attaque à la découverte", "Abzugsangriff", "Attacco di scoperta", "Вскрытое нападение", "闪击", "खुला हमला")
 add("Odvlačenje", "Deflection", "Déviation", "Ablenkung", "Deviazione", "Отвлечение", "引离", "विचलन")
-add("Odbrana", "Defense", "Défense", "Verteidigung", "Difesa", "Защита", "防守", "बचाव")
+add("Odbrana", "Defence", "Défense", "Verteidigung", "Difesa", "Защита", "防守", "बचाव")
 add("Napad na damu", "Queenside attack", "Attaque à l’aile dame", "Damenflügelangriff", "Attacco sull’ala di donna", "Атака на ферзевом фланге", "后翼进攻", "वज़ीर-पक्ष हमला")
 add("Napad na kralja", "Kingside attack", "Attaque à l’aile roi", "Königsflügelangriff", "Attacco sull’ala di re", "Атака на королевском фланге", "王翼进攻", "राजा-पक्ष हमला")
 

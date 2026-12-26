@@ -71,7 +71,7 @@
     {
       "id": "defenders",
       "part": 2,
-      "title": { "sr": "Uklanjanje odbrane", "en": "Removing the defense", "fr": "Éliminer la défense", "de": "Beseitigung der Deckung", "it": "Eliminare la difesa", "ru": "Устранение защиты", "zh-Hans": "消除防守", "hi": "रक्षा हटाना" },
+      "title": { "sr": "Uklanjanje odbrane", "en": "Removing the defence", "fr": "Éliminer la défense", "de": "Beseitigung der Deckung", "it": "Eliminare la difesa", "ru": "Устранение защиты", "zh-Hans": "消除防守", "hi": "रक्षा हटाना" },
       "steps": [
         { "id": "defenders-lesson-1", "type": "lesson", "lessonId": "loose-pieces" },
         { "id": "defenders-practice-1", "type": "practice", "themes": ["hangingPiece", "trappedPiece"], "count": 6, "ratingRange": [900, 1300] },
