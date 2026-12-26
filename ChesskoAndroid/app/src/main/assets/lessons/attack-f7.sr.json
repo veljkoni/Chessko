@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "Napad na f7",
+  "subtitle": "Polje koje na početku čuva samo kralj",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "Najslabije polje",
+      "text": "Na početku partije polje f7 čuva samo crni kralj, a polje f2 samo beli. Zato prvi napadi često idu baš tamo. Dok kralj nije u rokadi, svaka figura koja stigne na f7 pravi mu nevolju."
+    },
+    {
+      "type": "heading",
+      "text": "Dve figure na jednom polju",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Jedna figura na f7 obično nije dovoljna, jer kralj može da je uzme. Kad polje napadaju **dve** tvoje figure, jedna uzima, a druga je čuva. Najčešće su to dama i lovac ili dama i skakač."
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "Beli igra Dxf7#. Kralj ne može da uzme damu, jer je čuva lovac sa c4.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dama i skakač",
+      "hint": "Skakač sa e5 već gleda na f7. Ko može da mu se pridruži?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Dxf7#. Damu čuva skakač, pa kralj ne može da je uzme. ✓",
+      "wrongMessage": "Nije to. Koje polje mogu da napadnu i dama i skakač?",
+      "playingPrompt": "Daj mat u jednom potezu.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Prebroj napadače",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kad f7 čuvaju i druge figure, **broji**: koliko tvojih figura stiže na to polje, a koliko ga protivnikovih brani. Ako tvojih ima više, uzimaj redom i kreni figurom koja najmanje vredi."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Tri na dva",
+      "hint": "Polje f7 brane kralj i top. Koliko tvojih figura stiže na njega?",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Lxf7+, Txf7, Dxf7+. Lovac je išao prvi, jer najmanje vredi. ✓",
+      "wrongMessage": "Nije to. Kreni figurom koja najmanje vredi.",
+      "playingPrompt": "Probij se na f7 u dva poteza."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Kralj na otvorenom",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Posle uzimanja na f7 kralj često mora da beži i više ne može u rokadu. Tada ne uzimaj sve što stoji usput. Prvo pogledaj koji sledeći šah napada još nešto."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Šah za šahom",
+      "hint": "Prvo oteraj kralja, pa traži šah koji napada i topa.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Dxf7+, Kd8, Dxf6+. Dama napada i kralja i topa na h8. ✓",
+      "wrongMessage": "Nije to. Počni uzimanjem na f7.",
+      "playingPrompt": "Nađi dva šaha koja osvajaju topa."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Ne kreći rano",
+      "text": "Napad samom damom lako se odbije, a ti gubiš vreme dok je sklanjaš. Prvo razvij figure, pa napadni f7 kad tamo stižu bar dve. I čuvaj isto polje kod sebe: f2."
+    }
+  ],
+  "language": "sr"
+}

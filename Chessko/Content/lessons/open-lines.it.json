@@ -1,0 +1,112 @@
+{
+  "id": "open-lines",
+  "title": "Linee aperte e sacrifici",
+  "subtitle": "Come i tuoi pezzi arrivano al re",
+  "icon": "arrow.up.and.down",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.and.down",
+      "title": "A un attacco servono strade",
+      "text": "Torri, donna e alfieri non possono attaccare un re attraverso i pedoni. Perciò in attacco spesso è più importante **aprire una linea** che guadagnare un pedone. A volte bisogna dare qualcosa in cambio."
+    },
+    {
+      "type": "heading",
+      "text": "La strada verso il re",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda quali linee portano al re e che cosa le chiude. Se è un pedone davanti al re, puoi prenderlo con un pezzo. Quando l’avversario riprende, il suo pedone lascia il posto e la strada si apre."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/pp3p1p/6p1/8/8/3B4/PP4PP/5R1K w - - 0 1",
+      "caption": "Sulla colonna f aperta la torre attacca il pedone f7. Sulla colonna h non potrebbe, perché il suo stesso pedone la ostacola.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Una torre per un pedone",
+      "hint": "Il pedone g6 chiude la colonna verso il re.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "g1g6",
+        "h7g6",
+        "h6g6"
+      ],
+      "startFEN": "2b2rk1/7p/p1p1p1pQ/q3p3/8/3P4/PP2K2P/R5R1 w - - 0 27",
+      "solvedMessage": "Txg6+, hxg6, Dxg6+. Il re è rimasto senza riparo e anche l’altra torre arriva sulla colonna g. ✓",
+      "wrongMessage": "Non è questa. Come puoi eliminare il pedone g6?",
+      "playingPrompt": "Apri una linea verso il re."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Sposta il tuo pezzo",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A volte è un tuo pezzo a chiudere la linea. Spostalo in modo da dare scacco. L’avversario deve rispondere allo scacco e la linea dietro è già aperta."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il cavallo si fa da parte",
+      "hint": "Il cavallo in f7 ostacola le torri. Dove può andare dando scacco?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f7h6",
+        "g8h8",
+        "e7h7"
+      ],
+      "startFEN": "1r3rk1/2R1RN1p/1np2bp1/pp6/3P4/P7/1P3PPP/2K5 w - - 3 29",
+      "solvedMessage": "Ch6+, Rh8, Txh7#. La settima traversa è aperta e il cavallo controlla g8. ✓",
+      "wrongMessage": "Non è questa. Muovi il cavallo in modo che dia scacco.",
+      "playingPrompt": "Trova il matto in due mosse.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Un sacrificio con un motivo",
+      "icon": "rhombus.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un sacrificio non è un regalo. Prima di dare un pezzo devi sapere che cosa ottieni: il **matto**, più materiale o un re senza riparo. Se non vedi il seguito, porta piuttosto un altro pezzo all’attacco."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La donna per un alfiere",
+      "hint": "L’alfiere nero in e5 chiude la diagonale verso il re.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g3e5",
+        "f5e5",
+        "h2e5"
+      ],
+      "startFEN": "3r3k/pp5p/1q1PB1p1/4br2/8/6QP/PP3PPB/1R4K1 w - - 3 24",
+      "solvedMessage": "Dxe5+, Txe5, Axe5#. I due alfieri controllano tutte le case intorno al re. ✓",
+      "wrongMessage": "Non è questa. Cerca una cattura con scacco.",
+      "playingPrompt": "Trova il matto in due mosse.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "scalemass.fill",
+      "title": "Conta prima di sacrificare",
+      "text": "Prima di un sacrificio conta i pezzi intorno al re avversario: quanti attaccano e quanti difendono? Se in attacco ne hai di più, vale la pena cercare un sacrificio. Altrimenti porta prima dei rinforzi."
+    }
+  ],
+  "language": "it"
+}

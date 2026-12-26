@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "Les pièces sans défense",
+  "subtitle": "Une pièce que personne ne garde est une cible",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Qui garde qui",
+      "text": "Une pièce qu’aucune autre ne défend est dite **sans défense**. Tant que personne ne l’attaque, tout semble calme. Dès qu’elle est attaquée, elle doit fuir, et souvent le temps manque. Beaucoup de parties se décident sur une pièce de ce genre."
+    },
+    {
+      "type": "heading",
+      "text": "Une question après chaque coup",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand l’adversaire a joué, regarde ses pièces et demande-toi pour chacune : **qui la garde ?** Pose ensuite la même question pour les tiennes. La meilleure occasion est un coup qui donne échec et attaque en même temps une pièce sans défense : le roi doit bouger, et la pièce reste là."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "Les Blancs jouent Dd8+ et attaquent du même coup le cavalier en a5, que personne ne garde.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Une dame à découvert",
+      "hint": "La dame noire a l’air dangereuse. Est-ce que quelqu’un la garde ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Txc5, Td1+, Rh2. Le roi est sorti de l’échec, et la dame est à toi. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quelle pièce noire n’a aucun défenseur ?",
+      "playingPrompt": "Prends ce qui est en prise, puis réponds à l’échec."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Échec et cible",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "La dame est la meilleure pour attraper les pièces sans défense, car elle regarde dans huit directions. Cherche une case d’où elle donne échec et attaque une pièce non gardée. L’adversaire n’a le temps de répondre qu’à l’échec."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Deux tâches à la fois",
+      "hint": "Personne ne garde la tour en d7. De quelle case la dame attaque-t-elle à la fois la tour et le roi ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "De8+, Rh7, Dxd7. Le roi s’est sauvé, pas la tour. ✓",
+      "wrongMessage": "Ce n’est pas ça. Cherche un échec qui attaque aussi la tour.",
+      "playingPrompt": "Gagne la tour en deux coups."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Une pièce sans issue",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il n’est pas toujours nécessaire de prendre une pièce tout de suite. Si elle n’a aucune case sûre, il suffit de l’attaquer et de la prendre au coup suivant. La plus facile à attraper ainsi est **un cavalier au bord de l’échiquier**, car c’est là qu’il a le moins de cases."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le cavalier enfermé",
+      "hint": "Regarde où le cavalier en h4 peut sauter.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Rg3, Re4, Rxh4. Le cavalier n’avait aucune case sûre. ✓",
+      "wrongMessage": "Ce n’est pas ça. Approche-toi du cavalier pour qu’il ne lui reste aucune case.",
+      "playingPrompt": "Attrape le cavalier en deux coups."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Avant de prendre",
+      "text": "Une pièce sans défense peut aussi être un appât. Avant de la prendre, regarde quels échecs et quelles prises l’adversaire aura ensuite. Si tu as une réponse tranquille à chacun, prends-la."
+    }
+  ],
+  "language": "fr"
+}

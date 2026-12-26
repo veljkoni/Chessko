@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "Loose pieces",
+  "subtitle": "A piece that nobody guards is a target",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Who guards whom",
+      "text": "A piece that no other piece defends is called **loose**. As long as nobody attacks it, all looks calm. Once it is attacked, it has to run, and often there is no time for that. Many games are decided by exactly such a piece."
+    },
+    {
+      "type": "heading",
+      "text": "A question after every move",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "When your opponent has moved, look at their pieces and ask about each one: **who guards it?** Then ask the same about yours. The best chance is a move that gives check and attacks a loose piece at the same time: the king has to step aside, and the piece stays behind."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "White plays Qd8+ and with the same move attacks the knight on a5, which nobody guards.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A queen in the open",
+      "hint": "The black queen looks dangerous. Does anyone guard it?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Rxc5, Rd1+, Kh2. The king stepped out of check, and the queen is yours. ✓",
+      "wrongMessage": "Not that one. Which black piece has no defender?",
+      "playingPrompt": "Take what is hanging, then answer the check."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Check and target",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "The queen is the best hunter of loose pieces because it looks in eight directions. Find a square from which it gives check and attacks an unguarded piece. Your opponent only has time to answer the check."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Two jobs at once",
+      "hint": "Nobody guards the rook on d7. From which square does the queen attack both the rook and the king?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "Qe8+, Kh7, Qxd7. The king got away, the rook did not. ✓",
+      "wrongMessage": "Not that one. Look for a check that also attacks the rook.",
+      "playingPrompt": "Win the rook in two moves."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "A piece with no way out",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "You don’t always have to take a piece at once. If it has no safe square, it is enough to attack it and take it on the next move. The easiest one to catch this way is **a knight on the edge of the board**, because it has the fewest squares there."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The trapped knight",
+      "hint": "See where the knight on h4 can jump.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Kg3, Ke4, Kxh4. The knight had no safe square. ✓",
+      "wrongMessage": "Not that one. Approach the knight so that it has no square left.",
+      "playingPrompt": "Catch the knight in two moves."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Before you take",
+      "text": "A loose piece can also be bait. Before taking it, look at the checks and captures your opponent will have afterwards. If you have a calm answer to each of them, take it."
+    }
+  ],
+  "language": "en"
+}

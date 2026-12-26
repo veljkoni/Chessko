@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "Den Verteidiger beseitigen",
+  "subtitle": "Kommst du nicht ans Ziel, kümmere dich um die Figur, die es deckt",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "Der Verteidiger hat zu tun",
+      "text": "Eine gedeckte Figur sieht sicher aus. Aber die Deckung hilft nur, solange der Verteidiger an seinem Platz steht. Wenn du ihn schlägst, vertreibst oder auf ein anderes Feld lockst, bleibt das Ziel allein."
+    },
+    {
+      "type": "heading",
+      "text": "Den Verteidiger schlagen",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Der einfachste Weg: Schlage die Figur, die deckt. Wenn der Gegner zurückschlägt, deckt niemand mehr das Ziel. **Zähle** vorher, was du am Ende gewinnst und was du dafür gibst."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "Der Springer auf c6 deckt den Läufer auf e5. Weiß spielt Lxc6, und nach bxc6 folgt Txe5.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dame gegen Dame",
+      "hint": "Wer deckt den Läufer auf d4?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Dxd6, exd6, Sxd4. Nach dem Damentausch deckte niemand mehr den Läufer. ✓",
+      "wrongMessage": "Das ist es nicht. Welche schwarze Figur deckt den Läufer?",
+      "playingPrompt": "Gewinne den Läufer in zwei Zügen."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Ablenkung",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Manchmal kannst du den Verteidiger nicht schlagen, aber zum Weggehen zwingen. Das heißt **Ablenkung**. Am stärksten ist sie, wenn der König der Verteidiger ist: Auf ein Schach muss er antworten und lässt dabei die Figur im Stich, die er deckt."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der König deckt die Dame",
+      "hint": "Die Dame auf f6 deckt nur der König.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Tg8+, Kxg8, Dxf6. Der Turm hat den König von der Dame weggezogen. ✓",
+      "wrongMessage": "Das ist es nicht. Welches Schach vertreibt den König von g7?",
+      "playingPrompt": "Gewinne die Dame in zwei Zügen."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Hinlenkung",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bei der **Hinlenkung** vertreibst du eine Figur nicht von ihrem Feld, sondern bringst sie auf ein Feld, das dir passt. Der Tausch oder das Opfer sieht harmlos aus, doch danach folgt ein Schach, das noch etwas anderes angreift."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der König auf dem falschen Feld",
+      "hint": "Nach dem Turmtausch steht der König auf c7. Was kann der Springer dann tun?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Txc7+, Kxc7, Sb5+, Kd7, Sxa3. Der Tausch hat den König auf ein Feld gebracht, auf dem ihn die Gabel trifft. ✓",
+      "wrongMessage": "Das ist es nicht. Auf welches Feld willst du den König bringen?",
+      "playingPrompt": "Gewinne den Turm in drei Zügen."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "Drei Fragen",
+      "text": "Wenn ein Ziel gut gedeckt aussieht, frage: Kann ich den Verteidiger **schlagen**, **vertreiben** oder **weglocken**? Und wenn er zwei Dinge zugleich deckt, greife eines an, denn beides schafft er nicht."
+    }
+  ],
+  "language": "de"
+}

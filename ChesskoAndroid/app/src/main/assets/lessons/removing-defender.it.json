@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "Elimina il difensore",
+  "subtitle": "Se non arrivi al bersaglio, occupati di chi lo protegge",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "Il difensore ha da fare",
+      "text": "Un pezzo difeso sembra al sicuro. Ma la protezione vale solo finché il difensore resta al suo posto. Se lo catturi, lo scacci o lo attiri su un’altra casa, il bersaglio resta solo."
+    },
+    {
+      "type": "heading",
+      "text": "Cattura il difensore",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il modo più semplice: prendi il pezzo che difende. Quando l’avversario riprende, nessuno protegge più il bersaglio. Prima di iniziare **conta** che cosa guadagnerai alla fine e che cosa darai."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "Il cavallo in c6 protegge l’alfiere in e5. Il Bianco gioca Axc6 e dopo bxc6 segue Txe5.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Donna per donna",
+      "hint": "Chi protegge l’alfiere in d4?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Dxd6, exd6, Cxd4. Dopo il cambio delle donne nessuno proteggeva più l’alfiere. ✓",
+      "wrongMessage": "Non è questa. Quale pezzo nero difende l’alfiere?",
+      "playingPrompt": "Guadagna l’alfiere in due mosse."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La deviazione",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "A volte non puoi catturare il difensore, ma puoi costringerlo ad andarsene. Si chiama **deviazione**. È più forte quando il difensore è il re: allo scacco deve rispondere, e così abbandona il pezzo che proteggeva."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il re protegge la donna",
+      "hint": "La donna in f6 è difesa solo dal re.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Tg8+, Rxg8, Dxf6. La torre ha allontanato il re dalla donna. ✓",
+      "wrongMessage": "Non è questa. Quale scacco scaccia il re da g7?",
+      "playingPrompt": "Guadagna la donna in due mosse."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’adescamento",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Con l’**adescamento** non scacci un pezzo dalla sua casa, lo porti su una casa che conviene a te. Il cambio o il sacrificio sembra innocuo, ma poi arriva uno scacco che attacca anche qualcos’altro."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il re sulla casa sbagliata",
+      "hint": "Dopo il cambio delle torri il re sarà in c7. Che cosa può fare allora il cavallo?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Txc7+, Rxc7, Cb5+, Rd7, Cxa3. Il cambio ha portato il re su una casa dove arriva la forchetta. ✓",
+      "wrongMessage": "Non è questa. Su quale casa vuoi portare il re?",
+      "playingPrompt": "Guadagna la torre in tre mosse."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "Tre domande",
+      "text": "Quando un bersaglio sembra ben protetto, chiediti: posso **catturare** il difensore, **scacciarlo** o **attirarlo** altrove? E se protegge due cose insieme, attaccane una, perché a entrambe non arriva."
+    }
+  ],
+  "language": "it"
+}

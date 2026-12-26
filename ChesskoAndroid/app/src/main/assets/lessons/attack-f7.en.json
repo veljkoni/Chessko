@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "The attack on f7",
+  "subtitle": "A square that only the king guards at the start",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "The weakest square",
+      "text": "At the start of the game only the black king guards f7, and only the white king guards f2. That is why early attacks often go there. Until the king has castled, every piece that reaches f7 gives it trouble."
+    },
+    {
+      "type": "heading",
+      "text": "Two pieces on one square",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "One piece on f7 is usually not enough, because the king can take it. When **two** of your pieces attack the square, one captures and the other protects it. Most often they are queen and bishop or queen and knight."
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "White plays Qxf7#. The king can’t take the queen, because the bishop on c4 protects it.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Queen and knight",
+      "hint": "The knight on e5 already looks at f7. Who can join it?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Qxf7#. The knight protects the queen, so the king can’t take it. ✓",
+      "wrongMessage": "Not that one. Which square can both the queen and the knight attack?",
+      "playingPrompt": "Give mate in one move.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Count the attackers",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "When other pieces guard f7 too, **count**: how many of your pieces reach the square and how many enemy pieces defend it. If you have more, capture one after another and start with the least valuable piece."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Three against two",
+      "hint": "The king and the rook defend f7. How many of your pieces reach it?",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Bxf7+, Rxf7, Qxf7+. The bishop went first because it is worth the least. ✓",
+      "wrongMessage": "Not that one. Start with the piece that is worth the least.",
+      "playingPrompt": "Break through on f7 in two moves."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "A king in the open",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "After a capture on f7 the king often has to run and can no longer castle. Don’t take everything you meet on the way. First see which next check attacks something else as well."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Check after check",
+      "hint": "First chase the king, then look for a check that also attacks a rook.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Qxf7+, Kd8, Qxf6+. The queen attacks both the king and the rook on h8. ✓",
+      "wrongMessage": "Not that one. Start by capturing on f7.",
+      "playingPrompt": "Find two checks that win a rook."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Don’t start too early",
+      "text": "An attack with the queen alone is easy to parry, and you lose time moving it away. Develop your pieces first, then attack f7 when at least two of them can reach it. And look after the same square on your side: f2."
+    }
+  ],
+  "language": "en"
+}

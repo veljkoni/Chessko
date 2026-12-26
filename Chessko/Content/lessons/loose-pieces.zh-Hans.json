@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "无保护的棋子",
+  "subtitle": "没有棋子保护的子就是目标",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "谁在保护谁",
+      "text": "没有任何己方棋子保护的子，叫做**无保护的子**。没人攻击它时，一切看起来很平静；一旦受到攻击，它就必须逃走，而往往已经来不及了。许多对局正是输赢在这样一个子上。"
+    },
+    {
+      "type": "heading",
+      "text": "每步棋之后的问题",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "对方走完之后，看看他的每个棋子，并问自己：**谁在保护它？** 然后对自己的棋子也这样问。最好的机会是一步棋既将军，又攻击一个无保护的子：王必须躲开，而那个子留在原地。"
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "白方走 Qd8+，同一步棋还攻击了 a5 上无人保护的马。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "暴露的后",
+      "hint": "黑后看起来很危险。有棋子保护它吗？",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Rxc5，Rd1+，Kh2。王躲开了将军，后归你了。✓",
+      "wrongMessage": "不是这一步。黑方哪个棋子没有保护？",
+      "playingPrompt": "先吃掉悬着的子，再应对将军。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "将军加目标",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "后最擅长抓无保护的子，因为它能看向八个方向。找一个格子，让后既将军又攻击没有保护的子。对方只来得及应对将军。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "一步两用",
+      "hint": "d7 的车没有保护。后走到哪一格能同时攻击它和王？",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "Qe8+，Kh7，Qxd7。王躲开了，车却来不及走。✓",
+      "wrongMessage": "不是这一步。找一步同时攻击车的将军。",
+      "playingPrompt": "两步之内赢得车。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "无路可走的棋子",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "不一定要马上吃掉一个子。如果它没有任何安全的格子，只要先攻击它，下一步再吃就行。**棋盘边上的马**最容易这样被抓住，因为它在那里能走的格子最少。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "被困的马",
+      "hint": "看看 h4 的马能跳到哪里。",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Kg3，Ke4，Kxh4。马没有任何安全的格子。✓",
+      "wrongMessage": "不是这一步。靠近那匹马，让它无处可走。",
+      "playingPrompt": "两步之内抓住马。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "吃子之前",
+      "text": "无保护的子也可能是诱饵。吃之前先看看，对方接下来有哪些将军和吃子。如果每一种你都有稳妥的应对，就吃掉它。"
+    }
+  ],
+  "language": "zh-Hans"
+}

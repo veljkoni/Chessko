@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "Pezzi indifesi",
+  "subtitle": "Un pezzo che nessuno protegge è un bersaglio",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Chi protegge chi",
+      "text": "Un pezzo che nessun altro difende si dice **indifeso**. Finché nessuno lo attacca, tutto sembra tranquillo. Appena viene attaccato deve scappare, e spesso non c’è tempo. Molte partite si decidono proprio su un pezzo così."
+    },
+    {
+      "type": "heading",
+      "text": "Una domanda dopo ogni mossa",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando l’avversario ha mosso, guarda i suoi pezzi e per ognuno chiediti: **chi lo protegge?** Poi chiediti lo stesso per i tuoi. L’occasione migliore è una mossa che dà scacco e insieme attacca un pezzo indifeso: il re deve spostarsi e il pezzo resta lì."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "Il Bianco gioca Dd8+ e con la stessa mossa attacca il cavallo in a5, che nessuno protegge.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Una donna allo scoperto",
+      "hint": "La donna nera sembra pericolosa. Qualcuno la protegge?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Txc5, Td1+, Rh2. Il re è uscito dallo scacco e la donna è tua. ✓",
+      "wrongMessage": "Non è questa. Quale pezzo nero non ha difensori?",
+      "playingPrompt": "Prendi ciò che è in presa, poi rispondi allo scacco."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Scacco e bersaglio",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "La donna è la migliore a cacciare i pezzi indifesi, perché guarda in otto direzioni. Cerca una casa da cui dà scacco e attacca un pezzo non protetto. L’avversario ha il tempo di rispondere solo allo scacco."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Due compiti insieme",
+      "hint": "Nessuno protegge la torre in d7. Da quale casa la donna attacca sia lei sia il re?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "De8+, Rh7, Dxd7. Il re si è salvato, la torre no. ✓",
+      "wrongMessage": "Non è questa. Cerca uno scacco che attacchi anche la torre.",
+      "playingPrompt": "Guadagna la torre in due mosse."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Un pezzo senza uscita",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Non sempre devi prendere un pezzo subito. Se non ha nessuna casa sicura, basta attaccarlo e prenderlo alla mossa dopo. Il più facile da catturare così è **un cavallo sul bordo della scacchiera**, perché lì ha meno case."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il cavallo in trappola",
+      "hint": "Guarda dove può saltare il cavallo in h4.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Rg3, Re4, Rxh4. Il cavallo non aveva nessuna casa sicura. ✓",
+      "wrongMessage": "Non è questa. Avvicinati al cavallo in modo che non gli resti nessuna casa.",
+      "playingPrompt": "Cattura il cavallo in due mosse."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Prima di prendere",
+      "text": "Un pezzo indifeso può essere anche un’esca. Prima di prenderlo, guarda quali scacchi e quali catture avrà l’avversario dopo. Se hai una risposta tranquilla a ognuno, prendilo."
+    }
+  ],
+  "language": "it"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "open-lines",
+  "title": "Open lines and sacrifices",
+  "subtitle": "How your pieces reach the king",
+  "icon": "arrow.up.and.down",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.and.down",
+      "title": "An attack needs roads",
+      "text": "Rooks, queens and bishops can’t attack a king through pawns. So in an attack it is often more important to **open a line** than to win a pawn. Sometimes you have to give something for it."
+    },
+    {
+      "type": "heading",
+      "text": "The road to the king",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "See which lines lead to the king and what is blocking them. If it is a pawn in front of the king, you can take it with a piece. When your opponent recaptures, their pawn leaves its place and the road is open."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/pp3p1p/6p1/8/8/3B4/PP4PP/5R1K w - - 0 1",
+      "caption": "On the open f-file the rook attacks the pawn on f7. On the h-file it couldn’t, because its own pawn is in the way.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A rook for a pawn",
+      "hint": "The pawn on g6 closes the file towards the king.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "g1g6",
+        "h7g6",
+        "h6g6"
+      ],
+      "startFEN": "2b2rk1/7p/p1p1p1pQ/q3p3/8/3P4/PP2K2P/R5R1 w - - 0 27",
+      "solvedMessage": "Rxg6+, hxg6, Qxg6+. The king has lost its shelter, and the other rook is coming to the g-file. ✓",
+      "wrongMessage": "Not that one. How can you remove the pawn on g6?",
+      "playingPrompt": "Open a line towards the king."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Move your own piece away",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sometimes your own piece blocks the line. Move it so that it gives check on the way. Your opponent has to answer the check, and the line behind it is already open."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The knight steps aside",
+      "hint": "The knight on f7 is in the way of the rooks. Where can it go with check?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f7h6",
+        "g8h8",
+        "e7h7"
+      ],
+      "startFEN": "1r3rk1/2R1RN1p/1np2bp1/pp6/3P4/P7/1P3PPP/2K5 w - - 3 29",
+      "solvedMessage": "Nh6+, Kh8, Rxh7#. The seventh rank is open, and the knight guards g8. ✓",
+      "wrongMessage": "Not that one. Move the knight so that it gives check.",
+      "playingPrompt": "Find mate in two moves.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "A sacrifice with a reason",
+      "icon": "rhombus.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A sacrifice is not a gift. Before you give a piece, you should know what you get: **mate**, more material or a king without shelter. If you can’t see what comes next, bring one more piece into the attack instead."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A queen for a bishop",
+      "hint": "The black bishop on e5 closes the diagonal towards the king.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g3e5",
+        "f5e5",
+        "h2e5"
+      ],
+      "startFEN": "3r3k/pp5p/1q1PB1p1/4br2/8/6QP/PP3PPB/1R4K1 w - - 3 24",
+      "solvedMessage": "Qxe5+, Rxe5, Bxe5#. The two bishops control every square around the king. ✓",
+      "wrongMessage": "Not that one. Look for a capture with check.",
+      "playingPrompt": "Find mate in two moves.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "scalemass.fill",
+      "title": "Count before you sacrifice",
+      "text": "Before a sacrifice, count the pieces around the enemy king: how many attack and how many defend? If you have more pieces in the attack, a sacrifice is worth looking for. If not, bring reinforcements first."
+    }
+  ],
+  "language": "en"
+}

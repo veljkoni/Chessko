@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "Der Angriff auf f7",
+  "subtitle": "Ein Feld, das am Anfang nur der König deckt",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "Das schwächste Feld",
+      "text": "Am Anfang der Partie deckt nur der schwarze König das Feld f7 und nur der weiße das Feld f2. Deshalb zielen frühe Angriffe oft dorthin. Solange der König nicht rochiert hat, macht ihm jede Figur auf f7 Ärger."
+    },
+    {
+      "type": "heading",
+      "text": "Zwei Figuren auf ein Feld",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Eine Figur auf f7 reicht meist nicht, denn der König kann sie schlagen. Greifen **zwei** deiner Figuren das Feld an, schlägt die eine und die andere deckt sie. Meistens sind es Dame und Läufer oder Dame und Springer."
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "Weiß spielt Dxf7#. Der König kann die Dame nicht schlagen, weil der Läufer auf c4 sie deckt.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dame und Springer",
+      "hint": "Der Springer auf e5 schaut schon auf f7. Wer kann dazukommen?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Dxf7#. Der Springer deckt die Dame, also kann der König sie nicht schlagen. ✓",
+      "wrongMessage": "Das ist es nicht. Welches Feld können Dame und Springer gemeinsam angreifen?",
+      "playingPrompt": "Setze in einem Zug matt.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Zähle die Angreifer",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn auch andere Figuren f7 decken, dann **zähle**: Wie viele deiner Figuren erreichen das Feld, und wie viele gegnerische decken es? Hast du mehr, schlage nacheinander und beginne mit der Figur, die am wenigsten wert ist."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Drei gegen zwei",
+      "hint": "König und Turm decken f7. Wie viele deiner Figuren erreichen das Feld?",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Lxf7+, Txf7, Dxf7+. Der Läufer ging voran, weil er am wenigsten wert ist. ✓",
+      "wrongMessage": "Das ist es nicht. Beginne mit der Figur, die am wenigsten wert ist.",
+      "playingPrompt": "Brich auf f7 in zwei Zügen durch."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der König im Freien",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nach dem Schlagen auf f7 muss der König oft fliehen und kann nicht mehr rochieren. Nimm dann nicht alles, was am Weg steht. Sieh zuerst nach, welches nächste Schach noch etwas anderes angreift."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Schach auf Schach",
+      "hint": "Vertreibe zuerst den König und suche dann ein Schach, das auch einen Turm angreift.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Dxf7+, Kd8, Dxf6+. Die Dame greift den König und den Turm auf h8 an. ✓",
+      "wrongMessage": "Das ist es nicht. Beginne mit dem Schlagen auf f7.",
+      "playingPrompt": "Finde zwei Schachs, die einen Turm gewinnen."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Nicht zu früh",
+      "text": "Ein Angriff mit der Dame allein ist leicht abzuwehren, und du verlierst Zeit, wenn du sie wegziehen musst. Entwickle zuerst deine Figuren und greife f7 an, wenn mindestens zwei davon hinkommen. Und achte bei dir auf dasselbe Feld: f2."
+    }
+  ],
+  "language": "de"
+}

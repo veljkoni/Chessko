@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "Éliminer le défenseur",
+  "subtitle": "Si tu ne peux pas atteindre la cible, occupe-toi de la pièce qui la garde",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "Le défenseur a du travail",
+      "text": "Une pièce défendue semble en sécurité. Mais la protection ne vaut que tant que le défenseur reste à sa place. Si tu le prends, si tu le chasses ou si tu l’attires sur une autre case, la cible reste seule."
+    },
+    {
+      "type": "heading",
+      "text": "Prendre le défenseur",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le plus simple : prends la pièce qui défend. Quand l’adversaire reprend, plus personne ne garde la cible. Avant de commencer, **compte** ce que tu gagneras à la fin et ce que tu donneras."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "Le cavalier en c6 garde le fou en e5. Les Blancs jouent Fxc6, et après bxc6 vient Txe5.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dame contre dame",
+      "hint": "Qui garde le fou en d4 ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Dxd6, exd6, Cxd4. Après l’échange des dames, plus personne ne gardait le fou. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quelle pièce noire défend le fou ?",
+      "playingPrompt": "Gagne le fou en deux coups."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La déviation",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Parfois tu ne peux pas prendre le défenseur, mais tu peux le forcer à partir. Cela s’appelle la **déviation**. Elle est la plus forte quand le défenseur est le roi : il doit répondre à l’échec et abandonne donc la pièce qu’il gardait."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le roi garde la dame",
+      "hint": "Seul le roi défend la dame en f6.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Tg8+, Rxg8, Dxf6. La tour a éloigné le roi de la dame. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quel échec chasse le roi de g7 ?",
+      "playingPrompt": "Gagne la dame en deux coups."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’attraction",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Avec l’**attraction**, tu ne chasses pas une pièce de sa case, tu l’amènes sur une case qui t’arrange. L’échange ou le sacrifice paraît anodin, mais il est suivi d’un échec qui attaque encore autre chose."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un roi sur la mauvaise case",
+      "hint": "Après l’échange des tours, le roi sera en c7. Que peut alors faire le cavalier ?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Txc7+, Rxc7, Cb5+, Rd7, Cxa3. L’échange a amené le roi sur une case où la fourchette était possible. ✓",
+      "wrongMessage": "Ce n’est pas ça. Sur quelle case veux-tu amener le roi ?",
+      "playingPrompt": "Gagne la tour en trois coups."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "Trois questions",
+      "text": "Quand une cible semble bien gardée, demande-toi : puis-je **prendre** le défenseur, le **chasser** ou l’**attirer** ? Et s’il garde deux choses à la fois, attaque l’une d’elles, car il ne pourra pas s’occuper des deux."
+    }
+  ],
+  "language": "fr"
+}

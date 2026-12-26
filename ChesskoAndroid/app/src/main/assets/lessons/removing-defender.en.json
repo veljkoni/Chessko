@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "Remove the defender",
+  "subtitle": "If you can’t reach the target, deal with the piece that guards it",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "The defender has a job",
+      "text": "A defended piece looks safe. But the protection only works while the defender stays where it is. If you capture it, drive it away or lure it to another square, the target is left alone."
+    },
+    {
+      "type": "heading",
+      "text": "Capture the defender",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simplest way: take the piece that is defending. Once your opponent recaptures, nobody guards the target any more. Before you start, **count** what you will gain in the end and what you will give."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "The knight on c6 guards the bishop on e5. White plays Bxc6, and after bxc6 comes Rxe5.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Queen for queen",
+      "hint": "Who guards the bishop on d4?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Qxd6, exd6, Nxd4. After the queen trade nobody guarded the bishop. ✓",
+      "wrongMessage": "Not that one. Which black piece defends the bishop?",
+      "playingPrompt": "Win the bishop in two moves."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Deflection",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sometimes you can’t capture the defender, but you can force it to leave. This is called **deflection**. It works best when the defender is the king: it has to answer a check, so it abandons the piece it was guarding."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The king guards the queen",
+      "hint": "Only the king defends the queen on f6.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Rg8+, Kxg8, Qxf6. The rook pulled the king away from the queen. ✓",
+      "wrongMessage": "Not that one. Which check drives the king off g7?",
+      "playingPrompt": "Win the queen in two moves."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Attraction",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "With **attraction** you don’t drive a piece off its square, you bring it to a square that suits you. The trade or sacrifice looks harmless, but after it you have a check that attacks something else as well."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A king on the wrong square",
+      "hint": "After the rooks are traded the king will stand on c7. What can the knight do then?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Rxc7+, Kxc7, Nb5+, Kd7, Nxa3. The trade brought the king to a square where it could be forked. ✓",
+      "wrongMessage": "Not that one. To which square do you want to bring the king?",
+      "playingPrompt": "Win the rook in three moves."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "Three questions",
+      "text": "When a target looks well guarded, ask: can I **capture** the defender, **drive it away** or **lure it**? And if it guards two things at once, attack one of them, because it can’t manage both."
+    }
+  ],
+  "language": "en"
+}

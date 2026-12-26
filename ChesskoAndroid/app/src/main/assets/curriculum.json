@@ -67,6 +67,34 @@
         { "id": "mates-test", "type": "test", "themes": ["mateIn2"], "count": 4, "ratingRange": [700, 1100] },
         { "id": "mates-game", "type": "game", "opponent": "mila" }
       ]
+    },
+    {
+      "id": "defenders",
+      "part": 2,
+      "title": { "sr": "Uklanjanje odbrane", "en": "Removing the defense", "fr": "Éliminer la défense", "de": "Beseitigung der Deckung", "it": "Eliminare la difesa", "ru": "Устранение защиты", "zh-Hans": "消除防守", "hi": "रक्षा हटाना" },
+      "steps": [
+        { "id": "defenders-lesson-1", "type": "lesson", "lessonId": "loose-pieces" },
+        { "id": "defenders-practice-1", "type": "practice", "themes": ["hangingPiece", "trappedPiece"], "count": 6, "ratingRange": [900, 1300] },
+        { "id": "defenders-lesson-2", "type": "lesson", "lessonId": "removing-defender" },
+        { "id": "defenders-practice-2", "type": "practice", "themes": ["deflection", "capturingDefender", "attraction"], "count": 6, "ratingRange": [900, 1300] },
+        { "id": "defenders-great-game", "type": "greatGame", "gameId": "opera" },
+        { "id": "defenders-test", "type": "test", "themes": ["deflection", "capturingDefender", "hangingPiece"], "count": 4, "ratingRange": [900, 1200] },
+        { "id": "defenders-game", "type": "game", "opponent": "stojan" }
+      ]
+    },
+    {
+      "id": "king-attack",
+      "part": 2,
+      "title": { "sr": "Napad na kralja", "en": "Attacking the king", "fr": "L’attaque contre le roi", "de": "Der Königsangriff", "it": "L’attacco al re", "ru": "Атака на короля", "zh-Hans": "进攻王", "hi": "राजा पर हमला" },
+      "steps": [
+        { "id": "king-attack-lesson-1", "type": "lesson", "lessonId": "attack-f7" },
+        { "id": "king-attack-practice-1", "type": "practice", "themes": ["attackingF2F7"], "count": 6, "ratingRange": [900, 1300] },
+        { "id": "king-attack-lesson-2", "type": "lesson", "lessonId": "open-lines" },
+        { "id": "king-attack-practice-2", "type": "practice", "themes": ["kingsideAttack", "sacrifice"], "count": 6, "ratingRange": [1000, 1400] },
+        { "id": "king-attack-great-game", "type": "greatGame", "gameId": "lasker" },
+        { "id": "king-attack-test", "type": "test", "themes": ["kingsideAttack", "attackingF2F7", "mateIn2"], "count": 4, "ratingRange": [1000, 1300] },
+        { "id": "king-attack-game", "type": "game", "opponent": "vera" }
+      ]
     }
   ]
 }

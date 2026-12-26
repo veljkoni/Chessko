@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "Ungedeckte Figuren",
+  "subtitle": "Eine Figur, die niemand deckt, ist ein Ziel",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Wer deckt wen",
+      "text": "Eine Figur, die von keiner anderen gedeckt wird, heißt **ungedeckt**. Solange sie niemand angreift, sieht alles ruhig aus. Sobald sie angegriffen wird, muss sie fliehen, und dafür fehlt oft die Zeit. Viele Partien entscheiden sich an genau so einer Figur."
+    },
+    {
+      "type": "heading",
+      "text": "Eine Frage nach jedem Zug",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn der Gegner gezogen hat, sieh dir seine Figuren an und frage bei jeder: **Wer deckt sie?** Frage dann dasselbe bei deinen. Die beste Gelegenheit ist ein Zug, der Schach gibt und zugleich eine ungedeckte Figur angreift: Der König muss ausweichen, und die Figur bleibt stehen."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "Weiß spielt Dd8+ und greift mit demselben Zug den Springer auf a5 an, den niemand deckt.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Eine Dame im Freien",
+      "hint": "Die schwarze Dame sieht gefährlich aus. Deckt sie jemand?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Txc5, Td1+, Kh2. Der König ist aus dem Schach gegangen, und die Dame gehört dir. ✓",
+      "wrongMessage": "Das ist es nicht. Welche schwarze Figur wird von niemandem gedeckt?",
+      "playingPrompt": "Schlage, was hängt, und antworte dann auf das Schach."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Schach und Ziel",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Die Dame fängt ungedeckte Figuren am besten, weil sie in acht Richtungen schaut. Suche ein Feld, von dem aus sie Schach gibt und eine ungedeckte Figur angreift. Der Gegner hat nur Zeit, auf das Schach zu antworten."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zwei Aufgaben auf einmal",
+      "hint": "Den Turm auf d7 deckt niemand. Von welchem Feld greift die Dame ihn und den König an?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "De8+, Kh7, Dxd7. Der König ist entkommen, der Turm nicht. ✓",
+      "wrongMessage": "Das ist es nicht. Suche ein Schach, das auch den Turm angreift.",
+      "playingPrompt": "Gewinne den Turm in zwei Zügen."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Eine Figur ohne Ausweg",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Du musst eine Figur nicht immer sofort schlagen. Hat sie kein sicheres Feld, genügt es, sie anzugreifen und im nächsten Zug zu nehmen. Am leichtesten fängt man so **einen Springer am Brettrand**, denn dort hat er die wenigsten Felder."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der gefangene Springer",
+      "hint": "Sieh nach, wohin der Springer von h4 springen kann.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Kg3, Ke4, Kxh4. Der Springer hatte kein sicheres Feld. ✓",
+      "wrongMessage": "Das ist es nicht. Geh so an den Springer heran, dass ihm kein Feld bleibt.",
+      "playingPrompt": "Fange den Springer in zwei Zügen."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Bevor du schlägst",
+      "text": "Eine ungedeckte Figur kann auch ein Köder sein. Sieh vor dem Schlagen nach, welche Schachs und Schlagzüge der Gegner danach hat. Hast du auf jeden eine ruhige Antwort, dann schlage."
+    }
+  ],
+  "language": "de"
+}

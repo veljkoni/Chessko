@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "L’attaque sur f7",
+  "subtitle": "Une case que seul le roi garde au début",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "La case la plus faible",
+      "text": "Au début de la partie, seul le roi noir garde f7, et seul le roi blanc garde f2. C’est pourquoi les premières attaques visent souvent ces cases. Tant que le roi n’a pas roqué, chaque pièce qui arrive en f7 lui cause des ennuis."
+    },
+    {
+      "type": "heading",
+      "text": "Deux pièces sur une case",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Une seule pièce en f7 ne suffit généralement pas, car le roi peut la prendre. Quand **deux** de tes pièces attaquent la case, l’une prend et l’autre la protège. Le plus souvent, ce sont la dame et le fou ou la dame et le cavalier."
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "Les Blancs jouent Dxf7#. Le roi ne peut pas prendre la dame, car le fou en c4 la protège.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dame et cavalier",
+      "hint": "Le cavalier en e5 regarde déjà f7. Qui peut le rejoindre ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Dxf7#. Le cavalier protège la dame, le roi ne peut donc pas la prendre. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quelle case la dame et le cavalier peuvent-ils attaquer ensemble ?",
+      "playingPrompt": "Fais mat en un coup.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Compte les attaquants",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand d’autres pièces gardent aussi f7, **compte** : combien de tes pièces atteignent la case et combien de pièces adverses la défendent. Si tu en as plus, prends coup après coup en commençant par la pièce qui vaut le moins."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Trois contre deux",
+      "hint": "Le roi et la tour défendent f7. Combien de tes pièces l’atteignent ?",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Fxf7+, Txf7, Dxf7+. Le fou est passé en premier, car il vaut le moins. ✓",
+      "wrongMessage": "Ce n’est pas ça. Commence par la pièce qui vaut le moins.",
+      "playingPrompt": "Perce en f7 en deux coups."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Un roi à découvert",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Après une prise en f7, le roi doit souvent fuir et ne peut plus roquer. Ne prends pas tout ce que tu trouves en chemin. Regarde d’abord quel prochain échec attaque encore autre chose."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Échec après échec",
+      "hint": "Chasse d’abord le roi, puis cherche un échec qui attaque aussi une tour.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Dxf7+, Rd8, Dxf6+. La dame attaque à la fois le roi et la tour en h8. ✓",
+      "wrongMessage": "Ce n’est pas ça. Commence par prendre en f7.",
+      "playingPrompt": "Trouve deux échecs qui gagnent une tour."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Pas trop tôt",
+      "text": "Une attaque avec la dame seule se pare facilement, et tu perds du temps à la déplacer. Développe d’abord tes pièces, puis attaque f7 quand au moins deux d’entre elles y arrivent. Et surveille la même case chez toi : f2."
+    }
+  ],
+  "language": "fr"
+}

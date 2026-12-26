@@ -1,0 +1,112 @@
+{
+  "id": "open-lines",
+  "title": "Lignes ouvertes et sacrifices",
+  "subtitle": "Comment tes pièces arrivent jusqu’au roi",
+  "icon": "arrow.up.and.down",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.and.down",
+      "title": "Une attaque a besoin de chemins",
+      "text": "Les tours, la dame et les fous ne peuvent pas attaquer un roi à travers les pions. Dans une attaque, il est donc souvent plus important d’**ouvrir une ligne** que de gagner un pion. Il faut parfois donner quelque chose pour cela."
+    },
+    {
+      "type": "heading",
+      "text": "Le chemin vers le roi",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "Regarde quelles lignes mènent au roi et ce qui les ferme. Si c’est un pion devant le roi, tu peux le prendre avec une pièce. Quand l’adversaire reprend, son pion quitte sa place et le chemin s’ouvre."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/pp3p1p/6p1/8/8/3B4/PP4PP/5R1K w - - 0 1",
+      "caption": "Sur la colonne f ouverte, la tour attaque le pion f7. Sur la colonne h, elle ne pourrait pas, car son propre pion la gêne.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Une tour pour un pion",
+      "hint": "Le pion g6 ferme la colonne qui mène au roi.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "g1g6",
+        "h7g6",
+        "h6g6"
+      ],
+      "startFEN": "2b2rk1/7p/p1p1p1pQ/q3p3/8/3P4/PP2K2P/R5R1 w - - 0 27",
+      "solvedMessage": "Txg6+, hxg6, Dxg6+. Le roi a perdu son abri, et l’autre tour arrive sur la colonne g. ✓",
+      "wrongMessage": "Ce n’est pas ça. Comment éliminer le pion g6 ?",
+      "playingPrompt": "Ouvre une ligne vers le roi."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Écarte ta propre pièce",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Parfois, c’est ta propre pièce qui ferme la ligne. Déplace-la en donnant échec au passage. L’adversaire doit répondre à l’échec, et la ligne derrière elle est déjà ouverte."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le cavalier s’écarte",
+      "hint": "Le cavalier en f7 gêne les tours. Où peut-il aller en donnant échec ?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f7h6",
+        "g8h8",
+        "e7h7"
+      ],
+      "startFEN": "1r3rk1/2R1RN1p/1np2bp1/pp6/3P4/P7/1P3PPP/2K5 w - - 3 29",
+      "solvedMessage": "Ch6+, Rh8, Txh7#. La septième rangée est ouverte, et le cavalier garde g8. ✓",
+      "wrongMessage": "Ce n’est pas ça. Déplace le cavalier en donnant échec.",
+      "playingPrompt": "Trouve le mat en deux coups.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Un sacrifice qui a une raison",
+      "icon": "rhombus.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un sacrifice n’est pas un cadeau. Avant de donner une pièce, sache ce que tu obtiens : le **mat**, plus de matériel ou un roi sans abri. Si tu ne vois pas la suite, amène plutôt une pièce de plus dans l’attaque."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La dame pour un fou",
+      "hint": "Le fou noir en e5 ferme la diagonale qui mène au roi.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g3e5",
+        "f5e5",
+        "h2e5"
+      ],
+      "startFEN": "3r3k/pp5p/1q1PB1p1/4br2/8/6QP/PP3PPB/1R4K1 w - - 3 24",
+      "solvedMessage": "Dxe5+, Txe5, Fxe5#. Les deux fous contrôlent toutes les cases autour du roi. ✓",
+      "wrongMessage": "Ce n’est pas ça. Cherche une prise avec échec.",
+      "playingPrompt": "Trouve le mat en deux coups.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "scalemass.fill",
+      "title": "Compte avant de sacrifier",
+      "text": "Avant un sacrifice, compte les pièces autour du roi adverse : combien attaquent et combien défendent ? Si tu as plus de pièces dans l’attaque, un sacrifice mérite d’être cherché. Sinon, amène d’abord des renforts."
+    }
+  ],
+  "language": "fr"
+}

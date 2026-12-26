@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "消除防守者",
+  "subtitle": "够不到目标时，就对付保护它的棋子",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "防守者有任务在身",
+      "text": "有保护的棋子看起来很安全。但只有防守者留在原位，保护才有效。如果你吃掉它、赶走它，或者把它引到别的格子，目标就孤立无援了。"
+    },
+    {
+      "type": "heading",
+      "text": "吃掉防守者",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "最简单的办法：吃掉起保护作用的棋子。对方吃回之后，目标就没有保护了。动手之前先**算一算**最后得到什么、付出什么。"
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "c6 的马保护着 e5 的象。白方走 Bxc6，bxc6 之后就是 Rxe5。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "兑后",
+      "hint": "谁在保护 d4 的象？",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Qxd6，exd6，Nxd4。兑后之后，象就没有保护了。✓",
+      "wrongMessage": "不是这一步。黑方哪个棋子在保护象？",
+      "playingPrompt": "两步之内赢得象。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "引离",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "有时你吃不掉防守者，却可以逼它离开。这叫**引离**。防守者是王时威力最大：它必须应对将军，只好丢下自己保护的棋子。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "王保护着后",
+      "hint": "f6 的后只有王在保护。",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Rg8+，Kxg8，Qxf6。车把王从后的身边引开了。✓",
+      "wrongMessage": "不是这一步。哪一步将军能把王赶离 g7？",
+      "playingPrompt": "两步之内赢得后。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "引入",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "**引入**不是把棋子从原来的格子赶走，而是把它带到对你有利的格子。兑子或弃子看似平常，之后却有一步将军同时攻击别的目标。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "王走错了格子",
+      "hint": "兑车之后，王会站在 c7。这时马能做什么？",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Rxc7+，Kxc7，Nb5+，Kd7，Nxa3。兑子把王带到了会被击双的格子。✓",
+      "wrongMessage": "不是这一步。你想把王带到哪一格？",
+      "playingPrompt": "三步之内赢得车。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "三个问题",
+      "text": "当目标看起来保护得很好时，问一问：我能不能**吃掉**防守者、**赶走**它，或者把它**引开**？如果它同时保护两样东西，就攻击其中一样，因为它顾不过来。"
+    }
+  ],
+  "language": "zh-Hans"
+}

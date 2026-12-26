@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "攻击 f7",
+  "subtitle": "开局时只有王保护的格子",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "最薄弱的格子",
+      "text": "开局时，f7 只有黑王保护，f2 只有白王保护，所以早期的进攻常常指向这里。王还没有易位时，任何到达 f7 的棋子都会给它带来麻烦。"
+    },
+    {
+      "type": "heading",
+      "text": "两个棋子对准一个格子",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "只有一个棋子到 f7 通常不够，因为王可以把它吃掉。当你有**两个**棋子攻击这个格子时，一个去吃，另一个提供保护。最常见的是后加象，或者后加马。"
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "白方走 Qxf7#。王不能吃后，因为 c4 的象在保护它。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "后与马",
+      "hint": "e5 的马已经对准 f7。谁能来帮它？",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Qxf7#。马保护着后，所以王不能吃它。✓",
+      "wrongMessage": "不是这一步。后和马能一起攻击哪个格子？",
+      "playingPrompt": "一步将杀。",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "数一数攻击者",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "如果还有别的棋子保护 f7，就**数一数**：你有几个棋子能到这个格子，对方有几个棋子在保护它。如果你的更多，就依次吃过去，并从价值最低的棋子开始。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "三对二",
+      "hint": "王和车保护着 f7。你有几个棋子能到那里？",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Bxf7+，Rxf7，Qxf7+。象先走，因为它价值最低。✓",
+      "wrongMessage": "不是这一步。从价值最低的棋子开始。",
+      "playingPrompt": "两步之内突破 f7。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "暴露的王",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "f7 被吃之后，王往往必须逃跑，也不能再易位了。这时不要见子就吃，先看看下一步哪个将军还能攻击别的目标。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "连续将军",
+      "hint": "先赶走王，再找一步同时攻击车的将军。",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Qxf7+，Kd8，Qxf6+。后同时攻击王和 h8 的车。✓",
+      "wrongMessage": "不是这一步。先在 f7 吃子。",
+      "playingPrompt": "找出赢得车的两步将军。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "不要太早",
+      "text": "只用后进攻很容易被化解，而且你会浪费时间把它挪走。先出子，等至少两个棋子能到 f7 时再进攻。也要看好自己这边同样的格子：f2。"
+    }
+  ],
+  "language": "zh-Hans"
+}

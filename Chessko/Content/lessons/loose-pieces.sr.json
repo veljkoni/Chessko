@@ -1,0 +1,110 @@
+{
+  "id": "loose-pieces",
+  "title": "Nebranjene figure",
+  "subtitle": "Figura koju niko ne čuva je meta",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Ko koga čuva",
+      "text": "Figura koju ne brani nijedna druga zove se **nebranjena**. Dok je niko ne napada, sve izgleda mirno. Čim dobije napadača, mora da beži, a za to često nema vremena. Mnoge partije se reše baš na takvoj figuri."
+    },
+    {
+      "type": "heading",
+      "text": "Pitanje posle svakog poteza",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kad protivnik odigra, pogledaj njegove figure i za svaku pitaj: **ko je čuva?** Zatim pitaj isto za svoje. Najbolja prilika je potez koji daje šah i istovremeno napada nebranjenu figuru: kralj mora da se skloni, a figura ostaje."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5pp1/7p/n7/8/8/5PPP/3Q2K1 w - - 0 1",
+      "caption": "Beli igra Dd8+ i istim potezom napada skakača na a5, koga niko ne čuva.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dama na otvorenom",
+      "hint": "Crna dama izgleda opasno. Da li je neko čuva?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c1c5",
+        "d8d1",
+        "h1h2"
+      ],
+      "startFEN": "3rr1k1/p5b1/7p/1pq1P3/5Q2/7P/P5P1/2R4K w - - 0 35",
+      "solvedMessage": "Txc5, Td1+, Kh2. Kralj se sklonio od šaha, a dama je tvoja. ✓",
+      "wrongMessage": "Nije to. Koju crnu figuru niko ne brani?",
+      "playingPrompt": "Uzmi ono što visi, pa odgovori na šah."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Šah i meta",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dama najlakše lovi nebranjene figure, jer gleda u osam pravaca. Traži polje sa kog daje šah i napada figuru bez zaštite. Protivnik stigne da odgovori samo na šah."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dva posla odjednom",
+      "hint": "Topa na d7 niko ne čuva. Sa kog polja dama napada i njega i kralja?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e2e8",
+        "h8h7",
+        "e8d7"
+      ],
+      "startFEN": "7k/3r2p1/5p1p/q7/8/6P1/p3QP1P/R5K1 w - - 0 35",
+      "solvedMessage": "De8+, Kh7, Dxd7. Kralj se sklonio, a top nije stigao. ✓",
+      "wrongMessage": "Nije to. Traži šah koji napada i topa.",
+      "playingPrompt": "Osvoji topa u dva poteza."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Figura bez izlaza",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Figuru ne moraš uvek da uzmeš odmah. Ako nema nijedno bezbedno polje, dovoljno je da je napadneš i uzmeš sledećim potezom. Tako se najlakše hvata **skakač na ivici table**, jer tu ima najmanje polja."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zarobljeni skakač",
+      "hint": "Pogledaj kuda skakač sa h4 može da skoči.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "f2g3",
+        "f5e4",
+        "g3h4"
+      ],
+      "startFEN": "8/7p/6p1/4BkP1/5P1n/8/5K2/8 w - - 2 48",
+      "solvedMessage": "Kg3, Ke4, Kxh4. Skakač nije imao nijedno bezbedno polje. ✓",
+      "wrongMessage": "Nije to. Priđi skakaču tako da mu ne ostane nijedno polje.",
+      "playingPrompt": "Uhvati skakača u dva poteza."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Pre nego što uzmeš",
+      "text": "Nebranjena figura ume da bude i mamac. Pre uzimanja pogledaj koje šahove i uzimanja protivnik ima posle toga. Ako na svaki imaš miran odgovor, uzmi."
+    }
+  ],
+  "language": "sr"
+}

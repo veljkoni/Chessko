@@ -1,0 +1,112 @@
+{
+  "id": "removing-defender",
+  "title": "Ukloni branioca",
+  "subtitle": "Kad ne možeš do mete, sredi onoga ko je čuva",
+  "icon": "xmark.shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "xmark.shield.fill",
+      "title": "Branilac ima posla",
+      "text": "Branjena figura izgleda sigurno. Ali zaštita vredi samo dok je branilac na svom mestu. Ako ga uzmeš, oteraš ili namamiš na drugo polje, meta ostaje sama."
+    },
+    {
+      "type": "heading",
+      "text": "Uzmi branioca",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Najprostiji način: uzmi figuru koja brani. Kad protivnik uzme nazad, metu više niko ne čuva. Pre toga **prebroj** šta ćeš na kraju dobiti, a šta dati."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/1p3ppp/2n5/1B2b3/8/7P/5PP1/4R1K1 w - - 0 1",
+      "caption": "Skakač na c6 čuva lovca na e5. Beli igra Lxc6, a posle bxc6 sledi Txe5.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dama za damu",
+      "hint": "Ko čuva lovca na d4?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f4d6",
+        "e7d6",
+        "f3d4"
+      ],
+      "startFEN": "8/4p1kp/3q2p1/6P1/1p1b1Q2/1P1P1N2/6PK/8 w - - 1 44",
+      "solvedMessage": "Dxd6, exd6, Sxd4. Posle zamene dama lovca više niko nije čuvao. ✓",
+      "wrongMessage": "Nije to. Koja crna figura brani lovca?",
+      "playingPrompt": "Osvoji lovca u dva poteza."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Skretanje",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Branioca nekad ne možeš da uzmeš, ali možeš da ga nateraš da ode. To se zove **skretanje**. Najjače je kad je branilac kralj: na šah mora da odgovori, pa napušta figuru koju čuva."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Kralj čuva damu",
+      "hint": "Damu na f6 brani samo kralj.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e8g8",
+        "g7g8",
+        "a1f6"
+      ],
+      "startFEN": "4R3/2r2pk1/p4qpp/8/8/7P/5PP1/Q5K1 w - - 6 35",
+      "solvedMessage": "Tg8+, Kxg8, Dxf6. Top je odvukao kralja od dame. ✓",
+      "wrongMessage": "Nije to. Kojim šahom teraš kralja sa g7?",
+      "playingPrompt": "Osvoji damu u dva poteza."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Mamljenje",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kod **mamljenja** figuru ne teraš sa polja, nego je dovodiš na polje koje tebi odgovara. Zamena ili žrtva izgleda bezazleno, a posle nje te čeka šah koji napada još nešto."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Kralj na pogrešnom polju",
+      "hint": "Posle zamene topova kralj će stajati na c7. Šta tada može skakač?",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "c8c7",
+        "c6c7",
+        "c3b5",
+        "c7d7",
+        "b5a3"
+      ],
+      "startFEN": "2R5/1pr3pp/2k1p3/P2pP3/3P4/r1N3P1/3K4/8 w - - 1 34",
+      "solvedMessage": "Txc7+, Kxc7, Sb5+, Kd7, Sxa3. Zamena je dovela kralja na polje za viljušku. ✓",
+      "wrongMessage": "Nije to. Na koje polje želiš da dovedeš kralja?",
+      "playingPrompt": "Osvoji topa u tri poteza."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "shield.fill",
+      "title": "Tri pitanja",
+      "text": "Kad meta izgleda dobro čuvana, pitaj: mogu li branioca da **uzmem**, da **oteram** ili da **namamim**? A ako čuva dve stvari odjednom, napadni jednu, jer za obe neće stići."
+    }
+  ],
+  "language": "sr"
+}

@@ -1,0 +1,109 @@
+{
+  "id": "attack-f7",
+  "title": "L’attacco a f7",
+  "subtitle": "Una casa che all’inizio solo il re protegge",
+  "icon": "flame.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "flame.fill",
+      "title": "La casa più debole",
+      "text": "All’inizio della partita solo il re nero protegge f7, e solo quello bianco protegge f2. Per questo i primi attacchi vanno spesso lì. Finché il re non ha arroccato, ogni pezzo che arriva in f7 gli crea problemi."
+    },
+    {
+      "type": "heading",
+      "text": "Due pezzi su una casa",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un solo pezzo in f7 di solito non basta, perché il re può prenderlo. Quando **due** dei tuoi pezzi attaccano la casa, uno cattura e l’altro lo protegge. Il più delle volte sono donna e alfiere o donna e cavallo."
+    },
+    {
+      "type": "board",
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 4",
+      "caption": "Il Bianco gioca Dxf7#. Il re non può prendere la donna, perché l’alfiere in c4 la protegge.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Donna e cavallo",
+      "hint": "Il cavallo in e5 guarda già f7. Chi può unirsi a lui?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f3f7"
+      ],
+      "startFEN": "r2qk2r/2p2pp1/p3p2p/n3N3/3Pb3/2P2QP1/P4PP1/R3K2R w KQkq - 0 17",
+      "solvedMessage": "Dxf7#. Il cavallo protegge la donna, quindi il re non può prenderla. ✓",
+      "wrongMessage": "Non è questa. Quale casa possono attaccare insieme donna e cavallo?",
+      "playingPrompt": "Dai matto in una mossa.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Conta gli attaccanti",
+      "icon": "person.2.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando anche altri pezzi proteggono f7, **conta**: quanti dei tuoi pezzi arrivano su quella casa e quanti pezzi avversari la difendono. Se ne hai di più, cattura uno dopo l’altro e comincia dal pezzo che vale meno."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Tre contro due",
+      "hint": "Il re e la torre difendono f7. Quanti dei tuoi pezzi ci arrivano?",
+      "icon": "rhombus.fill",
+      "uciMoves": [
+        "g6f7",
+        "f8f7",
+        "f6f7"
+      ],
+      "startFEN": "r3kr2/pp1n1p2/2p1pQB1/3q4/3P4/7P/PPP5/R3KR2 w Qq - 3 19",
+      "solvedMessage": "Axf7+, Txf7, Dxf7+. L’alfiere è andato per primo, perché vale meno. ✓",
+      "wrongMessage": "Non è questa. Comincia dal pezzo che vale meno.",
+      "playingPrompt": "Sfonda in f7 in due mosse."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Un re allo scoperto",
+      "icon": "arrow.up.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dopo una cattura in f7 il re spesso deve scappare e non può più arroccare. Non prendere tutto quello che trovi per strada. Prima guarda quale prossimo scacco attacca anche qualcos’altro."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Scacco dopo scacco",
+      "hint": "Prima scaccia il re, poi cerca uno scacco che attacchi anche una torre.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d5f7",
+        "e8d8",
+        "f7f6"
+      ],
+      "startFEN": "r3k2r/pp3p1p/3p1p2/q1PQ4/2B1P3/8/PPK2P1P/R6b w kq - 0 17",
+      "solvedMessage": "Dxf7+, Rd8, Dxf6+. La donna attacca sia il re sia la torre in h8. ✓",
+      "wrongMessage": "Non è questa. Comincia catturando in f7.",
+      "playingPrompt": "Trova due scacchi che guadagnano una torre."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Non troppo presto",
+      "text": "Un attacco con la sola donna si para facilmente, e perdi tempo a spostarla. Prima sviluppa i pezzi, poi attacca f7 quando almeno due ci arrivano. E bada alla stessa casa dalla tua parte: f2."
+    }
+  ],
+  "language": "it"
+}
