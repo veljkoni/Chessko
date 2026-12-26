@@ -57,6 +57,8 @@ import coil.imageLoader
 import coil.request.ErrorResult
 import coil.request.ImageRequest
 import com.veljkoni.chessko.logic.FigureState
+import com.veljkoni.chessko.logic.GreatGameLibrary
+import com.veljkoni.chessko.logic.HumanOpponent
 import com.veljkoni.chessko.logic.LessonRepository
 import com.veljkoni.chessko.logic.PathProgress
 import com.veljkoni.chessko.logic.ProgressStore
@@ -91,7 +93,10 @@ import kotlinx.coroutines.withContext
 sealed class StepRoute {
     data class Lesson(val lessonId: String, val stepId: String) : StepRoute()
     data class Practice(val step: CurriculumStep) : StepRoute()
-    data class Game(val difficulty: String, val startFEN: String?, val stepId: String) : StepRoute()
+    data class Game(
+        val difficulty: String, val startFEN: String?, val opponent: HumanOpponent?, val stepId: String
+    ) : StepRoute()
+    data class Great(val gameId: String, val stepId: String) : StepRoute()
 }
 
 fun routeFor(step: CurriculumStep): StepRoute? = when (val k = step.kind) {
@@ -103,7 +108,8 @@ fun routeFor(step: CurriculumStep): StepRoute? = when (val k = step.kind) {
     is StepKind.Test -> StepRoute.Practice(step)
     // `routeFor` od Task-a 7 vise ni za jedan tip koraka ne vraca `null` sa
     // isporucenim kurikulumom — poglavlja sa `game` korakom su prohodna.
-    is StepKind.Game -> StepRoute.Game(k.difficulty, k.startFEN, step.id)
+    is StepKind.Game -> StepRoute.Game(k.difficulty, k.startFEN, k.opponent, step.id)
+    is StepKind.GreatGame -> StepRoute.Great(k.gameId, step.id)
 }
 
 /**
@@ -121,6 +127,7 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
     // Isti repozitorijum koji `LessonDetailView` koristi da otvori lekciju --
     // ovde samo cita naslov, da red koraka ne pise golo „Lekcija".
     val lessonRepo = remember { LessonRepository(context) }
+    val greatGames = remember { GreatGameLibrary.getInstance(context) }
 
     // Naslovi poglavlja i lekcija stizu iz JSON-a vec prevedeni -- NE kroz loc().
     // Pun kod ("zh-Hans"): skraceno "zh" bi kineskom korisniku dalo engleski naslov.
@@ -153,8 +160,16 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
                     difficulty = r.difficulty,
                     startFEN = r.startFEN,
                     stepId = r.stepId,
+                    opponent = r.opponent,
                     onClose = { route = null }
                 )
+                is StepRoute.Great -> greatGames.games.find { it.id == r.gameId }?.let { game ->
+                    GreatGameView(
+                        game,
+                        onFinished = { store.completeStep(r.stepId) },
+                        onClose = { route = null }
+                    )
+                }
             }
         }
         return
@@ -183,20 +198,28 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(scroll)) {
             // Poglavlje bez svoje figure se izostavlja — ostala zadrzavaju svoje.
             val figures = PathProgress.figures(curriculum.chapters.map { done(it) }, curriculum.chapters.map { it.steps.size })
-            val shelf = curriculum.chapters.zip(figures).mapNotNull { (chapter, state) ->
-                PathProgress.figureFor(chapter.id)?.let { PathFigure(it, state) }
+            fun shelf(part: Int) = curriculum.chapters.zip(figures).mapNotNull { (chapter, state) ->
+                if (chapter.part != part) null else PathProgress.figureFor(chapter.id)?.let {
+                    PathFigure(ChessPiece(it, if (part == 1) PieceColor.WHITE else PieceColor.BLACK), state)
+                }
             }
+            // Druga polica se pojavi tek kad je prva puna.
+            val first = shelf(1)
+            val second = shelf(2)
+            val showsSecond = second.isNotEmpty() && first.all { it.state == FigureState.EARNED }
+            val visible = if (showsSecond) first + second else first
             val goal = store.dailyGoal
             PathScene(
                 title = loc("Tvoj put"),
                 subtitle = locPlural(
-                    "%d od %d figura", shelf.size,
-                    shelf.count { it.state == FigureState.EARNED }, shelf.size
+                    "%d od %d figura", visible.size,
+                    visible.count { it.state == FigureState.EARNED }, visible.size
                 ) + ", " + locPlural("%d dana zaredom", store.currentStreak),
                 goalText = if (goal.countsPuzzles) locPlural("Danas: %d / %d zadatak", goal.goal, goal.done, goal.goal)
                 else locPlural("Danas: %d / %d korak", goal.goal, goal.done, goal.goal),
                 goalMet = store.goalMetToday,
-                figures = shelf,
+                figures = if (showsSecond) second else first,
+                finished = if (showsSecond) first else emptyList(),
                 topInset = topInset,
                 modifier = Modifier.onSizeChanged { sceneHeight = it.height }
             )
@@ -209,8 +232,30 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
                     .padding(horizontal = PathSidePadding, vertical = DS.Space.s)
             ) {
                 if (nextId == null) PathComplete()
+                // Predjen prvi deo je jedan red, da se tekuce poglavlje vidi bez skrolovanja.
+                val firstPartDone = curriculum.chapters.any { it.part > 1 } &&
+                    curriculum.chapters.all { it.part > 1 || done(it) == it.steps.size }
+                val showsPartOne = PartOneKey in opened
+                if (firstPartDone) {
+                    ChapterHeader(
+                        title = loc("Prvi deo"),
+                        trailing = loc("Završeno"),
+                        chevronOpen = showsPartOne,
+                        modifier = Modifier.clickable(
+                            onClickLabel = if (showsPartOne) loc("Sakrij korake") else loc("Prikaži korake"),
+                            onClick = { opened = if (showsPartOne) opened - PartOneKey else opened + PartOneKey }
+                        )
+                    )
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(DS.line))
+                }
                 curriculum.chapters.forEachIndexed { index, chapter ->
-                    ChapterSection(
+                    if (index > 0 && curriculum.chapters[index - 1].part != chapter.part) {
+                        Text(
+                            text = loc("Drugi deo"), color = DS.ink, style = Type.title,
+                            modifier = Modifier.padding(top = DS.Space.xl, bottom = DS.Space.xs).semantics { heading() }
+                        )
+                    }
+                    if (!firstPartDone || chapter.part > 1 || showsPartOne) ChapterSection(
                         title = chapterTitle(chapter, fileLang),
                         steps = chapter.steps,
                         states = states,
@@ -219,7 +264,7 @@ fun PathView(modifier: Modifier = Modifier, topInset: Dp = 0.dp) {
                         nextNumber = curriculum.allStepIds.indexOf(nextId) + 1,
                         isOpened = chapter.id in opened,
                         isLast = index == curriculum.chapters.lastIndex,
-                        stepTitle = { stepTitle(it, lessonRepo, fileLang) },
+                        stepTitle = { stepTitle(it, lessonRepo, greatGames, fileLang) },
                         onToggle = { opened = if (chapter.id in opened) opened - chapter.id else opened + chapter.id },
                         onOpen = { step -> routeFor(step)?.let { route = it } }
                     )
@@ -241,6 +286,8 @@ private fun chapterTitle(chapter: Chapter, language: String): String =
 /** Najveca sirina kolone Puta (tablet, kolona do 720, centrirana). */
 private val PathMaxColumnWidth = 720.dp
 private val PathSidePadding = 20.dp
+/** Kljuc reda „Prvi deo" medju otvorenim poglavljima. */
+private const val PartOneKey = "part-1"
 
 /** Uz vrlo velik tekst stanje i dugme idu ispod naslova, inace se reci lome. */
 private val stackedRows: Boolean
@@ -248,7 +295,7 @@ private val stackedRows: Boolean
 
 // ── Scena sa figurama ─────────────────────────────────────────────────────────
 
-private class PathFigure(val type: PieceType, val state: FigureState)
+private class PathFigure(val piece: ChessPiece, val state: FigureState)
 
 /**
  * Boje scene su fiksne: podloga je ista tamna u obe teme, pa i sve na njoj. Cuva ih
@@ -280,6 +327,8 @@ private fun PathScene(
     goalText: String,
     goalMet: Boolean,
     figures: List<PathFigure>,
+    /** Osvojene figure prvog dela, na polici iza; prazno dok se prvi deo igra. */
+    finished: List<PathFigure>,
     topInset: Dp,
     modifier: Modifier = Modifier
 ) {
@@ -295,7 +344,7 @@ private fun PathScene(
     ) {
         // Na telefonu kao na slici; smanjuju se samo kad sest kolona ne staje, a
         // rastu na tabletu (telefon u pejzazu nema visine za to).
-        val column = (maxWidth.coerceAtMost(PathMaxColumnWidth) - DS.Space.m * 2) / figures.size.coerceAtLeast(1)
+        val column = (maxWidth.coerceAtMost(PathMaxColumnWidth) - DS.Space.m * 2) / maxOf(figures.size, finished.size, 1)
         val largest = if (isTabletWindow()) (column * 0.75f).coerceIn(SceneFigureSize, 88.dp) else SceneFigureSize
         val figureSize = largest.coerceAtMost(column + 2.dp)
         val floorHeight = maxOf(SceneFloorHeight, SceneFloorHeight * (figureSize / SceneFigureSize))
@@ -312,7 +361,7 @@ private fun PathScene(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                modifier = Modifier.padding(start = PathSidePadding, end = PathSidePadding, top = 6.dp, bottom = DS.Space.m),
+                modifier = Modifier.padding(start = PathSidePadding, end = PathSidePadding, top = 6.dp, bottom = if (finished.isEmpty()) DS.Space.m else DS.Space.xl),
                 verticalArrangement = Arrangement.spacedBy(DS.Space.xs)
             ) {
                 Text(text = title, color = PathSceneColors.ink, style = Type.serif(37.sp))
@@ -328,14 +377,38 @@ private fun PathScene(
                     if (goalMet) DSIcon("kvacica", size = 16.dp, tint = PathSceneColors.success)
                 }
             }
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m)) {
-                figures.forEach { figure ->
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                        SceneFigure(figure, figureSize, floorHeight)
+            Column {
+                if (finished.isNotEmpty()) BackShelf(finished, figureSize * 0.74f)
+                Row(modifier = Modifier.fillMaxWidth().padding(horizontal = DS.Space.m)) {
+                    figures.forEach { figure ->
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                            SceneFigure(figure, figureSize, floorHeight)
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Polica iza: manje figure na tankoj dasci koja se gubi ka krajevima. */
+@Composable
+private fun BackShelf(figures: List<PathFigure>, size: Dp) {
+    Column(modifier = Modifier.fillMaxWidth().padding(start = DS.Space.m, end = DS.Space.m, bottom = DS.Space.l)) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            figures.forEach { figure ->
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                    SceneFigure(figure, size, floorHeight = null)
+                }
+            }
+        }
+        Box(
+            Modifier.fillMaxWidth().height(2.dp).background(
+                Brush.horizontalGradient(
+                    listOf(Color.Transparent, PathSceneColors.silhouette, PathSceneColors.silhouette, Color.Transparent)
+                )
+            )
+        )
     }
 }
 
@@ -377,8 +450,8 @@ private fun DrawScope.drawSceneBackdrop(floorHeight: Float) {
  * animira; sjaj se zamuti jednom, pri ucitavanju, i dalje je obicna slika.
  */
 @Composable
-private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp) {
-    val file = getAssetName(ChessPiece(figure.type, PieceColor.WHITE), PieceStyle.GLASS) + ".svg"
+private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp?) {
+    val file = getAssetName(figure.piece, PieceStyle.GLASS) + ".svg"
     // Bitmapa, a ne `AsyncImage`: ista slika daje figuru, sjaj i odraz.
     val context = LocalContext.current
     val pixels = with(LocalDensity.current) { size.roundToPx() }
@@ -410,7 +483,7 @@ private fun SceneFigure(figure: PathFigure, size: Dp, floorHeight: Dp) {
                 FigureState.LOCKED -> drawFigure(bitmap, alpha = 0.75f, colorFilter = SilhouetteTint)
             }
         }
-        Canvas(
+        if (floorHeight != null) Canvas(   // polica iza nema odraz
             modifier = Modifier
                 .requiredSize(width = size, height = floorHeight)
                 .graphicsLayer {
@@ -605,25 +678,31 @@ private val StepSidePadding = 14.dp
  * `LessonRepository.lesson(...)` obrazac kao `LessonDetailView`) umesto golog
  * „Lekcija"; stize vec preveden i NE ide kroz `loc()`.
  */
-private fun stepTitle(step: CurriculumStep, lessonRepo: LessonRepository, fileLang: String): String =
+private fun stepTitle(
+    step: CurriculumStep, lessonRepo: LessonRepository, greatGames: GreatGameLibrary, fileLang: String
+): String =
     when (val k = step.kind) {
         is StepKind.Lesson -> lessonRepo.lesson(k.lessonId, fileLang)?.title ?: loc("Lekcija")
         is StepKind.Practice -> loc("Vežba")
         is StepKind.Test -> loc("Test")
         is StepKind.Game -> loc("Partija")
+        is StepKind.GreatGame -> greatGames.games.find { it.id == k.gameId }?.let { greatGames.text(it).title }
+            ?: loc("Poznata partija")
     }
 
 private fun stepSubtitle(step: CurriculumStep): String = when (val k = step.kind) {
     is StepKind.Lesson -> loc("Lekcija")
     is StepKind.Practice -> locPlural("%d zadataka", k.count)
     is StepKind.Test -> locPlural("%d zadataka", k.count)
-    is StepKind.Game -> loc("Protiv Chesska")
+    is StepKind.Game -> k.opponent?.let { "${it.displayName}, ${it.ratingText}" } ?: loc("Protiv Chesska")
+    is StepKind.GreatGame -> loc("Poznata partija")
 }
 
 private fun stepIcon(step: CurriculumStep): String = when (step.kind) {
     is StepKind.Lesson -> "lekcija"
     is StepKind.Practice, is StepKind.Test -> "vezba"
     is StepKind.Game -> "igra"
+    is StepKind.GreatGame -> "savet"
 }
 
 /**

@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "Das erstickte Matt",
+  "subtitle": "Der Springer setzt einen König matt, den die eigenen Figuren einsperren",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "Das kann nur der Springer",
+      "text": "Bei einem Schach aus der Ferne kann sich der König oft hinter einer anderen Figur verstecken. Der Springer springt über Figuren, darum lässt sich sein Schach nicht abdecken. Hat der König kein freies Feld und kann niemand den Springer schlagen, ist es matt."
+    },
+    {
+      "type": "heading",
+      "text": "Ein König ohne Luft",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ein ersticktes Matt entsteht, wenn den König die **eigenen** Figuren einsperren. Meist steht er in der Ecke, neben ihm ein Turm und vor ihm Bauern. Der Springer kommt dann nach f7, gegen einen weißen König nach f2."
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "Weiß spielt Sf7#. Den König sperren der Turm auf g8 und die Bauern auf g7 und h7 ein.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ein Sprung",
+      "hint": "Der König hat kein einziges Feld. Du brauchst nur ein Schach, das man nicht abdecken kann.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Sf7#. Turm und Bauern haben den eigenen König eingesperrt. ✓",
+      "wrongMessage": "Das ist es nicht. Mit welchem Sprung greift der Springer den König an?",
+      "playingPrompt": "Setze in einem Zug matt.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Philidors Matt",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Das bekannteste erstickte Matt trägt den Namen von Philidor, einem französischen Meister des 18. Jahrhunderts, steht aber schon 1497 im Buch von Lucena. Zuerst treiben Dame und Springer den König in die Ecke. Dann **opfert sich die Dame neben dem König**, der Turm muss sie schlagen und besetzt das letzte Feld, und der Springer setzt matt."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ein Opfer auf g8",
+      "hint": "Die Dame gibt zuerst Schach und opfert sich dann neben dem König.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Dxf7+, Dg8+, Sf7#. Die Dame zwang den Turm, den eigenen König einzusperren. ✓",
+      "wrongMessage": "Das ist es nicht. Jeder deiner Züge soll ein Schach sein.",
+      "playingPrompt": "Finde das Matt in drei Zügen.",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Wie man ein Matt sucht",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn du ein Matt ahnst, schaue in dieser Reihenfolge: **Schachs, Schlagzüge, Drohungen**. Ein Schach lässt dem Gegner die wenigsten Antworten, darum lässt es sich am leichtesten zu Ende rechnen. Frage bei jedem Schach: Wohin kann der König, und was erwartet ihn dort?"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der Bauer treibt, der Turm beendet",
+      "hint": "Welches Schach lässt dem König nur ein Feld?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+, Kh5, Th7#. Der König hatte nur ein Feld, und dort wartete das Matt. ✓",
+      "wrongMessage": "Das ist es nicht. Beginne mit einem Bauernschach.",
+      "playingPrompt": "Finde das Matt in zwei Zügen.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Erst die Felder, dann das Schach",
+      "text": "Jage den König nicht mit Schachs über das ganze Brett, denn so kann er entkommen. Nimm ihm zuerst die Felder und gib erst dann Schach."
+    }
+  ],
+  "language": "de"
+}

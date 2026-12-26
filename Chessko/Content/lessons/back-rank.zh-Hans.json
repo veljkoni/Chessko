@@ -1,0 +1,111 @@
+{
+  "id": "back-rank",
+  "title": "底线杀",
+  "subtitle": "王被自己的兵关在里面",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "square.grid.3x3.fill",
+      "title": "兵成了一堵墙",
+      "text": "王车易位后，王躲在自己的兵后面，看起来很安全。但正是这些兵挡住了它的出路。对方的车或后一旦来到底线，王就无处可逃。"
+    },
+    {
+      "type": "heading",
+      "text": "它是怎样形成的",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "这种杀法需要两个条件：王在底线上，前面是自己的兵；而且**底线没有任何棋子防守**。这时用车或后将一次军就够了。"
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "caption": "白方走 Rd8#。f7、g7、h7 都被黑方自己的兵占住了。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "空虚的底线",
+      "hint": "谁在防守 e8 格？",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e5e8"
+      ],
+      "startFEN": "6k1/1q3ppp/3p4/r3R3/1P6/2Pp4/3B1PPP/6K1 w - - 0 29",
+      "solvedMessage": "Re8#。黑方既不能吃掉车，也不能垫将。✓",
+      "wrongMessage": "不是这一步。找一找第八横线上的将军。",
+      "playingPrompt": "一步将杀。",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "当底线有车防守",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "底线常常有一个车防守。这时先在底线吃子，对方吃回，你的第二个棋子再吃一次。动手之前先数一数：你有几个棋子能到达那个格子，对方又有几个棋子在防守它。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "两个车",
+      "hint": "黑方 d5 的车防守着 d8，但你的车就在它后面。",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "b8d8",
+        "d5d8",
+        "d4d8"
+      ],
+      "startFEN": "1R1r2k1/p4ppp/8/3r4/P2R4/5p2/6PP/6K1 w - - 3 28",
+      "solvedMessage": "Rxd8+，Rxd8，Rxd8#。第二个车一直在黑车后面等着。✓",
+      "wrongMessage": "不是这一步。先在第八横线上吃子。",
+      "playingPrompt": "找出两步杀。",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "用后作诱饵",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "如果最后是将杀，子力多少就不重要了。只要对方必须吃掉你的后，而且之后底线无人防守，就可以用后换车。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "弃后",
+      "hint": "在 c8 吃子之后，黑方只有一种应法。",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e6c8",
+        "c5c8",
+        "c1c8"
+      ],
+      "startFEN": "k1r5/pp6/4Q3/1qr3P1/5P2/8/PP6/K1R5 w - - 0 36",
+      "solvedMessage": "Qxc8+，Rxc8，Rxc8#。黑方只能吃后，这就为你的车打开了直线。✓",
+      "wrongMessage": "不是这一步。哪一次吃子能将军？",
+      "playingPrompt": "找出两步杀。",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "给王开一扇窗",
+      "text": "也要照顾好自己的王。有空走一步闲着时，把王前面的一个兵向前挺一格，让王有一条出路。最后一个车离开第一横线之前，先看看之后由谁来防守。"
+    }
+  ],
+  "language": "zh-Hans"
+}

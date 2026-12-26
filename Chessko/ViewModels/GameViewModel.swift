@@ -1050,9 +1050,9 @@ final class GameViewModel {
     /// slot, pa ju je `init` vec ucitao. Zavrsena se ne nastavlja — ulazak u
     /// korak bi zavrsio na gotovoj tabli bez ijednog poteza koji se moze
     /// odigrati.
-    func startStepGame(difficulty: GameDifficulty, startFEN: String?) {
+    func startStepGame(difficulty: GameDifficulty, startFEN: String?, opponent: HumanOpponent? = nil) {
         self.difficulty = difficulty
-        opponent = nil   // korak propisuje računar i nivo
+        self.opponent = opponent   // protivnika propisuje korak, ne podešavanja
         gameMode = .vsComputer
 
         if !gameState.moveNotations.isEmpty && !isGameOver {

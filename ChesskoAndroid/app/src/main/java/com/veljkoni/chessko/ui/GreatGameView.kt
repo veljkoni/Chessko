@@ -12,6 +12,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,13 +48,21 @@ import kotlin.math.roundToInt
 // izmedju faza. iOS: `Views/GreatGameView.swift`.
 
 @Composable
-fun GreatGameView(game: GreatGame, onOpen: (GreatGame) -> Unit, onClose: () -> Unit) {
+fun GreatGameView(
+    game: GreatGame,
+    onOpen: (GreatGame) -> Unit = {},
+    /** Iz koraka Puta: poziva se jednom, kad je partija odigrana do kraja. */
+    onFinished: (() -> Unit)? = null,
+    onClose: () -> Unit
+) {
     val context = LocalContext.current
     val library = remember { GreatGameLibrary.getInstance(context) }
     val viewModel = remember {
         GreatGameViewModel(context.applicationContext as Application, game, library.text(game))
     }
     DisposableEffect(Unit) { onDispose { viewModel.close() } }
+    LaunchedEffect(viewModel.phase) { if (viewModel.phase == GreatGamePhase.FINISHED) onFinished?.invoke() }
+    val isStep = onFinished != null
 
     Column(modifier = Modifier.fillMaxSize().background(DS.ground)) {
         AnalysisTitleBar(
@@ -81,7 +90,7 @@ fun GreatGameView(game: GreatGame, onOpen: (GreatGame) -> Unit, onClose: () -> U
                     ) {
                         Heading(viewModel)
                         Message(viewModel)
-                        Actions(viewModel, library, onOpen, onClose)
+                        Actions(viewModel, library, isStep, onOpen, onClose)
                     }
                 }
             } else {
@@ -89,11 +98,13 @@ fun GreatGameView(game: GreatGame, onOpen: (GreatGame) -> Unit, onClose: () -> U
                 val width = maxWidth
                 val height = maxHeight
                 val reserve = if (isTablet) 330.dp else 296.dp
-                val side = minOf(boardSide(maxWidth, height, isTablet, isLandscape = false), height - reserve)
+                val fit = minOf(boardSide(maxWidth, height, isTablet, isLandscape = false), height - reserve)
                     .coerceAtLeast(200.dp)
+                // Tabla kojoj do pune sirine fali malo ide do ivica, a tekst se po potrebi skroluje.
+                val side = if (!isTablet && width - fit < 40.dp) width else fit
                 val fullBleed = side >= maxWidth - 0.5.dp
                 val margin = if (isTablet) 0.dp else 20.dp
-                val actions: @Composable () -> Unit = { Actions(viewModel, library, onOpen, onClose) }
+                val actions: @Composable () -> Unit = { Actions(viewModel, library, isStep, onOpen, onClose) }
                 Column(modifier = Modifier.fillMaxSize()) {
                     Column(
                         modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -266,6 +277,7 @@ private fun Message(viewModel: GreatGameViewModel, modifier: Modifier = Modifier
 private fun Actions(
     viewModel: GreatGameViewModel,
     library: GreatGameLibrary,
+    isStep: Boolean,
     onOpen: (GreatGame) -> Unit,
     onClose: () -> Unit
 ) {
@@ -273,7 +285,7 @@ private fun Actions(
         when (viewModel.phase) {
             GreatGamePhase.INTRO -> {
                 Wide("pusti", loc("Počni"), primary = true) { viewModel.begin() }
-                if (viewModel.game.id in library.best) ReviewButton(viewModel)
+                if (!isStep && viewModel.game.id in library.best) ReviewButton(viewModel)
             }
             GreatGamePhase.PLAYING -> Wide("desno", loc("Preskoči")) { viewModel.skip() }
             GreatGamePhase.ASKING, GreatGamePhase.CHECKING, GreatGamePhase.WRONG -> Wide(
@@ -284,7 +296,8 @@ private fun Actions(
             GreatGamePhase.SOLVED, GreatGamePhase.SHOWN -> Wide("desno", loc("Dalje"), primary = true) { viewModel.next() }
             GreatGamePhase.FINISHED -> {
                 val next = library.next(viewModel.game)
-                if (next != null) Wide("desno", loc("Sledeća partija"), primary = true) { onOpen(next) }
+                if (isStep) Wide("put", loc("Nazad na Put"), primary = true, onClick = onClose)
+                else if (next != null) Wide("desno", loc("Sledeća partija"), primary = true) { onOpen(next) }
                 else Wide("kvacica", loc("Zatvori"), primary = true, onClick = onClose)
                 ReviewButton(viewModel)
             }

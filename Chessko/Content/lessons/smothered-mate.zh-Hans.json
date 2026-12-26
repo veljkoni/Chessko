@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "闷杀",
+  "subtitle": "马将杀被自己棋子困住的王",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "只有马能做到",
+      "text": "面对远处的将军，王常常可以躲在另一个棋子后面。马能跳过其他棋子，所以马的将军无法垫挡。如果王没有空格可走，又没有棋子能吃掉马，就是将杀。"
+    },
+    {
+      "type": "heading",
+      "text": "透不过气的王",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "王被**自己的**棋子围住时，就会出现闷杀。王通常在角上，旁边是车，前面是兵。这时马跳到 f7；如果对付的是白王，就跳到 f2。"
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "白方走 Nf7#。王被 g8 的车以及 g7、h7 的兵困住了。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "一跳定胜负",
+      "hint": "王一个格子也没有。只需要一次无法垫挡的将军。",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Nf7#。车和兵把自己的王困住了。✓",
+      "wrongMessage": "不是这一步。马跳到哪里能攻击王？",
+      "playingPrompt": "一步将杀。",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "菲利多尔杀法",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "最著名的闷杀以十八世纪法国大师菲利多尔命名，不过早在 1497 年卢塞纳的书里就有记载。先由后和马把王赶进角落，然后**后在王的旁边弃掉自己**，车不得不吃后，占住了最后一个格子，最后由马将杀。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "在 g8 弃后",
+      "hint": "后先将军，然后在王的旁边弃掉自己。",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Qxf7+，Qg8+，Nf7#。后迫使车困住了自己的王。✓",
+      "wrongMessage": "不是这一步。你的每一步都应该是将军。",
+      "playingPrompt": "找出三步杀。",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "怎样寻找将杀",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "当你感觉有杀棋时，按这个顺序看：**将军、吃子、威胁**。将军留给对方的应法最少，所以最容易算到底。每次将军都问自己：王能去哪里？那里有什么在等着它？"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "兵来驱赶，车来收尾",
+      "hint": "哪一次将军只给王留下一个格子？",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+，Kh5，Rh7#。王只有一个格子可去，而那里正等着将杀。✓",
+      "wrongMessage": "不是这一步。先用兵将军。",
+      "playingPrompt": "找出两步杀。",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "先占格子，再将军",
+      "text": "不要一路将军追着王满盘跑，那样它可能会逃掉。先夺走它的格子，然后再将军。"
+    }
+  ],
+  "language": "zh-Hans"
+}

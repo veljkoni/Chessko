@@ -871,6 +871,9 @@ object Loc {
         "Igraš crnim figurama." to mapOf("sr" to "Igraš crnim figurama.", "en" to "You play Black.", "fr" to "Tu joues les Noirs.", "de" to "Du spielst Schwarz.", "it" to "Giochi con il Nero.", "ru" to "Ты играешь чёрными.", "zh-Hans" to "你执黑棋。", "hi" to "तुम्हारे मोहरे काले हैं।"),
         "Partija se igra sama. Kad tabla stane, odigraj potez umesto majstora." to mapOf("sr" to "Partija se igra sama. Kad tabla stane, odigraj potez umesto majstora.", "en" to "The game plays by itself. When the board stops, play the master’s move.", "fr" to "La partie se joue toute seule. Quand l’échiquier s’arrête, joue le coup du maître.", "de" to "Die Partie läuft von selbst. Wenn das Brett anhält, spiel den Zug des Meisters.", "it" to "La partita va avanti da sola. Quando la scacchiera si ferma, gioca la mossa del maestro.", "ru" to "Партия идёт сама. Когда доска остановится, сделай ход за мастера.", "zh-Hans" to "棋局会自动进行。棋盘停下时，请替大师走出那一步。", "hi" to "बाज़ी अपने आप चलती है। जब बिसात रुके, तो उस्ताद की चाल चलो।"),
         "Gledaj partiju" to mapOf("sr" to "Gledaj partiju", "en" to "Watch the game", "fr" to "Regarde la partie", "de" to "Schau der Partie zu", "it" to "Guarda la partita", "ru" to "Смотри партию", "zh-Hans" to "观看棋局", "hi" to "बाज़ी देखो"),
+        "Poznata partija" to mapOf("sr" to "Poznata partija", "en" to "A famous game", "fr" to "Partie célèbre", "de" to "Berühmte Partie", "it" to "Partita famosa", "ru" to "Знаменитая партия", "zh-Hans" to "著名对局", "hi" to "मशहूर बाज़ी"),
+        "Drugi deo" to mapOf("sr" to "Drugi deo", "en" to "Part two", "fr" to "Deuxième partie", "de" to "Zweiter Teil", "it" to "Seconda parte", "ru" to "Вторая часть", "zh-Hans" to "第二部分", "hi" to "दूसरा भाग"),
+        "Prvi deo" to mapOf("sr" to "Prvi deo", "en" to "Part one", "fr" to "Première partie", "de" to "Erster Teil", "it" to "Prima parte", "ru" to "Первая часть", "zh-Hans" to "第一部分", "hi" to "पहला भाग"),
     )
 }
 

@@ -41,8 +41,8 @@
       "title": { "sr": "Središnjica", "en": "The middlegame", "fr": "Le milieu de partie", "de": "Mittelspiel", "it": "Il mediogioco", "ru": "Миттельшпиль", "zh-Hans": "中局", "hi": "मध्य खेल" },
       "steps": [
         { "id": "middlegame-lesson", "type": "lesson", "lessonId": "middlegame" },
-        { "id": "middlegame-practice", "type": "practice", "themes": ["fork", "pin"], "count": 5, "ratingRange": [600, 1400] },
-        { "id": "middlegame-test", "type": "test", "themes": ["fork", "pin", "discoveredAttack"], "count": 3, "ratingRange": [600, 1200] }
+        { "id": "middlegame-practice", "type": "practice", "themes": ["hangingPiece", "kingsideAttack"], "count": 5, "ratingRange": [600, 1400] },
+        { "id": "middlegame-test", "type": "test", "themes": ["hangingPiece", "kingsideAttack", "attackingF2F7"], "count": 3, "ratingRange": [600, 1200] }
       ]
     },
     {
@@ -52,6 +52,20 @@
         { "id": "endgame-lesson", "type": "lesson", "lessonId": "endgame" },
         { "id": "endgame-practice", "type": "practice", "themes": ["endgame"], "count": 5, "ratingRange": [600, 1200] },
         { "id": "endgame-test", "type": "test", "themes": ["endgame", "mateIn2"], "count": 3, "ratingRange": [600, 1200] }
+      ]
+    },
+    {
+      "id": "mates",
+      "part": 2,
+      "title": { "sr": "Matni napadi", "en": "Mating attacks", "fr": "Attaques de mat", "de": "Mattangriffe", "it": "Attacchi di matto", "ru": "Матовые атаки", "zh-Hans": "将杀进攻", "hi": "मात के हमले" },
+      "steps": [
+        { "id": "mates-lesson-1", "type": "lesson", "lessonId": "back-rank" },
+        { "id": "mates-practice-1", "type": "practice", "themes": ["backRankMate"], "count": 6, "ratingRange": [600, 1000] },
+        { "id": "mates-lesson-2", "type": "lesson", "lessonId": "smothered-mate" },
+        { "id": "mates-practice-2", "type": "practice", "themes": ["smotheredMate"], "count": 6, "ratingRange": [600, 1000] },
+        { "id": "mates-great-game", "type": "greatGame", "gameId": "evergreen" },
+        { "id": "mates-test", "type": "test", "themes": ["mateIn2"], "count": 4, "ratingRange": [700, 1100] },
+        { "id": "mates-game", "type": "game", "opponent": "mila" }
       ]
     }
   ]

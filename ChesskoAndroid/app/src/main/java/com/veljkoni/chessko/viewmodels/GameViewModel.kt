@@ -95,6 +95,9 @@ class GameViewModel(
     // ovo obican `var`, kartica protivnika bi ostala zaglavljena na globalnoj
     // (pogresnoj) tezini sve dok neka DRUGA, stvarno razlicita promena stanja ne
     // izazove recompose iz nekog drugog razloga.
+    /** Lik koga propisuje korak Puta (postavlja ga `startStepGame`). */
+    private var stepOpponent: HumanOpponent? by mutableStateOf<HumanOpponent?>(null)
+
     private var stepDifficultyOverride: GameDifficulty? by mutableStateOf<GameDifficulty?>(null)
 
     private val soundManager = SoundManager(application)
@@ -125,7 +128,7 @@ class GameViewModel(
 
     /** Lik protiv kog se igra; korak Puta uvek igra racunar. */
     var opponent: HumanOpponent?
-        get() = if (stepDifficultyOverride != null || isStepGame) null else settings.opponent
+        get() = if (stepDifficultyOverride != null || isStepGame) stepOpponent else settings.opponent
         set(value) {
             settings.updateOpponent(value)
         }
@@ -708,7 +711,8 @@ class GameViewModel(
      * ulazak u vec odigran korak bi inace zavrsio na gotovoj tabli bez ijednog
      * poteza koji se moze odigrati -- korak se moze odigrati ponovo.
      */
-    fun startStepGame(difficulty: GameDifficulty, startFEN: String?) {
+    fun startStepGame(difficulty: GameDifficulty, startFEN: String?, opponent: HumanOpponent? = null) {
+        stepOpponent = opponent
         stepDifficultyOverride = difficulty
         gameMode = GameMode.VS_COMPUTER
 

@@ -471,6 +471,15 @@ Okosnica v2 od Faze 4a. Treći tab je **Put**, ne više Učenje.
 - Otključavanje, cilj i streak su **čiste funkcije** u `PathProgress` — dan ulazi kao string,
   pa testovi ne zavise od vremenske zone ni od trenutka pokretanja.
 
+### Drugi deo Puta (od 2026-12-26)
+
+Spec i spisak poglavlja: `docs/superpowers/specs/2026-12-26-duzi-put-design.md`.
+- Poglavlje sa `"part": 2` ide na drugu policu (crne figure). Polica se pojavi kad je ceo prvi deo pređen, a prvi deo se tada
+  skuplja u red „Prvi deo". Novo poglavlje traži figuru u `PathProgress.figure(forChapter:)` / `figureFor` (čuva test).
+- Korak `game` prima `"opponent": "mila"` umesto `difficulty`. Nov tip `greatGame` (`gameId` iz `Content/games`) završava se
+  kad je partija odigrana do kraja, bez obzira na broj pogodaka.
+- Lekcija `<id>` koja nije u `LESSON_ORDER` ide na kraj spiska; testovi traže da lekcije tačno odgovaraju Putu.
+
 ### Android čita isti kurikulum
 
 Od Faze 6c isti `curriculum.json` čita i Android, iz
@@ -4040,3 +4049,6 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
 
 - **2026-12-26** — Grana `v2/poznate-partije-pocetak` (spojena u `main` i poslata; vlasnik probao na Androidu: „sada je jasno"): jasniji početak poznate partije (vidi odeljak), „Gledaj partiju" dok se
   potezi sami igraju, „Ti si na potezu" kad tabla stane. `swift test` 249 bez Perft-a, JVM 296, instrumentisani 83.
+
+- **2026-12-26** — Grana `v2/duzi-put`: mehanizam drugog dela i poglavlje 7 „Matni napadi" (lekcije „Mat na poslednjem redu" i
+  „Ugušeni mat" na 8 jezika, svaki mat proveren da je jedinstven). `swift test` 249 bez Perft-a, JVM 296, instrumentisani 83.

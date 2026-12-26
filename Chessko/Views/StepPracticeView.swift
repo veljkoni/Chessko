@@ -281,7 +281,7 @@ struct StepPracticeView: View {
         switch step.kind {
         case .practice(_, let count, _): return LocF("Vežba · %lld", count)
         case .test(_, let count, _):     return LocF("Test · %lld", count)
-        case .lesson, .game:             return Loc("Put")
+        case .lesson, .game, .greatGame: return Loc("Put")
         }
     }
 }

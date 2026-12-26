@@ -67,6 +67,7 @@ object PathProgress {
         "tactics" -> PieceType.ROOK
         "middlegame" -> PieceType.QUEEN
         "endgame" -> PieceType.KING
+        "mates" -> PieceType.PAWN   // drugi deo: crne figure (`Chapter.part`)
         else -> null
     }
 

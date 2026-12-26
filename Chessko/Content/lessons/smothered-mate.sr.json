@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "Ugušeni mat",
+  "subtitle": "Skakač daje mat kralju koga su zatvorile njegove figure",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "Samo skakač ume ovo",
+      "text": "Od šaha izdaleka kralj se često može zakloniti drugom figurom. Skakač preskače figure, pa se od njegovog šaha ne može zakloniti. Ako kralj nema slobodno polje, a skakača niko ne može da uzme, to je mat."
+    },
+    {
+      "type": "heading",
+      "text": "Kralj bez vazduha",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ugušeni mat nastaje kad kralja zatvore **njegove** figure. Obično stoji u uglu, pored njega je top, a ispred njega pešaci. Skakač tada dolazi na f7, a protiv belog kralja na f2."
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "Beli igra Sf7#. Kralja su zatvorili top na g8 i pešaci na g7 i h7.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Jedan skok",
+      "hint": "Kralj nema nijedno polje. Treba samo šah od kog se ne može zakloniti.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Sf7#. Top i pešaci zatvorili su svog kralja. ✓",
+      "wrongMessage": "Nije to. Kojim skokom skakač napada kralja?",
+      "playingPrompt": "Daj mat u jednom potezu.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Filidorov mat",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Najpoznatiji ugušeni mat nosi ime po Filidoru, francuskom majstoru iz 18. veka, a zapisan je još 1497. u Luseninoj knjizi. Dama i skakač prvo oteraju kralja u ugao. Onda se **dama žrtvuje pored kralja**, top mora da je uzme i zatvori poslednje polje, a skakač daje mat."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Žrtva na g8",
+      "hint": "Dama prvo daje šah, a zatim se žrtvuje pored kralja.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Dxf7+, Dg8+, Sf7#. Dama je naterala topa da zatvori svog kralja. ✓",
+      "wrongMessage": "Nije to. Svaki tvoj potez treba da bude šah.",
+      "playingPrompt": "Nađi mat u tri poteza.",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Kako se traži mat",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kad naslutiš mat, gledaj ovim redom: **šahovi, uzimanja, pretnje**. Šah ostavlja protivniku najmanje odgovora, pa se najlakše računa do kraja. Uz svaki šah se pitaj: kuda kralj može i šta ga tamo čeka?"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Pešak tera, top završava",
+      "hint": "Koji šah ostavlja kralju samo jedno polje?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+, Kh5, Th7#. Kralj je imao samo jedno polje, a tamo ga je čekao mat. ✓",
+      "wrongMessage": "Nije to. Počni šahom pešakom.",
+      "playingPrompt": "Nađi mat u dva poteza.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Prvo polja, pa šah",
+      "text": "Ne juri kralja šahovima po celoj tabli, jer tako može i da pobegne. Prvo mu oduzmi polja, pa tek onda daj šah."
+    }
+  ],
+  "language": "sr"
+}

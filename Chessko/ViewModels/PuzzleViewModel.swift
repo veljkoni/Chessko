@@ -379,7 +379,7 @@ final class PuzzleViewModel {
             return StepPlan(themes: themes, count: count, range: range, requireFlawless: false)
         case .test(let themes, let count, let range):
             return StepPlan(themes: themes, count: count, range: range, requireFlawless: true)
-        case .lesson, .game:
+        case .lesson, .game, .greatGame:
             return nil
         }
     }

@@ -6,6 +6,8 @@ import SwiftUI
 // između faza. Android: `ui/GreatGameView.kt`.
 
 struct GreatGameView: View {
+    /// Korak Puta koji ova partija zavrsava; `nil` kad je otvorena iz galerije.
+    var stepId: String? = nil
     let onOpen: (GreatGame) -> Void
     let onClose: () -> Void
 
@@ -13,7 +15,9 @@ struct GreatGameView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
 
-    init(game: GreatGame, text: GreatGameText, onOpen: @escaping (GreatGame) -> Void, onClose: @escaping () -> Void) {
+    init(game: GreatGame, text: GreatGameText, stepId: String? = nil,
+         onOpen: @escaping (GreatGame) -> Void = { _ in }, onClose: @escaping () -> Void) {
+        self.stepId = stepId
         self.onOpen = onOpen
         self.onClose = onClose
         _viewModel = State(initialValue: GreatGameViewModel(game: game, text: text))
@@ -32,6 +36,7 @@ struct GreatGameView: View {
         .background(DS.ground.ignoresSafeArea())
         .onDisappear { viewModel.close() }
         .onChange(of: viewModel.phase) {
+            if let stepId, viewModel.phase == .finished { ProgressStore.shared.completeStep(stepId) }
             if let line = status?.text { AccessibilityNotification.Announcement(line).post() }
         }
     }
@@ -40,7 +45,9 @@ struct GreatGameView: View {
 
     private func portrait(_ size: CGSize) -> some View {
         // Iznad table naslov, ispod tekst u nekoliko redova i dugmad; ostatak uzima tabla.
-        let side = max(200, min(size.width, isTablet ? BoardSizing.tabletMaxSide : BoardSizing.phoneMaxSide, size.height - (isTablet ? 330 : 296)))
+        let fit = max(200, min(size.width, isTablet ? BoardSizing.tabletMaxSide : BoardSizing.phoneMaxSide, size.height - (isTablet ? 330 : 296)))
+        // Tabla kojoj do pune sirine fali malo ide do ivica, a tekst se po potrebi skroluje.
+        let side = !isTablet && size.width - fit < 40 ? size.width : fit
         let inset: CGFloat = side >= size.width || !isTablet ? 20 : 0
         return VStack(spacing: 0) {
             ScrollView {
@@ -236,7 +243,7 @@ struct GreatGameView: View {
         case .intro:
             VStack(spacing: DS.Space.s) {
                 primary(Loc("Počni"), "pusti") { viewModel.begin() }
-                if GreatGameLibrary.shared.best[viewModel.game.id] != nil { reviewButton }
+                if stepId == nil && GreatGameLibrary.shared.best[viewModel.game.id] != nil { reviewButton }
             }
         case .playing:
             secondary(Loc("Preskoči"), "desno") { viewModel.skip() }
@@ -248,7 +255,9 @@ struct GreatGameView: View {
             primary(Loc("Dalje"), "desno") { viewModel.next() }
         case .finished:
             VStack(spacing: DS.Space.s) {
-                if let next = GreatGameLibrary.shared.next(after: viewModel.game) {
+                if stepId != nil {
+                    primary(Loc("Nazad na Put"), "put", action: onClose)
+                } else if let next = GreatGameLibrary.shared.next(after: viewModel.game) {
                     primary(Loc("Sledeća partija"), "desno") { onOpen(next) }
                 } else {
                     primary(Loc("Zatvori"), "kvacica", action: onClose)

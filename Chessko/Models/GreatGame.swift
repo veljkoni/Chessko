@@ -6,9 +6,9 @@ import Foundation
 // na jezik. Nova partija = unos u oba, bez koda. Foundation-only zbog `swift test`-a
 // (`GreatGameTests` odigra svaku partiju). Android: `models/GreatGame.kt`, isti fajlovi.
 
-struct GreatGame: Decodable, Identifiable, Sendable {
+struct GreatGame: Decodable, Identifiable, Sendable, Hashable {
     /// Mesto na kom igrač pogađa: `ply` je redni broj polupoteza (0 = prvi potez belog).
-    struct Moment: Decodable, Sendable {
+    struct Moment: Decodable, Sendable, Hashable {
         let ply: Int
         /// Drugi potezi koji su jednako dobri (provereno Stockfish-om pri pisanju sadržaja).
         let also: [String]

@@ -1,0 +1,111 @@
+{
+  "id": "back-rank",
+  "title": "The back-rank mate",
+  "subtitle": "A king locked in behind its own pawns",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "square.grid.3x3.fill",
+      "title": "Pawns as a wall",
+      "text": "After castling, the king stands behind its pawns and feels safe there. But those same pawns block its way out. If an enemy rook or queen reaches the back rank, the king has nowhere to go."
+    },
+    {
+      "type": "heading",
+      "text": "How it happens",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "This mate needs two things: a king on the back rank with its own pawns in front of it, and **a back rank that nobody guards**. Then a single check from a rook or queen is enough."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "caption": "White plays Rd8#. The squares f7, g7 and h7 are taken by Black’s own pawns.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The empty rank",
+      "hint": "Who guards e8?",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e5e8"
+      ],
+      "startFEN": "6k1/1q3ppp/3p4/r3R3/1P6/2Pp4/3B1PPP/6K1 w - - 0 29",
+      "solvedMessage": "Re8#. Black can neither capture the rook nor block the check. ✓",
+      "wrongMessage": "Not that one. Look for a check on the eighth rank.",
+      "playingPrompt": "Give mate in one move.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "When a rook guards the rank",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Often a rook guards the back rank. Then capture on the back rank, your opponent recaptures, and your second piece captures again. Before you start, count how many of your pieces can reach that square and how many enemy pieces defend it."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Two rooks",
+      "hint": "The black rook on d5 defends d8, but your rook stands behind it.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "b8d8",
+        "d5d8",
+        "d4d8"
+      ],
+      "startFEN": "1R1r2k1/p4ppp/8/3r4/P2R4/5p2/6PP/6K1 w - - 3 28",
+      "solvedMessage": "Rxd8+, Rxd8, Rxd8#. The second rook was waiting behind Black’s. ✓",
+      "wrongMessage": "Not that one. Start with a capture on the eighth rank.",
+      "playingPrompt": "Find mate in two moves.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The queen as bait",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "When it ends in mate, material does not matter. You can give the queen for a rook if your opponent has to take it and nobody guards the back rank afterwards."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A queen sacrifice",
+      "hint": "After the capture on c8 Black has only one reply.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e6c8",
+        "c5c8",
+        "c1c8"
+      ],
+      "startFEN": "k1r5/pp6/4Q3/1qr3P1/5P2/8/PP6/K1R5 w - - 0 36",
+      "solvedMessage": "Qxc8+, Rxc8, Rxc8#. Black had to take the queen, and that opened the file for your rook. ✓",
+      "wrongMessage": "Not that one. Which capture gives check?",
+      "playingPrompt": "Find mate in two moves.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Open a window",
+      "text": "Look after your own king too. When you have a quiet move, push a pawn in front of the king one square, so the king has a way out. And before your last rook leaves the first rank, check who guards it afterwards."
+    }
+  ],
+  "language": "en"
+}

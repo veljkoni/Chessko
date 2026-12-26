@@ -30,16 +30,17 @@ class LessonRepositoryTest {
                 if (d.language == lang) parsed++
             }
         }
-        // 6 lekcija x 8 jezika
-        assertEquals(48, parsed)
+        // svaka lekcija na svih 8 jezika
+        assertEquals(r.discoveredLessonIds().size * 8, parsed)
     }
 
     @Test
-    fun discoversAllSixLessons() {
-        assertEquals(
-            listOf("board-and-pieces", "notation", "openings", "tactics", "middlegame", "endgame"),
-            repo().discoveredLessonIds()
-        )
+    fun discoversExactlyTheLessonsOnThePath() {
+        val onPath = com.veljkoni.chessko.models.loadCurriculum(
+            InstrumentationRegistry.getInstrumentation().targetContext
+        ).chapters.flatMap { it.steps }
+            .mapNotNull { (it.kind as? com.veljkoni.chessko.models.StepKind.Lesson)?.lessonId }
+        assertEquals(onPath.toSet(), repo().discoveredLessonIds().toSet())
     }
 
     @Test
@@ -66,7 +67,6 @@ class LessonRepositoryTest {
     @Test
     fun knownLessonsComeInPrescribedOrderAndUnknownGoLast() {
         val ids = repo().discoveredLessonIds()
-        assertEquals("board-and-pieces", ids.first())
-        assertEquals("endgame", ids.last())
+        assertEquals(LessonRepository.LESSON_ORDER, ids.take(LessonRepository.LESSON_ORDER.size))
     }
 }

@@ -23,10 +23,10 @@ class CurriculumTest {
     fun shippedCurriculumParsesWithExpectedShape() {
         val c = loadCurriculum(context)
         assertEquals(1, c.version)
-        assertEquals(6, c.chapters.size)
-        assertEquals(17, c.allStepIds.size)
+        assertEquals(7, c.chapters.size)
+        assertEquals(24, c.allStepIds.size)
         assertEquals(
-            listOf("basics", "notation", "opening", "tactics", "middlegame", "endgame"),
+            listOf("basics", "notation", "opening", "tactics", "middlegame", "endgame", "mates"),
             c.chapters.map { it.id }
         )
     }
@@ -121,6 +121,8 @@ class CurriculumTest {
         val lessons = LessonRepository(context).discoveredLessonIds().toSet()
         val all = PuzzleRepository(context).allPuzzlesOrderedById()
 
+        val greatGames = com.veljkoni.chessko.models.GreatGameParser
+            .games(context.assets.open("games/index.json").bufferedReader().use { it.readText() }).map { it.id }
         for (chapter in c.chapters) {
             for (step in chapter.steps) {
                 when (val k = step.kind) {
@@ -130,6 +132,8 @@ class CurriculumTest {
                     is StepKind.Practice -> assertEnough(all, step.id, k.themes, k.count, k.ratingRange)
                     is StepKind.Test -> assertEnough(all, step.id, k.themes, k.count, k.ratingRange)
                     is StepKind.Game -> Unit
+                    is StepKind.GreatGame ->
+                        assertTrue("Korak ${step.id} trazi partiju '${k.gameId}' koje nema", k.gameId in greatGames)
                 }
             }
         }

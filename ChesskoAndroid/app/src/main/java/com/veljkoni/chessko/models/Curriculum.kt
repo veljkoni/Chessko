@@ -1,6 +1,7 @@
 package com.veljkoni.chessko.models
 
 import android.content.Context
+import com.veljkoni.chessko.logic.HumanOpponent
 import org.json.JSONObject
 
 // MARK: - Kurikulum (Put)
@@ -22,7 +23,15 @@ sealed class StepKind {
     ) : StepKind()
 
     /** Partija protiv racunara; zavrsava se kad partija dodje do kraja. */
-    data class Game(val difficulty: String, val startFEN: String?) : StepKind()
+    data class Game(
+        val difficulty: String,
+        val startFEN: String?,
+        /** Jedan od likova; bez njega igra Chessko na zadatoj tezini. */
+        val opponent: HumanOpponent? = null
+    ) : StepKind()
+
+    /** Poznata partija (`assets/games`); zavrsava se kad je odigrana do kraja. */
+    data class GreatGame(val gameId: String) : StepKind()
 
     /** Kao `Practice`, ali se zavrsava SAMO bez ijedne greske — zakljucava poglavlje. */
     data class Test(
@@ -45,7 +54,9 @@ data class Chapter(
      * stize vec preveden.
      */
     val title: Map<String, String>,
-    val steps: List<CurriculumStep>
+    val steps: List<CurriculumStep>,
+    /** Deo Puta: prvi ima bele figure na polici, drugi crne. */
+    val part: Int = 1
 )
 
 data class Curriculum(val version: Int, val chapters: List<Chapter>) {
@@ -80,7 +91,8 @@ object CurriculumParser {
             Chapter(
                 id = c.getString("id"),
                 title = title,
-                steps = (0 until stepsJson.length()).map { j -> parseStep(stepsJson.getJSONObject(j)) }
+                steps = (0 until stepsJson.length()).map { j -> parseStep(stepsJson.getJSONObject(j)) },
+                part = c.optInt("part", 1)
             )
         }
         return Curriculum(version = root.optInt("version", 1), chapters = chapters)
@@ -93,13 +105,18 @@ object CurriculumParser {
             "practice" -> StepKind.Practice(themes(o), o.getInt("count"), range(o))
             "test" -> StepKind.Test(themes(o), o.getInt("count"), range(o))
             "game" -> {
-                val difficulty = o.getString("difficulty")
+                val opponent = if (o.has("opponent")) {
+                    val name = o.getString("opponent")
+                    requireNotNull(HumanOpponent.entries.find { it.rawValue == name }) { "Nepoznat lik '$name'." }
+                } else null
+                val difficulty = if (opponent == null) o.getString("difficulty") else "medium"
                 require(difficulty in KNOWN_DIFFICULTIES) {
                     "Nepoznata tezina '$difficulty'. Dozvoljeno: " +
                         KNOWN_DIFFICULTIES.sorted().joinToString(", ") + "."
                 }
-                StepKind.Game(difficulty, if (o.has("startFEN")) o.getString("startFEN") else null)
+                StepKind.Game(difficulty, if (o.has("startFEN")) o.getString("startFEN") else null, opponent)
             }
+            "greatGame" -> StepKind.GreatGame(o.getString("gameId"))
             else -> throw IllegalArgumentException(
                 "Nepoznat tip koraka '$type'. Dodaj ga u StepKind ili ispravi JSON."
             )

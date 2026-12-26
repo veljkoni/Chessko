@@ -1,0 +1,111 @@
+{
+  "id": "back-rank",
+  "title": "Il matto del corridoio",
+  "subtitle": "Un re chiuso dietro i propri pedoni",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "square.grid.3x3.fill",
+      "title": "Pedoni come un muro",
+      "text": "Dopo l’arrocco il re sta dietro i suoi pedoni e lì è al sicuro. Ma quegli stessi pedoni gli chiudono l’uscita. Se una torre o la donna avversaria arriva sull’ultima traversa, il re non sa più dove andare."
+    },
+    {
+      "type": "heading",
+      "text": "Come nasce",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Per questo matto servono due cose: un re sull’ultima traversa con i propri pedoni davanti e **un’ultima traversa che nessuno controlla**. A quel punto basta un solo scacco di torre o di donna."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "caption": "Il Bianco gioca Td8#. Le case f7, g7 e h7 sono occupate dai pedoni neri.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La traversa vuota",
+      "hint": "Chi controlla la casa e8?",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e5e8"
+      ],
+      "startFEN": "6k1/1q3ppp/3p4/r3R3/1P6/2Pp4/3B1PPP/6K1 w - - 0 29",
+      "solvedMessage": "Te8#. Il Nero non può né catturare la torre né interporre un pezzo. ✓",
+      "wrongMessage": "Non è questa. Cerca uno scacco sull’ottava traversa.",
+      "playingPrompt": "Dai matto in una mossa.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Quando una torre difende la traversa",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Spesso l’ultima traversa è difesa da una torre. Allora cattura sull’ultima traversa, l’avversario riprende e il tuo secondo pezzo cattura ancora. Prima di partire conta quanti dei tuoi pezzi possono arrivare su quella casa e quanti pezzi avversari la difendono."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Due torri",
+      "hint": "La torre nera in d5 difende d8, ma dietro di lei c’è la tua torre.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "b8d8",
+        "d5d8",
+        "d4d8"
+      ],
+      "startFEN": "1R1r2k1/p4ppp/8/3r4/P2R4/5p2/6PP/6K1 w - - 3 28",
+      "solvedMessage": "Txd8+, Txd8, Txd8#. La seconda torre aspettava dietro quella nera. ✓",
+      "wrongMessage": "Non è questa. Comincia con una cattura sull’ottava traversa.",
+      "playingPrompt": "Trova il matto in due mosse.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La donna come esca",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando alla fine c’è il matto, il materiale non conta. Puoi dare la donna per una torre se l’avversario è costretto a prenderla e dopo nessuno controlla più l’ultima traversa."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un sacrificio di donna",
+      "hint": "Dopo la cattura in c8 il Nero ha una sola risposta.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e6c8",
+        "c5c8",
+        "c1c8"
+      ],
+      "startFEN": "k1r5/pp6/4Q3/1qr3P1/5P2/8/PP6/K1R5 w - - 0 36",
+      "solvedMessage": "Dxc8+, Txc8, Txc8#. Il Nero ha dovuto prendere la donna e così ha aperto la colonna alla tua torre. ✓",
+      "wrongMessage": "Non è questa. Quale cattura dà scacco?",
+      "playingPrompt": "Trova il matto in due mosse.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Apri una finestra",
+      "text": "Bada anche al tuo re. Quando hai tempo per una mossa tranquilla, avanza di una casa un pedone davanti al re, così avrà una via d’uscita. E prima che l’ultima torre lasci la prima traversa, guarda chi la controlla dopo."
+    }
+  ],
+  "language": "it"
+}

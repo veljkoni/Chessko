@@ -41,7 +41,7 @@ import Foundation
     #expect(count == 5)
     #expect(range == 600...1000)
 
-    guard case .game(let difficulty, let fen) = steps[2].kind else {
+    guard case .game(let difficulty, let fen, _) = steps[2].kind else {
         Issue.record("korak 2 nije game"); return
     }
     #expect(difficulty == "beginner")
@@ -93,6 +93,16 @@ import Foundation
         }
     }
 
+    let index = try Data(contentsOf: URL(fileURLWithPath: "Chessko/Content/games/index.json"))
+    let greatGames = try JSONDecoder().decode(GreatGameIndex.self, from: index).games.map(\.id)
+
+    // Drugi deo dolazi posle prvog i svako poglavlje ima svoju figuru; u jednom delu se ne ponavljaju.
+    #expect(curriculum.chapters.map(\.part) == curriculum.chapters.map(\.part).sorted())
+    for part in 1...2 {
+        let figures = curriculum.chapters.filter { $0.part == part }.map { PathProgress.figure(forChapter: $0.id) }
+        #expect(!figures.contains(nil) && Set(figures).count == figures.count, "deo \(part): \(figures)")
+    }
+
     // Svaka lekcija koju kurikulum pominje mora da postoji kao fajl.
     let lessonsDir = URL(fileURLWithPath: "Chessko/Content/lessons")
     let lessonFiles = Set(try FileManager.default
@@ -100,6 +110,9 @@ import Foundation
         .map { $0.lastPathComponent })
     for chapter in curriculum.chapters {
         for step in chapter.steps {
+            if case .greatGame(let id) = step.kind {
+                #expect(greatGames.contains(id), "korak \(step.id) trazi partiju '\(id)' koje nema")
+            }
             if case .lesson(let id) = step.kind {
                 #expect(lessonFiles.contains("\(id).sr.json"),
                         "korak \(step.id) trazi lekciju '\(id)' koje nema")

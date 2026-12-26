@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "The smothered mate",
+  "subtitle": "A knight mates a king trapped by its own pieces",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "Only a knight can do this",
+      "text": "Against a check from a distance, the king can often hide behind another piece. A knight jumps over pieces, so its check cannot be blocked. If the king has no free square and nobody can capture the knight, it is mate."
+    },
+    {
+      "type": "heading",
+      "text": "A king without air",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A smothered mate happens when a king is shut in by **its own** pieces. It usually stands in the corner, with a rook beside it and pawns in front. The knight then lands on f7, or on f2 against a white king."
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "White plays Nf7#. The king is shut in by the rook on g8 and the pawns on g7 and h7.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "One jump",
+      "hint": "The king has no squares at all. All you need is a check that cannot be blocked.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Nf7#. The rook and the pawns shut in their own king. ✓",
+      "wrongMessage": "Not that one. Which jump attacks the king?",
+      "playingPrompt": "Give mate in one move.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Philidor’s mate",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "The most famous smothered mate is named after Philidor, a French master of the 18th century, though it was written down as early as 1497 in Lucena’s book. First the queen and knight drive the king into the corner. Then **the queen is sacrificed next to the king**, the rook has to take it and fills the last square, and the knight gives mate."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A sacrifice on g8",
+      "hint": "The queen first gives check, then sacrifices itself next to the king.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Qxf7+, Qg8+, Nf7#. The queen forced the rook to shut in its own king. ✓",
+      "wrongMessage": "Not that one. Every move you make should be a check.",
+      "playingPrompt": "Find mate in three moves.",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "How to look for mate",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "When you sense a mate, look in this order: **checks, captures, threats**. A check leaves your opponent the fewest replies, so it is the easiest to calculate to the end. With every check ask: where can the king go, and what is waiting for it there?"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The pawn drives, the rook finishes",
+      "hint": "Which check leaves the king only one square?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+, Kh5, Rh7#. The king had only one square, and mate was waiting there. ✓",
+      "wrongMessage": "Not that one. Start with a pawn check.",
+      "playingPrompt": "Find mate in two moves.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Squares first, then the check",
+      "text": "Do not chase the king around the board with checks, because it may escape. First take away its squares, and only then give check."
+    }
+  ],
+  "language": "en"
+}

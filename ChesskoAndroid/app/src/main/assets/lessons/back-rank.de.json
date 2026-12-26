@@ -1,0 +1,111 @@
+{
+  "id": "back-rank",
+  "title": "Das Grundreihenmatt",
+  "subtitle": "Ein König, eingesperrt hinter den eigenen Bauern",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "square.grid.3x3.fill",
+      "title": "Bauern als Mauer",
+      "text": "Nach der Rochade steht der König hinter seinen Bauern und ist dort sicher. Aber dieselben Bauern versperren ihm den Ausgang. Erreicht ein feindlicher Turm oder die Dame die Grundreihe, hat der König kein Feld mehr."
+    },
+    {
+      "type": "heading",
+      "text": "Wie es entsteht",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Für dieses Matt braucht es zwei Dinge: einen König auf der Grundreihe mit den eigenen Bauern vor sich und **eine Grundreihe, die niemand bewacht**. Dann genügt ein einziges Schach mit Turm oder Dame."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "caption": "Weiß spielt Td8#. Die Felder f7, g7 und h7 sind von schwarzen Bauern besetzt.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Die leere Reihe",
+      "hint": "Wer bewacht das Feld e8?",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e5e8"
+      ],
+      "startFEN": "6k1/1q3ppp/3p4/r3R3/1P6/2Pp4/3B1PPP/6K1 w - - 0 29",
+      "solvedMessage": "Te8#. Schwarz kann den Turm weder schlagen noch etwas dazwischenstellen. ✓",
+      "wrongMessage": "Das ist es nicht. Suche ein Schach auf der achten Reihe.",
+      "playingPrompt": "Setze in einem Zug matt.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Wenn ein Turm die Reihe bewacht",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Oft bewacht ein Turm die Grundreihe. Dann schlägst du auf der Grundreihe, der Gegner schlägt zurück, und deine zweite Figur schlägt noch einmal. Zähle vorher, wie viele deiner Figuren das Feld erreichen und wie viele gegnerische es decken."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zwei Türme",
+      "hint": "Der schwarze Turm auf d5 deckt d8, aber hinter ihm steht dein Turm.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "b8d8",
+        "d5d8",
+        "d4d8"
+      ],
+      "startFEN": "1R1r2k1/p4ppp/8/3r4/P2R4/5p2/6PP/6K1 w - - 3 28",
+      "solvedMessage": "Txd8+, Txd8, Txd8#. Der zweite Turm wartete hinter dem schwarzen. ✓",
+      "wrongMessage": "Das ist es nicht. Beginne mit einem Schlagzug auf der achten Reihe.",
+      "playingPrompt": "Finde das Matt in zwei Zügen.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Die Dame als Köder",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn am Ende Matt steht, zählt das Material nicht. Du darfst die Dame für einen Turm geben, wenn der Gegner sie nehmen muss und danach niemand mehr die Grundreihe bewacht."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ein Damenopfer",
+      "hint": "Nach dem Schlagen auf c8 hat Schwarz nur eine Antwort.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e6c8",
+        "c5c8",
+        "c1c8"
+      ],
+      "startFEN": "k1r5/pp6/4Q3/1qr3P1/5P2/8/PP6/K1R5 w - - 0 36",
+      "solvedMessage": "Dxc8+, Txc8, Txc8#. Schwarz musste die Dame nehmen und öffnete so die Linie für deinen Turm. ✓",
+      "wrongMessage": "Das ist es nicht. Welcher Schlagzug gibt Schach?",
+      "playingPrompt": "Finde das Matt in zwei Zügen.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Öffne ein Fenster",
+      "text": "Achte auch auf deinen eigenen König. Wenn du Zeit für einen ruhigen Zug hast, ziehe einen Bauern vor dem König ein Feld vor, damit der König hinaus kann. Und bevor dein letzter Turm die erste Reihe verlässt, prüfe, wer sie danach bewacht."
+    }
+  ],
+  "language": "de"
+}

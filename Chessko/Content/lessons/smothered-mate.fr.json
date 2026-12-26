@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "Le mat à l’étouffée",
+  "subtitle": "Le cavalier mate un roi enfermé par ses propres pièces",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "Seul le cavalier sait faire ça",
+      "text": "Face à un échec donné de loin, le roi peut souvent s’abriter derrière une autre pièce. Le cavalier saute par-dessus les pièces, on ne peut donc pas parer son échec en s’interposant. Si le roi n’a aucune case libre et que personne ne peut prendre le cavalier, c’est mat."
+    },
+    {
+      "type": "heading",
+      "text": "Un roi sans air",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le mat à l’étouffée se produit quand le roi est enfermé par **ses propres** pièces. Il est le plus souvent dans le coin, une tour à côté de lui et des pions devant. Le cavalier arrive alors en f7, ou en f2 contre un roi blanc."
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "Les Blancs jouent Cf7#. Le roi est enfermé par la tour en g8 et les pions en g7 et h7.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un seul saut",
+      "hint": "Le roi n’a aucune case. Il suffit d’un échec qu’on ne peut pas intercepter.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Cf7#. La tour et les pions ont enfermé leur propre roi. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quel saut attaque le roi ?",
+      "playingPrompt": "Fais mat en un coup.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le mat de Philidor",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le plus célèbre des mats à l’étouffée porte le nom de Philidor, maître français du XVIIIe siècle, mais il figure déjà en 1497 dans le livre de Lucena. La dame et le cavalier chassent d’abord le roi dans le coin. Puis **la dame se sacrifie à côté du roi**, la tour doit la prendre et occupe la dernière case, et le cavalier fait mat."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un sacrifice en g8",
+      "hint": "La dame donne d’abord échec, puis se sacrifie à côté du roi.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Dxf7+, Dg8+, Cf7#. La dame a forcé la tour à enfermer son propre roi. ✓",
+      "wrongMessage": "Ce n’est pas ça. Chacun de tes coups doit être un échec.",
+      "playingPrompt": "Trouve le mat en trois coups.",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Comment chercher un mat",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand tu pressens un mat, regarde dans cet ordre : **échecs, prises, menaces**. C’est l’échec qui laisse le moins de réponses à l’adversaire, il est donc le plus facile à calculer jusqu’au bout. À chaque échec, demande-toi : où le roi peut-il aller, et qu’est-ce qui l’y attend ?"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le pion chasse, la tour conclut",
+      "hint": "Quel échec ne laisse qu’une seule case au roi ?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+, Rh5, Th7#. Le roi n’avait qu’une case, et le mat l’y attendait. ✓",
+      "wrongMessage": "Ce n’est pas ça. Commence par un échec du pion.",
+      "playingPrompt": "Trouve le mat en deux coups.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "D’abord les cases, ensuite l’échec",
+      "text": "Ne poursuis pas le roi à coups d’échecs sur tout l’échiquier, il pourrait s’échapper. Prends-lui d’abord ses cases, et donne échec seulement après."
+    }
+  ],
+  "language": "fr"
+}

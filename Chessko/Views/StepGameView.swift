@@ -27,6 +27,8 @@ struct StepGameView: View {
     /// koje sme da promasi mapiranje je `PathView.route(for:)`, jedno jedino.
     let difficulty: GameDifficulty
     let startFEN: String?
+    /// Lik iz koraka; `nil` je Chessko na zadatoj tezini.
+    var opponent: HumanOpponent? = nil
 
     /// Model se pravi u `onAppear`, a ne kao pocetna vrednost `@State`-a:
     /// svako kreiranje `GameViewModel`-a cita `UserDefaults`, budi Stockfish i
@@ -122,7 +124,7 @@ struct StepGameView: View {
     private func start() {
         if viewModel == nil {
             let model = GameViewModel(saveKey: GameViewModel.stepSaveKey(stepId))
-            model.startStepGame(difficulty: difficulty, startFEN: startFEN)
+            model.startStepGame(difficulty: difficulty, startFEN: startFEN, opponent: opponent)
             viewModel = model
         }
         pendingStepId = stepId
@@ -274,9 +276,10 @@ struct StepGameView: View {
         let color = computerColor
         return DSPlayerRow(
             color: color,
-            name: HumanOpponent.computerName,
+            name: opponent?.name ?? HumanOpponent.computerName,
             isComputer: true,
-            subtitle: viewModel.difficulty.label,
+            person: opponent,
+            subtitle: opponent?.ratingText ?? viewModel.difficulty.label,
             status: isActive(viewModel, color) && viewModel.isThinking ? .thinking : nil,
             isActive: isActive(viewModel, color),
             materialAdvantage: materialAdvantage(viewModel, for: color),

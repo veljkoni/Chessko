@@ -26,7 +26,17 @@ struct Chapter: Codable, Hashable {
     /// Naslov po jeziku. Kurikulum je mali, pa naslovi stoje ovde umesto u
     /// odvojenim fajlovima po jeziku kao kod lekcija.
     let title: [String: String]
+    /// Deo Puta: prvi ima bele figure na polici, drugi crne.
+    let part: Int
     let steps: [CurriculumStep]
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode([String: String].self, forKey: .title)
+        part = try c.decodeIfPresent(Int.self, forKey: .part) ?? 1
+        steps = try c.decode([CurriculumStep].self, forKey: .steps)
+    }
 }
 
 enum StepKind: Hashable {
@@ -35,7 +45,10 @@ enum StepKind: Hashable {
     /// N zadataka filtriranih po temi; zavrsava se kad su svi reseni.
     case practice(themes: [String], count: Int, ratingRange: ClosedRange<Int>)
     /// Partija protiv racunara; zavrsava se kad partija dodje do kraja.
-    case game(difficulty: String, startFEN: String?)
+    /// `opponent` je jedan od likova; bez njega igra Chessko na zadatoj tezini.
+    case game(difficulty: String, startFEN: String?, opponent: HumanOpponent?)
+    /// Poznata partija (`Content/games`); zavrsava se kad je odigrana do kraja.
+    case greatGame(gameId: String)
     /// Kao `practice`, ali se zavrsava SAMO bez ijedne greske — zakljucava poglavlje.
     case test(themes: [String], count: Int, ratingRange: ClosedRange<Int>)
 }
@@ -62,7 +75,7 @@ struct CurriculumStep: Codable, Hashable {
     static let knownDifficulties: Set<String> = ["beginner", "easy", "medium", "hard", "stockfish"]
 
     private enum CodingKeys: String, CodingKey {
-        case id, type, lessonId, themes, count, ratingRange, difficulty, startFEN
+        case id, type, lessonId, themes, count, ratingRange, difficulty, startFEN, opponent, gameId
     }
 
     init(id: String, kind: StepKind) {
@@ -99,14 +112,19 @@ struct CurriculumStep: Codable, Hashable {
                               count: try c.decode(Int.self, forKey: .count),
                               ratingRange: try range(c.decode([Int].self, forKey: .ratingRange)))
         case "game":
-            let difficulty = try c.decode(String.self, forKey: .difficulty)
+            // Nepoznato ime lika baca gresku (enum), isto kao nepoznata tezina.
+            let opponent = try c.decodeIfPresent(HumanOpponent.self, forKey: .opponent)
+            let difficulty = opponent == nil ? try c.decode(String.self, forKey: .difficulty) : "medium"
             guard CurriculumStep.knownDifficulties.contains(difficulty) else {
                 throw DecodingError.dataCorruptedError(
                     forKey: .difficulty, in: c,
                     debugDescription: "Nepoznata tezina '\(difficulty)'. Dozvoljeno: \(CurriculumStep.knownDifficulties.sorted().joined(separator: ", ")).")
             }
             self.kind = .game(difficulty: difficulty,
-                              startFEN: try c.decodeIfPresent(String.self, forKey: .startFEN))
+                              startFEN: try c.decodeIfPresent(String.self, forKey: .startFEN),
+                              opponent: opponent)
+        case "greatGame":
+            self.kind = .greatGame(gameId: try c.decode(String.self, forKey: .gameId))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .type, in: c,
@@ -129,10 +147,13 @@ struct CurriculumStep: Codable, Hashable {
             try c.encode("test", forKey: .type)
             try c.encode(themes, forKey: .themes); try c.encode(count, forKey: .count)
             try c.encode([r.lowerBound, r.upperBound], forKey: .ratingRange)
-        case .game(let difficulty, let startFEN):
+        case .game(let difficulty, let startFEN, let opponent):
             try c.encode("game", forKey: .type)
-            try c.encode(difficulty, forKey: .difficulty)
+            if let opponent { try c.encode(opponent, forKey: .opponent) } else { try c.encode(difficulty, forKey: .difficulty) }
             try c.encodeIfPresent(startFEN, forKey: .startFEN)
+        case .greatGame(let gameId):
+            try c.encode("greatGame", forKey: .type)
+            try c.encode(gameId, forKey: .gameId)
         }
     }
 }

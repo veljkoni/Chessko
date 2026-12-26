@@ -61,7 +61,13 @@ import com.veljkoni.chessko.viewmodels.GameViewModel
 //    isti ulazak (npr. ako se status pozicije ponovo izracuna dok je partija
 //    vec gotova).
 @Composable
-fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose: () -> Unit) {
+fun StepGameView(
+    difficulty: String,
+    startFEN: String?,
+    stepId: String,
+    opponent: HumanOpponent? = null,
+    onClose: () -> Unit
+) {
     val context = LocalContext.current
     val app = context.applicationContext as Application
     val progressStore = remember { ProgressStore.getInstance(app) }
@@ -97,7 +103,7 @@ fun StepGameView(difficulty: String, startFEN: String?, stepId: String, onClose:
     var showAnalysis by remember { mutableStateOf(false) }
 
     LaunchedEffect(stepId) {
-        viewModel.startStepGame(gameDifficulty, startFEN)
+        viewModel.startStepGame(gameDifficulty, startFEN, opponent)
         // Branik za slucaj da je partija gotova pre nego sto donji efekat ima
         // sta da uporedi. `startStepGame` zavrsenu partiju ne nastavlja (resetuje
         // je), pa je ovo danas nedostizno -- ali uslov zavrsetka stoji na oba
@@ -298,10 +304,11 @@ private fun StepOpponentCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
     val active = stepActive(viewModel, color)
     DSPlayerRow(
         color = color,
-        name = HumanOpponent.COMPUTER_NAME,
+        name = viewModel.opponent?.displayName ?: HumanOpponent.COMPUTER_NAME,
         isComputer = true,
+        person = viewModel.opponent,
         pieceStyle = pieceStyle,
-        subtitle = viewModel.difficulty.label,
+        subtitle = viewModel.opponent?.ratingText ?: viewModel.difficulty.label,
         status = if (active && viewModel.isThinking) PlayerCardStatus.Thinking else null,
         isActive = active,
         materialAdvantage = getMaterialAdvantage(viewModel.gameState, color),

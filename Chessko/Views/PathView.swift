@@ -82,6 +82,8 @@ struct PathView: View {
         case .practice: return Loc("Vežba")
         case .test:     return Loc("Test")
         case .game:     return Loc("Partija")
+        case .greatGame(let id):
+            return greatGame(id).flatMap { GreatGameLibrary.shared.text($0)?.title } ?? Loc("Poznata partija")
         }
     }
 
@@ -90,15 +92,20 @@ struct PathView: View {
         case .lesson:                    return Loc("Lekcija")
         case .practice(_, let count, _): return LocPlural("%lld zadataka", count)
         case .test(_, let count, _):     return LocPlural("%lld zadataka", count)
-        case .game:                      return Loc("Protiv Chesska")
+        case .game(_, _, let opponent):
+            return opponent.map { "\($0.name), \($0.ratingText)" } ?? Loc("Protiv Chesska")
+        case .greatGame:                 return Loc("Poznata partija")
         }
     }
+
+    private func greatGame(_ id: String) -> GreatGame? { GreatGameLibrary.shared.games.first { $0.id == id } }
 
     private func icon(of step: CurriculumStep) -> String {
         switch step.kind {
         case .lesson:          return "lekcija"
         case .practice, .test: return "vezba"
         case .game:            return "igra"
+        case .greatGame:       return "savet"
         }
     }
 
@@ -122,7 +129,8 @@ struct PathView: View {
     private enum StepRoute: Hashable {
         case lesson(lessonId: String, stepId: String)
         case practice(CurriculumStep)   // i `practice` i `test` — vidi `StepPracticeView`
-        case game(difficulty: GameDifficulty, startFEN: String?, stepId: String)
+        case game(difficulty: GameDifficulty, startFEN: String?, opponent: HumanOpponent?, stepId: String)
+        case greatGame(GreatGame, stepId: String)
     }
 
     /// JEDINO mesto koje zna gde korak vodi. `nil` znaci korak bez odredista;
@@ -147,7 +155,9 @@ struct PathView: View {
             return .lesson(lessonId: lessonId, stepId: step.id)
         case .practice, .test:
             return .practice(step)
-        case .game(let difficulty, let startFEN):
+        case .greatGame(let id):
+            return greatGame(id).map { .greatGame($0, stepId: step.id) }
+        case .game(let difficulty, let startFEN, let opponent):
             // `difficulty` je vec validiran pri dekodiranju kurikuluma
             // (`CurriculumStep.knownDifficulties` su bukvalno `GameDifficulty`
             // rawValue-ovi), pa je ovo mapiranje totalno i `StepGameView`
@@ -164,7 +174,7 @@ struct PathView: View {
                 assertionFailure("Nepoznata tezina '\(difficulty)' u kurikulumu")
                 return nil
             }
-            return .game(difficulty: level, startFEN: startFEN, stepId: step.id)
+            return .game(difficulty: level, startFEN: startFEN, opponent: opponent, stepId: step.id)
         }
     }
 
@@ -175,8 +185,13 @@ struct PathView: View {
             LessonDetailView(lessonId: lessonId, stepId: stepId)
         case .practice(let step):
             StepPracticeView(step: step)
-        case .game(let difficulty, let startFEN, let stepId):
-            StepGameView(stepId: stepId, difficulty: difficulty, startFEN: startFEN)
+        case .game(let difficulty, let startFEN, let opponent, let stepId):
+            StepGameView(stepId: stepId, difficulty: difficulty, startFEN: startFEN, opponent: opponent)
+        case .greatGame(let game, let stepId):
+            if let text = GreatGameLibrary.shared.text(game) {
+                GreatGameView(game: game, text: text, stepId: stepId, onClose: { path.removeLast() })
+                    .toolbar(.hidden, for: .navigationBar)
+            }
         }
     }
 
@@ -257,20 +272,29 @@ struct PathView: View {
             chapterDone: curriculum.chapters.map { doneCount($0, states) },
             chapterTotal: curriculum.chapters.map(\.steps.count))
         // Poglavlje bez svoje figure se izostavlja — ostala zadrzavaju svoje.
-        let shelf = zip(curriculum.chapters, figures).compactMap { chapter, state in
-            PathProgress.figure(forChapter: chapter.id).map { PathFigure(type: $0, state: state) }
+        func shelf(_ part: Int) -> [PathFigure] {
+            zip(curriculum.chapters, figures).compactMap { chapter, state in
+                chapter.part != part ? nil : PathProgress.figure(forChapter: chapter.id).map {
+                    PathFigure(piece: ChessPiece(type: $0, color: part == 1 ? .white : .black), state: state)
+                }
+            }
         }
+        // Druga polica se pojavi tek kad je prva puna.
+        let first = shelf(1), second = shelf(2)
+        let showsSecond = !second.isEmpty && first.allSatisfy { $0.state == .earned }
+        let visible = showsSecond ? first + second : first
         let goal = store.dailyGoal
         return PathScene(
             title: Loc("Tvoj put"),
-            subtitle: [LocPlural("%lld od %lld figura", shelf.count,
-                                 shelf.filter { $0.state == .earned }.count, shelf.count),
+            subtitle: [LocPlural("%lld od %lld figura", visible.count,
+                                 visible.filter { $0.state == .earned }.count, visible.count),
                        LocPlural("%lld dana zaredom", store.currentStreak)].joined(separator: ", "),
             goalText: goal.countsPuzzles
                 ? LocPlural("Danas: %lld / %lld zadatak", goal.goal, goal.done, goal.goal)
                 : LocPlural("Danas: %lld / %lld korak", goal.goal, goal.done, goal.goal),
             goalMet: store.goalMetToday,
-            figures: shelf,
+            figures: showsSecond ? second : first,
+            finished: showsSecond ? first : [],
             topInset: topInset,
             sidePadding: Self.sidePadding,
             maxContentWidth: Self.maxColumnWidth)
@@ -280,6 +304,10 @@ struct PathView: View {
 
     private func chapterList(_ curriculum: Curriculum, _ states: [String: StepState]) -> some View {
         let next = nextStep(states)
+        // Predjen prvi deo je jedan red, da se tekuce poglavlje vidi bez skrolovanja.
+        let firstPartDone = curriculum.chapters.contains { $0.part > 1 }
+            && curriculum.chapters.allSatisfy { $0.part > 1 || doneCount($0, states) == $0.steps.count }
+        let showsPartOne = openedChapters.contains(Self.partOneKey)
         return VStack(alignment: .leading, spacing: 0) {
             if next == nil {
                 HStack(spacing: DS.Space.m) {
@@ -291,15 +319,47 @@ struct PathView: View {
                 .padding(.vertical, DS.Space.m)
                 .accessibilityElement(children: .combine)
             }
+            if firstPartDone {
+                partOneRow(isOpen: showsPartOne)
+            }
             ForEach(Array(curriculum.chapters.enumerated()), id: \.element.id) { index, chapter in
-                chapterSection(chapter, states, next: next,
-                               isLast: index == curriculum.chapters.count - 1)
+                if index > 0 && curriculum.chapters[index - 1].part != chapter.part {
+                    Text(Loc("Drugi deo"))
+                        .font(.dsTitle)
+                        .foregroundStyle(DS.ink)
+                        .padding(.top, DS.Space.xl)
+                        .padding(.bottom, DS.Space.xs)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                if !firstPartDone || chapter.part > 1 || showsPartOne {
+                    chapterSection(chapter, states, next: next,
+                                   isLast: index == curriculum.chapters.count - 1)
+                }
             }
         }
         .padding(.horizontal, Self.sidePadding)
         .padding(.vertical, DS.Space.s)
         .frame(maxWidth: Self.maxColumnWidth)
         .frame(maxWidth: .infinity)
+    }
+
+    private static let partOneKey = "part-1"
+
+    private func toggle(_ key: String) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+            if openedChapters.contains(key) { openedChapters.remove(key) } else { openedChapters.insert(key) }
+        }
+    }
+
+    @ViewBuilder
+    private func partOneRow(isOpen: Bool) -> some View {
+        Button { toggle(Self.partOneKey) } label: {
+            chapterHeader(Loc("Prvi deo"), trailing: Loc("Završeno"), chevronOpen: isOpen)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(DSPressableButtonStyle())
+        .accessibilityElement(children: .combine)
+        Rectangle().fill(DS.line).frame(height: 1)
     }
 
     /// Trenutno poglavlje je uvek otvoreno; poglavlje sa zavrsenim koracima se
@@ -313,7 +373,7 @@ struct PathView: View {
         let isOpen = isCurrent || (done > 0 && openedChapters.contains(chapter.id))
 
         if isCurrent {
-            chapterHeader(chapter, trailing: LocF("%lld od %lld", done, total),
+            chapterHeader(title(of: chapter), trailing: LocF("%lld od %lld", done, total),
                           trailingColor: DS.warning, trailingWeight: .semibold)
                 .padding(.bottom, -DS.Space.xs)
                 .accessibilityElement(children: .combine)
@@ -321,11 +381,9 @@ struct PathView: View {
                 .accessibilityAddTraits(.isHeader)
         } else if done > 0 {
             Button {
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                    if isOpen { openedChapters.remove(chapter.id) } else { openedChapters.insert(chapter.id) }
-                }
+                toggle(chapter.id)
             } label: {
-                chapterHeader(chapter,
+                chapterHeader(title(of: chapter),
                               trailing: done == total ? Loc("Završeno") : LocF("%lld od %lld", done, total),
                               chevronOpen: isOpen)
                     .contentShape(Rectangle())
@@ -334,7 +392,7 @@ struct PathView: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(isOpen ? Loc("Sakrij korake") : Loc("Prikaži korake"))
         } else {
-            chapterHeader(chapter, trailing: LocPlural("%lld koraka", total), titleColor: DS.inkMuted)
+            chapterHeader(title(of: chapter), trailing: LocPlural("%lld koraka", total), titleColor: DS.inkMuted)
                 .accessibilityElement(children: .combine)
                 // Poglavlje bez koraka nije zakljucano, samo je prazno.
                 .accessibilityValue(total > 0 ? Loc("Zaključano") : "")
@@ -350,7 +408,7 @@ struct PathView: View {
         }
     }
 
-    private func chapterHeader(_ chapter: Chapter, trailing: String,
+    private func chapterHeader(_ title: String, trailing: String,
                                titleColor: Color = DS.ink,
                                trailingColor: Color = DS.inkMuted,
                                trailingWeight: Font.Weight = .regular,
@@ -360,7 +418,7 @@ struct PathView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Space.xs))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
         return layout {
-            Text(title(of: chapter))
+            Text(title)
                 .font(.dsSection)
                 .foregroundStyle(titleColor)
                 .multilineTextAlignment(.leading)
@@ -508,7 +566,7 @@ struct PathView: View {
 // MARK: - Scena sa figurama
 
 private struct PathFigure {
-    let type: PieceType
+    let piece: ChessPiece
     let state: FigureState
 }
 
@@ -521,6 +579,8 @@ private struct PathScene: View {
     let goalText: String
     let goalMet: Bool
     let figures: [PathFigure]
+    /// Osvojene figure prvog dela, na polici iza; prazno dok se prvi deo igra.
+    let finished: [PathFigure]
     let topInset: CGFloat
     let sidePadding: CGFloat
     let maxContentWidth: CGFloat
@@ -542,7 +602,7 @@ private struct PathScene: View {
     /// na iPad-u (telefon u pejzazu nema visine za to).
     private var figureSize: CGFloat {
         guard shelfWidth > 0, !figures.isEmpty else { return Self.baseFigure }
-        let column = shelfWidth / CGFloat(figures.count)
+        let column = shelfWidth / CGFloat(max(figures.count, finished.count))
         let largest = vSize == .compact ? Self.baseFigure : max(Self.baseFigure, min(88, column * 0.75))
         return min(largest, column + 2)
     }
@@ -575,8 +635,9 @@ private struct PathScene: View {
             .padding(.top, topInset > 0 || vSize == .compact ? 6 : DS.Space.l)
             .padding(.horizontal, sidePadding)
 
-            Spacer(minLength: DS.Space.m)
+            Spacer(minLength: finished.isEmpty ? DS.Space.m : DS.Space.xl)
 
+            if !finished.isEmpty { backShelf }
             shelf
         }
         .frame(maxWidth: maxContentWidth)
@@ -590,6 +651,18 @@ private struct PathScene: View {
     }
 
     // MARK: Figure
+
+    /// Polica iza: manje figure na tankoj dasci koja se gubi ka krajevima.
+    private var backShelf: some View {
+        VStack(spacing: 0) {
+            row(finished, size: figureSize * 0.74) { figure($0) }
+            LinearGradient(colors: [.clear, Self.silhouette, Self.silhouette, .clear],
+                           startPoint: .leading, endPoint: .trailing)
+                .frame(height: 2)
+        }
+        .padding(.horizontal, DS.Space.m)
+        .padding(.bottom, DS.Space.l)
+    }
 
     private var shelf: some View {
         VStack(spacing: 0) {
@@ -607,10 +680,15 @@ private struct PathScene: View {
     }
 
     private func row(@ViewBuilder _ content: @escaping (PathFigure) -> some View) -> some View {
+        row(figures, size: figureSize, content)
+    }
+
+    private func row(_ figures: [PathFigure], size: CGFloat,
+                     @ViewBuilder _ content: @escaping (PathFigure) -> some View) -> some View {
         HStack(spacing: 0) {
             ForEach(figures.indices, id: \.self) { i in
                 content(figures[i])
-                    .frame(width: figureSize, height: figureSize)
+                    .frame(width: size, height: size)
                     // Bez `minWidth: 0` red bi razvukao scenu preko uskog ekrana, pa
                     // sirina iz koje se racuna velicina nikad ne bi bila prava.
                     .frame(minWidth: 0, maxWidth: .infinity)
@@ -620,7 +698,7 @@ private struct PathScene: View {
 
     /// Uvek staklene figure iz aplikacije, bez obzira na izabran stil.
     private func image(_ figure: PathFigure) -> Image {
-        Image(PieceImageView.assetName(ChessPiece(type: figure.type, color: .white), style: .glass)).resizable()
+        Image(PieceImageView.assetName(figure.piece, style: .glass)).resizable()
     }
 
     @ViewBuilder

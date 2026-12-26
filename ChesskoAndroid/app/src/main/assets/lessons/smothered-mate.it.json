@@ -1,0 +1,113 @@
+{
+  "id": "smothered-mate",
+  "title": "Il matto affogato",
+  "subtitle": "Il cavallo dà matto a un re chiuso dai propri pezzi",
+  "icon": "l.joystick.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "l.joystick.fill",
+      "title": "Solo il cavallo sa farlo",
+      "text": "Da uno scacco a distanza il re può spesso ripararsi dietro un altro pezzo. Il cavallo salta sopra i pezzi, quindi il suo scacco non si può parare interponendo qualcosa. Se il re non ha case libere e nessuno può catturare il cavallo, è matto."
+    },
+    {
+      "type": "heading",
+      "text": "Un re senza aria",
+      "icon": "l.joystick.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il matto affogato nasce quando il re è chiuso dai **propri** pezzi. Di solito sta nell’angolo, con una torre accanto e i pedoni davanti. Il cavallo arriva allora in f7, oppure in f2 contro un re bianco."
+    },
+    {
+      "type": "board",
+      "fen": "6rk/6pp/8/6N1/8/8/6PP/6K1 w - - 0 1",
+      "caption": "Il Bianco gioca Cf7#. Il re è chiuso dalla torre in g8 e dai pedoni in g7 e h7.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un solo salto",
+      "hint": "Il re non ha nessuna casa. Serve solo uno scacco che non si possa coprire.",
+      "icon": "l.joystick.fill",
+      "uciMoves": [
+        "h6f7"
+      ],
+      "startFEN": "r5rk/6pp/2n2p1N/8/8/4B2P/PP3PP1/6K1 w - - 0 33",
+      "solvedMessage": "Cf7#. La torre e i pedoni hanno chiuso il loro stesso re. ✓",
+      "wrongMessage": "Non è questa. Con quale salto il cavallo attacca il re?",
+      "playingPrompt": "Dai matto in una mossa.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Il matto di Philidor",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il più famoso matto affogato porta il nome di Philidor, maestro francese del Settecento, ma compare già nel 1497 nel libro di Lucena. Prima la donna e il cavallo spingono il re nell’angolo. Poi **la donna si sacrifica accanto al re**, la torre deve prenderla e occupa l’ultima casa, e il cavallo dà matto."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un sacrificio in g8",
+      "hint": "La donna prima dà scacco, poi si sacrifica accanto al re.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7f7",
+        "g8h8",
+        "f7g8",
+        "b8g8",
+        "e5f7"
+      ],
+      "startFEN": "1r4k1/2Q2ppp/2n5/2b1N1q1/2B1b3/8/5PPP/5RK1 w - - 0 25",
+      "solvedMessage": "Dxf7+, Dg8+, Cf7#. La donna ha costretto la torre a chiudere il proprio re. ✓",
+      "wrongMessage": "Non è questa. Ogni tua mossa deve essere uno scacco.",
+      "playingPrompt": "Trova il matto in tre mosse.",
+      "mateIn": 3
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Come si cerca il matto",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando senti che c’è un matto, guarda in quest’ordine: **scacchi, catture, minacce**. Lo scacco lascia all’avversario meno risposte, perciò è il più facile da calcolare fino in fondo. A ogni scacco chiediti: dove può andare il re, e che cosa lo aspetta lì?"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il pedone spinge, la torre conclude",
+      "hint": "Quale scacco lascia al re una sola casa?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "g4g5",
+        "h6h5",
+        "a7h7"
+      ],
+      "startFEN": "8/R7/6pk/3p4/4r1PP/3n1K2/8/8 w - - 4 47",
+      "solvedMessage": "g5+, Rh5, Th7#. Il re aveva una sola casa, e lì lo aspettava il matto. ✓",
+      "wrongMessage": "Non è questa. Comincia con uno scacco di pedone.",
+      "playingPrompt": "Trova il matto in due mosse.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "eye.fill",
+      "title": "Prima le case, poi lo scacco",
+      "text": "Non inseguire il re a forza di scacchi per tutta la scacchiera, perché potrebbe scappare. Prima togligli le case, e solo dopo dai scacco."
+    }
+  ],
+  "language": "it"
+}

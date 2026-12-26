@@ -1,0 +1,111 @@
+{
+  "id": "back-rank",
+  "title": "Le mat du couloir",
+  "subtitle": "Un roi enfermé derrière ses propres pions",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "square.grid.3x3.fill",
+      "title": "Des pions comme un mur",
+      "text": "Après le roque, le roi se tient derrière ses pions et s’y sent en sécurité. Mais ces mêmes pions lui ferment la sortie. Si une tour ou la dame adverse atteint la dernière rangée, le roi n’a plus où aller."
+    },
+    {
+      "type": "heading",
+      "text": "Comment il se produit",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ce mat demande deux choses : un roi sur la dernière rangée avec ses propres pions devant lui, et **une dernière rangée que personne ne garde**. Un seul échec de la tour ou de la dame suffit alors."
+    },
+    {
+      "type": "board",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "caption": "Les Blancs jouent Td8#. Les cases f7, g7 et h7 sont occupées par les pions noirs.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La rangée vide",
+      "hint": "Qui garde la case e8 ?",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "e5e8"
+      ],
+      "startFEN": "6k1/1q3ppp/3p4/r3R3/1P6/2Pp4/3B1PPP/6K1 w - - 0 29",
+      "solvedMessage": "Te8#. Les Noirs ne peuvent ni prendre la tour ni s’interposer. ✓",
+      "wrongMessage": "Ce n’est pas ça. Cherche un échec sur la huitième rangée.",
+      "playingPrompt": "Fais mat en un coup.",
+      "mateIn": 1
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Quand une tour garde la rangée",
+      "icon": "rectangle.portrait.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Souvent, une tour garde la dernière rangée. Prends alors sur la dernière rangée, l’adversaire reprend, et ta deuxième pièce prend encore une fois. Avant de te lancer, compte combien de tes pièces peuvent atteindre cette case et combien de pièces adverses la défendent."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Deux tours",
+      "hint": "La tour noire en d5 défend d8, mais ta tour se trouve derrière elle.",
+      "icon": "rectangle.portrait.fill",
+      "uciMoves": [
+        "b8d8",
+        "d5d8",
+        "d4d8"
+      ],
+      "startFEN": "1R1r2k1/p4ppp/8/3r4/P2R4/5p2/6PP/6K1 w - - 3 28",
+      "solvedMessage": "Txd8+, Txd8, Txd8#. La deuxième tour attendait derrière celle des Noirs. ✓",
+      "wrongMessage": "Ce n’est pas ça. Commence par une prise sur la huitième rangée.",
+      "playingPrompt": "Trouve le mat en deux coups.",
+      "mateIn": 2
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La dame comme appât",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand le mat est au bout, le matériel ne compte pas. Tu peux donner la dame pour une tour si l’adversaire est obligé de la prendre et si plus personne ne garde ensuite la dernière rangée."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un sacrifice de dame",
+      "hint": "Après la prise en c8, les Noirs n’ont qu’une seule réponse.",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "e6c8",
+        "c5c8",
+        "c1c8"
+      ],
+      "startFEN": "k1r5/pp6/4Q3/1qr3P1/5P2/8/PP6/K1R5 w - - 0 36",
+      "solvedMessage": "Dxc8+, Txc8, Txc8#. Les Noirs ont dû prendre la dame et ont ainsi ouvert la colonne à ta tour. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quelle prise donne échec ?",
+      "playingPrompt": "Trouve le mat en deux coups.",
+      "mateIn": 2
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Ouvre une fenêtre",
+      "text": "Veille aussi sur ton propre roi. Quand tu as le temps pour un coup tranquille, avance d’une case un pion devant le roi, pour qu’il ait une sortie. Et avant que ta dernière tour ne quitte la première rangée, regarde qui la garde ensuite."
+    }
+  ],
+  "language": "fr"
+}
