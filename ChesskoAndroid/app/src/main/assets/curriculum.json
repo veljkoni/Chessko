@@ -123,6 +123,20 @@
         { "id": "rook-endings-test", "type": "test", "themes": ["rookEndgame"], "count": 4, "ratingRange": [1100, 1500] },
         { "id": "rook-endings-game", "type": "game", "opponent": "nina" }
       ]
+    },
+    {
+      "id": "plan-defense",
+      "part": 2,
+      "title": { "sr": "Plan i odbrana", "en": "Plan and defence", "fr": "Plan et défense", "de": "Plan und Verteidigung", "it": "Piano e difesa", "ru": "План и защита", "zh-Hans": "计划与防守", "hi": "योजना और बचाव" },
+      "steps": [
+        { "id": "plan-defense-lesson-1", "type": "lesson", "lessonId": "quiet-moves" },
+        { "id": "plan-defense-practice-1", "type": "practice", "themes": ["quietMove", "intermezzo", "interference"], "count": 6, "ratingRange": [1300, 1800] },
+        { "id": "plan-defense-lesson-2", "type": "lesson", "lessonId": "defense" },
+        { "id": "plan-defense-practice-2", "type": "practice", "themes": ["defensiveMove"], "count": 6, "ratingRange": [1300, 1800] },
+        { "id": "plan-defense-great-game", "type": "greatGame", "gameId": "century" },
+        { "id": "plan-defense-test", "type": "test", "themes": ["quietMove", "defensiveMove", "intermezzo"], "count": 4, "ratingRange": [1300, 1700] },
+        { "id": "plan-defense-game", "type": "game", "opponent": "viktor" }
+      ]
     }
   ]
 }

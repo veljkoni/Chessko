@@ -1,0 +1,110 @@
+{
+  "id": "defense",
+  "title": "Defence",
+  "subtitle": "A calm head under pressure",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "A threat is not the end",
+      "text": "When your opponent makes a threat, it is easy to play the first move that comes to mind. Stop for a moment. There is almost always more than one answer, and one of them is better than the others."
+    },
+    {
+      "type": "heading",
+      "text": "Four answers to a threat",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "You can answer a threat in four ways: take the piece that makes it, block its path, move the attacked piece away, or threaten something bigger. Go through all four before you decide."
+    },
+    {
+      "type": "board",
+      "fen": "3r2k1/5ppp/8/8/8/1P6/P4PPP/2R3K1 w - - 0 1",
+      "caption": "After h3 the king has an escape square, so there is no longer a threat of mate on the back rank.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Block the check",
+      "hint": "The black queen gives check. Can you block it and gain something at the same time?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "d6d2",
+        "a2d2",
+        "e3d2"
+      ],
+      "startFEN": "2k1r3/p2n1p2/1pBR3p/4P2n/1PP2P2/4Q2P/q4K2/8 w - - 0 32",
+      "solvedMessage": "Rd2, Qxd2+, Qxd2. The rook blocked the path, and Black had to give the queen for it. ✓",
+      "wrongMessage": "Not that one. The king doesn’t have to run. Shield it with a piece that another piece already protects.",
+      "playingPrompt": "Shield the king with a protected piece."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Calculate, then take",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Some threats only look dangerous. When you see that a piece can be taken but your opponent then has a check, don’t give up at once. See what is left after that check."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Can you take it",
+      "hint": "The bishop on e4 is unprotected, but then Black gives check on b1. Is that dangerous?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "d4e4",
+        "b8b1",
+        "e3f1"
+      ],
+      "startFEN": "1r3rk1/p4pp1/2p3qp/8/R2Rb3/2Q1N3/5PPP/6K1 w - - 2 24",
+      "solvedMessage": "Rxe4, Rb1+, Nf1. The knight shielded the king, and the bishop is won. ✓",
+      "wrongMessage": "Not that one. Take the bishop and check which piece can protect you from the check.",
+      "playingPrompt": "Win the bishop, then defend against the check."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The king as a defender",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "When the king has to move, it matters where it goes. A good square is one from which the king protects or attacks something. A bad square is one where the next check is waiting."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Which square",
+      "hint": "The black queen gives check, and the king can go to f1 or h1. Which square saves White?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g1f1",
+        "e2f2",
+        "f7f2"
+      ],
+      "startFEN": "r6k/pb3R2/1pp3Q1/8/2P5/4q1P1/PP2r2P/3R2K1 w - - 5 30",
+      "solvedMessage": "Kf1, Rf2+, Rxf2. The king attacked the rook, and Black has nothing left. ✓",
+      "wrongMessage": "Not that one. Look for the square from which the king attacks the black rook.",
+      "playingPrompt": "Find the only good square for the king."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Before you get scared",
+      "text": "Ask: what exactly is the threat, and what happens if it is really played? If the threat isn’t real, carry on with your plan. If it is, go through the four answers."
+    }
+  ],
+  "language": "en"
+}

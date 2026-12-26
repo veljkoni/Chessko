@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Deux échecs, et la tour est gagnée. ✓",
+      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Après le deuxième échec, ton roi et ta tour attaquent tous deux la tour noire, et elle tombe. ✓",
       "wrongMessage": "Ce n’est pas ça. Donne échec de loin avec la tour, puis encore une fois.",
       "playingPrompt": "Gagne la tour grâce à deux échecs."
     },

@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Rg8+，Kf4，Rf8+，Ke4，Rxf3。两次将军，赢得了车。✓",
+      "solvedMessage": "Rg8+，Kf4，Rf8+，Ke4，Rxf3。第二次将军之后，你的王和车同时攻击黑车，它就保不住了。✓",
       "wrongMessage": "不是这一步。先用车从远处将军，然后再将一次。",
       "playingPrompt": "用两次将军赢得车。"
     },

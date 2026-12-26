@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Zwei Schachs, und der Turm ist gewonnen. ✓",
+      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Nach dem zweiten Schach greifen dein König und dein Turm den schwarzen Turm an, und er fällt. ✓",
       "wrongMessage": "Das ist es nicht. Gib aus der Ferne Schach mit dem Turm, dann noch einmal.",
       "playingPrompt": "Gewinne den Turm mit zwei Schachs."
     },

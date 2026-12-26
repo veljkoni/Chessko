@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "安静的着法",
+  "subtitle": "不将军也不吃子的威胁",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "最难看见的一步",
+      "text": "我们先看将军，再看吃子。但有时最强的一步是**安静的**：它不将军，也不吃子，可是对方却没有好的应对。"
+    },
+    {
+      "type": "heading",
+      "text": "怎样找到它",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "问问自己：如果我能连走两步，会怎么走？如果第二步能将杀或赢子，那么第一步就是威胁。然后再检查对方能不能化解。"
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Nc5 并不将军。马挡住了象去 f8 的路，兵就能通过。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "再调来一个棋子",
+      "hint": "后离王很近，但单独一个后无法将杀。谁能帮它？",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Ng5，Qxg5，Qxg5。白方威胁在 h7 将杀，黑方只好用后换马。✓",
+      "wrongMessage": "不是这一步。后需要帮手。哪个棋子能威胁在 h7 将杀？",
+      "playingPrompt": "不将军，也能威胁将杀。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "封住线路",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "车、象和后都能从远处发挥作用。如果有棋子挡在它们的路上，作用就中断了。这样就能为自己的兵打开道路，哪怕丢掉那个棋子。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "线上的障碍",
+      "hint": "c1 的黑车控制着 c8。怎样阻止它？",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Bc6，Rxc6+，Kxc6。象封住了这条线，现在兵可以通过了。✓",
+      "wrongMessage": "不是这一步。把一个棋子放在黑车和你的兵之间。",
+      "playingPrompt": "封住 c 线。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "过渡着",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "对方吃掉你的棋子时，你不必马上吃回来。先看看有没有将军或更大的威胁。在预期的着法之前插入的一步，叫做**过渡着**。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "先将军，再吃子",
+      "hint": "d5 的车可以马上吃掉。但是接下来黑马会怎么走？",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Re8+，Kg7，cxd5。如果兵马上吃车，黑马走到 f3 就会同时攻击王和车。✓",
+      "wrongMessage": "不是这一步。看看 d2 的黑马能走到哪里，然后先用将军把自己的车移开。",
+      "playingPrompt": "找出应该在吃子之前走的那一步。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "走棋前的三个问题",
+      "text": "我能将军吗？我能吃子吗？我有没有对方化解不了的威胁？第三个问题最常被忽略，而安静的着法正是由它找到的。"
+    }
+  ],
+  "language": "zh-Hans"
+}

@@ -1,0 +1,110 @@
+{
+  "id": "defense",
+  "title": "La difesa",
+  "subtitle": "Mente fredda sotto pressione",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Una minaccia non è la fine",
+      "text": "Quando l’avversario minaccia, viene facile giocare la prima mossa che viene in mente. Fermati un attimo. Quasi sempre ci sono più risposte, e una è migliore delle altre."
+    },
+    {
+      "type": "heading",
+      "text": "Quattro risposte a una minaccia",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A una minaccia puoi rispondere in quattro modi: prendere il pezzo che minaccia, chiudergli la strada, spostare il pezzo attaccato o minacciare qualcosa di più forte. Passale tutte in rassegna prima di decidere."
+    },
+    {
+      "type": "board",
+      "fen": "3r2k1/5ppp/8/8/8/1P6/P4PPP/2R3K1 w - - 0 1",
+      "caption": "Dopo h3 il re ha una casa di fuga e il matto del corridoio non minaccia più.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Chiudi la strada allo scacco",
+      "hint": "La donna nera dà scacco. Puoi ripararti e intanto guadagnare qualcosa?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "d6d2",
+        "a2d2",
+        "e3d2"
+      ],
+      "startFEN": "2k1r3/p2n1p2/1pBR3p/4P2n/1PP2P2/4Q2P/q4K2/8 w - - 0 32",
+      "solvedMessage": "Td2, Dxd2+, Dxd2. La torre ha chiuso la strada e il Nero ha dovuto dare la donna per lei. ✓",
+      "wrongMessage": "Non è questa. Il re non deve scappare. Riparalo con un pezzo già protetto da un altro.",
+      "playingPrompt": "Ripara il re con un pezzo protetto."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Calcola, poi prendi",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Alcune minacce sono solo apparenti. Se un pezzo si può prendere ma poi l’avversario ha uno scacco, non rinunciare subito. Guarda che cosa resta dopo quello scacco."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Puoi prenderlo",
+      "hint": "L’alfiere in e4 non è protetto, ma poi il Nero dà scacco in b1. È pericoloso?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "d4e4",
+        "b8b1",
+        "e3f1"
+      ],
+      "startFEN": "1r3rk1/p4pp1/2p3qp/8/R2Rb3/2Q1N3/5PPP/6K1 w - - 2 24",
+      "solvedMessage": "Txe4, Tb1+, Cf1. Il cavallo ha riparato il re e l’alfiere è guadagnato. ✓",
+      "wrongMessage": "Non è questa. Prendi l’alfiere e controlla con quale pezzo puoi parare lo scacco.",
+      "playingPrompt": "Guadagna l’alfiere, poi para lo scacco."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Il re come difensore",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando il re deve muoversi, conta dove va. Una buona casa è quella da cui il re protegge o attacca qualcosa. Una cattiva casa è quella dove lo aspetta lo scacco successivo."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "In quale casa",
+      "hint": "La donna nera dà scacco e il re può andare in f1 o in h1. Quale casa salva il Bianco?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g1f1",
+        "e2f2",
+        "f7f2"
+      ],
+      "startFEN": "r6k/pb3R2/1pp3Q1/8/2P5/4q1P1/PP2r2P/3R2K1 w - - 5 30",
+      "solvedMessage": "Rf1, Tf2+, Txf2. Il re ha attaccato la torre e il Nero non ha più nulla. ✓",
+      "wrongMessage": "Non è questa. Cerca la casa da cui il re attacca la torre nera.",
+      "playingPrompt": "Trova l’unica casa buona per il re."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Prima di spaventarti",
+      "text": "Chiediti: che cosa minaccia esattamente, e che cosa succede se lo gioca davvero? Se la minaccia non è reale, continua con il tuo piano. Se lo è, passa in rassegna le quattro risposte."
+    }
+  ],
+  "language": "it"
+}

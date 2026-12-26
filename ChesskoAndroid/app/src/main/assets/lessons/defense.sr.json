@@ -1,0 +1,110 @@
+{
+  "id": "defense",
+  "title": "Odbrana",
+  "subtitle": "Mirna glava pod pritiskom",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Pretnja nije kraj",
+      "text": "Kad protivnik zapreti, lako je povući prvi potez koji padne na pamet. Zastani. Skoro uvek postoji više odgovora, a jedan od njih je bolji od ostalih."
+    },
+    {
+      "type": "heading",
+      "text": "Četiri odgovora na pretnju",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na pretnju možeš da odgovoriš na četiri načina: uzmi figuru koja preti, zatvori joj put, skloni napadnutu figuru ili zapreti nečim jačim. Prođi kroz sva četiri pre nego što odlučiš."
+    },
+    {
+      "type": "board",
+      "fen": "3r2k1/5ppp/8/8/8/1P6/P4PPP/2R3K1 w - - 0 1",
+      "caption": "Posle h3 kralj ima polje za bekstvo, pa mat na poslednjem redu više ne preti.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zatvori put šahu",
+      "hint": "Crna dama daje šah. Možeš li da se zakloniš i da pri tom nešto dobiješ?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "d6d2",
+        "a2d2",
+        "e3d2"
+      ],
+      "startFEN": "2k1r3/p2n1p2/1pBR3p/4P2n/1PP2P2/4Q2P/q4K2/8 w - - 0 32",
+      "solvedMessage": "Td2, Dxd2+, Dxd2. Top je zatvorio put, a crni je morao da da damu za njega. ✓",
+      "wrongMessage": "Nije to. Kralj ne mora da beži. Zakloni ga figurom koju već čuva druga.",
+      "playingPrompt": "Zakloni kralja branjenom figurom."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Izračunaj, pa uzmi",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Neke pretnje su samo prividne. Kad vidiš da figura može da se uzme, a protivnik posle toga ima šah, ne odustaj odmah. Pogledaj šta ostaje posle tog šaha."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Smeš li da uzmeš",
+      "hint": "Lovac na e4 je nebranjen, ali crni posle toga daje šah na b1. Da li je to opasno?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "d4e4",
+        "b8b1",
+        "e3f1"
+      ],
+      "startFEN": "1r3rk1/p4pp1/2p3qp/8/R2Rb3/2Q1N3/5PPP/6K1 w - - 2 24",
+      "solvedMessage": "Txe4, Tb1+, Sf1. Skakač je zaklonio kralja, a lovac je osvojen. ✓",
+      "wrongMessage": "Nije to. Uzmi lovca i proveri kojom figurom možeš da se odbraniš od šaha.",
+      "playingPrompt": "Osvoji lovca, pa se odbrani od šaha."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Kralj kao branilac",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kad kralj mora da se skloni, nije svejedno kuda. Dobro polje je ono sa kog kralj nešto čuva ili napada. Loše polje je ono na kom ga čeka sledeći šah."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Na koje polje",
+      "hint": "Crna dama daje šah, a kralj može na f1 ili na h1. Koje polje spasava belog?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g1f1",
+        "e2f2",
+        "f7f2"
+      ],
+      "startFEN": "r6k/pb3R2/1pp3Q1/8/2P5/4q1P1/PP2r2P/3R2K1 w - - 5 30",
+      "solvedMessage": "Kf1, Tf2+, Txf2. Kralj je napao topa, pa crni nema više ničeg. ✓",
+      "wrongMessage": "Nije to. Traži polje sa kog kralj napada crnog topa.",
+      "playingPrompt": "Nađi jedino dobro polje za kralja."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Pre nego što se uplašiš",
+      "text": "Pitaj: šta tačno preti i šta će biti ako to stvarno odigra? Ako pretnja nije stvarna, nastavi svoj plan. Ako jeste, prođi kroz četiri odgovora."
+    }
+  ],
+  "language": "sr"
+}

@@ -113,6 +113,13 @@ import Foundation
             if case .greatGame(let id) = step.kind {
                 #expect(greatGames.contains(id), "korak \(step.id) trazi partiju '\(id)' koje nema")
             }
+            // Zavrsnica koju treba dobiti: citljiva pozicija, igra beli i ima cime da pobedi.
+            if case .game(_, let fen?, _) = step.kind {
+                let state = GameState.fromFEN(fen)
+                #expect(state?.currentTurn == .white, "korak \(step.id): \(fen)")
+                let pieces = (state?.board ?? []).flatMap { $0 }.compactMap { $0 }
+                #expect(pieces.contains { $0.color == .white && [.pawn, .rook, .queen].contains($0.type) })
+            }
             if case .lesson(let id) = step.kind {
                 #expect(lessonFiles.contains("\(id).sr.json"),
                         "korak \(step.id) trazi lekciju '\(id)' koje nema")

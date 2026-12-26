@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "Stille Züge",
+  "subtitle": "Eine Drohung ohne Schach und ohne Schlagen",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Der am schwersten zu sehende Zug",
+      "text": "Zuerst sehen wir uns die Schachs an, dann die Schlagzüge. Doch manchmal ist der stärkste Zug **still**: Er gibt kein Schach und schlägt nichts, und trotzdem hat der Gegner keine gute Antwort."
+    },
+    {
+      "type": "heading",
+      "text": "Wie man ihn findet",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Frage dich: Was würde ich spielen, wenn ich zweimal hintereinander ziehen dürfte? Setzt der zweite Zug matt oder gewinnt er eine Figur, dann ist der erste eine Drohung. Prüfe danach, ob der Gegner sie abwehren kann."
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Sc5 gibt kein Schach. Der Springer versperrt dem Läufer den Weg nach f8, und der Bauer kommt durch.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Hole eine weitere Figur",
+      "hint": "Die Dame ist nah am König, kann aber allein nicht matt setzen. Wer kann ihr helfen?",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Sg5, Dxg5, Dxg5. Es drohte Matt auf h7, deshalb musste Schwarz die Dame für den Springer geben. ✓",
+      "wrongMessage": "Das ist es nicht. Die Dame braucht Hilfe. Welche Figur kann Matt auf h7 drohen?",
+      "playingPrompt": "Drohe Matt, ohne Schach zu geben."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Schließe die Linie",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Turm, Läufer und Dame wirken aus der Ferne. Stellt sich ihnen eine Figur in den Weg, endet ihre Wirkung. So kannst du deinem Bauern den Weg öffnen, selbst wenn du diese Figur verlierst."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Eine Sperre auf der Linie",
+      "hint": "Der schwarze Turm auf c1 deckt das Feld c8. Wie hältst du ihn auf?",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Lc6, Txc6+, Kxc6. Der Läufer hat die Linie geschlossen, und jetzt kommt der Bauer durch. ✓",
+      "wrongMessage": "Das ist es nicht. Stelle eine Figur zwischen den schwarzen Turm und deinen Bauern.",
+      "playingPrompt": "Schließe die c-Linie."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der Zwischenzug",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn der Gegner eine Figur schlägt, musst du nicht sofort zurückschlagen. Sieh zuerst nach, ob du ein Schach oder eine größere Drohung hast. Ein Zug, den du vor dem erwarteten einschiebst, heißt **Zwischenzug**."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Erst Schach, dann schlagen",
+      "hint": "Der Turm auf d5 kann sofort geschlagen werden. Aber was macht dann der schwarze Springer?",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Te8+, Kg7, cxd5. Hätte der Bauer den Turm sofort geschlagen, hätte der Springer auf f3 König und Turm zugleich angegriffen. ✓",
+      "wrongMessage": "Das ist es nicht. Sieh nach, was der schwarze Springer auf d2 kann, und bringe zuerst deinen Turm mit Schach in Sicherheit.",
+      "playingPrompt": "Finde den Zug, der vor dem Schlagen kommt."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Drei Fragen vor dem Zug",
+      "text": "Habe ich ein Schach? Kann ich schlagen? Habe ich eine Drohung, die der Gegner nicht abwehren kann? Die dritte Frage wird am häufigsten vergessen, und gerade sie führt zu stillen Zügen."
+    }
+  ],
+  "language": "de"
+}

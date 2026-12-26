@@ -68,6 +68,7 @@ enum PathProgress {
         case "king-attack":return .bishop
         case "pawn-endings":return .queen
         case "rook-endings":return .rook
+        case "plan-defense":return .king
         default:           return nil
         }
     }

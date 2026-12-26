@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "Quiet moves",
+  "subtitle": "A threat without a check or a capture",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "The hardest move to see",
+      "text": "We look at checks first, then at captures. But sometimes the strongest move is **quiet**: it gives no check and takes nothing, and yet your opponent has no good answer."
+    },
+    {
+      "type": "heading",
+      "text": "How to find it",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ask: what would I play if I had two moves in a row? If the second one gives mate or wins a piece, the first one is a threat. Then check whether your opponent can stop it."
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Nc5 gives no check. The knight blocks the bishop’s way to f8, so the pawn gets through.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Bring one more piece",
+      "hint": "The queen is close to the king, but it can’t give mate alone. Who can help it?",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Ng5, Qxg5, Qxg5. There was a threat of mate on h7, so Black had to give the queen for the knight. ✓",
+      "wrongMessage": "Not that one. The queen needs help. Which piece can threaten mate on h7?",
+      "playingPrompt": "Threaten mate without a check."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Close the line",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rooks, bishops and queens work from far away. If a piece stands in their way, they no longer reach. That is how you can clear the path for your pawn, even if you lose that piece."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "A block on the file",
+      "hint": "The black rook on c1 guards c8. How do you stop it?",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Bc6, Rxc6+, Kxc6. The bishop closed the file, and now the pawn gets through. ✓",
+      "wrongMessage": "Not that one. Put a piece between the black rook and your pawn.",
+      "playingPrompt": "Close the c-file."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The in-between move",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "When your opponent takes a piece, you don’t have to take back at once. First see whether you have a check or a bigger threat. A move you slip in before the expected one is called an **in-between move**."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "First a check, then the capture",
+      "hint": "The rook on d5 can be taken at once. But what will the black knight do then?",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Re8+, Kg7, cxd5. If the pawn had taken the rook at once, the knight on f3 would have attacked both king and rook. ✓",
+      "wrongMessage": "Not that one. See what the black knight on d2 can do, then first move your rook away with a check.",
+      "playingPrompt": "Find the move that comes before the capture."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Three questions before a move",
+      "text": "Do I have a check? Do I have a capture? Do I have a threat my opponent can’t stop? The third question is the one most often skipped, and it is the one that leads to quiet moves."
+    }
+  ],
+  "language": "en"
+}

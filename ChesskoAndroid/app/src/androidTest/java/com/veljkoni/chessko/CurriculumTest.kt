@@ -23,10 +23,10 @@ class CurriculumTest {
     fun shippedCurriculumParsesWithExpectedShape() {
         val c = loadCurriculum(context)
         assertEquals(1, c.version)
-        assertEquals(11, c.chapters.size)
-        assertEquals(52, c.allStepIds.size)
+        assertEquals(12, c.chapters.size)
+        assertEquals(59, c.allStepIds.size)
         assertEquals(
-            listOf("basics", "notation", "opening", "tactics", "middlegame", "endgame", "mates", "defenders", "king-attack", "pawn-endings", "rook-endings"),
+            listOf("basics", "notation", "opening", "tactics", "middlegame", "endgame", "mates", "defenders", "king-attack", "pawn-endings", "rook-endings", "plan-defense"),
             c.chapters.map { it.id }
         )
     }

@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "Le mosse tranquille",
+  "subtitle": "Una minaccia senza scacco e senza presa",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "La mossa più difficile da vedere",
+      "text": "Prima guardiamo gli scacchi, poi le prese. Ma a volte la mossa più forte è **tranquilla**: non dà scacco, non prende nulla, eppure l’avversario non ha una buona risposta."
+    },
+    {
+      "type": "heading",
+      "text": "Come trovarla",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Chiediti: che cosa giocherei se avessi due mosse di fila? Se la seconda dà matto o guadagna un pezzo, la prima è una minaccia. Poi controlla se l’avversario può pararla."
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Cc5 non dà scacco. Il cavallo chiude all’alfiere la strada verso f8 e il pedone passa.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Porta un altro pezzo",
+      "hint": "La donna è vicina al re, ma da sola non può dare matto. Chi può aiutarla?",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Cg5, Dxg5, Dxg5. C’era la minaccia di matto in h7, perciò il Nero ha dovuto dare la donna per il cavallo. ✓",
+      "wrongMessage": "Non è questa. Alla donna serve aiuto. Quale pezzo può minacciare matto in h7?",
+      "playingPrompt": "Minaccia matto senza dare scacco."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Chiudi la linea",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Torre, alfiere e donna agiscono da lontano. Se un pezzo si mette sulla loro strada, la loro azione si ferma. Così puoi aprire la via al tuo pedone, anche se perdi quel pezzo."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un ostacolo sulla colonna",
+      "hint": "La torre nera in c1 controlla la casa c8. Come la fermi?",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Ac6, Txc6+, Rxc6. L’alfiere ha chiuso la colonna e ora il pedone passa. ✓",
+      "wrongMessage": "Non è questa. Metti un pezzo fra la torre nera e il tuo pedone.",
+      "playingPrompt": "Chiudi la colonna c."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La mossa intermedia",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando l’avversario prende un pezzo, non devi per forza riprendere subito. Prima guarda se hai uno scacco o una minaccia più forte. Una mossa inserita prima di quella attesa si chiama **mossa intermedia**."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Prima lo scacco, poi la presa",
+      "hint": "La torre in d5 si può prendere subito. Ma che cosa farà allora il cavallo nero?",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Te8+, Rg7, cxd5. Se il pedone avesse preso subito la torre, il cavallo in f3 avrebbe attaccato insieme re e torre. ✓",
+      "wrongMessage": "Non è questa. Guarda che cosa può fare il cavallo nero in d2, poi sposta prima la tua torre con scacco.",
+      "playingPrompt": "Trova la mossa che viene prima della presa."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Tre domande prima di muovere",
+      "text": "Ho uno scacco? Ho una presa? Ho una minaccia che l’avversario non può parare? La terza domanda è quella che si dimentica più spesso, ed è proprio quella che porta alle mosse tranquille."
+    }
+  ],
+  "language": "it"
+}

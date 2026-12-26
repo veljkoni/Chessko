@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Dva šaha i top je osvojen. ✓",
+      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Posle drugog šaha crnog topa napadaju i tvoj kralj i tvoj top, pa pada. ✓",
       "wrongMessage": "Nije to. Daj šah topom sa daljine, pa još jedan.",
       "playingPrompt": "Osvoji topa pomoću dva šaha."
     },

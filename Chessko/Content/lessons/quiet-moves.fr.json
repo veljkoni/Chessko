@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "Les coups tranquilles",
+  "subtitle": "Une menace sans échec ni prise",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Le coup le plus difficile à voir",
+      "text": "On regarde d’abord les échecs, puis les prises. Mais le coup le plus fort est parfois **tranquille** : il ne donne pas échec, ne prend rien, et pourtant l’adversaire n’a pas de bonne réponse."
+    },
+    {
+      "type": "heading",
+      "text": "Comment le trouver",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Demande-toi : que jouerais-je si j’avais deux coups de suite ? Si le second donne mat ou gagne une pièce, le premier est une menace. Vérifie ensuite si l’adversaire peut la parer."
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Cc5 ne donne pas échec. Le cavalier ferme au fou la route de f8, et le pion passe.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Amène une pièce de plus",
+      "hint": "La dame est près du roi, mais elle ne peut pas mater seule. Qui peut l’aider ?",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Cg5, Dxg5, Dxg5. Le mat menaçait en h7, et les Noirs ont dû donner la dame pour le cavalier. ✓",
+      "wrongMessage": "Ce n’est pas ça. La dame a besoin d’aide. Quelle pièce peut menacer mat en h7 ?",
+      "playingPrompt": "Menace mat sans donner échec."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Ferme la ligne",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "La tour, le fou et la dame agissent de loin. Si une pièce se place sur leur chemin, leur action s’arrête. Tu peux ainsi ouvrir la route à ton pion, même si tu perds cette pièce."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Un obstacle sur la colonne",
+      "hint": "La tour noire en c1 garde la case c8. Comment l’arrêter ?",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Fc6, Txc6+, Rxc6. Le fou a fermé la colonne, et maintenant le pion passe. ✓",
+      "wrongMessage": "Ce n’est pas ça. Place une pièce entre la tour noire et ton pion.",
+      "playingPrompt": "Ferme la colonne c."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le coup intermédiaire",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand l’adversaire prend une pièce, tu n’es pas obligé de reprendre tout de suite. Regarde d’abord si tu as un échec ou une menace plus forte. Un coup glissé avant le coup attendu s’appelle un **coup intermédiaire**."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "D’abord l’échec, puis la prise",
+      "hint": "La tour en d5 peut être prise tout de suite. Mais que fera alors le cavalier noir ?",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Te8+, Rg7, cxd5. Si le pion avait pris la tour tout de suite, le cavalier en f3 aurait attaqué à la fois le roi et la tour. ✓",
+      "wrongMessage": "Ce n’est pas ça. Regarde ce que peut faire le cavalier noir en d2, puis écarte d’abord ta tour avec échec.",
+      "playingPrompt": "Trouve le coup qui vient avant la prise."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Trois questions avant de jouer",
+      "text": "Ai-je un échec ? Ai-je une prise ? Ai-je une menace que l’adversaire ne peut pas parer ? La troisième question est la plus souvent oubliée, et c’est elle qui mène aux coups tranquilles."
+    }
+  ],
+  "language": "fr"
+}

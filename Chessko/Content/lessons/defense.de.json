@@ -1,0 +1,110 @@
+{
+  "id": "defense",
+  "title": "Verteidigung",
+  "subtitle": "Ein kühler Kopf unter Druck",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Eine Drohung ist nicht das Ende",
+      "text": "Wenn der Gegner droht, spielt man leicht den erstbesten Zug. Halte kurz inne. Fast immer gibt es mehrere Antworten, und eine davon ist besser als die anderen."
+    },
+    {
+      "type": "heading",
+      "text": "Vier Antworten auf eine Drohung",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Auf eine Drohung kannst du auf vier Arten antworten: die drohende Figur schlagen, ihr den Weg versperren, die angegriffene Figur wegziehen oder etwas Stärkeres drohen. Gehe alle vier durch, bevor du dich entscheidest."
+    },
+    {
+      "type": "board",
+      "fen": "3r2k1/5ppp/8/8/8/1P6/P4PPP/2R3K1 w - - 0 1",
+      "caption": "Nach h3 hat der König ein Fluchtfeld, und das Grundreihenmatt droht nicht mehr.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Versperre dem Schach den Weg",
+      "hint": "Die schwarze Dame gibt Schach. Kannst du dich schützen und dabei etwas gewinnen?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "d6d2",
+        "a2d2",
+        "e3d2"
+      ],
+      "startFEN": "2k1r3/p2n1p2/1pBR3p/4P2n/1PP2P2/4Q2P/q4K2/8 w - - 0 32",
+      "solvedMessage": "Td2, Dxd2+, Dxd2. Der Turm hat den Weg versperrt, und Schwarz musste die Dame für ihn geben. ✓",
+      "wrongMessage": "Das ist es nicht. Der König muss nicht fliehen. Schütze ihn mit einer Figur, die schon gedeckt ist.",
+      "playingPrompt": "Schütze den König mit einer gedeckten Figur."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Rechne, dann schlage",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Manche Drohungen sehen nur gefährlich aus. Wenn du eine Figur schlagen kannst, der Gegner danach aber ein Schach hat, gib die Idee nicht gleich auf. Sieh dir an, was nach diesem Schach bleibt."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Darfst du schlagen",
+      "hint": "Der Läufer auf e4 ist ungedeckt, aber danach gibt Schwarz auf b1 Schach. Ist das gefährlich?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "d4e4",
+        "b8b1",
+        "e3f1"
+      ],
+      "startFEN": "1r3rk1/p4pp1/2p3qp/8/R2Rb3/2Q1N3/5PPP/6K1 w - - 2 24",
+      "solvedMessage": "Txe4, Tb1+, Sf1. Der Springer hat den König geschützt, und der Läufer ist gewonnen. ✓",
+      "wrongMessage": "Das ist es nicht. Schlage den Läufer und prüfe, welche Figur dich vor dem Schach schützen kann.",
+      "playingPrompt": "Gewinne den Läufer und wehre dann das Schach ab."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der König als Verteidiger",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Wenn der König ziehen muss, ist es nicht egal, wohin. Ein gutes Feld ist eines, von dem aus er etwas deckt oder angreift. Ein schlechtes Feld ist eines, auf dem das nächste Schach wartet."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Auf welches Feld",
+      "hint": "Die schwarze Dame gibt Schach, und der König kann nach f1 oder h1. Welches Feld rettet Weiß?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g1f1",
+        "e2f2",
+        "f7f2"
+      ],
+      "startFEN": "r6k/pb3R2/1pp3Q1/8/2P5/4q1P1/PP2r2P/3R2K1 w - - 5 30",
+      "solvedMessage": "Kf1, Tf2+, Txf2. Der König hat den Turm angegriffen, und Schwarz hat nichts mehr. ✓",
+      "wrongMessage": "Das ist es nicht. Suche das Feld, von dem aus der König den schwarzen Turm angreift.",
+      "playingPrompt": "Finde das einzige gute Feld für den König."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Bevor du erschrickst",
+      "text": "Frage dich: Was genau droht, und was passiert, wenn es wirklich gespielt wird? Ist die Drohung nicht echt, verfolge deinen Plan weiter. Ist sie echt, gehe die vier Antworten durch."
+    }
+  ],
+  "language": "de"
+}

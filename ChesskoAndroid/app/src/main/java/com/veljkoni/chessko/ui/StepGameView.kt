@@ -157,7 +157,7 @@ fun StepGameView(
         val columnWidth = if (isTablet || isLandscape) side else maxWidth
         val margin = if (isTablet || isLandscape) 0.dp else 20.dp
         Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) { StepHeader(title = loc("Partija"), onClose = onClose) {
+            Box(modifier = Modifier.padding(horizontal = DS.Space.l)) { StepHeader(title = if (mustWin) loc("Dobij završnicu") else loc("Partija"), onClose = onClose) {
                 IconButton(
                     onClick = { viewModel.undo() },
                     enabled = viewModel.canUndo,
@@ -392,8 +392,9 @@ private fun StepGameFooter(
             // POBEDI odustao bi od izgubljene partije umesto da je odigra.
             Text(
                 text = if (mustWin) loc("Pozicija je dobijena. Pobedi da završiš korak.") else loc("Korak se završava kad partija dođe do kraja."),
-                color = DS.inkMuted,
-                style = Type.caption,
+                color = if (mustWin) DS.ink else DS.inkMuted,
+                style = if (mustWin) Type.footnote else Type.caption,
+                fontWeight = if (mustWin) FontWeight.SemiBold else null,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )

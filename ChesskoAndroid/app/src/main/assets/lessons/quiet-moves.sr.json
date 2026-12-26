@@ -1,0 +1,110 @@
+{
+  "id": "quiet-moves",
+  "title": "Tihi potezi",
+  "subtitle": "Pretnja bez šaha i uzimanja",
+  "icon": "eye.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "eye.fill",
+      "title": "Najteži potez za oko",
+      "text": "Prvo gledamo šahove, pa uzimanja. Ali najjači potez je ponekad **tih**: ne daje šah i ništa ne uzima, a posle njega protivnik nema dobar odgovor."
+    },
+    {
+      "type": "heading",
+      "text": "Kako ga naći",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pitaj: koja dva poteza zaredom bi rešila partiju? Ako drugi potez daje mat ili osvaja figuru, onda je prvi potez pretnja. Zatim proveri može li protivnik da je odbije."
+    },
+    {
+      "type": "board",
+      "fen": "8/3N1P2/8/3K4/1b6/p1k5/8/8 w - - 10 62",
+      "caption": "Sc5 ne daje šah. Skakač zatvara lovcu put do f8, pa pešak prolazi.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Dovedi još jednu figuru",
+      "hint": "Dama je blizu kralja, ali sama ne može da da mat. Ko može da joj pomogne?",
+      "icon": "eye.fill",
+      "uciMoves": [
+        "f3g5",
+        "d8g5",
+        "g6g5"
+      ],
+      "startFEN": "r2q1r1k/1b4b1/ppn3Q1/3p4/P2P4/5N2/1P3PPP/RN1R2K1 w - - 1 18",
+      "solvedMessage": "Sg5, Dxg5, Dxg5. Pretio je mat na h7, pa je crni morao da da damu za skakača. ✓",
+      "wrongMessage": "Nije to. Dami treba pomoć. Koja figura može da zapreti matom na h7?",
+      "playingPrompt": "Zapreti matom bez šaha."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Zatvori liniju",
+      "icon": "xmark.shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Top, lovac i dama deluju izdaleka. Ako na njihovom putu stane figura, njihovo dejstvo prestaje. Tako možeš da otvoriš put svom pešaku, čak i ako tu figuru izgubiš."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Prepreka na liniji",
+      "hint": "Crni top sa c1 čuva polje c8. Kako da ga zaustaviš?",
+      "icon": "xmark.shield.fill",
+      "uciMoves": [
+        "d5c6",
+        "c1c6",
+        "d6c6"
+      ],
+      "startFEN": "8/2P5/3K1k2/3B2pp/5p2/8/8/2r5 w - - 0 57",
+      "solvedMessage": "Lc6, Txc6+, Kxc6. Lovac je zatvorio liniju, a pešak sad prolazi. ✓",
+      "wrongMessage": "Nije to. Stani figurom između crnog topa i svog pešaka.",
+      "playingPrompt": "Zatvori c-liniju."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Međupotez",
+      "icon": "arrow.triangle.2.circlepath"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kad protivnik uzme figuru, ne moraš odmah da uzmeš nazad. Pogledaj prvo da li imaš šah ili veću pretnju. Potez koji ubaciš pre očekivanog zove se **međupotez**."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Prvo šah, pa uzimanje",
+      "hint": "Top na d5 može odmah da se uzme. Ali šta onda radi crni skakač?",
+      "icon": "arrow.triangle.2.circlepath",
+      "uciMoves": [
+        "e1e8",
+        "g8g7",
+        "c4d5"
+      ],
+      "startFEN": "6k1/5p2/p5p1/3r4/p1P2P2/7P/3n1P2/4R1K1 w - - 0 44",
+      "solvedMessage": "Te8+, Kg7, cxd5. Da je pešak odmah uzeo topa, skakač bi na f3 napao i kralja i topa. ✓",
+      "wrongMessage": "Nije to. Proveri šta sve može crni skakač sa d2, pa prvo skloni svog topa uz šah.",
+      "playingPrompt": "Nađi potez koji ide pre uzimanja."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Tri pitanja pre poteza",
+      "text": "Imam li šah? Imam li uzimanje? Imam li pretnju koju protivnik ne može da odbije? Treće pitanje se najčešće preskoči, a baš ono vodi do tihih poteza."
+    }
+  ],
+  "language": "sr"
+}

@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Rg8+, Kf4, Rf8+, Ke4, Rxf3. Two checks, and the rook is won. ✓",
+      "solvedMessage": "Rg8+, Kf4, Rf8+, Ke4, Rxf3. After the second check both your king and your rook attack the black rook, so it falls. ✓",
       "wrongMessage": "Not that one. Give a check with the rook from far away, then another one.",
       "playingPrompt": "Win the rook with two checks."
     },

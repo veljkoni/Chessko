@@ -478,6 +478,10 @@ Spec i spisak poglavlja: `docs/superpowers/specs/2026-12-26-duzi-put-design.md`.
   skuplja u red „Prvi deo". Novo poglavlje traži figuru u `PathProgress.figure(forChapter:)` / `figureFor` (čuva test).
 - Korak `game` prima `"opponent": "mila"` umesto `difficulty`. Nov tip `greatGame` (`gameId` iz `Content/games`) završava se
   kad je partija odigrana do kraja, bez obzira na broj pogodaka.
+- Korak `game` sa `startFEN` je završnica koja mora da se **dobije** (`playerWon`): remi, poraz i predaja ga ne završavaju,
+  nego nude „Pokušaj ponovo" iz iste pozicije. Naslov na Putu je „Dobij završnicu".
+- Poglavlja 7–12: `mates`, `defenders`, `king-attack`, `pawn-endings`, `rook-endings`, `plan-defense` (po 7 koraka). Vežbe u
+  njihovim lekcijama proverene su Stockfish-om; gde ima više dobrih poteza, poruka to kaže („Možda i to dobija, ali ovde…").
 - Lekcija `<id>` koja nije u `LESSON_ORDER` ide na kraj spiska; testovi traže da lekcije tačno odgovaraju Putu.
 
 ### Android čita isti kurikulum
@@ -4068,3 +4072,8 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
 - **2026-12-26** — Android (ista grana, primedbe vlasnika): rotacija više ne vraća na Igru, a kretanje figura je popravljeno (vidi
   „Animacija poteza i rotacija na Androidu"). Emulator: procesor u mirovanju 11 % → 0 %, čuvanje u partiji od 120 poluteza 3,4 → 1,9 ms.
   JVM 302, instrumentisani 85 (84 u punom prolazu, pa nov test posebno). Na pravom telefonu nije mereno.
+
+- **2026-12-26** — Duži Put, poglavlja 8–12 (grana `v2/duzi-put-poglavlja`): deset novih lekcija na 8 jezika, 35 koraka, i nov
+  uslov „završnica mora da se dobije". Put sada ima 12 poglavlja i 59 koraka.
+  JVM 302, instrumentisani 86, 0 padova. Prošetano na iPhone simulatoru i Android telefonu; pobeda u završnici (upis koraka)
+  isprobana na Androidu, na iOS-u samo predaja i ponovni pokušaj. Tekstove na stranim jezicima nije čitao izvorni govornik.

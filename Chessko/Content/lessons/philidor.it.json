@@ -68,7 +68,7 @@
         "f8f3"
       ],
       "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
-      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Due scacchi e la torre è guadagnata. ✓",
+      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Dopo il secondo scacco il tuo re e la tua torre attaccano insieme la torre nera, che cade. ✓",
       "wrongMessage": "Non è questa. Dai scacco da lontano con la torre, poi un altro.",
       "playingPrompt": "Guadagna la torre con due scacchi."
     },

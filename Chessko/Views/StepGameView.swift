@@ -70,7 +70,7 @@ struct StepGameView: View {
                 content(viewModel)
             }
         }
-        .navigationTitle(Loc("Partija"))
+        .navigationTitle(mustWin ? Loc("Dobij završnicu") : Loc("Partija"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(DS.ground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
@@ -358,8 +358,8 @@ struct StepGameView: View {
                 // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
                 // POBEDI odustao bi od izgubljene partije umesto da je odigra.
                 Text(mustWin ? Loc("Pozicija je dobijena. Pobedi da završiš korak.") : Loc("Korak se završava kad partija dođe do kraja."))
-                    .font(.dsCaption)
-                    .foregroundStyle(DS.inkMuted)
+                    .font(mustWin ? .dsFootnote.weight(.semibold) : .dsCaption)
+                    .foregroundStyle(mustWin ? DS.ink : DS.inkMuted)
                     .multilineTextAlignment(.center)
             }
         }

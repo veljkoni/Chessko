@@ -72,6 +72,7 @@ object PathProgress {
         "king-attack" -> PieceType.BISHOP
         "pawn-endings" -> PieceType.QUEEN
         "rook-endings" -> PieceType.ROOK
+        "plan-defense" -> PieceType.KING
         else -> null
     }
 

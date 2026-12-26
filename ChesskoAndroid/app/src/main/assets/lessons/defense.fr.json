@@ -1,0 +1,110 @@
+{
+  "id": "defense",
+  "title": "La défense",
+  "subtitle": "Garder la tête froide sous la pression",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Une menace n’est pas la fin",
+      "text": "Quand l’adversaire menace, il est tentant de jouer le premier coup qui vient à l’esprit. Arrête-toi un instant. Il y a presque toujours plusieurs réponses, et l’une d’elles est meilleure que les autres."
+    },
+    {
+      "type": "heading",
+      "text": "Quatre réponses à une menace",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tu peux répondre à une menace de quatre façons : prendre la pièce qui menace, lui fermer le chemin, éloigner la pièce attaquée ou menacer quelque chose de plus fort. Passe-les toutes en revue avant de décider."
+    },
+    {
+      "type": "board",
+      "fen": "3r2k1/5ppp/8/8/8/1P6/P4PPP/2R3K1 w - - 0 1",
+      "caption": "Après h3, le roi a une case de fuite, et le mat du couloir ne menace plus.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ferme le chemin à l’échec",
+      "hint": "La dame noire donne échec. Peux-tu te protéger tout en gagnant quelque chose ?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "d6d2",
+        "a2d2",
+        "e3d2"
+      ],
+      "startFEN": "2k1r3/p2n1p2/1pBR3p/4P2n/1PP2P2/4Q2P/q4K2/8 w - - 0 32",
+      "solvedMessage": "Td2, Dxd2+, Dxd2. La tour a fermé le chemin, et les Noirs ont dû donner la dame pour elle. ✓",
+      "wrongMessage": "Ce n’est pas ça. Le roi n’a pas besoin de fuir. Protège-le avec une pièce déjà défendue par une autre.",
+      "playingPrompt": "Protège le roi avec une pièce défendue."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Calcule, puis prends",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Certaines menaces ne sont qu’apparentes. Si une pièce peut être prise mais que l’adversaire a ensuite un échec, n’abandonne pas tout de suite l’idée. Regarde ce qui reste après cet échec."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Peux-tu prendre",
+      "hint": "Le fou en e4 n’est pas défendu, mais les Noirs donnent ensuite échec en b1. Est-ce dangereux ?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "d4e4",
+        "b8b1",
+        "e3f1"
+      ],
+      "startFEN": "1r3rk1/p4pp1/2p3qp/8/R2Rb3/2Q1N3/5PPP/6K1 w - - 2 24",
+      "solvedMessage": "Txe4, Tb1+, Cf1. Le cavalier a protégé le roi, et le fou est gagné. ✓",
+      "wrongMessage": "Ce n’est pas ça. Prends le fou et cherche quelle pièce peut parer l’échec.",
+      "playingPrompt": "Gagne le fou, puis pare l’échec."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le roi comme défenseur",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quand le roi doit bouger, la case choisie compte. Une bonne case est celle d’où le roi protège ou attaque quelque chose. Une mauvaise case est celle où l’attend l’échec suivant."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Sur quelle case",
+      "hint": "La dame noire donne échec, et le roi peut aller en f1 ou en h1. Quelle case sauve les Blancs ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "g1f1",
+        "e2f2",
+        "f7f2"
+      ],
+      "startFEN": "r6k/pb3R2/1pp3Q1/8/2P5/4q1P1/PP2r2P/3R2K1 w - - 5 30",
+      "solvedMessage": "Rf1, Tf2+, Txf2. Le roi a attaqué la tour, et les Noirs n’ont plus rien. ✓",
+      "wrongMessage": "Ce n’est pas ça. Cherche la case d’où le roi attaque la tour noire.",
+      "playingPrompt": "Trouve la seule bonne case pour le roi."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Avant de prendre peur",
+      "text": "Demande-toi : quelle est exactement la menace, et que se passe-t-il si elle est vraiment jouée ? Si elle n’est pas réelle, poursuis ton plan. Si elle l’est, passe en revue les quatre réponses."
+    }
+  ],
+  "language": "fr"
+}
