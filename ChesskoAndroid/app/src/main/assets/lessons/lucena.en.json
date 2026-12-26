@@ -1,0 +1,114 @@
+{
+  "id": "lucena",
+  "title": "The Lucena position",
+  "subtitle": "How to build a bridge",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "rectangle.portrait.fill",
+      "title": "The most common endgame",
+      "text": "Rooks stay on the board more often than other pieces, so these endgames come up all the time. When you have a rook and a pawn against a rook, there is a sure way to win: the **bridge**."
+    },
+    {
+      "type": "heading",
+      "text": "Why a bridge",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Your king stands in front of the pawn, and the enemy rook gives check as soon as it steps out. The answer is to put your rook between your king and the enemy rook. Before that, the enemy king has to be at least one file away from the pawn."
+    },
+    {
+      "type": "board",
+      "fen": "8/1P2k3/8/1K6/1R6/8/8/1r6 b - - 0 1",
+      "caption": "The bridge is finished. The rook on b4 shields the king, there are no more checks, and the pawn becomes a queen.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The first stone",
+      "hint": "The black king is close, and your king is shut in on b8. How do you start building the bridge?",
+      "icon": "arrow.up.right",
+      "uciMoves": [
+        "c1d1",
+        "d7e7",
+        "d1d4"
+      ],
+      "startFEN": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+      "solvedMessage": "Rd1+, Ke7, Rd4. The black king is cut off, and the rook is waiting on the fourth rank. ✓",
+      "wrongMessage": "That may win too, but here we are building the bridge. Drive the black king away with a check, then put the rook on the fourth rank.",
+      "playingPrompt": "Drive the king away, then bring the rook to the fourth rank."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The king comes out",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Now the king comes out, and the black rook gives checks. Walk the king towards your own rook and don’t leave the pawn. Once the king is near the rook, you can block a check with it."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Hide from the checks",
+      "hint": "The black rook is checking you from behind. How do you get to the bridge?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "b6c6",
+        "b1c1",
+        "c6b5",
+        "c1b1",
+        "d4b4"
+      ],
+      "startFEN": "8/1P2k3/1K6/8/3R4/8/8/1r6 w - - 0 1",
+      "solvedMessage": "Kc6, Rc1+, Kb5, Rb1+, Rb4. The bridge is built, and the pawn gets through. ✓",
+      "wrongMessage": "That may win too, but here we are building the bridge. Bring the king down towards the fourth rank and guard the pawn.",
+      "playingPrompt": "Bring the king to b5, then block the file with the rook."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Trading rooks",
+      "icon": "arrow.left.arrow.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The bridge is not the only way. When the endgame with only pawns is won, trade the rooks. Before trading, always check what stays on the board and whose turn it will be."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Trade, then wait",
+      "hint": "Is the position won without the rooks?",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "g7g4",
+        "h5g4",
+        "f3f4",
+        "h3h2",
+        "f4g4"
+      ],
+      "startFEN": "8/6R1/8/7p/6r1/5KPk/8/8 w - - 10 47",
+      "solvedMessage": "Rxg4, hxg4+, Kf4, Kh2, Kxg4. The black king had to leave the pawn. ✓",
+      "wrongMessage": "Not that one. Trade the rooks, then don’t hurry: let the black king be the one who has to step aside.",
+      "playingPrompt": "Trade the rooks and win the pawn."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Three steps to the win",
+      "text": "Remember the order. Cut off the enemy king, put the rook on the fourth rank, bring the king out. When it reaches the rook, the bridge is ready."
+    }
+  ],
+  "language": "en"
+}

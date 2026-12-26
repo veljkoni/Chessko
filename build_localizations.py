@@ -649,6 +649,10 @@ add("Preskoči", "Skip", "Passer", "Überspringen", "Salta", "Пропустит
 add("Sledeća partija", "Next game", "Partie suivante", "Nächste Partie", "Prossima partita", "Следующая партия", "下一局", "अगली बाज़ी")
 add("Pregledaj partiju", "Replay the game", "Revoir la partie", "Partie nachspielen", "Rivedi la partita", "Просмотреть партию", "回看对局", "बाज़ी फिर देखो")
 
+add("Dobij završnicu", "Win the endgame", "Gagne la finale", "Gewinne das Endspiel", "Vinci il finale", "Выиграй эндшпиль", "赢下这个残局", "अंत खेल जीतो")
+add("Pozicija je dobijena. Pobedi da završiš korak.", "This position is winning. Win it to complete the step.", "Cette position est gagnante. Gagne-la pour terminer l’étape.", "Diese Stellung ist gewonnen. Gewinne sie, um den Schritt abzuschließen.", "Questa posizione è vinta. Vincila per completare il passo.", "Позиция выиграна. Победи, чтобы завершить шаг.", "这个局面是必胜的。取胜即可完成此步。", "यह स्थिति जीती हुई है। चरण पूरा करने के लिए इसे जीतो।")
+add("Ovog puta bez pobede. Pozicija je dobijena, pokušaj ponovo.", "No win this time. The position is winning, so try again.", "Pas de victoire cette fois. La position est gagnante, réessaie.", "Diesmal kein Sieg. Die Stellung ist gewonnen, versuche es noch einmal.", "Niente vittoria questa volta. La posizione è vinta, riprova.", "В этот раз без победы. Позиция выиграна, попробуй ещё раз.", "这次没有取胜。这个局面是必胜的，再试一次吧。", "इस बार जीत नहीं मिली। स्थिति जीती हुई है, फिर कोशिश करो।")
+
 
 def build():
     entries = {}

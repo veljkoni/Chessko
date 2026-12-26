@@ -1,0 +1,114 @@
+{
+  "id": "lucena",
+  "title": "Lusenina pozicija",
+  "subtitle": "Kako se gradi most",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "rectangle.portrait.fill",
+      "title": "Najčešća završnica",
+      "text": "Topovi ostaju na tabli češće od ostalih figura, pa se ovakve završnice stalno igraju. Kad imaš topa i pešaka protiv topa, postoji siguran put do pobede: **most**."
+    },
+    {
+      "type": "heading",
+      "text": "Zašto most",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tvoj kralj stoji ispred pešaka, a protivnikov top mu daje šah čim izađe. Rešenje je da tvoj top stane između kralja i protivnikovog topa. Pre toga protivnikov kralj mora da bude bar jednu liniju dalje od pešaka."
+    },
+    {
+      "type": "board",
+      "fen": "8/1P2k3/8/1K6/1R6/8/8/1r6 b - - 0 1",
+      "caption": "Most je gotov. Top na b4 zaklanja kralja, šahova više nema, a pešak postaje dama.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Prvi kamen mosta",
+      "hint": "Crni kralj je blizu, a tvoj kralj zatvoren na b8. Kako počinješ da gradiš most?",
+      "icon": "arrow.up.right",
+      "uciMoves": [
+        "c1d1",
+        "d7e7",
+        "d1d4"
+      ],
+      "startFEN": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+      "solvedMessage": "Td1+, Ke7, Td4. Crni kralj je odsečen, a top čeka na četvrtom redu. ✓",
+      "wrongMessage": "Možda i to dobija, ali ovde gradimo most. Oteraj crnog kralja šahom, pa postavi topa na četvrti red.",
+      "playingPrompt": "Oteraj kralja, pa podigni topa na četvrti red."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Izlazak kralja",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sad kralj izlazi, a crni top daje šahove. Idi kraljem prema svom topu i ne ostavljaj pešaka. Kad kralj stigne u blizinu topa, šah možeš da zatvoriš topom."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Sakrij se od šahova",
+      "hint": "Crni top te napada otpozadi. Kako da stigneš do mosta?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "b6c6",
+        "b1c1",
+        "c6b5",
+        "c1b1",
+        "d4b4"
+      ],
+      "startFEN": "8/1P2k3/1K6/8/3R4/8/8/1r6 w - - 0 1",
+      "solvedMessage": "Kc6, Tc1+, Kb5, Tb1+, Tb4. Most je izgrađen, pešak prolazi. ✓",
+      "wrongMessage": "Možda i to dobija, ali ovde gradimo most. Spuštaj kralja ka četvrtom redu i čuvaj pešaka.",
+      "playingPrompt": "Dovedi kralja do b5, pa zatvori liniju topom."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Zamena topova",
+      "icon": "arrow.left.arrow.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Most nije jedini put. Kad je završnica sa samim pešacima dobijena, zameni topove. Pre zamene uvek proveri šta ostaje na tabli i ko je tada na potezu."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zameni, pa sačekaj",
+      "hint": "Da li je bez topova pozicija dobijena?",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "g7g4",
+        "h5g4",
+        "f3f4",
+        "h3h2",
+        "f4g4"
+      ],
+      "startFEN": "8/6R1/8/7p/6r1/5KPk/8/8 w - - 10 47",
+      "solvedMessage": "Txg4, hxg4+, Kf4, Kh2, Kxg4. Crni kralj je morao da napusti pešaka. ✓",
+      "wrongMessage": "Nije to. Zameni topove, a zatim ne žuri: neka crni kralj mora da se skloni.",
+      "playingPrompt": "Zameni topove i osvoji pešaka."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Tri koraka do pobede",
+      "text": "Upamti redosled. Odseci protivnikovog kralja, postavi topa na četvrti red, izvedi kralja. Kad stigne do topa, most je gotov."
+    }
+  ],
+  "language": "sr"
+}

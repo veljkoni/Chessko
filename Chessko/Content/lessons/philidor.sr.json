@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "Filidorova pozicija",
+  "subtitle": "Kako se brani lošija završnica",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Remi je dobar rezultat",
+      "text": "Kad imaš pešaka manje, partija još nije izgubljena. U završnicama sa topovima dobra odbrana često spasava pola poena. Najvažniju pokazao je Filidor pre više od dva veka."
+    },
+    {
+      "type": "heading",
+      "text": "Odbrana na trećem redu",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tvoj kralj stoji ispred protivnikovog pešaka, a top na trećem redu. Tako protivnikov kralj ne može da priđe. Čim pešak kroči na treći red, kralj iza njega više nema zaklon, pa top ide daleko i daje šahove otpozadi."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "Beli top na trećem redu ne pušta crnog kralja napred. Crnom ostaje samo e3.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Pešak je krenuo",
+      "hint": "Crni preti kraljem na d3. Koliko daleko treba da ode tvoj top?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ta8, Kd3, Td8+. Crni kralj nema gde da se sakrije od šahova, partija je remi. ✓",
+      "wrongMessage": "Možda i to drži remi, ali ovde učimo Filidorov put: topa što dalje, na osmi red, pa šah.",
+      "playingPrompt": "Pošalji topa na osmi red, pa daj šah otpozadi."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Top mora da radi",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Top koji samo čuva pešake je slab top. Drži ga daleko od protivnikovog kralja i traži šahove. Šah ume da otera kralja od figure koju čuva."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Oteraj kralja",
+      "hint": "Crni kralj čuva svog topa na f3. Kako da ga oteraš?",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Dva šaha i top je osvojen. ✓",
+      "wrongMessage": "Nije to. Daj šah topom sa daljine, pa još jedan.",
+      "playingPrompt": "Osvoji topa pomoću dva šaha."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Zamena koja spasava",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "I zamena topova može da spase partiju. Pešak bez pomoći svog kralja ne prolazi. Pre zamene proveri da li tvoj kralj stiže ispred njega."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Zameni i stigni",
+      "hint": "Crni pešak je na korak od dame. Kako da ga zaustaviš?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Txe4+, Kxe4, Kd2. Kralj je stigao i pešak pada, partija je remi. ✓",
+      "wrongMessage": "Nije to. Prvo skloni topa koji čuva pešaka, a zatim priđi kraljem.",
+      "playingPrompt": "Zameni topove, pa zaustavi pešaka."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Ne predaj se prerano",
+      "text": "Dok top ima daleke šahove, a kralj stoji ispred pešaka, partija se brani. Teraj protivnika da ti dokaže da ume da dobije."
+    }
+  ],
+  "language": "sr"
+}

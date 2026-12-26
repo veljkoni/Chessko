@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "La position de Philidor",
+  "subtitle": "Comment tenir une finale inférieure",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "La nulle est un bon résultat",
+      "text": "Avec un pion de moins, la partie n’est pas encore perdue. Dans les finales de tours, une bonne défense sauve souvent un demi-point. Philidor a montré la plus importante il y a plus de deux siècles."
+    },
+    {
+      "type": "heading",
+      "text": "La défense sur la troisième rangée",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ton roi est devant le pion adverse et ta tour sur la troisième rangée. Ainsi le roi adverse ne peut pas s’approcher. Dès que le pion arrive sur la troisième rangée, son roi n’a plus d’abri : la tour part au loin et donne des échecs par-derrière."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "La tour blanche sur la troisième rangée retient le roi noir. Il ne reste aux Noirs que e3.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le pion a avancé",
+      "hint": "Les Noirs menacent d’amener le roi en d3. Jusqu’où doit aller ta tour ?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ta8, Rd3, Td8+. Le roi noir ne peut pas se cacher des échecs, la partie est nulle. ✓",
+      "wrongMessage": "Cela tient peut-être aussi, mais ici nous apprenons la méthode de Philidor : la tour le plus loin possible, sur la huitième rangée, puis un échec.",
+      "playingPrompt": "Envoie la tour sur la huitième rangée, puis donne échec par-derrière."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La tour doit travailler",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Une tour qui ne fait que garder des pions est une tour faible. Garde-la loin du roi adverse et cherche des échecs. Un échec peut éloigner le roi de la pièce qu’il protège."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Chasse le roi",
+      "hint": "Le roi noir protège sa tour en f3. Comment le chasser ?",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Deux échecs, et la tour est gagnée. ✓",
+      "wrongMessage": "Ce n’est pas ça. Donne échec de loin avec la tour, puis encore une fois.",
+      "playingPrompt": "Gagne la tour grâce à deux échecs."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "L’échange qui sauve",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "L’échange des tours peut aussi sauver la partie. Un pion ne passe pas sans l’aide de son roi. Avant d’échanger, vérifie que ton roi arrive à temps devant lui."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Échange et arrive",
+      "hint": "Le pion noir est à un pas de la dame. Comment l’arrêter ?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Txe4+, Rxe4, Rd2. Le roi est arrivé et le pion tombe, la partie est nulle. ✓",
+      "wrongMessage": "Ce n’est pas ça. Élimine d’abord la tour qui protège le pion, puis approche ton roi.",
+      "playingPrompt": "Échange les tours, puis arrête le pion."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "N’abandonne pas trop tôt",
+      "text": "Tant que ta tour a des échecs de loin et que ton roi est devant le pion, la partie se défend. Oblige l’adversaire à prouver qu’il sait gagner."
+    }
+  ],
+  "language": "fr"
+}

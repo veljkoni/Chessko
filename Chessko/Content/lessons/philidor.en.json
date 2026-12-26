@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "The Philidor position",
+  "subtitle": "How to hold a worse endgame",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "A draw is a good result",
+      "text": "Being a pawn down doesn’t mean the game is lost. In rook endgames a good defence often saves half a point. Philidor showed the most important one more than two centuries ago."
+    },
+    {
+      "type": "heading",
+      "text": "The third-rank defence",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Your king stands in front of the enemy pawn, and your rook is on the third rank. That way the enemy king can’t come closer. As soon as the pawn steps onto the third rank, the king behind it has no shelter, so the rook goes far away and gives checks from behind."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "The white rook on the third rank keeps the black king out. Black can only try e3.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The pawn has moved",
+      "hint": "Black threatens to bring the king to d3. How far should your rook go?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ra8, Kd3, Rd8+. The black king has nowhere to hide from the checks, so the game is a draw. ✓",
+      "wrongMessage": "That may hold the draw too, but here we are learning Philidor’s way: the rook as far as possible, to the eighth rank, then a check.",
+      "playingPrompt": "Send the rook to the eighth rank, then check from behind."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The rook has to work",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A rook that only guards pawns is a weak rook. Keep it far from the enemy king and look for checks. A check can drive the king away from the piece it protects."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Drive the king away",
+      "hint": "The black king protects its rook on f3. How do you drive it away?",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Rg8+, Kf4, Rf8+, Ke4, Rxf3. Two checks, and the rook is won. ✓",
+      "wrongMessage": "Not that one. Give a check with the rook from far away, then another one.",
+      "playingPrompt": "Win the rook with two checks."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "A trade that saves you",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Trading rooks can save the game too. A pawn doesn’t get through without help from its king. Before trading, check whether your king gets in front of it in time."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Trade and arrive",
+      "hint": "The black pawn is one step from becoming a queen. How do you stop it?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Rxe4+, Kxe4, Kd2. The king arrived and the pawn falls, so the game is a draw. ✓",
+      "wrongMessage": "Not that one. First remove the rook that protects the pawn, then come closer with the king.",
+      "playingPrompt": "Trade the rooks, then stop the pawn."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Don’t give up too early",
+      "text": "While your rook has long checks and your king stands in front of the pawn, the game can be held. Make your opponent prove they know how to win."
+    }
+  ],
+  "language": "en"
+}

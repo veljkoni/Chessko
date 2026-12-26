@@ -1,0 +1,110 @@
+{
+  "id": "opposition",
+  "title": "Die Opposition",
+  "subtitle": "Wenn sich die Könige gegenüberstehen",
+  "icon": "crown.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "crown.fill",
+      "title": "Der König führt den Bauern",
+      "text": "Im Bauernendspiel ist der König die stärkste Figur. Ein Bauer kommt selten allein durch, weil ihn der gegnerische König aufhält. Deshalb **geht der König voran und der Bauer folgt**."
+    },
+    {
+      "type": "heading",
+      "text": "Was die Opposition ist",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "Die Könige stehen in **Opposition**, wenn sie sich mit einem Feld Abstand gegenüberstehen. Wer dann ziehen muss, muss nachgeben: Sein König weicht aus, und der andere kommt durch. Deshalb möchtest du, dass der Gegner am Zug ist."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+      "caption": "Schwarz ist am Zug und muss mit dem König ausweichen. Wohin er auch geht, der weiße König rückt vor.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der Reservezug",
+      "hint": "Die Könige stehen in Opposition, und du bist am Zug. Wie kommt Schwarz an den Zug?",
+      "icon": "arrow.up",
+      "uciMoves": [
+        "e2e3",
+        "e6d6",
+        "e4f5"
+      ],
+      "startFEN": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "solvedMessage": "e3, Kd6, Kf5. Der Bauer hat die Opposition gehalten, dann kam der König durch. ✓",
+      "wrongMessage": "Das ist es nicht. Ziehe zuerst den Bauern und gehe dann auf der Seite vorbei, die der schwarze König verlassen hat.",
+      "playingPrompt": "Hole dir die Opposition und gehe dann mit dem König vorbei."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der richtige Weg zum Bauern",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "In diesen Endspielen entscheidet oft ein einziger Zug, darum ist der Weg des Königs wichtig. Suche vorher ein Feld, von dem aus du den gegnerischen Bauern angreifst und zugleich deinen eigenen deckst."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Wer ist zuerst da",
+      "hint": "Von welchem Feld greifst du d5 an und deckst d4, ohne dass Schwarz dasselbe kann?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7d6",
+        "f5e4",
+        "d6c5"
+      ],
+      "startFEN": "8/2K5/8/3p1k2/3P4/8/8/8 w - - 3 67",
+      "solvedMessage": "Kd6, Ke4, Kc5. Der schwarze König muss ausweichen, und der Bauer d5 fällt. ✓",
+      "wrongMessage": "Das ist es nicht. Nähere dich dem Bauern d5 so, dass Schwarz zuerst ausweichen muss.",
+      "playingPrompt": "Finde die zwei Königszüge, die den Bauern gewinnen."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der König vor dem Bauern",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Am besten steht dein König **vor** seinem Bauern. Dann deckt er die Felder, über die der Bauer gehen muss. Schiebe den Bauern nicht vor, solange der König noch vorankommt."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Mach den Weg frei",
+      "hint": "Wer soll zuerst gehen, der König oder der Bauer?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d6e6",
+        "e8f8",
+        "e6d7"
+      ],
+      "startFEN": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "solvedMessage": "Ke6, Kf8, Kd7. Der König deckt alle Felder bis zum Ende, also kommt der Bauer durch. ✓",
+      "wrongMessage": "Das ist es nicht. Schiebe den Bauern nicht. Stelle den König vor ihn, dem schwarzen König gegenüber.",
+      "playingPrompt": "Bringe den König vor den Bauern."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Spare den Reservezug",
+      "text": "Frage vor jedem Zug: Wer hat danach die Opposition? Ein ruhiger Bauernzug kann sie dir bringen, aber nur einmal. Hebe ihn also auf, bis du ihn wirklich brauchst."
+    }
+  ],
+  "language": "de"
+}

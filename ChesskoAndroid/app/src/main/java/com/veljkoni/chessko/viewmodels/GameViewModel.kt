@@ -699,6 +699,14 @@ class GameViewModel(
         }
     }
 
+    /** Igrac je dobio partiju (mat ili predaja protivnika). */
+    val playerWon: Boolean
+        get() = when (val s = gameState.status) {
+            is GameStatus.Checkmate -> s.color != playerColor
+            is GameStatus.Resigned -> s.color != playerColor
+            else -> false
+        }
+
     /**
      * Priprema partiju za `game` korak Puta.
      *
@@ -735,8 +743,8 @@ class GameViewModel(
         val start = startFEN?.let { GameState.fromFEN(it) } ?: GameState.initial()
         // Igrac vodi stranu koja je na potezu u startnoj poziciji -- bez ovoga
         // bi korak sa startFEN-om u kome je crni na potezu odmah cekao potez
-        // igraca koji tu stranu uopste ne igra. Danas nedostizno (nijedan
-        // `game` korak u curriculum.json ne nosi startFEN), ali cena je nula.
+        // igraca koji tu stranu uopste ne igra. Danas su sve pozicije u
+        // curriculum.json sa belim na potezu.
         playerColor = start.currentTurn
         gameState = start
 

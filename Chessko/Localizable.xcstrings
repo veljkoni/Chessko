@@ -24804,6 +24804,165 @@
           }
         }
       }
+    },
+    "Dobij završnicu": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobij završnicu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win the endgame"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagne la finale"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewinne das Endspiel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vinci il finale"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выиграй эндшпиль"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赢下这个残局"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंत खेल जीतो"
+          }
+        }
+      }
+    },
+    "Pozicija je dobijena. Pobedi da završiš korak.": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozicija je dobijena. Pobedi da završiš korak."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This position is winning. Win it to complete the step."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette position est gagnante. Gagne-la pour terminer l’étape."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Stellung ist gewonnen. Gewinne sie, um den Schritt abzuschließen."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa posizione è vinta. Vincila per completare il passo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позиция выиграна. Победи, чтобы завершить шаг."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个局面是必胜的。取胜即可完成此步。"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह स्थिति जीती हुई है। चरण पूरा करने के लिए इसे जीतो।"
+          }
+        }
+      }
+    },
+    "Ovog puta bez pobede. Pozicija je dobijena, pokušaj ponovo.": {
+      "extractionState": "manual",
+      "localizations": {
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovog puta bez pobede. Pozicija je dobijena, pokušaj ponovo."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No win this time. The position is winning, so try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de victoire cette fois. La position est gagnante, réessaie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesmal kein Sieg. Die Stellung ist gewonnen, versuche es noch einmal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente vittoria questa volta. La posizione è vinta, riprova."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этот раз без победы. Позиция выиграна, попробуй ещё раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这次没有取胜。这个局面是必胜的，再试一次吧。"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस बार जीत नहीं मिली। स्थिति जीती हुई है, फिर कोशिश करो।"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

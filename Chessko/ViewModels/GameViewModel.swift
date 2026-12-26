@@ -1038,6 +1038,14 @@ final class GameViewModel {
 
     // MARK: - Partija iz koraka Puta
 
+    /// Igrač je dobio partiju (mat ili predaja protivnika).
+    var playerWon: Bool {
+        switch gameState.status {
+        case .checkmate(let loser), .resigned(let loser): return loser != playerColor
+        default: return false
+        }
+    }
+
     /// Priprema partiju za `game` korak Puta.
     ///
     /// NAMERNO ne zove `newGame()`: on tezinu cita iz `selectedDifficulty`

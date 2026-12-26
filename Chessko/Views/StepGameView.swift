@@ -17,6 +17,8 @@ import SwiftUI
 //    svoj `PuzzleViewModel`.
 // 2. Korak se zavrsava kad partija dodje do KRAJA, bez obzira na ishod — spec
 //    kaze „partija odigrana do kraja", ne „pobeda". Predaja je takodje kraj.
+//    Izuzetak je zavrsnica iz zadate pozicije (`startFEN`): ona se mora DOBITI,
+//    a posle remija ili poraza se igra ponovo iz iste pozicije.
 // 3. Ekran NE nudi „Nova igra" ni izbor boje. To su kontrole slobodne partije;
 //    ovde bi bile nacin da se korak zavrsi bez partije.
 
@@ -48,6 +50,8 @@ struct StepGameView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
+
+    private var mustWin: Bool { startFEN != nil }
 
     /// Spec § 13: tablet = `regular` u obe ose.
     private var isTablet: Bool { hSize == .regular && vSize == .regular }
@@ -139,6 +143,7 @@ struct StepGameView: View {
     /// partiju, ne dobijenu.
     private func completeStepOnce() {
         guard let viewModel, viewModel.isGameOver, let id = pendingStepId else { return }
+        if mustWin && !viewModel.playerWon { return }
         pendingStepId = nil
         ProgressStore.shared.completeStep(id)
         // Bez dodatnog haptika: `GameViewModel` je za kraj partije vec ispalio
@@ -313,12 +318,17 @@ struct StepGameView: View {
     private func footer(_ viewModel: GameViewModel) -> some View {
         VStack(spacing: DS.Space.s) {
             if viewModel.isGameOver {
+                let failed = mustWin && !viewModel.playerWon
                 HStack(spacing: DS.Space.s) {
-                    DSIcon("kvacica", size: 18)
-                        .foregroundStyle(DS.success)
-                    Text(Loc("Korak je završen"))
+                    if !failed {
+                        DSIcon("kvacica", size: 18)
+                            .foregroundStyle(DS.success)
+                    }
+                    Text(failed ? Loc("Ovog puta bez pobede. Pozicija je dobijena, pokušaj ponovo.") : Loc("Korak je završen"))
                         .font(.dsFootnote.weight(.semibold))
                         .foregroundStyle(DS.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 HStack(spacing: 10) {
@@ -334,16 +344,20 @@ struct StepGameView: View {
                     }
 
                     Button {
-                        dismiss()
+                        if failed {
+                            viewModel.startStepGame(difficulty: difficulty, startFEN: startFEN, opponent: opponent)
+                        } else {
+                            dismiss()
+                        }
                     } label: {
-                        Text(Loc("Nazad na Put"))
+                        Text(failed ? Loc("Pokušaj ponovo") : Loc("Nazad na Put"))
                     }
                     .buttonStyle(DSPrimaryButtonStyle())
                 }
             } else {
                 // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
                 // POBEDI odustao bi od izgubljene partije umesto da je odigra.
-                Text(Loc("Korak se završava kad partija dođe do kraja."))
+                Text(mustWin ? Loc("Pozicija je dobijena. Pobedi da završiš korak.") : Loc("Korak se završava kad partija dođe do kraja."))
                     .font(.dsCaption)
                     .foregroundStyle(DS.inkMuted)
                     .multilineTextAlignment(.center)

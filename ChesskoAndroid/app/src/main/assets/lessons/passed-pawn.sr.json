@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "Slobodan pešak",
+  "subtitle": "Kako pešak postaje dama",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "Pešak bez prepreke",
+      "text": "Pešak je **slobodan** kad ispred njega, ni na susednim linijama, nema protivnikovih pešaka. Njega može da zaustavi samo figura. Zato je u završnici svaki slobodan pešak pretnja."
+    },
+    {
+      "type": "heading",
+      "text": "Pravilo kvadrata",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Može li protivnikov kralj da stigne pešaka? Zamisli kvadrat čija je jedna strana put od pešaka do poslednjeg reda. Ako kralj svojim potezom može da uđe u taj kvadrat, stići će ga. Ako ne može, pešak prolazi sam."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "Kvadrat pešaka na a5 ide do d8. Crni kralj na h5 je predaleko, pa posle a6 pešak postaje dama.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Kralj otvara put",
+      "hint": "Pešaka na f5 crni kralj može da zaustavi. Kako da mu to ne dozvoliš?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Kg7, Ke7, f6+. Kralj čuva polja ispred pešaka, pa on ide do kraja. ✓",
+      "wrongMessage": "Nije to. Prvo kraljem zauzmi put ispred pešaka.",
+      "playingPrompt": "Obezbedi put pešaku."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Proboj",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Slobodan pešak može i da se napravi. Kad pešaci stoje jedni naspram drugih, daš jednog ili dva da bi treći prošao. To se zove **proboj**, a radi samo kad je protivnikov kralj daleko."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Tri na tri",
+      "hint": "Crni kralj je daleko. Kojim pešakom počinje proboj?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6, axb6, c6, bxc6, a6. Dva pešaka su data da bi treći prošao. ✓",
+      "wrongMessage": "Nije to. Prvo ide srednji pešak, a zatim onaj čiji se put time otvara.",
+      "playingPrompt": "Napravi slobodnog pešaka."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Promocija",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pešak koji stigne do kraja postaje dama. Nekad za to vredi dati i topa. Ali **izračunaj** do kraja: on ide, ja idem, ko prvi stiže i ko prvi daje šah."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ko čuva e8",
+      "hint": "Skakač na f6 čuva polje na koje tvoj pešak treba da stane.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Txf6, Txf6, e8=D. Top je dat za skakača, a pešak je postao dama. ✓",
+      "wrongMessage": "Nije to. Koja figura sprečava pešaka da postane dama?",
+      "playingPrompt": "Dovedi pešaka do dame u dva poteza."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Kad ići, a kad čekati",
+      "text": "Svog slobodnog pešaka guraj kad mu je put čist ili kad kralj ide uz njega. Protivnikovog zaustavi na vreme, najbolje kraljem koji stane ispred njega."
+    }
+  ],
+  "language": "sr"
+}

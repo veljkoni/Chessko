@@ -66,6 +66,8 @@ enum PathProgress {
         case "mates":      return .pawn   // drugi deo: crne figure (`Chapter.part`)
         case "defenders":  return .knight
         case "king-attack":return .bishop
+        case "pawn-endings":return .queen
+        case "rook-endings":return .rook
         default:           return nil
         }
     }

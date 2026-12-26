@@ -1,0 +1,110 @@
+{
+  "id": "opposition",
+  "title": "L’opposizione",
+  "subtitle": "Quando i re stanno uno di fronte all’altro",
+  "icon": "crown.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "crown.fill",
+      "title": "Il re guida il pedone",
+      "text": "Nel finale di pedoni il re è il pezzo più forte. Un pedone da solo passa di rado, perché il re avversario lo ferma. Perciò **il re va avanti e il pedone lo segue**."
+    },
+    {
+      "type": "heading",
+      "text": "Che cos’è l’opposizione",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "I re sono in **opposizione** quando stanno uno di fronte all’altro con una casa in mezzo. Chi deve muovere deve cedere: il suo re si sposta e l’altro passa. Per questo vuoi che tocchi all’avversario."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+      "caption": "Tocca al Nero, e il re deve spostarsi. Ovunque vada, il re bianco avanza.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La mossa di riserva",
+      "hint": "I re sono in opposizione e tocca a te. Come fare perché tocchi al Nero?",
+      "icon": "arrow.up",
+      "uciMoves": [
+        "e2e3",
+        "e6d6",
+        "e4f5"
+      ],
+      "startFEN": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "solvedMessage": "e3, Rd6, Rf5. Il pedone ha mantenuto l’opposizione, poi il re è passato. ✓",
+      "wrongMessage": "Non è questa. Prima gioca una mossa di pedone, poi passa dal lato che il re nero ha lasciato.",
+      "playingPrompt": "Conquista l’opposizione, poi passa con il re."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La strada giusta verso il pedone",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "In questi finali spesso decide una sola mossa, perciò conta quale strada prende il re. Prima di partire trova una casa da cui attacchi il pedone avversario e intanto proteggi il tuo."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Chi arriva prima",
+      "hint": "Da quale casa attacchi d5 e proteggi d4, senza che il Nero possa fare lo stesso?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7d6",
+        "f5e4",
+        "d6c5"
+      ],
+      "startFEN": "8/2K5/8/3p1k2/3P4/8/8/8 w - - 3 67",
+      "solvedMessage": "Rd6, Re4, Rc5. Il re nero deve spostarsi e il pedone d5 cade. ✓",
+      "wrongMessage": "Non è questa. Avvicinati al pedone d5 in modo che sia il Nero a doversi spostare per primo.",
+      "playingPrompt": "Trova le due mosse di re che guadagnano il pedone."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Il re davanti al pedone",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "La cosa migliore è avere il re **davanti** al proprio pedone. Così controlla le case che il pedone deve attraversare. Non spingere il pedone finché il re può ancora avanzare."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Apri la strada",
+      "hint": "Chi deve andare per primo, il re o il pedone?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d6e6",
+        "e8f8",
+        "e6d7"
+      ],
+      "startFEN": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "solvedMessage": "Re6, Rf8, Rd7. Il re controlla tutte le case fino in fondo, quindi il pedone passa. ✓",
+      "wrongMessage": "Non è questa. Non spingere il pedone. Metti il re davanti a lui, di fronte al re nero.",
+      "playingPrompt": "Porta il re davanti al pedone."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Conserva la mossa di riserva",
+      "text": "Prima di ogni mossa chiediti: chi avrà l’opposizione dopo? Una mossa tranquilla di pedone può dartela, ma una volta sola. Perciò tienila finché non ti serve davvero."
+    }
+  ],
+  "language": "it"
+}

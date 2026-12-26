@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "Die Philidor-Stellung",
+  "subtitle": "Wie man ein schlechteres Endspiel hält",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "Remis ist ein gutes Ergebnis",
+      "text": "Mit einem Bauern weniger ist die Partie noch nicht verloren. In Turmendspielen rettet eine gute Verteidigung oft einen halben Punkt. Die wichtigste zeigte Philidor vor mehr als zwei Jahrhunderten."
+    },
+    {
+      "type": "heading",
+      "text": "Die Verteidigung auf der dritten Reihe",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dein König steht vor dem gegnerischen Bauern, dein Turm auf der dritten Reihe. So kommt der gegnerische König nicht näher. Sobald der Bauer die dritte Reihe betritt, hat der König dahinter keinen Schutz mehr, also geht der Turm weit weg und gibt von hinten Schach."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "Der weiße Turm auf der dritten Reihe hält den schwarzen König fern. Schwarz bleibt nur e3.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der Bauer ist gezogen",
+      "hint": "Schwarz droht, den König nach d3 zu bringen. Wie weit soll dein Turm gehen?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ta8, Kd3, Td8+. Der schwarze König kann sich vor den Schachs nicht verstecken, die Partie ist remis. ✓",
+      "wrongMessage": "Vielleicht hält das auch, aber hier lernen wir Philidors Weg: den Turm so weit wie möglich, auf die achte Reihe, dann Schach.",
+      "playingPrompt": "Schicke den Turm auf die achte Reihe und gib von hinten Schach."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der Turm muss arbeiten",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ein Turm, der nur Bauern deckt, ist ein schwacher Turm. Halte ihn weit weg vom gegnerischen König und suche Schachs. Ein Schach kann den König von der Figur vertreiben, die er deckt."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Vertreibe den König",
+      "hint": "Der schwarze König deckt seinen Turm auf f3. Wie vertreibst du ihn?",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Tg8+, Kf4, Tf8+, Ke4, Txf3. Zwei Schachs, und der Turm ist gewonnen. ✓",
+      "wrongMessage": "Das ist es nicht. Gib aus der Ferne Schach mit dem Turm, dann noch einmal.",
+      "playingPrompt": "Gewinne den Turm mit zwei Schachs."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Ein Tausch, der rettet",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Auch ein Turmtausch kann die Partie retten. Ein Bauer kommt ohne Hilfe seines Königs nicht durch. Prüfe vor dem Tausch, ob dein König rechtzeitig vor ihm steht."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Tauschen und ankommen",
+      "hint": "Der schwarze Bauer ist einen Schritt von der Dame entfernt. Wie hältst du ihn auf?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Txe4+, Kxe4, Kd2. Der König ist da und der Bauer fällt, die Partie ist remis. ✓",
+      "wrongMessage": "Das ist es nicht. Beseitige zuerst den Turm, der den Bauern deckt, und komm dann mit dem König näher.",
+      "playingPrompt": "Tausche die Türme und halte dann den Bauern auf."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Gib nicht zu früh auf",
+      "text": "Solange dein Turm weite Schachs hat und dein König vor dem Bauern steht, lässt sich die Partie halten. Lass dir zeigen, dass dein Gegenüber gewinnen kann."
+    }
+  ],
+  "language": "de"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "菲利多尔局面",
+  "subtitle": "怎样守住较差的残局",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "和棋也是好结果",
+      "text": "少一个兵，并不等于输棋。在车残局中，好的防守常常能救回半分。最重要的一种防守，菲利多尔在两百多年前就展示过了。"
+    },
+    {
+      "type": "heading",
+      "text": "第三横线防守",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "你的王站在对方兵的前面，你的车在第三横线上。这样对方的王就无法靠近。兵一旦走到第三横线，它后面的王就没有了遮挡，这时你的车走到远处，从后面不断将军。"
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "第三横线上的白车不让黑王前进。黑方只能走 e3。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "兵走了一步",
+      "hint": "黑方威胁把王走到 d3。你的车应该走多远？",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ra8，Kd3，Rd8+。黑王躲不开将军，这盘棋是和棋。✓",
+      "wrongMessage": "这样也许也能守和，但这里我们学习菲利多尔的方法：把车走得尽量远，到第八横线，再将军。",
+      "playingPrompt": "把车走到第八横线，再从后面将军。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "车要活跃",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "只会保护兵的车是弱车。让它远离对方的王，并寻找将军的机会。将军可以把王从它保护的棋子旁边赶走。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "赶走黑王",
+      "hint": "黑王保护着 f3 的车。怎样把它赶走？",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Rg8+，Kf4，Rf8+，Ke4，Rxf3。两次将军，赢得了车。✓",
+      "wrongMessage": "不是这一步。先用车从远处将军，然后再将一次。",
+      "playingPrompt": "用两次将军赢得车。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "救命的兑换",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "兑车也能救回一盘棋。没有自己的王帮忙，兵是走不到底的。兑车之前，先看看你的王能不能及时赶到兵的前面。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "兑车并赶到",
+      "hint": "黑兵再走一步就变成后了。怎样拦住它？",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Rxe4+，Kxe4，Kd2。王赶到了，兵保不住，这盘棋是和棋。✓",
+      "wrongMessage": "不是这一步。先消除保护兵的车，再用王靠近。",
+      "playingPrompt": "兑掉车，再拦住兵。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "不要过早认输",
+      "text": "只要你的车能从远处将军，王又站在兵的前面，这盘棋就守得住。让对手证明自己会赢。"
+    }
+  ],
+  "language": "zh-Hans"
+}

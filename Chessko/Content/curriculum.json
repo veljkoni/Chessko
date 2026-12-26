@@ -95,6 +95,34 @@
         { "id": "king-attack-test", "type": "test", "themes": ["kingsideAttack", "attackingF2F7", "mateIn2"], "count": 4, "ratingRange": [1000, 1300] },
         { "id": "king-attack-game", "type": "game", "opponent": "vera" }
       ]
+    },
+    {
+      "id": "pawn-endings",
+      "part": 2,
+      "title": { "sr": "Pešačke završnice", "en": "Pawn endings", "fr": "Finales de pions", "de": "Bauernendspiele", "it": "Finali di pedoni", "ru": "Пешечные окончания", "zh-Hans": "兵残局", "hi": "प्यादों के अंत खेल" },
+      "steps": [
+        { "id": "pawn-endings-lesson-1", "type": "lesson", "lessonId": "opposition" },
+        { "id": "pawn-endings-practice-1", "type": "practice", "themes": ["pawnEndgame"], "count": 6, "ratingRange": [900, 1400] },
+        { "id": "pawn-endings-lesson-2", "type": "lesson", "lessonId": "passed-pawn" },
+        { "id": "pawn-endings-practice-2", "type": "practice", "themes": ["promotion", "advancedPawn"], "count": 6, "ratingRange": [1000, 1500] },
+        { "id": "pawn-endings-win", "type": "game", "opponent": "luka", "startFEN": "8/5pk1/6p1/8/P7/6P1/5PK1/8 w - - 0 1" },
+        { "id": "pawn-endings-test", "type": "test", "themes": ["pawnEndgame", "promotion"], "count": 4, "ratingRange": [1000, 1400] },
+        { "id": "pawn-endings-game", "type": "game", "opponent": "luka" }
+      ]
+    },
+    {
+      "id": "rook-endings",
+      "part": 2,
+      "title": { "sr": "Topovske završnice", "en": "Rook endings", "fr": "Finales de tours", "de": "Turmendspiele", "it": "Finali di torre", "ru": "Ладейные окончания", "zh-Hans": "车残局", "hi": "हाथियों के अंत खेल" },
+      "steps": [
+        { "id": "rook-endings-lesson-1", "type": "lesson", "lessonId": "lucena" },
+        { "id": "rook-endings-practice-1", "type": "practice", "themes": ["rookEndgame"], "count": 6, "ratingRange": [1100, 1500] },
+        { "id": "rook-endings-lesson-2", "type": "lesson", "lessonId": "philidor" },
+        { "id": "rook-endings-practice-2", "type": "practice", "themes": ["rookEndgame", "skewer"], "count": 6, "ratingRange": [1200, 1600] },
+        { "id": "rook-endings-win", "type": "game", "opponent": "nina", "startFEN": "4r1k1/5ppp/8/8/8/1P6/P4PPP/3R2K1 w - - 0 1" },
+        { "id": "rook-endings-test", "type": "test", "themes": ["rookEndgame"], "count": 4, "ratingRange": [1100, 1500] },
+        { "id": "rook-endings-game", "type": "game", "opponent": "nina" }
+      ]
     }
   ]
 }

@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "Le pion passé",
+  "subtitle": "Comment un pion devient dame",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "Un pion sans obstacle",
+      "text": "Un pion est **passé** quand il n’y a aucun pion adverse devant lui ni sur les colonnes voisines. Seule une pièce peut l’arrêter. C’est pourquoi, en finale, chaque pion passé est une menace."
+    },
+    {
+      "type": "heading",
+      "text": "La règle du carré",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le roi adverse peut-il rattraper le pion ? Imagine un carré dont le côté est le chemin du pion jusqu’à la dernière rangée. Si le roi peut entrer dans ce carré à son tour, il le rattrapera. Sinon, le pion passe tout seul."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "Le carré du pion a5 va jusqu’à d8. Le roi noir en h5 est trop loin : après a6, le pion deviendra dame.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le roi ouvre le chemin",
+      "hint": "Le roi noir peut arrêter le pion f5. Comment l’en empêcher ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Rg7, Re7, f6+. Le roi garde les cases devant le pion, qui ira jusqu’au bout. ✓",
+      "wrongMessage": "Ce n’est pas ça. Prends d’abord le contrôle du chemin devant le pion avec ton roi.",
+      "playingPrompt": "Assure le chemin du pion."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La percée",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un pion passé peut aussi se créer. Quand les pions se font face, tu en donnes un ou deux pour que le troisième passe. Cela s’appelle une **percée**, et elle ne marche que si le roi adverse est loin."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Trois contre trois",
+      "hint": "Le roi noir est loin. Quel pion lance la percée ?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6, axb6, c6, bxc6, a6. Deux pions ont été donnés pour que le troisième passe. ✓",
+      "wrongMessage": "Ce n’est pas ça. Le pion du milieu part en premier, puis celui dont l’avance ouvre le chemin.",
+      "playingPrompt": "Crée un pion passé."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La promotion",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un pion qui arrive au bout devient dame. Parfois, cela vaut même une tour. Mais **calcule** jusqu’au bout : il avance, j’avance, qui arrive le premier et qui donne échec le premier."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Qui garde e8",
+      "hint": "Le cavalier en f6 garde la case que ton pion doit atteindre.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Txf6, Txf6, e8=D. La tour a été donnée pour le cavalier, et le pion est devenu dame. ✓",
+      "wrongMessage": "Ce n’est pas ça. Quelle pièce empêche le pion de devenir dame ?",
+      "playingPrompt": "Transforme le pion en dame en deux coups."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Quand avancer, quand attendre",
+      "text": "Pousse ton pion passé quand son chemin est libre ou quand le roi l’accompagne. Arrête à temps celui de l’adversaire, de préférence avec un roi placé devant lui."
+    }
+  ],
+  "language": "fr"
+}

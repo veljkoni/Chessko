@@ -81,7 +81,7 @@ struct PathView: View {
                 ?? Loc("Lekcija nije dostupna")
         case .practice: return Loc("Vežba")
         case .test:     return Loc("Test")
-        case .game:     return Loc("Partija")
+        case .game(_, let startFEN, _): return startFEN == nil ? Loc("Partija") : Loc("Dobij završnicu")
         case .greatGame(let id):
             return greatGame(id).flatMap { GreatGameLibrary.shared.text($0)?.title } ?? Loc("Poznata partija")
         }

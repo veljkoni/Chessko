@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "The passed pawn",
+  "subtitle": "How a pawn becomes a queen",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "A pawn with nothing in its way",
+      "text": "A pawn is **passed** when there are no enemy pawns in front of it or on the neighbouring files. Only a piece can stop it. That is why every passed pawn is a threat in the endgame."
+    },
+    {
+      "type": "heading",
+      "text": "The rule of the square",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Can the enemy king catch the pawn? Imagine a square whose side is the pawn’s path to the last rank. If the king can step into that square on its move, it will catch the pawn. If it can’t, the pawn gets through on its own."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "The square of the pawn on a5 reaches to d8. The black king on h5 is too far away, so after a6 the pawn will become a queen.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The king clears the way",
+      "hint": "The black king can stop the pawn on f5. How do you prevent that?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Kg7, Ke7, f6+. The king guards the squares in front of the pawn, so it goes all the way. ✓",
+      "wrongMessage": "Not that one. First take control of the path in front of the pawn with your king.",
+      "playingPrompt": "Make the pawn’s path safe."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The breakthrough",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "You can also create a passed pawn. When pawns stand facing each other, you give up one or two so that a third gets through. This is called a **breakthrough**, and it only works when the enemy king is far away."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Three against three",
+      "hint": "The black king is far away. Which pawn starts the breakthrough?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6, axb6, c6, bxc6, a6. Two pawns were given so that the third could get through. ✓",
+      "wrongMessage": "Not that one. The middle pawn goes first, then the one whose move opens the way.",
+      "playingPrompt": "Create a passed pawn."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Promotion",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "A pawn that reaches the end becomes a queen. Sometimes it is worth giving a rook for that. But **calculate** to the end: they go, I go, who arrives first and who gives check first."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Who guards e8",
+      "hint": "The knight on f6 guards the square your pawn has to reach.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Rxf6, Rxf6, e8=Q. The rook was given for the knight, and the pawn became a queen. ✓",
+      "wrongMessage": "Not that one. Which piece stops the pawn from becoming a queen?",
+      "playingPrompt": "Turn the pawn into a queen in two moves."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "When to go and when to wait",
+      "text": "Push your passed pawn when its path is clear or when the king goes with it. Stop your opponent’s in time, best of all with a king standing in front of it."
+    }
+  ],
+  "language": "en"
+}

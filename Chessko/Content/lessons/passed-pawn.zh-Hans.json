@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "通路兵",
+  "subtitle": "兵怎样变成后",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "没有阻挡的兵",
+      "text": "当一个兵的前方和相邻的线上都没有对方的兵时，它就是**通路兵**。只有棋子才能拦住它。所以在残局中，每个通路兵都是威胁。"
+    },
+    {
+      "type": "heading",
+      "text": "方块规则",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "对方的王追得上兵吗？想象一个正方形，它的边长就是兵到底线的路程。如果轮到王走时它能进入这个正方形，就追得上。如果进不去，兵就能独自通过。"
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "a5 兵的正方形一直到 d8。h5 的黑王离得太远，所以 a6 之后，兵会变成后。",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "王来开路",
+      "hint": "黑王能拦住 f5 的兵。怎样不让它得逞？",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Kg7，Ke7，f6+。王控制了兵前面的格子，兵就能一直走到底。✓",
+      "wrongMessage": "不是这一步。先用王控制兵前面的道路。",
+      "playingPrompt": "为兵保障道路。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "突破",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "通路兵也可以自己制造。当双方的兵互相顶着时，送掉一两个兵，让第三个兵通过。这叫**突破**，只有对方的王离得远时才有效。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "三对三",
+      "hint": "黑王离得很远。突破从哪个兵开始？",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6，axb6，c6，bxc6，a6。送掉两个兵，换来第三个兵通过。✓",
+      "wrongMessage": "不是这一步。先走中间的兵，再走能打开道路的那个兵。",
+      "playingPrompt": "制造一个通路兵。"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "升变",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "走到底的兵会变成后。有时为此送掉一个车也值得。但要**计算**到底：他走，我走，谁先到，谁先将军。"
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "谁控制着 e8",
+      "hint": "f6 的马控制着你的兵要到达的格子。",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Rxf6，Rxf6，e8=Q。用车换掉马，兵变成了后。✓",
+      "wrongMessage": "不是这一步。哪个棋子在阻止兵变成后？",
+      "playingPrompt": "两步之内让兵变成后。"
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "何时前进，何时等待",
+      "text": "道路畅通，或者有王陪伴时，就推进你的通路兵。对方的通路兵要及时拦住，最好用王站在它前面。"
+    }
+  ],
+  "language": "zh-Hans"
+}

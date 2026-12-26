@@ -1,0 +1,110 @@
+{
+  "id": "opposition",
+  "title": "The opposition",
+  "subtitle": "When the kings stand face to face",
+  "icon": "crown.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "crown.fill",
+      "title": "The king leads the pawn",
+      "text": "In a pawn endgame the king is the strongest piece. A pawn rarely gets through alone, because the enemy king stops it. So **the king goes first and the pawn follows**."
+    },
+    {
+      "type": "heading",
+      "text": "What the opposition is",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "The kings are in **opposition** when they face each other with one square between them. Whoever has to move then has to give way: that king steps aside and the other one gets through. That is why you want it to be your opponent’s turn."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+      "caption": "It is Black’s turn, and the king has to step aside. Wherever it goes, the white king moves forward.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "The spare move",
+      "hint": "The kings are in opposition and it is your turn. How can you make it Black’s turn?",
+      "icon": "arrow.up",
+      "uciMoves": [
+        "e2e3",
+        "e6d6",
+        "e4f5"
+      ],
+      "startFEN": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "solvedMessage": "e3, Kd6, Kf5. The pawn kept the opposition, and then the king got through. ✓",
+      "wrongMessage": "Not that one. First spend a move with the pawn, then go past on the side the black king has left.",
+      "playingPrompt": "Win the opposition, then get past with the king."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The right way to the pawn",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "In these endgames a single move often decides, so it matters which way the king goes. Before you set off, find a square from which you attack the enemy pawn and protect your own at the same time."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Who gets there first",
+      "hint": "From which square do you attack d5 and protect d4 while Black can’t do the same?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7d6",
+        "f5e4",
+        "d6c5"
+      ],
+      "startFEN": "8/2K5/8/3p1k2/3P4/8/8/8 w - - 3 67",
+      "solvedMessage": "Kd6, Ke4, Kc5. The black king has to step aside, and the pawn on d5 falls. ✓",
+      "wrongMessage": "Not that one. Approach the pawn on d5 so that Black is the first who has to step aside.",
+      "playingPrompt": "Find the two king moves that win the pawn."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "The king in front of the pawn",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "It is best when your king stands **in front of** its pawn. Then it guards the squares the pawn has to cross. Don’t push the pawn while the king can still go forward."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Clear the way",
+      "hint": "Who should go first, the king or the pawn?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d6e6",
+        "e8f8",
+        "e6d7"
+      ],
+      "startFEN": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "solvedMessage": "Ke6, Kf8, Kd7. The king guards every square to the end, so the pawn gets through. ✓",
+      "wrongMessage": "Not that one. Don’t push the pawn. Put the king in front of it, facing the black king.",
+      "playingPrompt": "Bring the king in front of the pawn."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Save your spare move",
+      "text": "Before every move ask: who will have the opposition after this? A quiet pawn move can win it for you, but only once. So keep it until you really need it."
+    }
+  ],
+  "language": "en"
+}

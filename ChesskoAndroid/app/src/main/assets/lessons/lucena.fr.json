@@ -1,0 +1,114 @@
+{
+  "id": "lucena",
+  "title": "La position de Lucena",
+  "subtitle": "Comment construire un pont",
+  "icon": "rectangle.portrait.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "rectangle.portrait.fill",
+      "title": "La finale la plus fréquente",
+      "text": "Les tours restent sur l’échiquier plus souvent que les autres pièces, et ces finales reviennent sans cesse. Avec une tour et un pion contre une tour, il existe un chemin sûr vers la victoire : le **pont**."
+    },
+    {
+      "type": "heading",
+      "text": "Pourquoi un pont",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ton roi est devant le pion, et la tour adverse donne échec dès qu’il sort. La solution est de placer ta tour entre ton roi et la tour adverse. Avant cela, le roi adverse doit être à au moins une colonne du pion."
+    },
+    {
+      "type": "board",
+      "fen": "8/1P2k3/8/1K6/1R6/8/8/1r6 b - - 0 1",
+      "caption": "Le pont est terminé. La tour en b4 protège le roi, il n’y a plus d’échecs et le pion devient dame.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "La première pierre",
+      "hint": "Le roi noir est proche et ton roi est enfermé en b8. Comment commencer le pont ?",
+      "icon": "arrow.up.right",
+      "uciMoves": [
+        "c1d1",
+        "d7e7",
+        "d1d4"
+      ],
+      "startFEN": "1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1",
+      "solvedMessage": "Td1+, Re7, Td4. Le roi noir est coupé, et la tour attend sur la quatrième rangée. ✓",
+      "wrongMessage": "Cela gagne peut-être aussi, mais ici nous construisons le pont. Chasse le roi noir par un échec, puis place la tour sur la quatrième rangée.",
+      "playingPrompt": "Chasse le roi, puis monte la tour sur la quatrième rangée."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le roi sort",
+      "icon": "shield.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le roi sort maintenant, et la tour noire donne des échecs. Marche avec le roi vers ta propre tour sans abandonner le pion. Quand il en est proche, tu peux parer un échec avec la tour."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "À l’abri des échecs",
+      "hint": "La tour noire t’attaque par-derrière. Comment atteindre le pont ?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "b6c6",
+        "b1c1",
+        "c6b5",
+        "c1b1",
+        "d4b4"
+      ],
+      "startFEN": "8/1P2k3/1K6/8/3R4/8/8/1r6 w - - 0 1",
+      "solvedMessage": "Rc6, Tc1+, Rb5, Tb1+, Tb4. Le pont est construit, le pion passe. ✓",
+      "wrongMessage": "Cela gagne peut-être aussi, mais ici nous construisons le pont. Descends le roi vers la quatrième rangée et garde le pion.",
+      "playingPrompt": "Amène le roi en b5, puis ferme la colonne avec la tour."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Échanger les tours",
+      "icon": "arrow.left.arrow.right"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le pont n’est pas le seul chemin. Quand la finale de pions est gagnante, échange les tours. Avant l’échange, vérifie toujours ce qui reste sur l’échiquier et à qui ce sera de jouer."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Échange, puis attends",
+      "hint": "La position est-elle gagnante sans les tours ?",
+      "icon": "arrow.left.arrow.right",
+      "uciMoves": [
+        "g7g4",
+        "h5g4",
+        "f3f4",
+        "h3h2",
+        "f4g4"
+      ],
+      "startFEN": "8/6R1/8/7p/6r1/5KPk/8/8 w - - 10 47",
+      "solvedMessage": "Txg4, hxg4+, Rf4, Rh2, Rxg4. Le roi noir a dû abandonner le pion. ✓",
+      "wrongMessage": "Ce n’est pas ça. Échange les tours, puis ne te presse pas : c’est au roi noir de devoir s’écarter.",
+      "playingPrompt": "Échange les tours et gagne le pion."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Trois étapes vers la victoire",
+      "text": "Retiens l’ordre. Coupe le roi adverse, place la tour sur la quatrième rangée, fais sortir le roi. Quand il atteint la tour, le pont est prêt."
+    }
+  ],
+  "language": "fr"
+}

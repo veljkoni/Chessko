@@ -695,7 +695,7 @@ private fun stepTitle(
         is StepKind.Lesson -> lessonRepo.lesson(k.lessonId, fileLang)?.title ?: loc("Lekcija")
         is StepKind.Practice -> loc("Vežba")
         is StepKind.Test -> loc("Test")
-        is StepKind.Game -> loc("Partija")
+        is StepKind.Game -> if (k.startFEN == null) loc("Partija") else loc("Dobij završnicu")
         is StepKind.GreatGame -> greatGames.games.find { it.id == k.gameId }?.let { greatGames.text(it).title }
             ?: loc("Poznata partija")
     }

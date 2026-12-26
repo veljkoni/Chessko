@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "Il pedone passato",
+  "subtitle": "Come un pedone diventa donna",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "Un pedone senza ostacoli",
+      "text": "Un pedone è **passato** quando davanti a lui e sulle colonne vicine non ci sono pedoni avversari. Solo un pezzo può fermarlo. Perciò nel finale ogni pedone passato è una minaccia."
+    },
+    {
+      "type": "heading",
+      "text": "La regola del quadrato",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il re avversario può raggiungere il pedone? Immagina un quadrato il cui lato è la strada del pedone fino all’ultima traversa. Se il re alla sua mossa può entrare in quel quadrato, lo raggiungerà. Se non può, il pedone passa da solo."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "Il quadrato del pedone a5 arriva fino a d8. Il re nero in h5 è troppo lontano, quindi dopo a6 il pedone diventerà donna.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il re apre la strada",
+      "hint": "Il re nero può fermare il pedone f5. Come impedirglielo?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Rg7, Re7, f6+. Il re controlla le case davanti al pedone, che va fino in fondo. ✓",
+      "wrongMessage": "Non è questa. Prima controlla con il re la strada davanti al pedone.",
+      "playingPrompt": "Rendi sicura la strada del pedone."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Lo sfondamento",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un pedone passato si può anche creare. Quando i pedoni stanno uno di fronte all’altro, ne dai uno o due perché passi il terzo. Si chiama **sfondamento** e funziona solo se il re avversario è lontano."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Tre contro tre",
+      "hint": "Il re nero è lontano. Quale pedone inizia lo sfondamento?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6, axb6, c6, bxc6, a6. Due pedoni sono stati dati perché passasse il terzo. ✓",
+      "wrongMessage": "Non è questa. Prima va il pedone centrale, poi quello la cui avanzata apre la strada.",
+      "playingPrompt": "Crea un pedone passato."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La promozione",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Un pedone che arriva in fondo diventa donna. A volte per questo vale la pena dare anche una torre. Ma **calcola** fino in fondo: lui va, io vado, chi arriva prima e chi dà scacco per primo."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Chi protegge e8",
+      "hint": "Il cavallo in f6 controlla la casa che il tuo pedone deve raggiungere.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Txf6, Txf6, e8=D. La torre è stata data per il cavallo e il pedone è diventato donna. ✓",
+      "wrongMessage": "Non è questa. Quale pezzo impedisce al pedone di diventare donna?",
+      "playingPrompt": "Porta il pedone a donna in due mosse."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Quando andare e quando aspettare",
+      "text": "Spingi il tuo pedone passato quando la strada è libera o quando il re lo accompagna. Ferma in tempo quello avversario, meglio se con un re piazzato davanti."
+    }
+  ],
+  "language": "it"
+}

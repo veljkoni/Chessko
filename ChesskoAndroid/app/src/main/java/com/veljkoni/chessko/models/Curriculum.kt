@@ -22,7 +22,7 @@ sealed class StepKind {
         val themes: List<String>, val count: Int, val ratingRange: IntRange
     ) : StepKind()
 
-    /** Partija protiv racunara; zavrsava se kad partija dodje do kraja. */
+    /** Partija protiv racunara; zavrsava se kad partija dodje do kraja. Sa `startFEN` (zavrsnica) mora da se DOBIJE. */
     data class Game(
         val difficulty: String,
         val startFEN: String?,

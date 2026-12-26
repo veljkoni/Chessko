@@ -102,13 +102,17 @@ fun StepGameView(
     var showResignConfirm by remember { mutableStateOf(false) }
     var showAnalysis by remember { mutableStateOf(false) }
 
+    // Zavrsnica iz zadate pozicije mora da se dobije; posle remija ili poraza igra se ponovo.
+    val mustWin = startFEN != null
+    fun stepIsDone() = viewModel.isGameOver && (!mustWin || viewModel.playerWon)
+
     LaunchedEffect(stepId) {
         viewModel.startStepGame(gameDifficulty, startFEN, opponent)
         // Branik za slucaj da je partija gotova pre nego sto donji efekat ima
         // sta da uporedi. `startStepGame` zavrsenu partiju ne nastavlja (resetuje
         // je), pa je ovo danas nedostizno -- ali uslov zavrsetka stoji na oba
         // puta do njega, isto kao iOS `start()`/`completeStepOnce()`.
-        if (viewModel.isGameOver && pendingStepId == stepId) {
+        if (stepIsDone() && pendingStepId == stepId) {
             pendingStepId = null
             progressStore.completeStep(stepId)
             GameViewModel.clearStepSave(app, stepId)
@@ -117,7 +121,7 @@ fun StepGameView(
 
     // Reaguje na SVAKU promenu statusa partije (potez, mat, remi, predaja).
     LaunchedEffect(viewModel.gameState.status) {
-        if (viewModel.isGameOver && pendingStepId == stepId) {
+        if (stepIsDone() && pendingStepId == stepId) {
             pendingStepId = null
             progressStore.completeStep(stepId)
             GameViewModel.clearStepSave(app, stepId)
@@ -196,6 +200,8 @@ fun StepGameView(
                 StepGameFooter(
                     viewModel = viewModel,
                     isGameOver = viewModel.isGameOver,
+                    mustWin = mustWin,
+                    onRetry = { viewModel.startStepGame(gameDifficulty, startFEN, opponent) },
                     onClose = onClose,
                     onAnalyze = { showAnalysis = true }
                 )
@@ -344,6 +350,8 @@ private fun StepPlayerCard(viewModel: GameViewModel, pieceStyle: PieceStyle) {
 private fun StepGameFooter(
     viewModel: GameViewModel,
     isGameOver: Boolean,
+    mustWin: Boolean,
+    onRetry: () -> Unit,
     onClose: () -> Unit,
     onAnalyze: () -> Unit
 ) {
@@ -353,9 +361,14 @@ private fun StepGameFooter(
         verticalArrangement = Arrangement.spacedBy(DS.Space.s)
     ) {
         if (isGameOver) {
+            val failed = mustWin && !viewModel.playerWon
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                DSIcon("kvacica", size = 18.dp, tint = DS.success)
-                Text(text = loc("Korak je završen"), color = DS.ink, style = Type.footnote, fontWeight = FontWeight.SemiBold)
+                if (!failed) DSIcon("kvacica", size = 18.dp, tint = DS.success)
+                Text(
+                    text = if (failed) loc("Ovog puta bez pobede. Pozicija je dobijena, pokušaj ponovo.") else loc("Korak je završen"),
+                    color = DS.ink, style = Type.footnote, fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Korak je vec upisan kao zavrsen (vidi komentar na mestu poziva) --
@@ -366,19 +379,19 @@ private fun StepGameFooter(
                 }
                 Button(
                     shape = ButtonShape,
-                    onClick = onClose,
+                    onClick = if (failed) onRetry else onClose,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     colors = dsPrimaryButtonColors(),
                     contentPadding = PaddingValues(horizontal = DS.Space.m)
                 ) {
-                    Text(text = loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
+                    Text(text = if (failed) loc("Pokušaj ponovo") else loc("Nazad na Put"), style = Type.body, fontWeight = FontWeight.SemiBold)
                 }
             }
         } else {
             // Uslov zavrsetka se kaze unapred: korisnik koji ocekuje da mora da
             // POBEDI odustao bi od izgubljene partije umesto da je odigra.
             Text(
-                text = loc("Korak se završava kad partija dođe do kraja."),
+                text = if (mustWin) loc("Pozicija je dobijena. Pobedi da završiš korak.") else loc("Korak se završava kad partija dođe do kraja."),
                 color = DS.inkMuted,
                 style = Type.caption,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,

@@ -46,6 +46,7 @@ enum StepKind: Hashable {
     case practice(themes: [String], count: Int, ratingRange: ClosedRange<Int>)
     /// Partija protiv racunara; zavrsava se kad partija dodje do kraja.
     /// `opponent` je jedan od likova; bez njega igra Chessko na zadatoj tezini.
+    /// Sa `startFEN` (zavrsnica) partija mora da se DOBIJE.
     case game(difficulty: String, startFEN: String?, opponent: HumanOpponent?)
     /// Poznata partija (`Content/games`); zavrsava se kad je odigrana do kraja.
     case greatGame(gameId: String)

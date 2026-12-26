@@ -1,0 +1,110 @@
+{
+  "id": "opposition",
+  "title": "L’opposition",
+  "subtitle": "Quand les rois se font face",
+  "icon": "crown.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "crown.fill",
+      "title": "Le roi conduit le pion",
+      "text": "Dans une finale de pions, le roi est la pièce la plus forte. Un pion passe rarement seul, car le roi adverse l’arrête. Donc **le roi passe devant et le pion suit**."
+    },
+    {
+      "type": "heading",
+      "text": "Ce qu’est l’opposition",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "Les rois sont en **opposition** quand ils se font face avec une case entre eux. Celui qui doit alors jouer doit céder : son roi s’écarte et l’autre passe. C’est pourquoi tu veux que ce soit à l’adversaire de jouer."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+      "caption": "C’est aux Noirs de jouer, et leur roi doit s’écarter. Où qu’il aille, le roi blanc avance.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Le coup de réserve",
+      "hint": "Les rois sont en opposition et c’est à toi de jouer. Comment faire pour que ce soit aux Noirs ?",
+      "icon": "arrow.up",
+      "uciMoves": [
+        "e2e3",
+        "e6d6",
+        "e4f5"
+      ],
+      "startFEN": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "solvedMessage": "e3, Rd6, Rf5. Le pion a gardé l’opposition, puis le roi est passé. ✓",
+      "wrongMessage": "Ce n’est pas ça. Joue d’abord un coup de pion, puis passe du côté que le roi noir a quitté.",
+      "playingPrompt": "Gagne l’opposition, puis passe avec le roi."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le bon chemin vers le pion",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dans ces finales, un seul coup décide souvent, et le chemin du roi compte. Avant de partir, trouve une case d’où tu attaques le pion adverse tout en protégeant le tien."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Qui arrive le premier",
+      "hint": "De quelle case attaques-tu d5 en protégeant d4, sans que les Noirs puissent en faire autant ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7d6",
+        "f5e4",
+        "d6c5"
+      ],
+      "startFEN": "8/2K5/8/3p1k2/3P4/8/8/8 w - - 3 67",
+      "solvedMessage": "Rd6, Re4, Rc5. Le roi noir doit s’écarter, et le pion d5 tombe. ✓",
+      "wrongMessage": "Ce n’est pas ça. Approche-toi du pion d5 pour que les Noirs doivent s’écarter les premiers.",
+      "playingPrompt": "Trouve les deux coups de roi qui gagnent le pion."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Le roi devant le pion",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Le mieux est que ton roi soit **devant** son pion. Il garde alors les cases que le pion doit traverser. Ne pousse pas le pion tant que le roi peut encore avancer."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ouvre le chemin",
+      "hint": "Qui doit passer en premier, le roi ou le pion ?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d6e6",
+        "e8f8",
+        "e6d7"
+      ],
+      "startFEN": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "solvedMessage": "Re6, Rf8, Rd7. Le roi garde toutes les cases jusqu’au bout, et le pion passe. ✓",
+      "wrongMessage": "Ce n’est pas ça. Ne pousse pas le pion. Place le roi devant lui, face au roi noir.",
+      "playingPrompt": "Amène le roi devant le pion."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Garde ton coup de réserve",
+      "text": "Avant chaque coup, demande-toi : qui aura l’opposition ensuite ? Un coup de pion tranquille peut te la donner, mais une seule fois. Garde-le donc jusqu’à ce que tu en aies vraiment besoin."
+    }
+  ],
+  "language": "fr"
+}

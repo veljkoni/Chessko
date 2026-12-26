@@ -1,0 +1,112 @@
+{
+  "id": "philidor",
+  "title": "La posizione di Philidor",
+  "subtitle": "Come si difende un finale peggiore",
+  "icon": "shield.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "shield.fill",
+      "title": "La patta è un buon risultato",
+      "text": "Con un pedone in meno la partita non è ancora persa. Nei finali di torre una buona difesa salva spesso mezzo punto. La più importante la mostrò Philidor più di due secoli fa."
+    },
+    {
+      "type": "heading",
+      "text": "La difesa sulla terza traversa",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Il tuo re sta davanti al pedone avversario e la tua torre sulla terza traversa. Così il re avversario non può avvicinarsi. Appena il pedone arriva sulla terza traversa, il re dietro di lui non ha più riparo: la torre va lontano e dà scacchi da dietro."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/8/3kp3/R7/7r/4K3 b - - 0 1",
+      "caption": "La torre bianca sulla terza traversa tiene lontano il re nero. Al Nero resta solo e3.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Il pedone è avanzato",
+      "hint": "Il Nero minaccia di portare il re in d3. Fin dove deve andare la tua torre?",
+      "icon": "shield.fill",
+      "uciMoves": [
+        "a3a8",
+        "d4d3",
+        "a8d8"
+      ],
+      "startFEN": "8/8/8/8/3k4/R3p3/7r/4K3 w - - 0 1",
+      "solvedMessage": "Ta8, Rd3, Td8+. Il re nero non può nascondersi dagli scacchi, la partita è patta. ✓",
+      "wrongMessage": "Forse tiene anche questa, ma qui impariamo il metodo di Philidor: la torre il più lontano possibile, sull’ottava traversa, poi scacco.",
+      "playingPrompt": "Manda la torre sull’ottava traversa, poi dai scacco da dietro."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "La torre deve lavorare",
+      "icon": "bolt.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Una torre che protegge soltanto pedoni è una torre debole. Tienila lontana dal re avversario e cerca gli scacchi. Uno scacco può allontanare il re dal pezzo che protegge."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Allontana il re",
+      "hint": "Il re nero protegge la sua torre in f3. Come lo allontani?",
+      "icon": "bolt.fill",
+      "uciMoves": [
+        "d8g8",
+        "g4f4",
+        "g8f8",
+        "f4e4",
+        "f8f3"
+      ],
+      "startFEN": "3R4/8/8/4p3/3p2k1/5r2/4K3/8 w - - 0 66",
+      "solvedMessage": "Tg8+, Rf4, Tf8+, Re4, Txf3. Due scacchi e la torre è guadagnata. ✓",
+      "wrongMessage": "Non è questa. Dai scacco da lontano con la torre, poi un altro.",
+      "playingPrompt": "Guadagna la torre con due scacchi."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Il cambio che salva",
+      "icon": "scalemass.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Anche il cambio delle torri può salvare la partita. Un pedone non passa senza l’aiuto del suo re. Prima di cambiare controlla se il tuo re arriva in tempo davanti a lui."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Cambia e arriva",
+      "hint": "Il pedone nero è a un passo dal diventare donna. Come lo fermi?",
+      "icon": "scalemass.fill",
+      "uciMoves": [
+        "e7e4",
+        "e3e4",
+        "c1d2"
+      ],
+      "startFEN": "8/4R3/8/8/4r3/4k3/4p3/2K5 w - - 6 68",
+      "solvedMessage": "Txe4+, Rxe4, Rd2. Il re è arrivato e il pedone cade, la partita è patta. ✓",
+      "wrongMessage": "Non è questa. Prima elimina la torre che protegge il pedone, poi avvicinati con il re.",
+      "playingPrompt": "Cambia le torri, poi ferma il pedone."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Non arrenderti troppo presto",
+      "text": "Finché la tua torre ha scacchi da lontano e il tuo re sta davanti al pedone, la partita si difende. Costringi l’avversario a dimostrare di saper vincere."
+    }
+  ],
+  "language": "it"
+}

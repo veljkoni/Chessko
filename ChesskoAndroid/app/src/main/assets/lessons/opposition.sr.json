@@ -1,0 +1,110 @@
+{
+  "id": "opposition",
+  "title": "Opozicija",
+  "subtitle": "Kad kraljevi stoje jedan naspram drugog",
+  "icon": "crown.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "crown.fill",
+      "title": "Kralj vodi pešaka",
+      "text": "U pešačkoj završnici kralj je najjača figura. Pešak sam retko stigne do kraja, jer ga zaustavi protivnikov kralj. Zato **kralj ide napred, a pešak za njim**."
+    },
+    {
+      "type": "heading",
+      "text": "Šta je opozicija",
+      "icon": "arrow.up.and.down"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kraljevi su u **opoziciji** kad stoje jedan naspram drugog, sa jednim poljem između sebe. Ko tada mora da igra, mora i da popusti: njegov kralj se sklanja, a drugi prolazi. Zato želiš da na potezu bude protivnik."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+      "caption": "Crni je na potezu i mora da skloni kralja. Gde god da ode, beli kralj ide napred.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Rezervni potez",
+      "hint": "Kraljevi su u opoziciji, a ti si na potezu. Kako da na potezu bude crni?",
+      "icon": "arrow.up",
+      "uciMoves": [
+        "e2e3",
+        "e6d6",
+        "e4f5"
+      ],
+      "startFEN": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+      "solvedMessage": "e3, Kd6, Kf5. Pešak je sačuvao opoziciju, a onda je kralj prošao. ✓",
+      "wrongMessage": "Nije to. Prvo potroši potez pešakom, a zatim prođi na stranu sa koje je crni kralj otišao.",
+      "playingPrompt": "Osvoji opoziciju, pa prođi kraljem."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Pravi put do pešaka",
+      "icon": "eye.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "U ovim završnicama često odlučuje jedan potez, pa nije svejedno kojim putem kralj ide. Pre nego što kreneš, nađi polje sa kog napadaš protivnikovog pešaka i istovremeno čuvaš svog."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Ko prvi stiže",
+      "hint": "Sa kog polja napadaš d5 i čuvaš d4, a da crni ne može isto?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "c7d6",
+        "f5e4",
+        "d6c5"
+      ],
+      "startFEN": "8/2K5/8/3p1k2/3P4/8/8/8 w - - 3 67",
+      "solvedMessage": "Kd6, Ke4, Kc5. Crni kralj mora da se skloni, pa pada pešak na d5. ✓",
+      "wrongMessage": "Nije to. Priđi pešaku na d5 tako da crni prvi mora da se skloni.",
+      "playingPrompt": "Nađi dva poteza kraljem koja osvajaju pešaka."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Kralj ispred pešaka",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Najbolje je kad tvoj kralj stoji **ispred** svog pešaka. Tada čuva polja preko kojih pešak treba da prođe. Ne guraj pešaka dok kralj može još napred."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Otvori put",
+      "hint": "Ko treba da ide prvi, kralj ili pešak?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "d6e6",
+        "e8f8",
+        "e6d7"
+      ],
+      "startFEN": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+      "solvedMessage": "Ke6, Kf8, Kd7. Kralj čuva sva polja do kraja, pa pešak prolazi. ✓",
+      "wrongMessage": "Nije to. Ne guraj pešaka. Stani kraljem ispred njega, naspram crnog kralja.",
+      "playingPrompt": "Dovedi kralja ispred pešaka."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "exclamationmark.triangle.fill",
+      "title": "Čuvaj rezervni potez",
+      "text": "Pre svakog poteza pitaj: ko će posle ovoga imati opoziciju? Miran potez pešakom može da ti je donese, ali samo jednom. Zato ga čuvaj dok ti zaista ne zatreba."
+    }
+  ],
+  "language": "sr"
+}

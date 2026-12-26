@@ -1,0 +1,112 @@
+{
+  "id": "passed-pawn",
+  "title": "Der Freibauer",
+  "subtitle": "Wie aus einem Bauern eine Dame wird",
+  "icon": "arrow.up.circle.fill",
+  "blocks": [
+    {
+      "type": "box",
+      "style": "info",
+      "icon": "arrow.up.circle.fill",
+      "title": "Ein Bauer ohne Hindernis",
+      "text": "Ein Bauer ist ein **Freibauer**, wenn vor ihm und auf den Nachbarlinien keine gegnerischen Bauern stehen. Nur eine Figur kann ihn aufhalten. Deshalb ist im Endspiel jeder Freibauer eine Drohung."
+    },
+    {
+      "type": "heading",
+      "text": "Die Quadratregel",
+      "icon": "ruler.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Kann der gegnerische König den Bauern einholen? Stell dir ein Quadrat vor, dessen Seite der Weg des Bauern bis zur letzten Reihe ist. Kann der König mit seinem Zug dieses Quadrat betreten, holt er ihn ein. Kann er es nicht, kommt der Bauer allein durch."
+    },
+    {
+      "type": "board",
+      "fen": "8/8/8/P6k/8/8/8/K7 w - - 0 1",
+      "caption": "Das Quadrat des Bauern a5 reicht bis d8. Der schwarze König auf h5 ist zu weit weg, also wird der Bauer nach a6 zur Dame.",
+      "interactive": false
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Der König macht den Weg frei",
+      "hint": "Der schwarze König kann den Bauern f5 aufhalten. Wie verhinderst du das?",
+      "icon": "crown.fill",
+      "uciMoves": [
+        "f6g7",
+        "e8e7",
+        "f5f6"
+      ],
+      "startFEN": "4k3/7p/5K2/p2p1P2/8/8/8/8 w - - 5 46",
+      "solvedMessage": "Kg7, Ke7, f6+. Der König deckt die Felder vor dem Bauern, also läuft er bis zum Ende. ✓",
+      "wrongMessage": "Das ist es nicht. Beherrsche zuerst mit dem König den Weg vor dem Bauern.",
+      "playingPrompt": "Sichere den Weg des Bauern."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Der Durchbruch",
+      "icon": "flame.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Einen Freibauern kann man auch schaffen. Stehen sich Bauern gegenüber, gibst du einen oder zwei, damit der dritte durchkommt. Das heißt **Durchbruch** und klappt nur, wenn der gegnerische König weit weg ist."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Drei gegen drei",
+      "hint": "Der schwarze König ist weit weg. Welcher Bauer beginnt den Durchbruch?",
+      "icon": "flame.fill",
+      "uciMoves": [
+        "b5b6",
+        "a7b6",
+        "c5c6",
+        "b7c6",
+        "a5a6"
+      ],
+      "startFEN": "8/ppp5/8/PPP5/8/6k1/8/6K1 w - - 0 1",
+      "solvedMessage": "b6, axb6, c6, bxc6, a6. Zwei Bauern wurden gegeben, damit der dritte durchkommt. ✓",
+      "wrongMessage": "Das ist es nicht. Zuerst geht der mittlere Bauer, dann der, dessen Zug den Weg öffnet.",
+      "playingPrompt": "Schaffe einen Freibauern."
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "heading",
+      "text": "Die Umwandlung",
+      "icon": "crown.fill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ein Bauer, der das Ende erreicht, wird zur Dame. Manchmal lohnt es sich, dafür sogar einen Turm zu geben. Aber **rechne** bis zum Schluss: Er zieht, ich ziehe, wer kommt zuerst an und wer gibt zuerst Schach."
+    },
+    {
+      "type": "exercise",
+      "kind": "scripted",
+      "title": "Wer deckt e8",
+      "hint": "Der Springer auf f6 deckt das Feld, das dein Bauer erreichen muss.",
+      "icon": "arrow.up.circle.fill",
+      "uciMoves": [
+        "d6f6",
+        "f4f6",
+        "e7e8q"
+      ],
+      "startFEN": "8/k3P3/P2R1n2/1K6/5r2/8/8/8 w - - 3 62",
+      "solvedMessage": "Txf6, Txf6, e8=D. Der Turm wurde für den Springer gegeben, und der Bauer wurde zur Dame. ✓",
+      "wrongMessage": "Das ist es nicht. Welche Figur hindert den Bauern daran, Dame zu werden?",
+      "playingPrompt": "Mach den Bauern in zwei Zügen zur Dame."
+    },
+    {
+      "type": "box",
+      "style": "rule",
+      "icon": "flag.fill",
+      "title": "Wann gehen, wann warten",
+      "text": "Schiebe deinen Freibauern vor, wenn sein Weg frei ist oder der König mitgeht. Halte den des Gegners rechtzeitig auf, am besten mit dem König, der sich vor ihn stellt."
+    }
+  ],
+  "language": "de"
+}
