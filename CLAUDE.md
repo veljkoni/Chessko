@@ -4035,5 +4035,5 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   i iPad simulatoru i Android emulatoru (telefon, 720×1280 sa tekstom 1,3; tablet samo do prvog pitanja). Nije provereno:
   pravi telefoni, čitači ekrana, prevodi kod izvornih govornika.
 
-- **2026-12-26** — Grana `v2/poznate-partije-pocetak`: jasniji početak poznate partije (vidi odeljak), „Gledaj partiju" dok se
+- **2026-12-26** — Grana `v2/poznate-partije-pocetak` (spojena u `main` i poslata; vlasnik probao na Androidu: „sada je jasno"): jasniji početak poznate partije (vidi odeljak), „Gledaj partiju" dok se
   potezi sami igraju, „Ti si na potezu" kad tabla stane. `swift test` 249 bez Perft-a, JVM 296, instrumentisani 83.
