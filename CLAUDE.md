@@ -4077,3 +4077,11 @@ Prioritet poređan po vrednosti; završene stavke označene su `[x]`.
   uslov „završnica mora da se dobije". Put sada ima 12 poglavlja i 59 koraka.
   JVM 302, instrumentisani 86, 0 padova. Prošetano na iPhone simulatoru i Android telefonu; pobeda u završnici (upis koraka)
   isprobana na Androidu, na iOS-u samo predaja i ponovni pokušaj. Tekstove na stranim jezicima nije čitao izvorni govornik.
+
+- **2026-12-26** — Izdanje **2.8** pripremljeno (grana `v2/izdanje-2.8`), **nije objavljeno**. Android `versionCode 11` / `2.8`;
+  bundle nepotpisan u `app/build/outputs/bundle/release/`, potpis radi vlasnik. iOS broj (1.2 (2) u projektu) podešava vlasnik pri
+  arhiviranju; Release build za uređaj prolazi. Slike, baner i tekstovi: `chessko-dizajn-snimci/prodavnice/2.8/` (README unutra).
+  Provereno na release paketima: nadogradnja 2.6 (9) → 2.8 na Androidu i `97a946c` (novembar) → 2.8 na iPhone simulatoru čuvaju
+  partiju, temu, stil, rejting i Put; lik Stojan igra i van knjige otvaranja. JVM 302, instrumentisani 86, `swift test` 249 bez Perft-a, 0 padova.
+  Engleski je britanski svuda („defence"). Kad 2.8 izađe, sajt mora da se uskladi („Šest poglavlja", „Pet nivoa računara", snimci).
+- **Release APK za probu** iz bundle-a: `bundletool` iz Gradle keša traži `guava-*-jre` (sa `-android` puca), potpis debug ključem.
