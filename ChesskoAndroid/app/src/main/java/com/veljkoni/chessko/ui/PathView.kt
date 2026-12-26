@@ -286,15 +286,6 @@ private fun chapterTitle(chapter: Chapter, language: String): String =
 /** Najveca sirina kolone Puta (tablet, kolona do 720, centrirana). */
 private val PathMaxColumnWidth = 720.dp
 private val PathSidePadding = 20.dp
-
-/** PRIVREMENO, za probu: u debug verziji drugi deo moze da se otvori i pre reda. Ukloniti pre spajanja. */
-@Composable
-private fun isOpenForTrial(steps: List<CurriculumStep>): Boolean {
-    val context = LocalContext.current
-    val debug = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
-    val part2 = remember { loadCurriculum(context).chapters.filter { it.part > 1 }.flatMap { it.steps }.map { it.id }.toSet() }
-    return debug && steps.any { it.id in part2 }
-}
 /** Kljuc reda „Prvi deo" medju otvorenim poglavljima. */
 private const val PartOneKey = "part-1"
 
@@ -575,8 +566,7 @@ private fun ChapterSection(
 ) {
     val total = steps.size
     val isCurrent = steps.any { it.id == nextId }
-    val trial = isOpenForTrial(steps)
-    val isOpen = isCurrent || ((done > 0 || trial) && isOpened)
+    val isOpen = isCurrent || (done > 0 && isOpened)
 
     val current = loc("Trenutno poglavlje")
     val locked = loc("Zaključano")
@@ -592,7 +582,7 @@ private fun ChapterSection(
                 stateDescription = current
             }
         )
-        done > 0 || trial -> ChapterHeader(
+        done > 0 -> ChapterHeader(
             title = title,
             trailing = if (done == total) loc("Završeno") else locF("%d od %d", done, total),
             chevronOpen = isOpen,
@@ -729,7 +719,7 @@ private fun StepRow(
     number: Int?,
     onClick: () -> Unit
 ) {
-    val locked = state == StepState.LOCKED && !isOpenForTrial(listOf(step))
+    val locked = state == StepState.LOCKED
     val hasRoute = routeFor(step) != null
     val subtitle = stepSubtitle(step)
     val text = "$title, $subtitle"
